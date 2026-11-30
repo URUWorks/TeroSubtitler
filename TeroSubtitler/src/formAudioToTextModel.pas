@@ -38,6 +38,8 @@ type
     procedure FormCreate(Sender: TObject);
     procedure FormShow(Sender: TObject);
   private
+    function ModelIsInstalled(const AName: String): Boolean;
+    function ModelCaption(const AIndex: Integer): String;
     procedure SetControlsEnabled(const AValue: Boolean);
   public
 
@@ -59,7 +61,7 @@ var
 implementation
 
 uses
-  procWorkspace, procConfig, procTypes, formDownload, UWSystem.InetUtils;
+  procWorkspace, procConfig, procTypes, formDownload, procDialogs, procLocalize, UWSystem.InetUtils;
 
 const
   Models: TModels =
@@ -123,10 +125,36 @@ var
 
 // -----------------------------------------------------------------------------
 
+function TfrmAudioToTextModel.ModelIsInstalled(const AName: String): Boolean;
+var
+  Dir: String;
+begin
+  if Tools.WhisperEngine = TWhisperEngine.WhisperCPP then
+    Exit(FileExists(ConcatPaths([WhisperModelsFolder, AName+'.bin'])));
+
+  Dir := ConcatPaths([WhisperModelsFolder, 'faster-whisper-'+AName]);
+  Result := FileExists(ConcatPaths([Dir, 'model.bin'])) and
+    FileExists(ConcatPaths([Dir, 'config.json'])) and
+    (FileExists(ConcatPaths([Dir, 'vocabulary.json'])) or
+     FileExists(ConcatPaths([Dir, 'vocabulary.txt'])));
+end;
+
+// -----------------------------------------------------------------------------
+
+function TfrmAudioToTextModel.ModelCaption(const AIndex: Integer): String;
+var
+  Model: TModelInfo;
+begin
+  Model := ModelsToUse[AIndex];
+  Result := Format('%s (%s)', [Model.Name, Model.Size]);
+  if ModelIsInstalled(Model.Name) then Result := '* ' + Result;
+end;
+
+// -----------------------------------------------------------------------------
+
 procedure TfrmAudioToTextModel.FormCreate(Sender: TObject);
 var
   i: Integer;
-  s: String;
 begin
   if Tools.WhisperEngine = TWhisperEngine.WhisperCPP then
     ModelsToUse := Models
@@ -135,15 +163,7 @@ begin
 
   cboModel.Items.BeginUpdate;
   for i := 0 to Length(ModelsToUse)-1 do
-  begin
-    s := ModelsToUse[i].Name;
-
-    if ((Tools.WhisperEngine = TWhisperEngine.WhisperCPP) and FileExists(ConcatPaths([WhisperModelsFolder, s+'.bin']))) or
-      ((Tools.WhisperEngine = TWhisperEngine.FasterWhisper) and FileExists(ConcatPaths([WhisperModelsFolder, 'faster-whisper-'+s, 'model.bin']))) then
-      s := '* ' + s;
-
-    cboModel.Items.Add(Format('%s (%s)', [s, ModelsToUse[i].Size]));
-  end;
+    cboModel.Items.Add(ModelCaption(i));
 
   if cboModel.Items.Count > 0 then cboModel.ItemIndex := 0;
   cboModel.Items.EndUpdate;
@@ -177,33 +197,50 @@ end;
 procedure TfrmAudioToTextModel.btnDownloadClick(Sender: TObject);
 var
   s, d, f: String;
-  i: Integer;
+  i, ModelIndex: Integer;
+  Model: TModelInfo;
+  ModelDownloaded: Boolean;
 begin
+  ModelIndex := cboModel.ItemIndex;
+  if ModelIndex < 0 then Exit;
+  Model := ModelsToUse[ModelIndex];
+
   SetControlsEnabled(False);
   try
+    ModelDownloaded := False;
     if Tools.WhisperEngine = TWhisperEngine.WhisperCPP then
     begin
-      s := ConcatPaths([WhisperModelsFolder, ModelsToUse[cboModel.ItemIndex].Name+'.bin']);
-      ShowDownloadDialog(ModelsToUse[cboModel.ItemIndex].URL, s);
+      s := ConcatPaths([WhisperModelsFolder, Model.Name+'.bin']);
+      if ShowDownloadDialog(Model.URL, s) <> dfCompleted then Exit;
+      ModelDownloaded := True;
     end
     else
     begin
-      d := ConcatPaths([WhisperModelsFolder, 'faster-whisper-' + ModelsToUse[cboModel.ItemIndex].Name]);
+      d := ConcatPaths([WhisperModelsFolder, 'faster-whisper-' + Model.Name]);
       CreateDir(d);
-      for i := 0 to Length(FasterModelFiles)-1 do
+      for i := Low(FasterModelFiles) to High(FasterModelFiles) do
       begin
         s := ConcatPaths([d, FasterModelFiles[i]]);
-        f := ModelsToUse[cboModel.ItemIndex].URL + FasterModelFiles[i];
+        f := Model.URL + FasterModelFiles[i];
         if FileExistsInServer(f) then
         begin
-          if ShowDownloadDialog(f, s) <> dfCompleted then
-            Break;
+          if ShowDownloadDialog(f, s) <> dfCompleted then Exit;
+          if FasterModelFiles[i] = 'model.bin' then ModelDownloaded := True;
         end;
       end;
     end;
+
+    if not ModelDownloaded or not ModelIsInstalled(Model.Name) then
+    begin
+      ShowErrorMessageDialog(lngFailedToDownload);
+      Exit;
+    end;
   finally
+    cboModel.Items[ModelIndex] := ModelCaption(ModelIndex);
+    cboModel.ItemIndex := ModelIndex;
     SetControlsEnabled(True);
   end;
+  ShowMessageDialog(lngDownloadCompleted);
 end;
 
 // -----------------------------------------------------------------------------

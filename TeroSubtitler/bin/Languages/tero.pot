@@ -362,6 +362,10 @@ msgstr ""
 msgid "Download canceled by user."
 msgstr ""
 
+#: proclocalize.lngdownloadcompleted
+msgid "Model download completed."
+msgstr ""
+
 #: proclocalize.lngdropframe
 msgid "DF"
 msgstr ""
