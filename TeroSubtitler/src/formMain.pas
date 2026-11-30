@@ -1090,7 +1090,7 @@ type
     procedure MPVPause(Sender: TObject);
     procedure MPVPlay(Sender: TObject);
     procedure MPVStop(Sender: TObject);
-    procedure MPVAudioReconfig(Sender: TObject);
+    procedure MPVTracksReconfigured(Sender: TObject);
     procedure MPVTimeChanged(ASender: TObject; AParam: Integer);
     procedure MPVDoTimeChanged(const Time: Integer);
     procedure MPVMouseWheelDown(Sender: TObject; Shift: TShiftState;
