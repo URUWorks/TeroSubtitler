@@ -1559,6 +1559,7 @@ var
   ACursorPosMs : Integer;
   x1, x2, i,
   Dist         : Integer;
+  MinNeighbourLength: Integer;
   SubAtPos     : PUWSubtitleItem;
 begin
   inherited;
@@ -1733,6 +1734,9 @@ begin
     if FEnableMouseAntiOverlapping then
     begin
       // Clip mouse left/right position to avoid overlapp on previous/next subtitle
+      MinNeighbourLength := 1;
+      if FFPSTimeMode and (FFPS > 0) then
+        MinNeighbourLength := Max(1, FramesToTime(1, FFPS));
       x1 := 0;
       x2 := Width;
       FMinSelTime := -1;
@@ -1771,7 +1775,13 @@ begin
                 else
                 begin
                   FPrevSubIdx := i-1;
-                  FMinSelTime := FSubtitles[FPrevSubIdx].InitialTime + FGAP
+                  // Leave one frame (or one millisecond) for the neighbour.
+                  FMinSelTime := GetCorrectTimePos(FSubtitles[FPrevSubIdx].InitialTime) + FGAP + MinNeighbourLength;
+                  if FMinSelTime > FSelectedSubtitle^.InitialTime then
+                  begin
+                    FMinSelTime := FSelectedSubtitle^.InitialTime;
+                    FPrevSubIdx := -1;
+                  end;
                 end;
                 x1 := TimeToPixel(FMinSelTime - FPositionMs);
               end;
@@ -1790,7 +1800,12 @@ begin
                 else
                 begin
                   FNextSubIdx := i;
-                  FMaxSelTime := FSubtitles[FNextSubIdx].FinalTime - FGAP
+                  FMaxSelTime := GetCorrectTimePos(FSubtitles[FNextSubIdx].FinalTime) - FGAP - MinNeighbourLength;
+                  if FMaxSelTime < FSelectedSubtitle^.FinalTime then
+                  begin
+                    FMaxSelTime := FSelectedSubtitle^.FinalTime;
+                    FNextSubIdx := -1;
+                  end;
                 end;
                 x2 := TimeToPixel(FMaxSelTime - FPositionMs);
               end;
@@ -1849,7 +1864,7 @@ var
   UpdateFlags       : TUpdateViewFlags;
   SubLen,
   NewIT, NewFT      : Integer;
-  Dist              : Integer;
+  EndSnapPos        : Integer;
   SnapPos           : Integer;
   GroupDelta        : Integer;
   SelX1, SelX2      : Integer;
@@ -1872,9 +1887,6 @@ begin
   end;
 
   UpdateFlags := [];
-  // Dist is the tolerance used when pushing the neighbour subtitle (Alt+drag),
-  // it must not depend on the snapping result
-  Dist := 0;
 
   if (FMouseIsDown) then
   begin
@@ -1918,8 +1930,10 @@ begin
 
             if (FNextSubIdx <> -1) then
             begin
-              if ACursorPosMS >= FSubtitles[FNextSubIdx].InitialTime - Dist then
-                FSubtitles.ItemPointer[FNextSubIdx]^.InitialTime := ACursorPosMS + FGAP;
+              // Move the adjacent edge as soon as the gap would shrink.
+              NewIT := ACursorPosMS + FGAP;
+              if NewIT > FSubtitles[FNextSubIdx].InitialTime then
+                FSubtitles.ItemPointer[FNextSubIdx]^.InitialTime := NewIT;
             end;
           end
           else
@@ -1929,8 +1943,9 @@ begin
 
             if (FPrevSubIdx <> -1) then
             begin
-              if ACursorPosMS <= FSubtitles[FPrevSubIdx].FinalTime + Dist then
-                FSubtitles.ItemPointer[FPrevSubIdx]^.FinalTime := ACursorPosMS - FGAP;
+              NewFT := ACursorPosMS - FGAP;
+              if NewFT < FSubtitles[FPrevSubIdx].FinalTime then
+                FSubtitles.ItemPointer[FPrevSubIdx]^.FinalTime := NewFT;
             end;
           end;
         end //Move cursors
@@ -1945,13 +1960,12 @@ begin
           if (not (ssCtrl in Shift)) and (FSnappingEnabled) then
           begin
             SnapPos := FindSnappingPoint(NewIT);
-            Dist    := FindSnappingPoint(NewFT);
-            if (Dist <> -1) and ((SnapPos = -1) or (Abs(Dist - NewFT) < Abs(SnapPos - NewIT))) then
-              NewIT := Dist - SubLen
+            EndSnapPos := FindSnappingPoint(NewFT);
+            if (EndSnapPos <> -1) and ((SnapPos = -1) or (Abs(EndSnapPos - NewFT) < Abs(SnapPos - NewIT))) then
+              NewIT := EndSnapPos - SubLen
             else if (SnapPos <> -1) then
               NewIT := SnapPos;
             NewFT := NewIT + SubLen;
-            Dist  := 0;
           end;
 
           if FEnableMouseAntiOverlapping and not (ssAlt in Shift) then
