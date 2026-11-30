@@ -86,6 +86,7 @@ resourcestring
   lngNoInternetConnection = 'No Internet connection available';
   lngFailedToDownload = 'No content downloaded, missing file or no Internet connection.';
   lngDownloadCanceled = 'Download canceled by user.';
+  lngDownloadCompleted = 'Model download completed.';
   lngAskDownloadTesseract = 'Tesseract was not found. Download it now?';
   lngTesseractRunError = 'Tesseract could not be run (%s). Check in Settings > Tools that the path is correct and that this version works on your system.';
   lngTesseractLangError = 'Tesseract could not load the language “%s”. Download it again from the languages window.';
