@@ -212,7 +212,10 @@ end;
 procedure TUWSeekBar.DrawButton(const ACanvas: TCanvas);
 begin
   // Fill
-  ACanvas.Brush.Color := FFillColor;
+  if IsEnabled then
+    ACanvas.Brush.Color := FFillColor
+  else
+    ACanvas.Brush.Color := clGrayText;
   ACanvas.FillRect(FFillRect);
 
   if FShowButton then
@@ -222,7 +225,9 @@ begin
     //ACanvas.Rectangle(ClientRect);
 
     // Button
-    if FMouseIsDown then
+    if not IsEnabled then
+      ACanvas.Brush.Color := clGrayText
+    else if FMouseIsDown then
       ACanvas.Brush.Color := FBtnDownColor
     else
       ACanvas.Brush.Color := FButtonColor;

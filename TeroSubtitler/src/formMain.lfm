@@ -413,7 +413,8 @@ object frmMain: TfrmMain
         OnStartFile = MPVStartFile
         OnEndFile = MPVEndFile
         OnFileLoaded = MPVFileLoaded
-        OnAudioReconfig = MPVAudioReconfig
+        OnAudioReconfig = MPVTracksReconfigured
+        OnVideoReconfig = MPVTracksReconfigured
         OnPlay = MPVPlay
         OnStop = MPVStop
         OnPause = MPVPause

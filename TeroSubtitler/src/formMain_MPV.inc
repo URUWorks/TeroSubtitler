@@ -161,7 +161,6 @@ begin
 
   actCloseMedia.Enabled       := True;
   mnuVideoPlayback.Enabled    := True;
-  mnuVideoAudioStream.Enabled := True;
   mnuVideoSubtitles.Enabled   := True;
 
   MRUInfoObject := MRU.GetValues(SubtitleInfo.Text.FileName);
@@ -239,8 +238,9 @@ end;
 
 // -----------------------------------------------------------------------------
 
-procedure TfrmMain.MPVAudioReconfig(Sender: TObject);
+procedure TfrmMain.MPVTracksReconfigured(Sender: TObject);
 begin
+  UpdateMediaAudioControls;
   FillMenuWithAudioStreams(mnuVideoAudioStream);
 end;
 

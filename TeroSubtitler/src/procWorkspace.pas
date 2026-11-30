@@ -56,6 +56,7 @@ procedure FillMenuWithSilentZone(const AParent: TComponent);
 procedure CheckMenuItemOnly(const AItem: TMenuItem);
 
 function IsWorkAreaEnabled: Boolean;
+procedure UpdateMediaAudioControls;
 procedure EnableWorkArea(const AValue: Boolean = True);
 procedure EnableActionsByTag(const ATags: array of Integer; const AValue: Boolean);
 procedure EnableTimerAutoBackup(const AValue: Boolean = True);
@@ -796,6 +797,33 @@ end;
 
 // -----------------------------------------------------------------------------
 
+procedure UpdateMediaAudioControls;
+var
+  HasAudio, MediaAudioEnabled: Boolean;
+begin
+  with frmMain do
+  begin
+    // Volume can also be set before opening a file.
+    HasAudio := not MPV.Initialized or MPVHasAudioTrack;
+    mnuVideoVolume.Enabled := HasAudio;
+    sbrVolume.Enabled := HasAudio;
+    actMediaVolumeUp.Enabled := HasAudio;
+    actMediaVolumeDown.Enabled := HasAudio;
+    actMediaVolumeMute.Enabled := HasAudio;
+
+    MediaAudioEnabled := actMediaPlay.Enabled and HasAudio;
+    mnuVideoAudioStream.Enabled := MediaAudioEnabled;
+    mnuVideoAudioFilters.Enabled := MediaAudioEnabled;
+    actAudioFilterDialoguEnhance.Enabled := MediaAudioEnabled;
+    actAudioFilterSpeechNormalizer.Enabled := MediaAudioEnabled;
+    actAudioFilterSurround.Enabled := MediaAudioEnabled;
+    actAudioToText.Enabled := MediaAudioEnabled;
+    actWaveExtract.Enabled := MediaAudioEnabled;
+  end;
+end;
+
+// -----------------------------------------------------------------------------
+
 procedure EnableWorkArea(const AValue: Boolean = True);
 var
   i: Integer;
@@ -850,6 +878,7 @@ begin
            end;
          end;
        end;
+    UpdateMediaAudioControls;
     // Actions
     actUndo.Enabled := False;
     actRedo.Enabled := False;
@@ -882,6 +911,13 @@ begin
          for c := 0 to Length(ATags)-1 do
            if (Tag and ATags[c]) = ATags[c] then
              Enabled := AValue;
+
+  for c := 0 to High(ATags) do
+    if ATags[c] = TAG_ACTION_VIDEO then
+    begin
+      UpdateMediaAudioControls;
+      Break;
+    end;
 end;
 
 // -----------------------------------------------------------------------------
