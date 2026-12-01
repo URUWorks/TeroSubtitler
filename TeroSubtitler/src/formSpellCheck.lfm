@@ -23,10 +23,13 @@ object frmSpellCheck: TfrmSpellCheck
     ParentColor = False
   end
   object cboDictionary: TComboBox
-    Left = 150
+    AnchorSideRight.Control = btnAddDictionary
+    Left = 144
     Height = 28
     Top = 10
-    Width = 300
+    Width = 286
+    Anchors = [akTop, akLeft, akRight]
+    BorderSpacing.Right = 9
     ItemHeight = 20
     Style = csDropDownList
     TabOrder = 0
@@ -34,10 +37,14 @@ object frmSpellCheck: TfrmSpellCheck
     OnChange = cboDictionaryChange
   end
   object btnAddDictionary: TButton
-    Left = 459
-    Height = 33
+    AnchorSideRight.Control = btnSkip
+    AnchorSideRight.Side = asrBottom
+    Left = 439
+    Height = 30
     Top = 8
-    Width = 113
+    Width = 133
+    Anchors = [akTop, akRight]
+    AutoSize = True
     Caption = 'Add dictionary...'
     TabOrder = 11
     TabStop = False
@@ -172,10 +179,14 @@ object frmSpellCheck: TfrmSpellCheck
     ParentColor = False
   end
   object cboSource: TComboBox
-    Left = 150
+    AnchorSideLeft.Control = cboDictionary
+    AnchorSideRight.Control = cboDictionary
+    AnchorSideRight.Side = asrBottom
+    Left = 144
     Height = 28
-    Top = 50
-    Width = 300
+    Top = 47
+    Width = 286
+    Anchors = [akTop, akLeft, akRight]
     ItemHeight = 20
     Style = csDropDownList
     TabOrder = 1
