@@ -26,7 +26,7 @@ uses
   ATSynEdit_Commands;
 
 procedure TranscriptionInitializeControls;
-procedure TranscriptionUnInitializeControls;
+procedure TranscriptionUnInitializeControls(const ADeferred: Boolean = False);
 
 procedure TranscriptionUndo;
 procedure TranscriptionRedo;
@@ -105,11 +105,30 @@ end;
 
 // -----------------------------------------------------------------------------
 
-procedure TranscriptionUnInitializeControls;
+// ADeferred: the memo is freed when the current event is over. Leaving the
+// transcription mode can come from a key pressed in the memo itself: freeing
+// it there, macOS (Cocoa) used it again when the key event ended and crashed
+// (DeliverMessage > DecLCLRefCount)
+procedure TranscriptionUnInitializeControls(const ADeferred: Boolean = False);
+var
+  M: TATSynEdit;
 begin
   with Workspace.Transcription do
     if Assigned(Memo) then
-      FreeAndNil(Memo);
+    begin
+      if ADeferred then
+      begin
+        M := Memo;
+        Memo := NIL;
+        M.OnClickLink := NIL;
+        M.OnContextPopup := NIL;
+        M.OnChange := NIL;
+        M.Hide;
+        Application.ReleaseComponent(M);
+      end
+      else
+        FreeAndNil(Memo);
+    end;
 end;
 
 // -----------------------------------------------------------------------------
