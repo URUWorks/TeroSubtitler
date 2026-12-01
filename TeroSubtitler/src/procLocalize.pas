@@ -38,6 +38,7 @@ resourcestring
   lngbtnAdd = 'Add';
   lngbtnRemove = 'Remove';
   lngbtnUpdate = 'Update';
+  lngbtnDownload = 'Download';
 
   //CommonStrings
   lngOpenFile = 'Open file';
@@ -49,6 +50,12 @@ resourcestring
   lngAllSupportedFiles = 'All supported files';
   lngProjectFile = 'Tero Subtitler Project';
   lngUnableToLoad = 'Error loading file, unrecognized format.';
+  lngUnableToLoadURL = 'Unable to load the media from the URL.';
+  lngYTDLPSays = 'yt-dlp says:';
+  lngDownloadingAudio = 'Downloading the audio...';
+  lngYTDLPCookiesHint = 'If the video needs a signed in session, choose your browser in Settings > Tools > "Browser cookies" and try again.';
+  lngYTDLPNoCookies = 'None';
+  lngYTDLPNotInstalled = 'yt-dlp, needed to open media from websites, is not installed. Download it now?';
   lngFileNotFound = 'File cannot be found.';
   lngSaveSubtitleError = 'Error trying to save the file.';
   lngFileChanged = 'File has not been saved.';
@@ -199,6 +206,7 @@ resourcestring
   lngasVideoLenSMPTE = '%s (%s FPS/SMPTE)';
   lngasReadingVideoFile = 'Reading media file...';
   lngasLoadingVideoFromURL = 'Loading media from URL (yt-dlp)... %s';
+  lngasCheckingURL = 'Checking the URL with yt-dlp...';
   lngasCustom = 'Custom';
 
   //Dolby Vision metadata
@@ -365,6 +373,7 @@ resourcestring
   lngscEDL = 'Edit Decision Lists';
   lngscShotChanges = 'Text files';
   lngscXML = 'XML';
+  lngscCSV = 'CSV';
   lngscBuiltin = 'Tero (built-in)';
 
   //ShortCutCategoryStrings
