@@ -174,7 +174,7 @@ jobs:
           Compress-Archive -Path $legacy -DestinationPath "$legacy.zip"
 
       - name: Upload artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.name }}
           path: |
@@ -363,14 +363,14 @@ jobs:
           Compress-Archive -Path $out -DestinationPath "dist/$env:NAME.zip"
 
       - name: Upload artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: winarm64
           path: dist/*.zip
           retention-days: 7
 
       - name: Upload linker map
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: winarm64-map
           path: TeroSubtitler/bin/tero.map
@@ -441,7 +441,7 @@ jobs:
       # the crash dump, to find the caller and the data behind a crash
       - name: Upload crash dump
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: winarm64-dump
           path: ${{ runner.temp }}/dumps/*.dmp
@@ -602,7 +602,7 @@ jobs:
           tar -czf "dist/$NAME.tar.gz" -C dist "$NAME"
 
       - name: Upload artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: linux-${{ matrix.arch }}-${{ matrix.widgetset }}
           path: dist/*.tar.gz
@@ -723,7 +723,7 @@ jobs:
           lipo -archs "dist/${{ matrix.bin }}"
 
       - name: Upload binary
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.bin }}
           path: dist/${{ matrix.bin }}
@@ -888,7 +888,7 @@ jobs:
           codesign --verify --deep "$app"
 
       - name: Upload artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: macos
           path: |
@@ -1032,7 +1032,7 @@ jobs:
           Get-ChildItem $dir | Format-Table Name, Length
 
       - name: Upload artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: installer
           path: dist/*.exe
