@@ -138,12 +138,17 @@ var
   // the state of the player of the project and its video (see
   // ApplyProjectPlayerState)
   PendingProjectState: TStringList = NIL;
+  // the input fps saved in the project (index of DefFPSList, -1 = none): the
+  // subtitle of the project is opened with it, without asking for it
+  ProjectInputFPS: Integer = -1;
   PendingProjectVideo: String = '';
 
 var
   // a subtitle in milliseconds was opened in frames mode: once the video is
   // loaded (its fps is known) we offer to round its timings to frames
   RoundTimesOnLoadPending: Boolean = False;
+
+function ProjectWouldLoseVideo(const AProjectFile: String): Boolean; forward;
 
 // -----------------------------------------------------------------------------
 
@@ -248,6 +253,17 @@ begin
 
     with frmMain do
       MRU.Update(SubtitleInfo.Text.FileName, MPV.FileName, WAVE.FileName, VSTFocusedNode(VST), MPV.GetMediaPosInMs, WAVE.GetPlayCursorMS, MPV.IsPlaying);
+
+    // a project open: its state (position, audio track, crop, thumbnails...)
+    // is kept when it's closed, like the recent files keep the position of a
+    // subtitle. Before, only File > Save (project) saved it, and opening the
+    // project again went back to the state of the last save
+    // (not if the video of the project isn't loaded now: it would be saved
+    // without its video, thumbnails, waveform and shot changes)
+    if not CurrentProjectFile.IsEmpty and FileExists(CurrentProjectFile) and
+      not SubtitleInfo.Text.FileName.IsEmpty and FileExists(SubtitleInfo.Text.FileName) and
+      not ProjectWouldLoseVideo(CurrentProjectFile) then
+      SaveProject(CurrentProjectFile);
 
     if not AKeepVideoOpen then
       actCloseMedia.Execute;
@@ -650,6 +666,14 @@ begin
   _FPS := Workspace.FPS.InputFPS;
   _FPS.FPS := AFPS;
   if _FPS.FPS = -1 then _FPS := Workspace.FPS.DefFPS;
+
+  // the fps of the project (its mode too, the AFPS of LoadProject is only
+  // the value): it's not asked again
+  if LoadingProject and (ProjectInputFPS >= 0) and (ProjectInputFPS <= High(DefFPSList)) then
+  begin
+    _FPS := DefFPSList[ProjectInputFPS];
+    frmMain.cboInputFPS.ItemIndex := ProjectInputFPS;
+  end;
 
   if not FileExists(FileName) then
   begin
@@ -1998,24 +2022,35 @@ end;
 // -----------------------------------------------------------------------------
 
 // the state of the work saved in the project (Name=Value, all optional):
-//  VideoOffset, ViewMode, VideoPreview: applied when it's opened
-//  AspectRatio, PanAndScan, Volume, AudioTrack, Filters, WaveformPosition and
-//  the position of the video: when its video is loaded
+//  VideoOffset, ViewMode, VideoPreview, InputFPS(Mode): applied when it's opened
+//  VideoCrop, Thumbnails, AspectRatio, PanAndScan, Volume, AudioTrack, Filters,
+//  WaveformPosition and the position of the video: when its video is loaded
 procedure GetProjectState(const AState: TStrings);
 var
   tl : TMPVPlayerTrackList;
   i  : Integer;
   s  : String;
+  R  : TRect;
+  fs : TFormatSettings;
 begin
   AState.Clear;
+  fs := DefaultFormatSettings;
+  fs.DecimalSeparator := '.';
   with frmMain do
   begin
     AState.Values['VideoOffset']  := Workspace.VideoOffset.ToString;
     AState.Values['ViewMode']     := Integer(Workspace.ViewMode).ToString;
     AState.Values['VideoPreview'] := SysUtils.BoolToStr(actVideoPreview.Checked, '1', '0');
+    AState.Values['Thumbnails']   := SysUtils.BoolToStr(actShowThumbnails.Checked, '1', '0');
+    // the fps the subtitle was opened with (asked when it's opened)
+    AState.Values['InputFPS']     := FloatToStr(Workspace.FPS.InputFPS.FPS, fs);
+    AState.Values['InputFPSMode'] := Ord(Workspace.FPS.InputFPS.Mode).ToString;
 
     if MPV.IsMediaLoaded then
     begin
+      // Auto-crop (0,0,0,0 = none)
+      R := MPV.GetVideoCrop;
+      AState.Values['VideoCrop'] := Format('%d,%d,%d,%d', [R.Left, R.Top, R.Right, R.Bottom]);
       AState.Values['AspectRatio'] := Integer(MPV.AspectRatio).ToString;
       AState.Values['PanAndScan']  := SysUtils.BoolToStr(actPanAndScan.Checked, '1', '0');
       AState.Values['Volume']      := MPVOptions.Volume.Percent.ToString;
@@ -2053,6 +2088,9 @@ var
   tl : TMPVPlayerTrackList;
   i, x : Integer;
   s  : String;
+  sl : TStringArray;
+  R  : TRect;
+  CropChanged : Boolean;
 begin
   if not Assigned(PendingProjectState) then Exit;
   // the video of the project (the recent files can open another one first)
@@ -2072,6 +2110,35 @@ begin
 
       if st.IndexOfName('PanAndScan') >= 0 then
         MPVSetPanAndScan(st.Values['PanAndScan'] = '1');
+
+      // Auto-crop: the rect detected when it was applied (not detected again,
+      // the frame shown now can be a black one)
+      CropChanged := False;
+      if st.IndexOfName('VideoCrop') >= 0 then
+      begin
+        sl := st.Values['VideoCrop'].Split(',');
+        if Length(sl) = 4 then
+        begin
+          R := Rect(StrToIntDef(sl[0], 0), StrToIntDef(sl[1], 0), StrToIntDef(sl[2], 0), StrToIntDef(sl[3], 0));
+          if (R.Width <= 0) or (R.Height <= 0) then
+            R := Rect(0, 0, 0, 0);
+          if R <> MPV.GetVideoCrop then
+          begin
+            MPV.SetVideoCrop(R);
+            CropChanged := True;
+          end;
+          actVARAutoCrop.Checked := MPV.IsVideoCropped;
+        end;
+      end;
+
+      // the timeline thumbnails shown or not (with the crop of the video: the
+      // ones of the project were restored to the cache before it was opened)
+      if st.IndexOfName('Thumbnails') >= 0 then
+        actShowThumbnails.Checked := st.Values['Thumbnails'] = '1';
+      if actShowThumbnails.Checked <> WAVE.DrawThumbnail then
+        actShowThumbnailsExecute(NIL)
+      else if CropChanged and WAVE.DrawThumbnail then
+        GenerateThumbnails;
 
       if st.IndexOfName('Filters') >= 0 then
       begin
@@ -2093,11 +2160,14 @@ begin
       if st.IndexOfName('AudioTrack') >= 0 then
       begin
         x := StrToIntDef(st.Values['AudioTrack'], -1);
+        // the list of the player is read on its video/audio reconfig, after
+        // this (file loaded): it was empty, or the one of the previous video
+        MPV.GetTracks;
         tl := MPV.TrackList;
         for i := 0 to High(tl) do
           if (tl[i].Kind = ttAudio) and (tl[i].ID = x) then
           begin
-            if not tl[i].Selected then MPV.SetTrack(ttAudio, x);
+            MPV.SetTrack(ttAudio, x);
             Break;
           end;
       end;
@@ -2124,7 +2194,9 @@ procedure LoadProject(const FileName: String);
 var
   MRUInfoObject : TMRUInfoObject;
   AVideo, s     : String;
-  x             : Integer;
+  x, i          : Integer;
+  f             : Double;
+  fs            : TFormatSettings;
 begin
   if FileName.IsEmpty then Exit;
   with TProjectFile.Create(FileName) do
@@ -2135,6 +2207,20 @@ begin
       try
         FreeAndNil(PendingProjectState);
         AVideo := '';
+
+        // the input fps of the subtitle (the same rate and timecode mode)
+        ProjectInputFPS := -1;
+        fs := DefaultFormatSettings;
+        fs.DecimalSeparator := '.';
+        f := StrToFloatDef(State.Values['InputFPS'], -1, fs);
+        x := StrToIntDef(State.Values['InputFPSMode'], -1);
+        if f > 0 then
+          for i := 0 to High(DefFPSList) do
+            if SameValue(DefFPSList[i].FPS, f, 0.0005) and (Ord(DefFPSList[i].Mode) = x) then
+            begin
+              ProjectInputFPS := i;
+              Break;
+            end;
         if not Movie.IsEmpty and FileExists(Movie) then
         begin
           // the thumbnails saved in the project (.tero1) go to the cache of the
@@ -2163,7 +2249,11 @@ begin
             AVideo := Movie;
         end;
 
-        LoadSubtitle(Original, sfInvalid, NIL, -1, False, AVideo, False);
+        if ProjectInputFPS >= 0 then
+          f := DefFPSList[ProjectInputFPS].FPS
+        else
+          f := -1;
+        LoadSubtitle(Original, sfInvalid, NIL, f, False, AVideo, False);
         if Subtitles.Count > 0 then
         begin
           // a project without translation (saved outside translator mode)
@@ -2197,6 +2287,7 @@ begin
           MRU.Add(FileName, '', '', VSTFocusedNode(VST), MPV.GetMediaPosInMs, WAVE.GetPlayCursorMS, MPVOptions.AutoStartPlaying);
       finally
         LoadingProject := False;
+        ProjectInputFPS := -1;
       end;
 
       // the video may already be loaded (dialogs while the subtitle loaded)
