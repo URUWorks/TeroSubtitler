@@ -4313,7 +4313,7 @@ object frmMain: TfrmMain
       OnExecute = actAudioToTextExecute
     end
     object actShotChanges: TAction
-      Tag = 1
+      Tag = 4
       Category = 'Video'
       Caption = 'Shot changes...'
       OnExecute = actShotChangesExecute

@@ -1064,6 +1064,7 @@ type
     procedure WAVETimeLineClick(Sender: TObject; const Time: Integer);
     procedure WAVESubtitleItemToggle(Sender: TObject; const Index: Integer);
     procedure WAVESubtitleItemsMoved(Sender: TObject; const Items: TMovedSubtitleItems);
+    procedure WAVESubtitleItemsEdgeChanged(Sender: TObject; const Items: TMovedSubtitleItems);
     procedure WAVESubtitleItemRangeSelect(Sender: TObject; const Index: Integer);
     procedure VSTChange(Sender: TBaseVirtualTree; Node: PVirtualNode);
     procedure UpdateWAVEMultiSelection;
@@ -1083,6 +1084,7 @@ type
     procedure MPVClick(Sender: TObject);
     procedure MPVEndFile(ASender: TObject; AReason, AError: Integer);
     procedure DoMPVLoadError(Data: PtrInt);
+    procedure ShowURLLoadError(const AURL: String);
     procedure DoAutoExtractWaveform(Data: PtrInt);
     procedure DoCheckRoundTimesOnLoad(Data: PtrInt);
     procedure MPVStartFile(Sender: TObject);
@@ -1414,6 +1416,7 @@ type
     FThumbnailsKey: String;       // video + crop of the thumbnails loaded
     FURLLoadTimer: TTimer;        // elapsed time while yt-dlp resolves an url
     FURLLoadStart: QWord;
+    FLoadingURL: String;          // url being opened (for the error message)
     FSeekDragTick: QWord;         // last seek sent while dragging sbrSeek
     FSeekDragPos: Integer;        // its position (video ms), -1 = none
     FSeekDragPending: Integer;    // the last one asked, not sent yet, -1 = none
@@ -1466,7 +1469,8 @@ uses
   procForms, UWSubtitleAPI.Tags, UWSubtitles.Utils, LazUTF8, procMRU, UWSystem.SysUtils,
   UWSystem.StrUtils, UWSubtitleAPI.TMX, UWSubtitleAPI.TBX, procThumbnails, procProjectFile,
   formCustomQuestionDlg, formCustomSelectDlg, formTranslationMemory, formTBX,
-  libMPV.Client, procMacMediaKeys, procConventions, FileUtil, Clipbrd, procCrashLog;
+  libMPV.Client, procMacMediaKeys, procConventions, FileUtil, Clipbrd, procCrashLog,
+  UWSystem.Process;
 
 {$R *.lfm}
 
@@ -1527,8 +1531,18 @@ begin
   // multiple selection in the timeline (it shows the entries selected in the list)
   WAVE.OnSubtitleItemToggle := @WAVESubtitleItemToggle;
   WAVE.OnSubtitleItemsMoved := @WAVESubtitleItemsMoved;
+  WAVE.OnSubtitleItemsEdgeChanged := @WAVESubtitleItemsEdgeChanged;
   WAVE.OnSubtitleItemRangeSelect := @WAVESubtitleItemRangeSelect;
   VST.OnChange := @VSTChange;
+  {$IFDEF DARWIN}
+  // yt-dlp needs macOS 10.15 or newer: on older systems (the legacy Intel
+  // build) Open media from URL can't work, so it isn't offered (#519)
+  if not IsMacOSAtLeast(10, 15) then
+  begin
+    actLoadMediaFromURL.Visible := False;
+    actLoadMediaFromURL.Enabled := False;
+  end;
+  {$ENDIF}
   // Link undo event
   UndoInstance.OnChange := @UndoChanged;
   // Set default values
@@ -1711,6 +1725,11 @@ begin
   MPVDeleteSubtitleTempTrack;
   // Temp Web preview file
   if FileExists(WebPreviewTempFileName) then DeleteFile(WebPreviewTempFileName);
+  // the calls still queued (load error, auto waveform, round times, fit the
+  // toolbars) ran when the application was destroyed, with the subtitles,
+  // the MRU, etc. already freed above: crash on exit (macOS crash logs,
+  // TApplication.Destroy > ProcessAsyncCallQueue)
+  Application.RemoveAsyncCalls(Self);
 end;
 
 // -----------------------------------------------------------------------------
@@ -1903,6 +1922,22 @@ begin
           SelStart  := SS;
           SelLength := SL;
           Exit;
+        end;
+      end
+      // Alt/Option + start or end time: the previous/next entry is moved
+      // too when the minimum gap would shrink (#515)
+      else if (VST.SelectedCount = 1) and ((Tag = TAG_CONTROL_INITIALTIME) or (Tag = TAG_CONTROL_FINALTIME)) and
+        (ssAlt in GetKeyShiftState) then
+      begin
+        if SetSubtitleTimePushingNeighbour(Idx, NewTime, Tag) <> Integer(NewTime) then
+        begin
+          // limited (the neighbour keeps one frame): show the time set
+          DoBeep;
+          SS := SelStart;
+          SL := SelLength;
+          UpdateTimeValuesForSelection;
+          SelStart  := SS;
+          SelLength := SL;
         end;
       end
       else if VST.SelectedCount = 1 then
@@ -2447,7 +2482,11 @@ end;
 procedure TfrmMain.DoStatusTimer(Sender: TObject);
 begin
   TimerStatus.Enabled := False;
-  StatusBar.Panels[0].Text := '';
+  // a timed message over the timeline selection info: show the info again
+  if FWAVESelInStatus then
+    WAVESelectionChange(NIL)
+  else
+    StatusBar.Panels[0].Text := '';
 end;
 
 // -----------------------------------------------------------------------------
