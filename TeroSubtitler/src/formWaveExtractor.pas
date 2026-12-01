@@ -144,10 +144,7 @@ begin
 
   Output := NIL;
   try
-    if YTDLPJSRuntime <> '' then
-      Args := ['--js-runtimes', YTDLPJSRuntime, '-g', '-f', 'bestaudio/best', '--no-playlist', '--no-warnings', AURL]
-    else
-      Args := ['-g', '-f', 'bestaudio/best', '--no-playlist', '--no-warnings', AURL];
+    Args := Concat(YTDLPExtraArgs, ['-g', '-f', 'bestaudio/best', '--no-playlist', '--no-warnings', AURL]);
     if ExecuteAppLoop(YTDLPFileName, Args, Output) then
       for i := 0 to Output.Count-1 do
         if IsOnlineMedia(Trim(Output[i])) then
@@ -162,13 +159,43 @@ end;
 
 // -----------------------------------------------------------------------------
 
+// the audio of online media downloaded by yt-dlp to AFileName (the time and
+// Cancel of the window work while it downloads). The file, or '' if it failed
+function DownloadOnlineAudio(const AURL, AFileName: String): String;
+var
+  Args: TStringArray;
+begin
+  Result := '';
+  if (YTDLPFileName = '') or not FileExists(YTDLPFileName) then Exit;
+  if FileExists(AFileName) then DeleteFile(AFileName);
+
+  frmWaveExtractor.lblStatus.Caption := lngDownloadingAudio;
+  Application.ProcessMessages;
+  // '%' starts a field of the yt-dlp output template
+  Args := Concat(YTDLPExtraArgs, ['-f', 'bestaudio/best', '--no-playlist',
+    '--no-warnings', '--no-part', '--force-overwrites', '-o',
+    StringReplace(AFileName, '%', '%%', [rfReplaceAll]), AURL]);
+  ExecuteApp(YTDLPFileName, Args, True, True, @ProcessCB);
+
+  if CancelExtraction then
+  begin
+    if FileExists(AFileName) then DeleteFile(AFileName);
+  end
+  else if FileExists(AFileName) then
+    Result := AFileName;
+end;
+
+// -----------------------------------------------------------------------------
+
 procedure TfrmWaveExtractor.btnExtractClick(Sender: TObject);
 var
   s, AInput: String;
   p: Boolean;
   i, ATrack: Integer;
   AParamArray: TStringArray;
+  Downloaded: String;
 begin
+  Downloaded := '';
   if not FileExists(GetExtractAppFile) then
     ShowErrorMessageDialog(Format(lngExtractAppError, [FFMPEG_EXE]))
   else if (Tools.FFmpeg_ParamsForAudioExtract <> '') then
@@ -198,15 +225,35 @@ begin
       p := frmMain.MPV.IsPlaying;
       if p then frmMain.MPV.Pause;
 
+      Downloaded := '';
       if IsOnlineMedia(AInput) then
       begin
-        // online media: ffmpeg reads the audio from the url
         s := WaveformsFolder + OnlineMediaFileName(AInput, '.wav');
-        AInput := ResolveOnlineAudio(frmMain.MPV.FileName);
-        if AInput <> '' then
-          ATrack := 0 // only the audio stream
+        // online media: yt-dlp downloads the audio and ffmpeg reads the file
+        // (#527). ffmpeg reading the url of the stream failed with some
+        // videos: YouTube refuses (403) a whole stream asked in one request,
+        // yt-dlp asks it in parts and with the headers it needs
+        Downloaded := DownloadOnlineAudio(AInput, WaveformsFolder + OnlineMediaFileName(AInput, '.audio'));
+        if CancelExtraction then
+        begin
+          if p then frmMain.MPV.Resume;
+          Exit;
+        end;
+        if Downloaded <> '' then
+        begin
+          AInput := Downloaded;
+          ATrack := 0; // only the audio stream
+        end
         else
-          AInput := frmMain.MPV.FileName;
+        begin
+          // without yt-dlp or if it failed, as before: the url of the stream
+          AInput := ResolveOnlineAudio(frmMain.MPV.FileName);
+          if AInput <> '' then
+            ATrack := 0
+          else
+            AInput := frmMain.MPV.FileName;
+        end;
+        lblStatus.Caption := lngExtracting;
       end
       else
         s := WaveformsFolder + ChangeFileExt(ExtractFileName(AInput), '.wav');
@@ -221,6 +268,8 @@ begin
       // still -1 in its header). Loading it left the timeline with length 0
       // but "peak data loaded", so "Click here to use the timeline" didn't
       // respond anymore
+      if (Downloaded <> '') and FileExists(Downloaded) then DeleteFile(Downloaded);
+
       if CancelExtraction then
       begin
         if FileExists(s) then DeleteFile(s);
