@@ -121,6 +121,11 @@ type
 var
   ColorThemeInstance: TColorTheme;
 
+{$IFDEF DARWIN}
+// True if this app runs on macOS AMajor.AMinor or newer
+function IsMacOSAtLeast(const AMajor, AMinor: Integer): Boolean;
+{$ENDIF}
+
 // -----------------------------------------------------------------------------
 
 implementation
@@ -136,6 +141,18 @@ uses
 // -----------------------------------------------------------------------------
 
 {$IFDEF DARWIN}
+function IsMacOSAtLeast(const AMajor, AMinor: Integer): Boolean;
+var
+  minOsVer: NSOperatingSystemVersion;
+begin
+  minOsVer.majorVersion := AMajor;
+  minOsVer.minorVersion := AMinor;
+  minOsVer.patchVersion := 0;
+  Result := NSProcessInfo.ProcessInfo.isOperatingSystemAtLeastVersion(minOsVer);
+end;
+
+// -----------------------------------------------------------------------------
+
 // True, if this app runs on macOS 10.14 Mojave or newer
 function IsMojaveOrNewer: Boolean;
 var
