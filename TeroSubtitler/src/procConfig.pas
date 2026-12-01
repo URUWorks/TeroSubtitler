@@ -131,6 +131,10 @@ function UpdateYTDLP(const AFileName: String; out AOutput: String): Boolean;
 function DenoFileName: String;
 function DownloadDeno: Boolean;
 function YTDLPJSRuntime: String;
+function YTDLPExtraArgs: TStringArray;
+function YTDLPRawOptions: String;
+function DownloadWhisperCPP: Boolean;
+function DownloadFasterWhisper: Boolean;
 
 function GetDictionaryNameFromCaption(const AText: String): String;
 function GetExtractAppFile(const FFmpeg: Boolean = True): String;
@@ -821,6 +825,7 @@ begin
         FasterWhisper_Additional := GetValue('FasterWhisper_Additional', FasterWhisper_Additional);
         WhisperEngine := TWhisperEngine(GetValue('WhisperEngine', 0));
         YTDLP := GetValue('YTDLP', YTDLP);
+        YTDLP_Cookies := GetValue('YTDLP_Cookies', YTDLP_Cookies);
         Tesseract := GetValue('Tesseract', Tesseract);
         // older settings saved it empty, and an install moved/removed leaves a dead path
         if not FileExists(Tesseract) then
@@ -1074,6 +1079,7 @@ begin
         UseXTIMESTAMP       := GetValue('UseXTIMESTAMP', UseXTIMESTAMP);
         MPEGTS              := GetValue('MPEGTS', MPEGTS);
         LOCAL               := GetValue('LOCAL', LOCAL);
+        VoiceColors         := GetValue('VoiceColors', VoiceColors);
       end;
       CloseKey;
       //
@@ -1315,6 +1321,7 @@ begin
         SetValue('FasterWhisper_Additional', FasterWhisper_Additional);
         SetValue('WhisperEngine', Integer(WhisperEngine));
         SetValue('YTDLP', YTDLP);
+        SetValue('YTDLP_Cookies', YTDLP_Cookies);
         SetValue('Tesseract', Tesseract);
 
         SetValue('API_KEY_TTS', API_KEY_TTS);
@@ -1514,6 +1521,7 @@ begin
       with Subtitles.FormatProperties^.WebVTT do
       begin
         SetValue('WriteCueIdentifiers', WriteCueIdentifiers);
+        SetValue('VoiceColors', VoiceColors);
         SetValue('UseXTIMESTAMP', UseXTIMESTAMP);
         SetValue('MPEGTS', MPEGTS);
         SetValue('LOCAL', LOCAL);
@@ -2833,6 +2841,103 @@ begin
     Result := 'deno:' + DenoFileName
   else
     Result := '';
+end;
+
+// -----------------------------------------------------------------------------
+
+// the options we pass to every yt-dlp run: our Deno and the browser cookies
+function YTDLPExtraArgs: TStringArray;
+begin
+  Result := [];
+  if YTDLPJSRuntime <> '' then
+    Result := Concat(Result, ['--js-runtimes', YTDLPJSRuntime]);
+  if Tools.YTDLP_Cookies <> '' then
+    Result := Concat(Result, ['--cookies-from-browser', Tools.YTDLP_Cookies]);
+end;
+
+// -----------------------------------------------------------------------------
+
+// the same for the mpv ytdl_hook (ytdl-raw-options, a key=value list; values
+// with ":" or "," quoted with [])
+function YTDLPRawOptions: String;
+begin
+  Result := '';
+  if YTDLPJSRuntime <> '' then
+    Result := 'js-runtimes=[' + YTDLPJSRuntime + ']';
+  if Tools.YTDLP_Cookies <> '' then
+  begin
+    if Result <> '' then Result := Result + ',';
+    Result := Result + 'cookies-from-browser=' + Tools.YTDLP_Cookies;
+  end;
+end;
+
+// -----------------------------------------------------------------------------
+
+// UW_WhisperCPP, the latest release, in its own folder (installed or updated
+// over the one there). True if it's there after the download (#270)
+function DownloadWhisperCPP: Boolean;
+var
+  f: String;
+  r: TDownloadResult;
+begin
+  // its own folder, the libraries of each engine aren't mixed
+  ForceDirectories(WhisperCPPFolder);
+  {$IFDEF DARWIN}
+  r := ShowDownloadDialog(StringReplace(URL_WHISPER, '%cpu', GetCPUArchitectureString, []), ConcatPaths([WhisperCPPFolder, 'whisper.zip']));
+  {$ELSE}
+  r := ShowDownloadDialog(URL_WHISPER, ConcatPaths([WhisperCPPFolder, 'whisper.zip']));
+  {$ENDIF}
+  f := ResolveWhisperCPP(ConcatPaths([WhisperCPPFolder, WHISPER_EXE]));
+  // a failed or cancelled download leaves the old one: not a success
+  Result := (r = dfCompleted) and FileExists(f);
+  if Result then
+  begin
+    MakeFileExecutable(f);
+    Tools.WhisperCPP := f;
+  end;
+end;
+
+// -----------------------------------------------------------------------------
+
+// UW_FasterWhisper, the latest release, in its own folder (installed or
+// updated over the one there); on Windows the optional NVIDIA libraries are
+// offered. True if it's there after the download (#270)
+function DownloadFasterWhisper: Boolean;
+var
+  f: String;
+  r: TDownloadResult;
+  {$IFDEF DARWIN}
+  cpu: String;
+  {$ENDIF}
+begin
+  {$IFDEF DARWIN}
+  // fasterwhisper_macos_x86_64.zip needs macOS 11; before Big Sur, the legacy build (10.11+)
+  cpu := GetCPUArchitectureString;
+  if (cpu = 'x86_64') and (GetDarwinMajorVersion < 20) then
+    cpu := 'legacy_x86_64';
+  {$ENDIF}
+  // its own folder, the libraries of each engine aren't mixed
+  ForceDirectories(FasterWhisperFolder);
+  f := ConcatPaths([FasterWhisperFolder, FASTERWHISPER_EXE]);
+  {$IFDEF DARWIN}
+  r := ShowDownloadDialog(StringReplace(URL_FASTERWHISPER, '%cpu', cpu, []), ConcatPaths([FasterWhisperFolder, 'whisper.zip']));
+  {$ELSE}
+  r := ShowDownloadDialog(URL_FASTERWHISPER, ConcatPaths([FasterWhisperFolder, 'whisper.zip']));
+  {$IFDEF WINDOWS}
+  // the GPU libraries are big and optional (faster-whisper runs on the CPU
+  // without them), only if they're wanted
+  if (r = dfCompleted) and FileExists(f) and
+    (CustomQuestionDialog(lngAskDownloadGPULibs, lngGPULibsOptional, [dbYes, dbNo]) = mrYes) then
+    ShowDownloadDialog(URL_FASTERWHISPERCUDA, ConcatPaths([FasterWhisperFolder, 'cuda.zip']));
+  {$ENDIF}
+  {$ENDIF}
+  // a failed or cancelled download leaves the old one: not a success
+  Result := (r = dfCompleted) and FileExists(f);
+  if Result then
+  begin
+    MakeFileExecutable(f);
+    Tools.FasterWhisper := f;
+  end;
 end;
 
 // -----------------------------------------------------------------------------
