@@ -1315,15 +1315,29 @@ object frmSettings: TfrmSettings
     object edtWhisperCPP: TEdit
       AnchorSideTop.Control = edtSceneDetect
       AnchorSideTop.Side = asrBottom
-      AnchorSideRight.Control = btnWhisperCPP
+      AnchorSideRight.Control = btnWhisperCPPUpdate
       Left = 310
       Height = 28
       Top = 76
-      Width = 494
+      Width = 408
       Anchors = [akTop, akLeft, akRight]
       BorderSpacing.Top = 10
       BorderSpacing.Right = 6
       TabOrder = 4
+    end
+    object btnWhisperCPPUpdate: TButton
+      AnchorSideTop.Control = edtWhisperCPP
+      AnchorSideTop.Side = asrCenter
+      AnchorSideRight.Control = btnWhisperCPP
+      Left = 724
+      Height = 29
+      Top = 76
+      Width = 80
+      Anchors = [akTop, akRight]
+      BorderSpacing.Right = 6
+      Caption = 'Update'
+      TabOrder = 20
+      OnClick = btnWhisperCPPUpdateClick
     end
     object btnWhisperCPP: TButton
       AnchorSideTop.Control = edtWhisperCPP
@@ -1345,7 +1359,7 @@ object frmSettings: TfrmSettings
       Height = 20
       Top = 156
       Width = 48
-      Caption = 'YT-DLP'
+      Caption = 'yt-dlp'
       Font.Style = [fsUnderline]
       ParentColor = False
       ParentFont = False
@@ -1390,6 +1404,29 @@ object frmSettings: TfrmSettings
       TabOrder = 10
       OnClick = btnYTDLPClick
     end
+    object lblYTDLPCookies: TLabel
+      AnchorSideTop.Control = cboYTDLPCookies
+      AnchorSideTop.Side = asrCenter
+      Left = 0
+      Height = 20
+      Top = 194
+      Width = 300
+      Caption = 'Browser cookies (yt-dlp)'
+      ParentColor = False
+    end
+    object cboYTDLPCookies: TComboBox
+      AnchorSideTop.Control = edtYTDLP
+      AnchorSideTop.Side = asrBottom
+      Left = 310
+      Height = 28
+      Top = 190
+      Width = 560
+      Anchors = [akTop, akLeft, akRight]
+      BorderSpacing.Top = 10
+      ItemHeight = 20
+      Style = csDropDownList
+      TabOrder = 11
+    end
     object lblFasterWhisper: TLabel
       AnchorSideTop.Control = edtFasterWhisper
       AnchorSideTop.Side = asrCenter
@@ -1407,15 +1444,29 @@ object frmSettings: TfrmSettings
     object edtFasterWhisper: TEdit
       AnchorSideTop.Control = edtWhisperCPP
       AnchorSideTop.Side = asrBottom
-      AnchorSideRight.Control = btnFasterWhisper
+      AnchorSideRight.Control = btnFasterWhisperUpdate
       Left = 310
       Height = 28
       Top = 114
-      Width = 494
+      Width = 408
       Anchors = [akTop, akLeft, akRight]
       BorderSpacing.Top = 10
       BorderSpacing.Right = 6
       TabOrder = 6
+    end
+    object btnFasterWhisperUpdate: TButton
+      AnchorSideTop.Control = edtFasterWhisper
+      AnchorSideTop.Side = asrCenter
+      AnchorSideRight.Control = btnFasterWhisper
+      Left = 724
+      Height = 29
+      Top = 114
+      Width = 80
+      Anchors = [akTop, akRight]
+      BorderSpacing.Right = 6
+      Caption = 'Update'
+      TabOrder = 21
+      OnClick = btnFasterWhisperUpdateClick
     end
     object btnFasterWhisper: TButton
       AnchorSideTop.Control = edtFasterWhisper
@@ -1437,7 +1488,7 @@ object frmSettings: TfrmSettings
       Top = 238
       Width = 560
       BorderSpacing.Top = 20
-      TabOrder = 13
+      TabOrder = 14
     end
     object lblAPI_TTS: TLabel
       AnchorSideTop.Control = edtAPI_TTS
@@ -1467,7 +1518,7 @@ object frmSettings: TfrmSettings
       OnClick = lblTesseractClick
     end
     object edtTesseract: TEdit
-      AnchorSideTop.Control = edtYTDLP
+      AnchorSideTop.Control = cboYTDLPCookies
       AnchorSideTop.Side = asrBottom
       AnchorSideRight.Control = btnTesseract
       Left = 310
@@ -1477,7 +1528,7 @@ object frmSettings: TfrmSettings
       Anchors = [akTop, akLeft, akRight]
       BorderSpacing.Top = 10
       BorderSpacing.Right = 6
-      TabOrder = 11
+      TabOrder = 12
     end
     object btnTesseract: TButton
       AnchorSideTop.Control = edtTesseract
@@ -1488,7 +1539,7 @@ object frmSettings: TfrmSettings
       Width = 60
       Anchors = [akTop, akRight]
       Caption = '...'
-      TabOrder = 12
+      TabOrder = 13
       OnClick = btnTesseractClick
     end
   end

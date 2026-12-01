@@ -40,9 +40,12 @@ type
     btnSceneDetectUpdate: TButton;
     btnProfile: TButton;
     btnWhisperCPP: TButton;
+    btnWhisperCPPUpdate: TButton;
     btnFasterWhisper: TButton;
+    btnFasterWhisperUpdate: TButton;
     btnYTDLP: TButton;
     btnYTDLPUpdate: TButton;
+    cboYTDLPCookies: TComboBox;
     btnShortCutApply: TButton;
     btnShortCutSave: TButton;
     btnTesseract: TButton;
@@ -107,6 +110,7 @@ type
     lblWhisperCPP: TLabel;
     lblFasterWhisper: TLabel;
     lblYTDLP: TLabel;
+    lblYTDLPCookies: TLabel;
     lblSCSnapArea: TLabel;
     lblSCSnapInCues: TLabel;
     lblSCSnapOutCues: TLabel;
@@ -207,6 +211,8 @@ type
     procedure btnWhisperCPPClick(Sender: TObject);
     procedure btnYTDLPClick(Sender: TObject);
     procedure btnYTDLPUpdateClick(Sender: TObject);
+    procedure btnWhisperCPPUpdateClick(Sender: TObject);
+    procedure btnFasterWhisperUpdateClick(Sender: TObject);
     procedure cboProfileSelect(Sender: TObject);
     procedure cboShortcutCatSelect(Sender: TObject);
     procedure cboShortCutPresetSelect(Sender: TObject);
@@ -241,6 +247,8 @@ type
     procedure FillComboWithShortcuts;
     procedure FillComboWithSubFonts;
     procedure SelectSubFont(const AFont: String);
+    procedure UpdateToolButtons;
+    procedure edtToolChange(Sender: TObject);
   public
 
   end;
@@ -272,7 +280,17 @@ procedure TfrmSettings.FormCreate(Sender: TObject);
 var
   i: Integer;
 begin
-  btnYTDLPUpdate.Caption := lngbtnUpdate;
+  // Download/Update by the tool being found (see UpdateToolButtons)
+  edtSceneDetect.OnChange := @edtToolChange;
+  edtWhisperCPP.OnChange := @edtToolChange;
+  edtFasterWhisper.OnChange := @edtToolChange;
+  edtYTDLP.OnChange := @edtToolChange;
+  UpdateToolButtons;
+
+  // the browser names as is (proper names), the first one "none"
+  cboYTDLPCookies.Items.Add(lngYTDLPNoCookies);
+  for i := 0 to High(YTDLP_COOKIE_BROWSERS) do
+    cboYTDLPCookies.Items.Add(UpperCase(YTDLP_COOKIE_BROWSERS[i][1]) + Copy(YTDLP_COOKIE_BROWSERS[i], 2, MaxInt));
 
   FLngList := TStringList.Create;
   try
@@ -428,6 +446,10 @@ begin
   edtWhisperCPP.Text := Tools.WhisperCPP;
   edtFasterWhisper.Text := Tools.FasterWhisper;
   edtYTDLP.Text := Tools.YTDLP;
+  cboYTDLPCookies.ItemIndex := 0;
+  for i := 0 to High(YTDLP_COOKIE_BROWSERS) do
+    if YTDLP_COOKIE_BROWSERS[i] = Tools.YTDLP_Cookies then
+      cboYTDLPCookies.ItemIndex := i+1;
   edtTesseract.Text := Tools.Tesseract;
   edtAPI_TTS.Text := Tools.API_KEY_TTS;
 
@@ -575,6 +597,10 @@ begin
   Tools.WhisperCPP := edtWhisperCPP.Text;
   Tools.FasterWhisper := edtFasterWhisper.Text;
   Tools.YTDLP := edtYTDLP.Text;
+  if cboYTDLPCookies.ItemIndex > 0 then
+    Tools.YTDLP_Cookies := YTDLP_COOKIE_BROWSERS[cboYTDLPCookies.ItemIndex-1]
+  else
+    Tools.YTDLP_Cookies := '';
   Tools.Tesseract := edtTesseract.Text;
   Tools.API_KEY_TTS := edtAPI_TTS.Text;
 
@@ -622,6 +648,7 @@ end;
 
 procedure TfrmSettings.FormShow(Sender: TObject);
 begin
+  UpdateToolButtons;
   CheckColorTheme(Self);
   tlbFileTypeIco.Images := imlFileTypes;
   lstTreeSelectionChange(NIL, False); // place the first page like the others
@@ -707,6 +734,34 @@ end;
 
 // -----------------------------------------------------------------------------
 
+// the buttons of the tools say Download when the tool isn't found (not
+// installed or the path is wrong) and Update when it is
+procedure TfrmSettings.UpdateToolButtons;
+
+  function ToolCaption(const AFound: Boolean): String;
+  begin
+    if AFound then
+      Result := lngbtnUpdate
+    else
+      Result := lngbtnDownload;
+  end;
+
+begin
+  btnSceneDetectUpdate.Caption := ToolCaption(FileExists(Trim(edtSceneDetect.Text)));
+  btnWhisperCPPUpdate.Caption := ToolCaption(FileExists(ResolveWhisperCPP(Trim(edtWhisperCPP.Text))));
+  btnFasterWhisperUpdate.Caption := ToolCaption(FileExists(Trim(edtFasterWhisper.Text)));
+  btnYTDLPUpdate.Caption := ToolCaption(FileExists(Trim(edtYTDLP.Text)));
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure TfrmSettings.edtToolChange(Sender: TObject);
+begin
+  UpdateToolButtons;
+end;
+
+// -----------------------------------------------------------------------------
+
 procedure TfrmSettings.btnSceneDetectUpdateClick(Sender: TObject);
 var
   s: String;
@@ -761,6 +816,44 @@ begin
   finally
     Screen.Cursor := crDefault;
     btnYTDLPUpdate.Enabled := True;
+  end;
+end;
+
+// -----------------------------------------------------------------------------
+
+// Whisper.cpp and Faster-Whisper: the latest UW_WhisperCPP/UW_FasterWhisper
+// release over the installed one, the same download as the Setup wizard (#270)
+procedure TfrmSettings.btnWhisperCPPUpdateClick(Sender: TObject);
+begin
+  btnWhisperCPPUpdate.Enabled := False;
+  try
+    if DownloadWhisperCPP then
+    begin
+      edtWhisperCPP.Text := Tools.WhisperCPP;
+      ShowMessageDialog(lngSuccess);
+    end
+    else
+      ShowErrorMessageDialog(lngFailed);
+  finally
+    btnWhisperCPPUpdate.Enabled := True;
+  end;
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure TfrmSettings.btnFasterWhisperUpdateClick(Sender: TObject);
+begin
+  btnFasterWhisperUpdate.Enabled := False;
+  try
+    if DownloadFasterWhisper then
+    begin
+      edtFasterWhisper.Text := Tools.FasterWhisper;
+      ShowMessageDialog(lngSuccess);
+    end
+    else
+      ShowErrorMessageDialog(lngFailed);
+  finally
+    btnFasterWhisperUpdate.Enabled := True;
   end;
 end;
 
