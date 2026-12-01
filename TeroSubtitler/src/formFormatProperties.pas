@@ -105,6 +105,7 @@ type
     lblITTLanguageHint: TLabel;
     cboITTLanguage: TComboBox;
     chkVTTWriteCueIdentifiers: TUWCheckBox;
+    chkVTTVoiceColors: TUWCheckBox;
     lyoAdvancedSubtitles: TUWLayout;
     spnASFontSize: TSpinEdit;
     spnVTTMPEGTS: TSpinEdit;
@@ -355,6 +356,7 @@ begin
     with Subtitles.FormatProperties^.WebVTT do
     begin
       chkVTTWriteCueIdentifiers.Checked := WriteCueIdentifiers;
+      chkVTTVoiceColors.Checked := VoiceColors;
       chkVTTUseXTIMESTAMP.Checked := UseXTIMESTAMP;
       spnVTTMPEGTS.Value := MPEGTS;
       tedVTTLOCAL.Value := LOCAL;
@@ -477,6 +479,7 @@ begin
   with Subtitles.FormatProperties^.WebVTT do
   begin
     WriteCueIdentifiers := chkVTTWriteCueIdentifiers.Checked;
+    VoiceColors := chkVTTVoiceColors.Checked;
     UseXTIMESTAMP := chkVTTUseXTIMESTAMP.Checked;
     MPEGTS := spnVTTMPEGTS.Value;
     LOCAL := tedVTTLOCAL.Value;

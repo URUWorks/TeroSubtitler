@@ -192,6 +192,7 @@ type
     UseXTIMESTAMP : Boolean;
     MPEGTS: Integer;
     LOCAL: Integer;
+    VoiceColors : Boolean; // a ::cue(v[voice=...]) color rule for each actor
   end;
 
   PWebVTT_ExtraInfo = ^TWebVTT_ExtraInfo;
@@ -326,6 +327,7 @@ begin
       UseXTIMESTAMP       := False;
       MPEGTS              := 0;
       LOCAL               := 0;
+      VoiceColors         := False;
     end;
   end;
 end;

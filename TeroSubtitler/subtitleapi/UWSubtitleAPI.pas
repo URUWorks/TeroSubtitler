@@ -156,6 +156,7 @@ type
     FStyles           : TList;
     FASSHeader        : String; // ASS sections before [Events] (script info, styles...)
     FASSFooter        : String; // ASS sections after [Events] (fonts, graphics...)
+    FVTTVoiceColors   : String; // WebVTT: '#rrggbb Name' per line, the ::cue(v[voice]) colors of the file (#146)
     FSourceText       : String;  // original file, for formats that rewrite only some values of it (Dolby Vision XML)
     FSourceOrigin     : Integer; // frame of the original file that is the time 0 of the entries (Dolby Vision XML)
     FCodePage         : Integer;
@@ -271,6 +272,7 @@ type
     property Header: Pointer read FHeader write FHeader;
     property ASSHeader: String read FASSHeader write FASSHeader;
     property ASSFooter: String read FASSFooter write FASSFooter;
+    property VTTVoiceColors: String read FVTTVoiceColors write FVTTVoiceColors;
     property SourceText: String read FSourceText write FSourceText;
     property SourceOrigin: Integer read FSourceOrigin write FSourceOrigin;
     property IsRightToLeft: Boolean read FIsRTL;
@@ -1007,6 +1009,7 @@ begin
   FEIType    := Source.ExtraInfoType;
   FASSHeader := Source.ASSHeader;
   FASSFooter := Source.ASSFooter;
+  FVTTVoiceColors := Source.VTTVoiceColors;
   FSourceText := Source.SourceText;
   FSourceOrigin := Source.SourceOrigin;
   for i := 0 to Source.Count-1 do
@@ -1591,6 +1594,7 @@ begin
   FIsRTL := False;
   FASSHeader := '';
   FASSFooter := '';
+  FVTTVoiceColors := '';
   FSourceText := '';
   FSourceOrigin := 0;
   // free the items and their extra info, not only the pointers

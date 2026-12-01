@@ -41,6 +41,15 @@ object frmFormatProperties: TfrmFormatProperties
       Caption = 'Use X-TIMESTAMP-MAP header'
       TabOrder = 1
     end
+    object chkVTTVoiceColors: TUWCheckBox
+      Left = 0
+      Height = 29
+      Top = 150
+      Width = 20
+      AutoSize = False
+      Caption = 'Color each voice (actor)'
+      TabOrder = 5
+    end
     object spnVTTMPEGTS: TSpinEdit
       Left = 190
       Height = 28

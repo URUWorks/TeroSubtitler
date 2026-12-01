@@ -2,6 +2,7 @@
 {"hash":249806227,"name":"tfrmformatproperties.caption","sourcebytes":[70,111,114,109,97,116,32,112,114,111,112,101,114,116,105,101,115],"value":"Format properties"},
 {"hash":221535459,"name":"tfrmformatproperties.chkvttwritecueidentifiers.caption","sourcebytes":[87,114,105,116,101,32,99,117,101,32,105,100,101,110,116,105,102,105,101,114,115],"value":"Write cue identifiers"},
 {"hash":28595138,"name":"tfrmformatproperties.chkvttusextimestamp.caption","sourcebytes":[85,115,101,32,88,45,84,73,77,69,83,84,65,77,80,45,77,65,80,32,104,101,97,100,101,114],"value":"Use X-TIMESTAMP-MAP header"},
+{"hash":20229465,"name":"tfrmformatproperties.chkvttvoicecolors.caption","sourcebytes":[67,111,108,111,114,32,101,97,99,104,32,118,111,105,99,101,32,40,97,99,116,111,114,41],"value":"Color each voice (actor)"},
 {"hash":22968714,"name":"tfrmformatproperties.lblvttmpegts.caption","sourcebytes":[77,80,69,71,45,50,32,116,105,109,101,58],"value":"MPEG-2 time:"},
 {"hash":125487418,"name":"tfrmformatproperties.lblvttlocal.caption","sourcebytes":[67,117,101,32,116,105,109,101,58],"value":"Cue time:"},
 {"hash":4749113,"name":"tfrmformatproperties.btnapply.caption","sourcebytes":[65,112,112,108,121],"value":"Apply"},

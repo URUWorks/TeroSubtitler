@@ -32,6 +32,7 @@ type
   TUWWebVTT = class(TUWSubtitleCustomFormat)
   private
     FColors : TStringList;
+    FVoiceColors : TStringList; // '#rrggbb Name' de las reglas ::cue(v[voice]) leídas (#146)
     procedure ResetColorsToDefault;
     procedure ParseCueStyles(const CSS: String);
     function FromRepl(ARegExpr: TRegExpr): RegExprString;
@@ -486,6 +487,7 @@ begin
 
   FColors := TStringList.Create;
   FColors.Duplicates := dupIgnore;
+  FVoiceColors := TStringList.Create;
   ResetColorsToDefault;
 end;
 
@@ -494,6 +496,7 @@ end;
 destructor TUWWebVTT.Destroy;
 begin
   FColors.Free;
+  FVoiceColors.Free;
 
   inherited Destroy;
 end;
@@ -538,6 +541,59 @@ end;
 // Reglas '::cue(.nombre) { color: ... }' de un bloque STYLE. Antes la regex
 // exigía los espacios exactos de 'rgb(r,g,b)', no entendía '#rrggbb' ni
 // nombres, y guardaba el color en orden RGB en vez del BGR interno.
+// Suma a Old ('#rrggbb Nombre' por línea) las voces de New que no tiene
+function VTTMergeVoiceColors(const Old: String; const New: TStringList): String;
+var
+  L: TStringList;
+  i, j: Integer;
+  Found: Boolean;
+begin
+  L := TStringList.Create;
+  try
+    L.Text := Old;
+    for i := 0 to New.Count-1 do
+    begin
+      Found := False;
+      for j := 0 to L.Count-1 do
+        if Copy(L[j], 9, MaxInt) = Copy(New[i], 9, MaxInt) then
+        begin
+          Found := True;
+          Break;
+        end;
+      if not Found then L.Add(New[i]);
+    end;
+    Result := L.Text;
+  finally
+    L.Free;
+  end;
+end;
+
+// El nombre de un selector 'v[voice="Nombre"]' (también con comillas simples
+// o sin comillas), sin los escapes CSS. '' si no es un selector de voz
+function VTTVoiceFromSelector(const Sel: String): String;
+var
+  S: String;
+  i: Integer;
+begin
+  Result := '';
+  S := Trim(Sel);
+  if (LowerCase(Copy(S, 1, 2)) <> 'v[') or (S[Length(S)] <> ']') then Exit;
+  S := Trim(Copy(S, 3, Length(S) - 3));
+  if LowerCase(Copy(S, 1, 5)) <> 'voice' then Exit;
+  S := Trim(Copy(S, 6, MaxInt));
+  if Copy(S, 1, 1) <> '=' then Exit;
+  S := Trim(Copy(S, 2, MaxInt));
+  if (Length(S) >= 2) and (S[1] in ['"', '''']) and (S[Length(S)] = S[1]) then
+    S := Copy(S, 2, Length(S) - 2);
+  i := 1;
+  while i <= Length(S) do
+  begin
+    if (S[i] = '\') and (i < Length(S)) then Inc(i);
+    Result := Result + S[i];
+    Inc(i);
+  end;
+end;
+
 procedure TUWWebVTT.ParseCueStyles(const CSS: String);
 var
   a, b, c, d, p, k: Integer;
@@ -559,6 +615,23 @@ begin
     Body := Copy(CSS, c + 1, d - c - 1);
     p := d + 1;
 
+    // Reglas de voz: ::cue(v[voice="Nombre"]), se guardan aparte para
+    // volver a escribirlas al exportar (#146). No son colores de clase
+    if Pos('[', Sel) > 0 then
+    begin
+      Nm := VTTVoiceFromSelector(Sel);
+      if Nm = '' then Continue;
+      Val := VTTCSSProperty(Body, 'color');
+      k := Pos('!', Val);
+      if k > 0 then Val := Trim(Copy(Val, 1, k - 1));
+      Hex := VTTCSSColorToBGR(Val);
+      if Length(Hex) < 6 then Continue;
+      Val := '#' + LowerCase(Copy(Hex, 5, 2) + Copy(Hex, 3, 2) + Copy(Hex, 1, 2));
+      for k := FVoiceColors.Count-1 downto 0 do
+        if Copy(FVoiceColors[k], 9, MaxInt) = Nm then FVoiceColors.Delete(k);
+      FVoiceColors.Add(Val + ' ' + Nm);
+      Continue;
+    end;
     // Solo reglas por clase simple: ::cue(.nombre) o ::cue(c.nombre)
     k := Pos('.', Sel);
     if k = 0 then Continue;
@@ -840,6 +913,7 @@ begin
 
   // Antes los colores de un archivo quedaban para los siguientes
   ResetColorsToDefault;
+  FVoiceColors.Clear;
   Styles := NIL;
   ResX := 0;
   ResY := 0;
@@ -1032,6 +1106,10 @@ begin
     // agregar a un subtítulo que tiene los suyos, se mantienen esos)
     if (Length(Styles) > 0) and (Subtitles.ASSHeader = '') and (Subtitles.Count > 0) then
       Subtitles.ASSHeader := ASSHeaderFromStyles(ResX, ResY, Styles);
+    // los colores por voz del archivo (#146); al agregar a un subtítulo que
+    // ya tiene los suyos, solo se suman las voces nuevas
+    if (FVoiceColors.Count > 0) and (Subtitles.Count > 0) then
+      Subtitles.VTTVoiceColors := VTTMergeVoiceColors(Subtitles.VTTVoiceColors, FVoiceColors);
   finally
     StyleIds.Free;
     if Subtitles.Count > 0 then
@@ -1044,12 +1122,18 @@ end;
 
 // -----------------------------------------------------------------------------
 
+const
+  VTTVoicePalette: array[0..7] of String = ('#ffff00', '#00ffff', '#00ff00',
+    '#ff00ff', '#ffa500', '#87cefa', '#ffc0cb', '#adff2f');
+
 function TUWWebVTT.SaveSubtitle(const FileName: String; const FPS: Double; const Encoding: TEncoding; const Subtitles: TUWSubtitles; const SubtitleMode: TSubtitleMode; const FromItem: Integer = -1; const ToItem: Integer = -1): Boolean;
 var
   i, c, k, StyleAt, T1, T2 : Integer;
   Text : String;
   Align : String;
-  SL, Lines : TStringList;
+  SL, Lines, Voices, Known : TStringList;
+  VColor : String;
+  n : Integer;
   HasWrittenLine : Boolean;
   b : Boolean;
   Rx : TRegExpr;
@@ -1180,6 +1264,66 @@ begin
           SysUtils.Format('::cue(.%s) { color:rgb(%d,%d,%d) }',
             [FColors.Names[i], HexToByte(Copy(FColors.ValueFromIndex[i], 5, 2)), HexToByte(Copy(FColors.ValueFromIndex[i], 3, 2)), HexToByte(Copy(FColors.ValueFromIndex[i], 1, 2))])
         );
+    end;
+
+    // #146: un color por voz (Actor). Las voces que traía el archivo
+    // mantienen su color; con la opción activada, las demás toman uno de la
+    // paleta (primero los que no se usan). El nombre va como string CSS y se
+    // saltean los que romperían el bloque STYLE o el selector
+    if Subtitles.FormatProperties^.WebVTT.VoiceColors or (Subtitles.VTTVoiceColors <> '') then
+    begin
+      Voices := TStringList.Create;
+      Known := TStringList.Create;
+      try
+        Voices.CaseSensitive := True;
+        Known.Text := Subtitles.VTTVoiceColors;
+        for i := 0 to Subtitles.Count-1 do
+        begin
+          Text := Subtitles[i].Actor;
+          if (Text <> '') and (Voices.IndexOf(Text) < 0) and
+            (Pos('-->', Text) = 0) and (Pos('(', Text) = 0) and (Pos(')', Text) = 0) and
+            (Pos('{', Text) = 0) and (Pos('}', Text) = 0) and
+            (Pos(#10, Text) = 0) and (Pos(#13, Text) = 0) then
+            Voices.Add(Text);
+        end;
+        // el color de cada voz en Objects: índice+1 en Known, o 0
+        for i := 0 to Voices.Count-1 do
+          for c := 0 to Known.Count-1 do
+            if Copy(Known[c], 9, MaxInt) = Voices[i] then
+            begin
+              Voices.Objects[i] := TObject(PtrInt(c + 1));
+              Break;
+            end;
+        n := 0; // siguiente posición de la paleta
+        for i := 0 to Voices.Count-1 do
+        begin
+          if PtrInt(Voices.Objects[i]) > 0 then
+            VColor := Copy(Known[PtrInt(Voices.Objects[i]) - 1], 1, 7)
+          else if Subtitles.FormatProperties^.WebVTT.VoiceColors then
+          begin
+            // el siguiente color de la paleta que no usa otra voz; si están
+            // todos usados, se repiten en orden
+            VColor := VTTVoicePalette[n mod Length(VTTVoicePalette)];
+            for k := 0 to High(VTTVoicePalette) do
+              if Pos(VTTVoicePalette[(n + k) mod Length(VTTVoicePalette)] + ' ', Known.Text) = 0 then
+              begin
+                n := n + k;
+                VColor := VTTVoicePalette[n mod Length(VTTVoicePalette)];
+                Break;
+              end;
+            Inc(n);
+            Known.Add(VColor + ' ' + Voices[i]);
+          end
+          else
+            Continue;
+          Text := ReplaceString(Voices[i], '\', '\\');
+          Text := ReplaceString(Text, '"', '\"');
+          SL.Add(SysUtils.Format('::cue(v[voice="%s"]) { color:%s }', [Text, VColor]));
+        end;
+      finally
+        Known.Free;
+        Voices.Free;
+      end;
     end;
 
     // los estilos, todos (también los que no se usan, para que vuelvan al cargar)
