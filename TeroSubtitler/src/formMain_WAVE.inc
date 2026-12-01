@@ -97,6 +97,30 @@ end;
 
 // -----------------------------------------------------------------------------
 
+procedure TfrmMain.WAVESubtitleItemsEdgeChanged(Sender: TObject; const Items: TMovedSubtitleItems);
+var
+  Item : TUWSubtitleItem;
+  i    : Integer;
+begin
+  // Alt/Option + drag of an edge: the entry and the neighbour it pushed, one
+  // undo step for both (the selection stays as it is)
+  for i := 0 to High(Items) do
+    if Subtitles.ValidIndex(Items[i].Index) then
+    begin
+      Item := Subtitles[Items[i].Index];
+      Item.InitialTime := Items[i].OldInitialTime;
+      Item.FinalTime   := Items[i].OldFinalTime;
+      UndoInstance.AddUndo(utSubtitleChange, Items[i].Index, Item, False);
+    end;
+  UndoInstance.IncrementUndoGroup;
+
+  DoAutoCheckErrors;
+  UpdateValues(True);
+  SubtitleChanged(True, Workspace.TranslatorMode);
+end;
+
+// -----------------------------------------------------------------------------
+
 procedure TfrmMain.WAVESubtitleItemRangeSelect(Sender: TObject; const Index: Integer);
 var
   Anchor: Integer;
@@ -454,9 +478,13 @@ begin
 
   // the loaded thumbnails are reused by time only for the same video and
   // crop: opening another video (without closing the first) mixed them, and
-  // with Auto-crop the ones of the full frame were kept
+  // with Auto-crop the ones of the full frame were kept.
+  // Also the video offset: the times of the list are entry times (the
+  // offset moves them), so after changing the offset a moved scene change
+  // that fell on the time of another one reused the thumbnail of the other
+  // shot. They are loaded again from the cache (named by video time)
   R   := MPV.GetVideoCrop;
-  Key := MPV.FileName + Format('|%d,%d,%d,%d', [R.Left, R.Top, R.Right, R.Bottom]);
+  Key := MPV.FileName + Format('|%d,%d,%d,%d|%d', [R.Left, R.Top, R.Right, R.Bottom, WAVE.OffsetMs]);
   if Key <> FThumbnailsKey then
     FreeThumbnails;
   FThumbnailsKey := Key;
