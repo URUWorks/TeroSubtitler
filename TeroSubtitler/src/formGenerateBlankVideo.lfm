@@ -1,37 +1,38 @@
 object frmGenerateBlankVideo: TfrmGenerateBlankVideo
   Left = 236
-  Height = 362
+  Height = 452
   Top = 115
-  Width = 235
+  Width = 294
   BorderIcons = []
   BorderStyle = bsSingle
   Caption = 'Generate blank video'
-  ClientHeight = 362
-  ClientWidth = 235
+  ClientHeight = 452
+  ClientWidth = 294
+  DesignTimePPI = 120
+  Position = poMainFormCenter
+  LCLVersion = '5.0.1.0'
   OnClose = FormClose
   OnCreate = FormCreate
   OnShow = FormShow
-  Position = poMainFormCenter
-  LCLVersion = '3.2.0.0'
   object lblVideoRes: TLabel
     AnchorSideTop.Control = tedDuration
     AnchorSideTop.Side = asrBottom
-    Left = 8
-    Height = 15
-    Top = 66
-    Width = 86
-    BorderSpacing.Top = 15
+    Left = 10
+    Height = 20
+    Top = 84
+    Width = 109
+    BorderSpacing.Top = 19
     Caption = 'Video resolution'
     ParentColor = False
   end
   object spnWidth: TSpinEdit
     AnchorSideTop.Control = lblVideoRes
     AnchorSideTop.Side = asrBottom
-    Left = 8
-    Height = 23
-    Top = 86
-    Width = 75
-    BorderSpacing.Top = 5
+    Left = 10
+    Height = 28
+    Top = 110
+    Width = 94
+    BorderSpacing.Top = 6
     MaxValue = 7680
     MinValue = 160
     TabOrder = 2
@@ -40,19 +41,19 @@ object frmGenerateBlankVideo: TfrmGenerateBlankVideo
   object lblX: TLabel
     AnchorSideTop.Control = spnWidth
     AnchorSideTop.Side = asrCenter
-    Left = 88
-    Height = 15
-    Top = 90
-    Width = 6
+    Left = 110
+    Height = 20
+    Top = 114
+    Width = 7
     Caption = 'x'
     ParentColor = False
   end
   object spnHeight: TSpinEdit
     AnchorSideTop.Control = spnWidth
-    Left = 99
-    Height = 23
-    Top = 86
-    Width = 75
+    Left = 124
+    Height = 28
+    Top = 110
+    Width = 94
     MaxValue = 4320
     MinValue = 160
     TabOrder = 3
@@ -62,11 +63,11 @@ object frmGenerateBlankVideo: TfrmGenerateBlankVideo
     AnchorSideLeft.Control = spnHeight
     AnchorSideLeft.Side = asrBottom
     AnchorSideTop.Control = spnHeight
-    Left = 179
-    Height = 23
-    Top = 86
-    Width = 48
-    BorderSpacing.Left = 5
+    Left = 224
+    Height = 29
+    Top = 110
+    Width = 60
+    BorderSpacing.Left = 6
     Caption = '...'
     TabOrder = 4
     OnClick = btnResClick
@@ -74,12 +75,12 @@ object frmGenerateBlankVideo: TfrmGenerateBlankVideo
   object btnGenerate: TButton
     AnchorSideTop.Control = btnClose
     AnchorSideRight.Control = btnClose
-    Left = 40
-    Height = 26
-    Top = 328
-    Width = 91
+    Left = 50
+    Height = 32
+    Top = 410
+    Width = 114
     Anchors = [akTop, akRight]
-    BorderSpacing.Right = 5
+    BorderSpacing.Right = 6
     Caption = 'Generate...'
     Default = True
     TabOrder = 12
@@ -90,13 +91,13 @@ object frmGenerateBlankVideo: TfrmGenerateBlankVideo
     AnchorSideRight.Side = asrBottom
     AnchorSideBottom.Control = Owner
     AnchorSideBottom.Side = asrBottom
-    Left = 136
-    Height = 26
-    Top = 328
-    Width = 91
+    Left = 170
+    Height = 32
+    Top = 410
+    Width = 114
     Anchors = [akRight, akBottom]
-    BorderSpacing.Right = 8
-    BorderSpacing.Bottom = 8
+    BorderSpacing.Right = 10
+    BorderSpacing.Bottom = 10
     Cancel = True
     Caption = 'Close'
     TabOrder = 14
@@ -104,30 +105,32 @@ object frmGenerateBlankVideo: TfrmGenerateBlankVideo
   end
   object cboFPS: TComboBox
     AnchorSideLeft.Side = asrBottom
-    Left = 152
-    Height = 23
-    Top = 28
-    Width = 75
-    BorderSpacing.Left = 5
-    ItemHeight = 15
+    AnchorSideTop.Control = tedDuration
+    Left = 190
+    Height = 28
+    Top = 36
+    Width = 94
+    BorderSpacing.Left = 6
+    ItemHeight = 20
     Style = csDropDownList
     TabOrder = 1
   end
   object lblFPS: TLabel
-    Left = 152
-    Height = 15
-    Top = 8
-    Width = 19
+    AnchorSideTop.Control = lblDuration
+    Left = 192
+    Height = 20
+    Top = 10
+    Width = 23
     Caption = 'FPS'
     ParentColor = False
   end
   object lblDuration: TLabel
     AnchorSideTop.Side = asrBottom
-    Left = 8
-    Height = 15
-    Top = 8
-    Width = 46
-    BorderSpacing.Top = 5
+    Left = 10
+    Height = 20
+    Top = 10
+    Width = 58
+    BorderSpacing.Top = 6
     Caption = 'Duration'
     ParentColor = False
   end
@@ -135,19 +138,19 @@ object frmGenerateBlankVideo: TfrmGenerateBlankVideo
     AnchorSideLeft.Control = lblDuration
     AnchorSideTop.Control = lblDuration
     AnchorSideTop.Side = asrBottom
-    Left = 8
-    Height = 23
-    Top = 28
-    Width = 120
+    Left = 10
+    Height = 29
+    Top = 36
+    Width = 150
     Value = 60000
     FPS = 25
     FrameStep = 1
     TimeStep = 1
     TimeMode = temTime
     Alignment = taCenter
-    BorderSpacing.Top = 5
-    Constraints.MinHeight = 21
-    Constraints.MinWidth = 90
+    BorderSpacing.Top = 6
+    Constraints.MinHeight = 26
+    Constraints.MinWidth = 112
     Font.Style = [fsBold]
     ParentFont = False
     TabOrder = 0
@@ -155,21 +158,21 @@ object frmGenerateBlankVideo: TfrmGenerateBlankVideo
   object lblBackground: TLabel
     AnchorSideTop.Control = spnWidth
     AnchorSideTop.Side = asrBottom
-    Left = 8
-    Height = 15
-    Top = 124
-    Width = 64
-    BorderSpacing.Top = 15
+    Left = 10
+    Height = 20
+    Top = 157
+    Width = 79
+    BorderSpacing.Top = 19
     Caption = 'Background'
     ParentColor = False
   end
   object rdoSolidColor: TUWRadioButton
     AnchorSideTop.Control = rdoSMPTEColorBars
     AnchorSideTop.Side = asrBottom
-    Left = 8
-    Height = 23
-    Top = 167
-    Width = 18
+    Left = 10
+    Height = 28
+    Top = 212
+    Width = 22
     AutoSize = False
     Caption = 'Solid color'
     TabOrder = 6
@@ -178,10 +181,10 @@ object frmGenerateBlankVideo: TfrmGenerateBlankVideo
   object rdoImage: TUWRadioButton
     AnchorSideTop.Control = rdoSolidColor
     AnchorSideTop.Side = asrBottom
-    Left = 8
-    Height = 23
-    Top = 190
-    Width = 18
+    Left = 10
+    Height = 29
+    Top = 240
+    Width = 22
     AutoSize = False
     Caption = 'Image'
     TabOrder = 7
@@ -191,10 +194,10 @@ object frmGenerateBlankVideo: TfrmGenerateBlankVideo
     AnchorSideLeft.Side = asrBottom
     AnchorSideTop.Control = rdoImage
     AnchorSideTop.Side = asrCenter
-    Left = 179
-    Height = 23
-    Top = 190
-    Width = 48
+    Left = 224
+    Height = 29
+    Top = 240
+    Width = 60
     Caption = '...'
     TabOrder = 8
     OnClick = btnImageClick
@@ -202,24 +205,24 @@ object frmGenerateBlankVideo: TfrmGenerateBlankVideo
   object cbnSolidColor: TColorButton
     AnchorSideTop.Control = rdoSolidColor
     AnchorSideTop.Side = asrCenter
-    Left = 179
-    Height = 25
-    Top = 166
-    Width = 48
+    Left = 224
+    Height = 32
+    Top = 210
+    Width = 60
     BorderWidth = 2
-    ButtonColorSize = 16
+    ButtonColorSize = 20
     ButtonColor = clSkyBlue
     Flat = True
   end
   object chkGenerateTC: TUWCheckBox
     AnchorSideTop.Control = rdoImage
     AnchorSideTop.Side = asrBottom
-    Left = 8
-    Height = 23
-    Top = 228
-    Width = 16
+    Left = 10
+    Height = 29
+    Top = 288
+    Width = 20
     AutoSize = False
-    BorderSpacing.Top = 15
+    BorderSpacing.Top = 19
     Caption = 'Time code'
     TabOrder = 9
   end
@@ -227,26 +230,26 @@ object frmGenerateBlankVideo: TfrmGenerateBlankVideo
     AnchorSideTop.Control = lblTimeElapsed
     AnchorSideTop.Side = asrCenter
     AnchorSideRight.Control = lblTimeElapsed
-    Left = 8
-    Height = 8
-    Top = 293
-    Width = 170
+    Left = 10
+    Height = 10
+    Top = 371
+    Width = 212
     Anchors = [akTop, akLeft, akRight]
-    BorderSpacing.Right = 6
+    BorderSpacing.Right = 8
     TabOrder = 11
     Visible = False
   end
   object lblTimeElapsed: TLabel
     AnchorSideTop.Control = chkGenerateTone
     AnchorSideTop.Side = asrBottom
-    Left = 184
-    Height = 17
-    Top = 289
-    Width = 43
+    Left = 230
+    Height = 22
+    Top = 365
+    Width = 54
     Alignment = taRightJustify
     Anchors = [akTop, akRight]
     AutoSize = False
-    BorderSpacing.Top = 15
+    BorderSpacing.Top = 19
     Font.Style = [fsBold]
     ParentColor = False
     ParentFont = False
@@ -254,12 +257,12 @@ object frmGenerateBlankVideo: TfrmGenerateBlankVideo
   object rdoSMPTEColorBars: TUWRadioButton
     AnchorSideTop.Control = lblBackground
     AnchorSideTop.Side = asrBottom
-    Left = 8
-    Height = 23
-    Top = 144
-    Width = 18
+    Left = 10
+    Height = 29
+    Top = 183
+    Width = 22
     AutoSize = False
-    BorderSpacing.Top = 5
+    BorderSpacing.Top = 6
     Caption = 'SMPTE color bars'
     TabOrder = 5
     TabStop = False
@@ -267,16 +270,16 @@ object frmGenerateBlankVideo: TfrmGenerateBlankVideo
   object chkGenerateTone: TUWCheckBox
     AnchorSideTop.Control = chkGenerateTC
     AnchorSideTop.Side = asrBottom
-    Left = 8
-    Height = 23
-    Top = 251
-    Width = 16
+    Left = 10
+    Height = 29
+    Top = 317
+    Width = 20
     AutoSize = False
     Caption = '1 kHz test tone'
     TabOrder = 10
   end
   object popRes: TPopupMenu
-    Left = 200
-    Top = 56
+    Left = 250
+    Top = 70
   end
 end
