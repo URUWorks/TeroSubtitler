@@ -52,6 +52,7 @@ procedure SubtitleChangedReset(const ASubtitleMode: TSubtitleMode); overload;
 procedure SubtitleChangedReset; overload;
 procedure SetSubtitleTimes(const Index: Integer; const AInitialTime, AFinalTime: Integer; const AUpdate: Boolean = True; const AutoIncrementUndo: Boolean = True);
 procedure SetSubtitleTime(const Index: Integer; const Time: Integer; const Tag: Integer; const AUpdate: Boolean = True; const AutoIncrementUndo: Boolean = True);
+function SetSubtitleTimePushingNeighbour(const Index: Integer; const Time: Integer; const Tag: Integer): Integer;
 procedure SetSubtitleText(const Index: Integer; const Text: String; const SubtitleMode: TSubtitleMode = smText; const AUpdate: Boolean = True; const AutoIncrementUndo: Boolean = True; const Resent: Boolean = True);
 procedure SetSubtitleTexts(const Index: Integer; const Text: String; const Translation: String; const AUpdate: Boolean = True; const AutoIncrementUndo: Boolean = True; const Resent: Boolean = True);
 procedure SetSubtitleValues(const Index: Integer; const AInitialTime, AFinalTime: Integer; const Text: String; const AUpdate: Boolean = True; const AutoIncrementUndo: Boolean = True; const SubtitleMode: TSubtitleMode = smText);
@@ -715,6 +716,85 @@ begin
     CheckTimesErrorsAround(Index-1, Index+1);
     UpdateCPSAndTexts(Index);
     if frmMain.VST.SelectedCount = 1 then frmMain.VST.Invalidate;
+  end;
+end;
+
+// -----------------------------------------------------------------------------
+
+// Alt/Option + the start or end time (keys, spin buttons or wheel) of one
+// entry: when the change would cut into the minimum gap with the previous or
+// next entry, that entry is moved too (its end or its start), as Alt/Option
+// does when dragging an edge in the timeline (#515). The neighbour keeps at
+// least one frame (or one ms) and both changes are one undo step. Without the
+// modifier the list doesn't enforce the gap (gapless entries are allowed).
+// The times are the raw stored values, like the ones of tedTimeChange.
+// Returns the time set, limited when the neighbour can't shrink more.
+function SetSubtitleTimePushingNeighbour(const Index: Integer; const Time: Integer; const Tag: Integer): Integer;
+var
+  Gap, MinLen, n, NewEdge : Integer;
+  Neighbour : PUWSubtitleItem;
+begin
+  Result := Time;
+  if not Subtitles.ValidIndex(Index) then Exit;
+
+  Gap := GetDefPause;
+  MinLen := 1;
+  if (Workspace.WorkMode = wmFrames) and (Workspace.FPS.OutputFPS.FPS > 0) then
+    MinLen := Max(1, FramesToTime(1, Workspace.FPS.OutputFPS.FPS));
+
+  n := -1;
+  NewEdge := 0;
+  Neighbour := NIL;
+  if (Tag = TAG_CONTROL_INITIALTIME) and Subtitles.ValidIndex(Index-1) then
+  begin
+    Neighbour := Subtitles.ItemPointer[Index-1];
+    // only when the start moves back over the gap
+    if (Result < Subtitles.ItemPointer[Index]^.InitialTime) and
+       (Neighbour^.FinalTime > Result - Gap) and
+       (Neighbour^.FinalTime <= Subtitles.ItemPointer[Index]^.InitialTime) then
+    begin
+      // the previous entry can't be shorter than MinLen
+      if Result - Gap < Neighbour^.InitialTime + MinLen then
+        Result := Min(Subtitles.ItemPointer[Index]^.InitialTime, Neighbour^.InitialTime + MinLen + Gap);
+      NewEdge := Result - Gap;
+      if NewEdge < Neighbour^.FinalTime then n := Index-1;
+    end;
+  end
+  else if (Tag = TAG_CONTROL_FINALTIME) and Subtitles.ValidIndex(Index+1) then
+  begin
+    Neighbour := Subtitles.ItemPointer[Index+1];
+    // only when the end moves forward over the gap
+    if (Result > Subtitles.ItemPointer[Index]^.FinalTime) and
+       (Neighbour^.InitialTime < Result + Gap) and
+       (Neighbour^.InitialTime >= Subtitles.ItemPointer[Index]^.FinalTime) then
+    begin
+      if Result + Gap > Neighbour^.FinalTime - MinLen then
+        Result := Max(Subtitles.ItemPointer[Index]^.FinalTime, Neighbour^.FinalTime - MinLen - Gap);
+      NewEdge := Result + Gap;
+      if NewEdge > Neighbour^.InitialTime then n := Index+1;
+    end;
+  end;
+
+  // the neighbour can't shrink more: nothing to change
+  if ((Tag = TAG_CONTROL_INITIALTIME) and (Result = Subtitles.ItemPointer[Index]^.InitialTime)) or
+     ((Tag = TAG_CONTROL_FINALTIME) and (Result = Subtitles.ItemPointer[Index]^.FinalTime)) then
+    Exit;
+
+  // the neighbour first, in the same undo group as the entry
+  if n <> -1 then
+  begin
+    UndoInstance.AddUndo(utSubtitleChange, n, Subtitles[n], False);
+    if Tag = TAG_CONTROL_INITIALTIME then
+      Neighbour^.FinalTime := NewEdge
+    else
+      Neighbour^.InitialTime := NewEdge;
+  end;
+
+  SetSubtitleTime(Index, Result, Tag);
+  if n <> -1 then
+  begin
+    CheckTimesErrorsAround(n-1, n+1);
+    frmMain.VST.Invalidate;
   end;
 end;
 
