@@ -70,6 +70,11 @@ var
 
 const
 
+  // browsers yt-dlp can take the cookies from (--cookies-from-browser), for
+  // videos that need a signed in session (age restricted, "not a bot"...)
+  YTDLP_COOKIE_BROWSERS : array[0..{$IFDEF DARWIN}7{$ELSE}6{$ENDIF}] of String = (
+    'firefox', 'chrome', 'chromium', 'edge', 'brave', 'opera', 'vivaldi'{$IFDEF DARWIN}, 'safari'{$ENDIF});
+
   DefFramesFormat = 'hh:mm:ss:ff';
   DefFPS          = 23.976;
   //DefFPSList      : array[0..12] of Double = (23.976, 24.0, 25.0, 29.97, 30.0, 47.952, 48.0, 50.0, 59.94, 60.0, 75.0, 100.0, 120.0);
@@ -461,6 +466,7 @@ type
     FasterWhisper_Additional : String;
 
     YTDLP : String;
+    YTDLP_Cookies : String; // browser for --cookies-from-browser, '' = none
     Tesseract : String;
 
     WhisperEngine : TWhisperEngine;
