@@ -150,19 +150,36 @@ end;
 
 // -----------------------------------------------------------------------------
 
-// "<ms>d" (the name the thumbnails have in the cache), the ms may be negative.
+// "<ms>d" (the name the thumbnails have in the cache), the ms may be negative,
+// or "<ms>d_<w>_<h>_<x>_<y>" (cropped with Auto-crop, see TGenerateThumbnails).
 // Also so a name from the zip can't be a path ("../")
 function IsValidThumbName(const AName: String): Boolean;
 var
-  i, f: Integer;
+  i, f, d, c: Integer;
 begin
   Result := False;
-  if (Length(AName) < 2) or (AName[Length(AName)] <> 'd') then Exit;
+  d := Pos('d', AName);
+  if d < 2 then Exit;
   f := 1;
   if AName[1] = '-' then f := 2;
-  if f > Length(AName)-1 then Exit;
-  for i := f to Length(AName)-1 do
+  if f > d-1 then Exit;
+  for i := f to d-1 do
     if not (AName[i] in ['0'..'9']) then Exit;
+
+  // the crop: four numbers, each one after a "_"
+  if d < Length(AName) then
+  begin
+    c := 0;
+    for i := d+1 to Length(AName) do
+      if AName[i] = '_' then
+      begin
+        if (i = Length(AName)) or not (AName[i+1] in ['0'..'9']) then Exit;
+        Inc(c);
+      end
+      else if not (AName[i] in ['0'..'9']) then
+        Exit;
+    if (c <> 4) or (AName[d+1] <> '_') then Exit;
+  end;
   Result := True;
 end;
 
@@ -542,7 +559,8 @@ begin
       ReadOldThumbnails;
       PrjAge := FileAge(FFileName); // -1 if there was no project
 
-      if FindFirst(IncludeTrailingPathDelimiter(FThumbsDir) + '*d.bmp', faAnyFile, sr) = 0 then
+      // the full frame ones and the cropped ones (Auto-crop)
+      if FindFirst(IncludeTrailingPathDelimiter(FThumbsDir) + '*.bmp', faAnyFile, sr) = 0 then
       try
         repeat
           n := ChangeFileExt(sr.Name, '');
