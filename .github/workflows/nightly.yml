@@ -104,7 +104,7 @@ jobs:
 
       # SourceForge downloads are kept in the Actions cache, so a version is fetched once
       - name: Cache downloads
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}/dl
           key: dl-${{ env.LAZARUS_WIN64_URL }}
@@ -216,7 +216,7 @@ jobs:
       # Lazarus 4.8 for its FPC 3.2.2 (the only starting compiler FPC main accepts) and make
       # SourceForge downloads are kept in the Actions cache, so a version is fetched once
       - name: Cache downloads
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}/dl
           key: dl-${{ env.FPC_BOOTSTRAP_WIN64_URL }}
@@ -485,7 +485,7 @@ jobs:
 
       - name: Cache downloads
         if: matrix.arch == 'x86_64'
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}/dl
           key: dl-${{ env.LAZARUS_LINUX_URL }}-${{ env.LAZARUS_LINUX_DEBS }}
@@ -650,7 +650,7 @@ jobs:
       # Official FPC package; the Homebrew lazarus cask is disabled, so build lazbuild from source
       # SourceForge downloads are kept in the Actions cache, so a version is fetched once
       - name: Cache downloads
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}/dl
           key: dl-${{ env.FPC_MACOS_URL }}
