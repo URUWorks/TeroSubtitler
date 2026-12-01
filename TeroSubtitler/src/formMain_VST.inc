@@ -66,6 +66,14 @@ begin
     end;
 
     VSTSetNodeHeight(VST, VST.DefaultNodeHeight);
+    {$IFDEF DARWIN}
+    // #528: Cocoa keeps the space of the horizontal scroll bar at the bottom
+    // of the list (even hidden) but doesn't subtract it from the client
+    // height, so the last entry could not be scrolled fully into view
+    TextHeight := GetSystemMetrics(SM_CYHSCROLL);
+    if TextHeight < 16 then TextHeight := 16;
+    VST.BottomSpace := TextHeight + 2;
+    {$ENDIF}
     VST.UpdateRanges;
   finally
     VST.EndUpdate;
