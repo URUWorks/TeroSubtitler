@@ -439,53 +439,17 @@ end;
 
 procedure TfrmWizard.btnDownloadWhisperClick(Sender: TObject);
 begin
-  // its own folder, the libraries of each engine aren't mixed
-  ForceDirectories(WhisperCPPFolder);
-  {$IFDEF DARWIN}
-  ShowDownloadDialog(StringReplace(URL_WHISPER, '%cpu', GetCPUArchitectureString, []), ConcatPaths([WhisperCPPFolder, 'whisper.zip']));
-  {$ELSE}
-  ShowDownloadDialog(URL_WHISPER, ConcatPaths([WhisperCPPFolder, 'whisper.zip']));
-  {$ENDIF}
-  if FileExists(ResolveWhisperCPP(ConcatPaths([WhisperCPPFolder, WHISPER_EXE]))) then
-  begin
-    Tools.WhisperCPP := ResolveWhisperCPP(ConcatPaths([WhisperCPPFolder, WHISPER_EXE]));
+  // the same download as Settings > Tools > Update (procConfig)
+  if DownloadWhisperCPP then
     CheckState_whispercpp;
-  end;
 end;
 
 // -----------------------------------------------------------------------------
 
 procedure TfrmWizard.btnDownloadFasterWhisperClick(Sender: TObject);
-{$IFDEF DARWIN}
-var
-  cpu: String;
-{$ENDIF}
 begin
-  {$IFDEF DARWIN}
-  // fasterwhisper_macos_x86_64.zip needs macOS 11; before Big Sur, the legacy build (10.11+)
-  cpu := GetCPUArchitectureString;
-  if (cpu = 'x86_64') and (GetDarwinMajorVersion < 20) then
-    cpu := 'legacy_x86_64';
-  {$ENDIF}
-  // its own folder, the libraries of each engine aren't mixed
-  ForceDirectories(FasterWhisperFolder);
-  {$IFDEF DARWIN}
-  ShowDownloadDialog(StringReplace(URL_FASTERWHISPER, '%cpu', cpu, []), ConcatPaths([FasterWhisperFolder, 'whisper.zip']));
-  {$ELSE}
-  ShowDownloadDialog(URL_FASTERWHISPER, ConcatPaths([FasterWhisperFolder, 'whisper.zip']));
-  {$IFDEF WINDOWS}
-  // the GPU libraries are big and optional (faster-whisper runs on the CPU
-  // without them), only if they're wanted
-  if FileExists(ConcatPaths([FasterWhisperFolder, FASTERWHISPER_EXE])) and
-    (CustomQuestionDialog(lngAskDownloadGPULibs, lngGPULibsOptional, [dbYes, dbNo]) = mrYes) then
-    ShowDownloadDialog(URL_FASTERWHISPERCUDA, ConcatPaths([FasterWhisperFolder, 'cuda.zip']));
-  {$ENDIF}
-  {$ENDIF}
-  if FileExists(ConcatPaths([FasterWhisperFolder, FASTERWHISPER_EXE])) then
-  begin
-    Tools.FasterWhisper := ConcatPaths([FasterWhisperFolder, FASTERWHISPER_EXE]);
+  if DownloadFasterWhisper then
     CheckState_fasterwhisper;
-  end;
 end;
 
 // -----------------------------------------------------------------------------
