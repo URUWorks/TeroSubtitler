@@ -1,6 +1,20 @@
 1.0.2.4 (xx.11.2026)
 - fixed: Audio stream, Audio filters and the other audio controls stayed enabled for videos without an audio track #518
 - fixed: Dragging a subtitle edge together with its neighbour on the timeline could leave less than the configured minimum gap #515
+- fixed: Undo after dragging an edge together with its neighbour (Alt/Option) only restored the dragged entry #515
+- fixed: [macOS] Open media from URL is not offered on macOS 10.11-10.14 (legacy build), yt-dlp needs 10.15 #519
+- fixed: Audio to text was enabled for media opened from a URL, where it can't work #517
+- fixed: Shot changes was enabled without media loaded #516
+- fixed: [macOS] The last entry of the list was cut off at the bottom when the list had to scroll #528
+- fixed: The waveform of some videos opened from a URL could not be extracted: yt-dlp now downloads the audio first #527
+- fixed: [macOS] Crash when closing Tero (TApplication.Destroy > ProcessAsyncCallQueue): the calls still queued ran after the main window had freed what they use
+- fixed: [macOS] Possible crash when leaving the transcription mode with the keyboard while typing in it: the editor was freed inside its own key event
+- added: Alt/Option + the start/end time in the list (arrows, spin buttons or wheel) also moves the previous/next entry to keep the minimum gap #515
+- added: Update buttons for Whisper.cpp and Faster-Whisper in Settings > Tools #270
+- added: WebVTT: option to give each voice (Actor) its own color in the STYLE block (Format properties) #146
+- added: WebVTT: the voice colors of an opened file (::cue(v[voice=...])) are kept and saved again #146
+- added: Shot changes: import and export CSV. The import finds the start, end or duration column (PySceneDetect, an edit index of an editing app, markers...); the export writes the start, end and duration of each shot as timecode, seconds and frames
+- changed: The buttons of the tools in Settings say Download when the tool isn't found, and Update when it is
 - fixed: Play selection didn't stop at the end with 2 or more repetitions #511
 - fixed: iTunes Timed Text: partial bold and color are no longer exported (only allowed in the whole entry); the warning before saving lists the entries #510
 - fixed: iTunes Timed Text: ttp:timeBase is always "smpte", as Apple requires (it was "media" when the project was not in SMPTE mode, with the same SMPTE timecodes) #510
@@ -184,8 +198,14 @@
 - fixed: yt-dlp: YouTube needs a JavaScript runtime since yt-dlp 2025.11; the Setup wizard now downloads Deno with yt-dlp
 - fixed: [macOS] The installer only installed the dictionary of the system language: the other dictionaries couldn't be selected
 - fixed: [macOS] The dictionaries included in the app were ignored when the installer had installed any
+- fixed: Projects (.tero1) did not keep the Auto-crop, the timeline thumbnails shown, the input FPS (it was asked again) and the cropped thumbnails, and the audio track was not always restored
+- fixed: The timeline thumbnails of the shot changes could show another shot after changing the video offset
+- fixed: A timed message in the status bar removed the info of the timeline selection
+- fixed: Opening media from a URL showed "unrecognized format": now it says why (yt-dlp missing, or the yt-dlp error)
+- fixed: Some style editor translations were marked as fuzzy and not used
 - changed: [Windows] Only one Tero Subtitler runs at a time by default
 - changed: Dragging the video seek bar updates the video while the mouse button is held down, not only when it is released
+- changed: Projects (.tero1) keep their state (position, audio track, crop...) when they are closed, not only when they are saved, and the window title shows the name of the project
 - changed: Whisper.cpp now downloads UW_WhisperCPP (Windows 7+, macOS 10.11+, Linux glibc 2.17+), with GPU support via Vulkan on Windows/Linux x64 and Metal on Apple Silicon
 - changed: [macOS] Removed the menu items added by the system that Tero doesn’t use
 - changed: [macOS] Convention profiles are saved in the user folder instead of inside the app
@@ -271,6 +291,7 @@
 - added: Nightly, beta and RC builds have their own settings, user folder, Windows installation and macOS app ("Tero Subtitler Nightly"), so they no longer overwrite the stable release
 - added: Add dictionary... in the spell check window and the dictionaries menu of the status bar (.dic with its .aff, or a LibreOffice .oxt), saved in the user folder on every system
 - added: Option to not save the timeline thumbnails in projects, they make the .tero1 file bigger
+- added: Browser cookies for yt-dlp (Settings > Tools), for videos that need a signed in session
 - added: Help/Open error log and Copy diagnostic information, for bug reports
 - added: Help/Reset settings (the current ones are kept in tero.cfg.bak)
 - added: PySceneDetect can be installed and updated from Tero: the latest official build on Windows, with pipx on macOS and Linux
