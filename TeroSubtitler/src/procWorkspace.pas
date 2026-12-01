@@ -135,7 +135,7 @@ uses
   UWSystem.SysUtils, UWSystem.StrUtils, UWSystem.Encoding,
   UWSubtitleAPI.Formats, MPVPlayer, character, LazUTF8, formTranslationMemory,
   UWSubtitleAPI.Tags, UWTranslateAPI.Google, procTranscription,
-  formCustomQuestionDlg, formTBX, procVST_Loops, procMPV
+  formCustomQuestionDlg, formTBX, procVST_Loops, procMPV, procFiles
   {$IFNDEF WINDOWS}, UWCheckBox, UWRadioButton, UWLayout{$ENDIF}
   {$IFDEF DARWIN}, CocoaAll{$ENDIF};
 
@@ -817,7 +817,8 @@ begin
     actAudioFilterDialoguEnhance.Enabled := MediaAudioEnabled;
     actAudioFilterSpeechNormalizer.Enabled := MediaAudioEnabled;
     actAudioFilterSurround.Enabled := MediaAudioEnabled;
-    actAudioToText.Enabled := MediaAudioEnabled;
+    // not for media opened from a URL: it needs a local file (#517)
+    actAudioToText.Enabled := MediaAudioEnabled and not MPV.FileName.ToLower.StartsWith('http');
     actWaveExtract.Enabled := MediaAudioEnabled;
   end;
 end;
@@ -974,7 +975,7 @@ begin
         LayoutVST.Visible := True;
         LayoutSource.Hide;
         LayoutTranscription.Hide;
-        TranscriptionUnInitializeControls;
+        TranscriptionUnInitializeControls(True);
 
         if (Subtitles.Count > 0) and not VST.Enabled then
           EnableWorkArea(True);
@@ -996,7 +997,7 @@ begin
         LayoutSource.Visible := True;
         LayoutVST.Hide;
         LayoutTranscription.Hide;
-        TranscriptionUnInitializeControls;
+        TranscriptionUnInitializeControls(True);
 
         if VST.Enabled and (Subtitles.Count > 0) then
         begin
@@ -1599,7 +1600,10 @@ var
   s: String;
 begin
   s := ExtractFileName(SubtitleInfo.Text.FileName);
-  if not s.IsEmpty then
+  // a project open (.tero1): its name, not the one of its subtitle
+  if not CurrentProjectFile.IsEmpty and not s.IsEmpty then
+    s := ChangeFileExt(ExtractFileName(CurrentProjectFile), '') + ' - ' + ProgramName
+  else if not s.IsEmpty then
   begin
     if Workspace.TranslatorMode then
       s := s + ' / ' + iff(SubtitleInfo.Translation.FileName.IsEmpty, '?', ExtractFileName(SubtitleInfo.Translation.FileName));
@@ -1617,7 +1621,9 @@ begin
   // Without it macOS shows the application path.
   if frmMain.HandleAllocated and Assigned(NSView(frmMain.Handle).window) then
   begin
-    if FileExists(SubtitleInfo.Text.FileName) then
+    if not CurrentProjectFile.IsEmpty and FileExists(CurrentProjectFile) then
+      s := CurrentProjectFile
+    else if FileExists(SubtitleInfo.Text.FileName) then
       s := SubtitleInfo.Text.FileName
     else if FileExists(frmMain.MPV.FileName) then
       s := frmMain.MPV.FileName
