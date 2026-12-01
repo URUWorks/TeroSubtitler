@@ -50,6 +50,10 @@ msgstr "Neustrezne vrednosti"
 msgid "Line(s) too long"
 msgstr "Predolga/e vrstica/e"
 
+#: proclocalize.lngascheckingurl
+msgid "Checking the URL with yt-dlp..."
+msgstr ""
+
 #: proclocalize.lngascustom
 msgid "Custom"
 msgstr "Po meri"
@@ -246,6 +250,12 @@ msgctxt "proclocalize.lngbtnclose"
 msgid "Close"
 msgstr "Zapri"
 
+#: proclocalize.lngbtndownload
+#, fuzzy
+msgctxt "proclocalize.lngbtndownload"
+msgid "Download"
+msgstr "Prenesi"
+
 #: proclocalize.lngbtnload
 msgid "Open"
 msgstr "Odpri"
@@ -377,6 +387,14 @@ msgstr ""
 #: proclocalize.lngdownloadcanceled
 msgid "Download canceled by user."
 msgstr "Uporabnik je preklical prejemanje."
+
+#: proclocalize.lngdownloadcompleted
+msgid "Model download completed."
+msgstr ""
+
+#: proclocalize.lngdownloadingaudio
+msgid "Downloading the audio..."
+msgstr ""
 
 #: proclocalize.lngdropframe
 #, fuzzy
@@ -1009,6 +1027,10 @@ msgstr "Zvočni filtri"
 msgid "Tero (built-in)"
 msgstr ""
 
+#: proclocalize.lngsccsv
+msgid "CSV"
+msgstr ""
+
 #: proclocalize.lngscedit
 msgctxt "proclocalize.lngscedit"
 msgid "Edit"
@@ -1347,6 +1369,7 @@ msgid "Media player"
 msgstr "Predvajalnik predstavnih datotek"
 
 #: proclocalize.lngssshortcutnone
+msgctxt "proclocalize.lngssshortcutnone"
 msgid "None"
 msgstr "Brez"
 
@@ -1612,6 +1635,10 @@ msgstr ""
 msgid "Error loading file, unrecognized format."
 msgstr "neprepoznavna vrsta datoteke: %s"
 
+#: proclocalize.lngunabletoloadurl
+msgid "Unable to load the media from the URL."
+msgstr ""
+
 #: proclocalize.lngurl
 msgid "URL"
 msgstr "URL"
@@ -1737,6 +1764,24 @@ msgstr "Poteka zapisovanje dovoljenj mape …"
 #, object-pascal-format, fuzzy, badformat
 msgid "Writing %d/%d"
 msgstr "Notranja napaka %d pri pisanju v datoteko %s\n"
+
+#: proclocalize.lngytdlpcookieshint
+msgid "If the video needs a signed in session, choose your browser in Settings > Tools > \"Browser cookies\" and try again."
+msgstr ""
+
+#: proclocalize.lngytdlpnocookies
+#, fuzzy
+msgctxt "proclocalize.lngytdlpnocookies"
+msgid "None"
+msgstr "Brez"
+
+#: proclocalize.lngytdlpnotinstalled
+msgid "yt-dlp, needed to open media from websites, is not installed. Download it now?"
+msgstr ""
+
+#: proclocalize.lngytdlpsays
+msgid "yt-dlp says:"
+msgstr ""
 
 #: tfrmabout.btnclose.caption
 msgctxt "tfrmabout.btnclose.caption"
@@ -2841,6 +2886,10 @@ msgstr "Lastnosti oblike"
 #, fuzzy
 msgid "Use X-TIMESTAMP-MAP header"
 msgstr "Uporabi navadno poslikavo"
+
+#: tfrmformatproperties.chkvttvoicecolors.caption
+msgid "Color each voice (actor)"
+msgstr ""
 
 #: tfrmformatproperties.chkvttwritecueidentifiers.caption
 #, fuzzy
@@ -5450,6 +5499,12 @@ msgctxt "tfrmsettings.btnfasterwhisper.caption"
 msgid "..."
 msgstr "..."
 
+#: tfrmsettings.btnfasterwhisperupdate.caption
+#, fuzzy
+msgctxt "tfrmsettings.btnfasterwhisperupdate.caption"
+msgid "Update"
+msgstr "Posodobi"
+
 #: tfrmsettings.btnffmpeg.caption
 msgctxt "tfrmsettings.btnffmpeg.caption"
 msgid "..."
@@ -5499,6 +5554,12 @@ msgstr "..."
 msgctxt "tfrmsettings.btnwhispercpp.caption"
 msgid "..."
 msgstr "..."
+
+#: tfrmsettings.btnwhispercppupdate.caption
+#, fuzzy
+msgctxt "tfrmsettings.btnwhispercppupdate.caption"
+msgid "Update"
+msgstr "Posodobi"
 
 #: tfrmsettings.btnytdlp.caption
 msgctxt "tfrmsettings.btnytdlp.caption"
@@ -5877,8 +5938,14 @@ msgid "Words per minute"
 msgstr "Besed na minuto"
 
 #: tfrmsettings.lblytdlp.caption
-msgid "YT-DLP"
-msgstr "YT-DLP"
+#, fuzzy
+#| msgid "yt-dlp"
+msgid "yt-dlp"
+msgstr "yt-dlp"
+
+#: tfrmsettings.lblytdlpcookies.caption
+msgid "Browser cookies (yt-dlp)"
+msgstr ""
 
 #: tfrmsettings.lblzerotodisable.caption
 #, fuzzy
@@ -6113,13 +6180,11 @@ msgid "Apply to selected entries"
 msgstr ""
 
 #: tfrmstyles.btnclose.caption
-#, fuzzy
 msgctxt "tfrmstyles.btnclose.caption"
 msgid "Close"
 msgstr "Zapri"
 
 #: tfrmstyles.btncopy.caption
-#, fuzzy
 msgctxt "tfrmstyles.btncopy.caption"
 msgid "Copy"
 msgstr "Kopiraj"
@@ -6133,7 +6198,6 @@ msgid "New"
 msgstr ""
 
 #: tfrmstyles.btnok.caption
-#, fuzzy
 msgctxt "tfrmstyles.btnok.caption"
 msgid "OK"
 msgstr "V redu"
@@ -6143,13 +6207,11 @@ msgid "Styles"
 msgstr ""
 
 #: tfrmstyles.chkbold.caption
-#, fuzzy
 msgctxt "tfrmstyles.chkbold.caption"
 msgid "Bold"
 msgstr "Krepko"
 
 #: tfrmstyles.chkitalic.caption
-#, fuzzy
 msgctxt "tfrmstyles.chkitalic.caption"
 msgid "Italic"
 msgstr "Ležeče"
@@ -6160,19 +6222,16 @@ msgid "Box"
 msgstr ""
 
 #: tfrmstyles.chkstrikeout.caption
-#, fuzzy
 msgctxt "tfrmstyles.chkstrikeout.caption"
 msgid "Strikeout"
-msgstr "Oblikuje pisavo prečrtano"
+msgstr "Prečrtano"
 
 #: tfrmstyles.chkunderline.caption
-#, fuzzy
 msgctxt "tfrmstyles.chkunderline.caption"
 msgid "Underline"
 msgstr "Podčrtano"
 
 #: tfrmstyles.lblalignment.caption
-#, fuzzy
 msgctxt "tfrmstyles.lblalignment.caption"
 msgid "Alignment"
 msgstr "Poravnava"
@@ -6182,7 +6241,6 @@ msgid "Angle"
 msgstr ""
 
 #: tfrmstyles.lblback.caption
-#, fuzzy
 msgctxt "tfrmstyles.lblback.caption"
 msgid "Shadow"
 msgstr "Senca"
@@ -6192,7 +6250,6 @@ msgid "Colors"
 msgstr ""
 
 #: tfrmstyles.lblfont.caption
-#, fuzzy
 msgctxt "tfrmstyles.lblfont.caption"
 msgid "Font"
 msgstr "Pisava"
@@ -6210,7 +6267,6 @@ msgid "Vertical margin"
 msgstr ""
 
 #: tfrmstyles.lblname.caption
-#, fuzzy
 msgctxt "tfrmstyles.lblname.caption"
 msgid "Name"
 msgstr "Ime"
@@ -6242,7 +6298,6 @@ msgid "Secondary"
 msgstr ""
 
 #: tfrmstyles.lblshadow.caption
-#, fuzzy
 msgctxt "tfrmstyles.lblshadow.caption"
 msgid "Shadow"
 msgstr "Senca"

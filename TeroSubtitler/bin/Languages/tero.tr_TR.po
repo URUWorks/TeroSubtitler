@@ -55,6 +55,10 @@ msgstr "Hatalı değerler"
 msgid "Line(s) too long"
 msgstr "Satır(lar) çok uzun"
 
+#: proclocalize.lngascheckingurl
+msgid "Checking the URL with yt-dlp..."
+msgstr ""
+
 #: proclocalize.lngascustom
 msgid "Custom"
 msgstr "Özel"
@@ -249,6 +253,12 @@ msgctxt "proclocalize.lngbtnclose"
 msgid "Close"
 msgstr "Kapat"
 
+#: proclocalize.lngbtndownload
+#, fuzzy
+msgctxt "proclocalize.lngbtndownload"
+msgid "Download"
+msgstr "İndir"
+
 #: proclocalize.lngbtnload
 msgid "Open"
 msgstr "Aç"
@@ -379,6 +389,14 @@ msgstr ""
 #: proclocalize.lngdownloadcanceled
 msgid "Download canceled by user."
 msgstr "İndirme kullanıcı tarafından iptal edildi."
+
+#: proclocalize.lngdownloadcompleted
+msgid "Model download completed."
+msgstr ""
+
+#: proclocalize.lngdownloadingaudio
+msgid "Downloading the audio..."
+msgstr ""
 
 #: proclocalize.lngdropframe
 msgid "DF"
@@ -981,6 +999,10 @@ msgstr "Ses filtreleri"
 msgid "Tero (built-in)"
 msgstr ""
 
+#: proclocalize.lngsccsv
+msgid "CSV"
+msgstr ""
+
 #: proclocalize.lngscedit
 msgctxt "proclocalize.lngscedit"
 msgid "Edit"
@@ -1307,6 +1329,7 @@ msgid "Media player"
 msgstr "Medya oynatıcı"
 
 #: proclocalize.lngssshortcutnone
+msgctxt "proclocalize.lngssshortcutnone"
 msgid "None"
 msgstr "Yok"
 
@@ -1563,6 +1586,10 @@ msgstr "İpucu: Dalga formu penceresini sabitlemek/ayırmak için <%s> kullanın
 msgid "Error loading file, unrecognized format."
 msgstr "Dosya yükleme hatası, tanınmayan format."
 
+#: proclocalize.lngunabletoloadurl
+msgid "Unable to load the media from the URL."
+msgstr ""
+
 #: proclocalize.lngurl
 msgid "URL"
 msgstr "URL"
@@ -1681,6 +1708,24 @@ msgstr "Yazma reddedildi. Lütfen klasör izinlerini kontrol edin."
 #, object-pascal-format
 msgid "Writing %d/%d"
 msgstr "Yazılıyor %d/%d"
+
+#: proclocalize.lngytdlpcookieshint
+msgid "If the video needs a signed in session, choose your browser in Settings > Tools > \"Browser cookies\" and try again."
+msgstr ""
+
+#: proclocalize.lngytdlpnocookies
+#, fuzzy
+msgctxt "proclocalize.lngytdlpnocookies"
+msgid "None"
+msgstr "Yok"
+
+#: proclocalize.lngytdlpnotinstalled
+msgid "yt-dlp, needed to open media from websites, is not installed. Download it now?"
+msgstr ""
+
+#: proclocalize.lngytdlpsays
+msgid "yt-dlp says:"
+msgstr ""
 
 #: tfrmabout.btnclose.caption
 msgctxt "tfrmabout.btnclose.caption"
@@ -2770,6 +2815,10 @@ msgstr "Format özellikleri"
 #: tfrmformatproperties.chkvttusextimestamp.caption
 msgid "Use X-TIMESTAMP-MAP header"
 msgstr "X-TIMESTAMP-MAP başlığını kullan"
+
+#: tfrmformatproperties.chkvttvoicecolors.caption
+msgid "Color each voice (actor)"
+msgstr ""
 
 #: tfrmformatproperties.chkvttwritecueidentifiers.caption
 msgid "Write cue identifiers"
@@ -5166,6 +5215,12 @@ msgctxt "tfrmsettings.btnfasterwhisper.caption"
 msgid "..."
 msgstr "..."
 
+#: tfrmsettings.btnfasterwhisperupdate.caption
+#, fuzzy
+msgctxt "tfrmsettings.btnfasterwhisperupdate.caption"
+msgid "Update"
+msgstr "Güncelle"
+
 #: tfrmsettings.btnffmpeg.caption
 msgctxt "tfrmsettings.btnffmpeg.caption"
 msgid "..."
@@ -5215,6 +5270,12 @@ msgstr "..."
 msgctxt "tfrmsettings.btnwhispercpp.caption"
 msgid "..."
 msgstr "..."
+
+#: tfrmsettings.btnwhispercppupdate.caption
+#, fuzzy
+msgctxt "tfrmsettings.btnwhispercppupdate.caption"
+msgid "Update"
+msgstr "Güncelle"
 
 #: tfrmsettings.btnytdlp.caption
 msgctxt "tfrmsettings.btnytdlp.caption"
@@ -5557,8 +5618,14 @@ msgid "Words per minute"
 msgstr "Dakika başına kelime"
 
 #: tfrmsettings.lblytdlp.caption
-msgid "YT-DLP"
-msgstr "YT-DLP"
+#, fuzzy
+#| msgid "yt-dlp"
+msgid "yt-dlp"
+msgstr "yt-dlp"
+
+#: tfrmsettings.lblytdlpcookies.caption
+msgid "Browser cookies (yt-dlp)"
+msgstr ""
 
 #: tfrmsettings.lblzerotodisable.caption
 msgid "(0 to disable)"
@@ -5787,13 +5854,11 @@ msgid "Apply to selected entries"
 msgstr ""
 
 #: tfrmstyles.btnclose.caption
-#, fuzzy
 msgctxt "tfrmstyles.btnclose.caption"
 msgid "Close"
 msgstr "Kapat"
 
 #: tfrmstyles.btncopy.caption
-#, fuzzy
 msgctxt "tfrmstyles.btncopy.caption"
 msgid "Copy"
 msgstr "Kopyala"
@@ -5807,7 +5872,6 @@ msgid "New"
 msgstr ""
 
 #: tfrmstyles.btnok.caption
-#, fuzzy
 msgctxt "tfrmstyles.btnok.caption"
 msgid "OK"
 msgstr "Tamam"
@@ -5817,37 +5881,31 @@ msgid "Styles"
 msgstr ""
 
 #: tfrmstyles.chkbold.caption
-#, fuzzy
 msgctxt "tfrmstyles.chkbold.caption"
 msgid "Bold"
 msgstr "Kalın"
 
 #: tfrmstyles.chkitalic.caption
-#, fuzzy
 msgctxt "tfrmstyles.chkitalic.caption"
 msgid "Italic"
 msgstr "İtalik"
 
 #: tfrmstyles.chkopaquebox.caption
-#, fuzzy
 msgctxt "tfrmstyles.chkopaquebox.caption"
 msgid "Box"
 msgstr "Kutu"
 
 #: tfrmstyles.chkstrikeout.caption
-#, fuzzy
 msgctxt "tfrmstyles.chkstrikeout.caption"
 msgid "Strikeout"
 msgstr "Üstü Çizili"
 
 #: tfrmstyles.chkunderline.caption
-#, fuzzy
 msgctxt "tfrmstyles.chkunderline.caption"
 msgid "Underline"
 msgstr "Altı Çizili"
 
 #: tfrmstyles.lblalignment.caption
-#, fuzzy
 msgctxt "tfrmstyles.lblalignment.caption"
 msgid "Alignment"
 msgstr "Hizalama"
@@ -5857,7 +5915,6 @@ msgid "Angle"
 msgstr ""
 
 #: tfrmstyles.lblback.caption
-#, fuzzy
 msgctxt "tfrmstyles.lblback.caption"
 msgid "Shadow"
 msgstr "Gölge"
@@ -5867,7 +5924,6 @@ msgid "Colors"
 msgstr ""
 
 #: tfrmstyles.lblfont.caption
-#, fuzzy
 msgctxt "tfrmstyles.lblfont.caption"
 msgid "Font"
 msgstr "Yazı Tipi"
@@ -5885,7 +5941,6 @@ msgid "Vertical margin"
 msgstr ""
 
 #: tfrmstyles.lblname.caption
-#, fuzzy
 msgctxt "tfrmstyles.lblname.caption"
 msgid "Name"
 msgstr "İsim"
@@ -5917,7 +5972,6 @@ msgid "Secondary"
 msgstr ""
 
 #: tfrmstyles.lblshadow.caption
-#, fuzzy
 msgctxt "tfrmstyles.lblshadow.caption"
 msgid "Shadow"
 msgstr "Gölge"

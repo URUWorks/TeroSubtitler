@@ -56,6 +56,10 @@ msgstr "Valori errati"
 msgid "Line(s) too long"
 msgstr "Linea/e troppo estesa/e"
 
+#: proclocalize.lngascheckingurl
+msgid "Checking the URL with yt-dlp..."
+msgstr ""
+
 #: proclocalize.lngascustom
 msgid "Custom"
 msgstr "Personalizzato"
@@ -250,6 +254,12 @@ msgctxt "proclocalize.lngbtnclose"
 msgid "Close"
 msgstr "Chiudi"
 
+#: proclocalize.lngbtndownload
+#, fuzzy
+msgctxt "proclocalize.lngbtndownload"
+msgid "Download"
+msgstr "Download"
+
 #: proclocalize.lngbtnload
 msgid "Open"
 msgstr "Apri"
@@ -380,6 +390,14 @@ msgstr "Le inquadrature sono contigue: %d gap, %d sovrapposizioni, %d senza foto
 #: proclocalize.lngdownloadcanceled
 msgid "Download canceled by user."
 msgstr "Download annullato dall’utente."
+
+#: proclocalize.lngdownloadcompleted
+msgid "Model download completed."
+msgstr ""
+
+#: proclocalize.lngdownloadingaudio
+msgid "Downloading the audio..."
+msgstr ""
 
 #: proclocalize.lngdropframe
 msgid "DF"
@@ -988,6 +1006,10 @@ msgstr "Filtri audio"
 msgid "Tero (built-in)"
 msgstr "Tero (integrato)"
 
+#: proclocalize.lngsccsv
+msgid "CSV"
+msgstr ""
+
 #: proclocalize.lngscedit
 msgctxt "proclocalize.lngscedit"
 msgid "Edit"
@@ -1316,6 +1338,7 @@ msgid "Media player"
 msgstr "Riproduttore media"
 
 #: proclocalize.lngssshortcutnone
+msgctxt "proclocalize.lngssshortcutnone"
 msgid "None"
 msgstr "Nessuno"
 
@@ -1578,6 +1601,10 @@ msgstr "Suggerimento: usa <%s> per agganciare/sganciare il riquadro forma d’on
 msgid "Error loading file, unrecognized format."
 msgstr "Errore nel caricamento del file: formato non riconosciuto."
 
+#: proclocalize.lngunabletoloadurl
+msgid "Unable to load the media from the URL."
+msgstr ""
+
 #: proclocalize.lngurl
 msgid "URL"
 msgstr "URL"
@@ -1697,6 +1724,24 @@ msgstr ""
 #, object-pascal-format
 msgid "Writing %d/%d"
 msgstr "Scrittura %d/%d"
+
+#: proclocalize.lngytdlpcookieshint
+msgid "If the video needs a signed in session, choose your browser in Settings > Tools > \"Browser cookies\" and try again."
+msgstr ""
+
+#: proclocalize.lngytdlpnocookies
+#, fuzzy
+msgctxt "proclocalize.lngytdlpnocookies"
+msgid "None"
+msgstr "Nessuno"
+
+#: proclocalize.lngytdlpnotinstalled
+msgid "yt-dlp, needed to open media from websites, is not installed. Download it now?"
+msgstr ""
+
+#: proclocalize.lngytdlpsays
+msgid "yt-dlp says:"
+msgstr ""
 
 #: tfrmabout.btnclose.caption
 msgctxt "tfrmabout.btnclose.caption"
@@ -2760,6 +2805,10 @@ msgstr "Proprietà formato"
 #: tfrmformatproperties.chkvttusextimestamp.caption
 msgid "Use X-TIMESTAMP-MAP header"
 msgstr "Usa intestazione X-TIMESTAMP-MAP"
+
+#: tfrmformatproperties.chkvttvoicecolors.caption
+msgid "Color each voice (actor)"
+msgstr ""
 
 #: tfrmformatproperties.chkvttwritecueidentifiers.caption
 msgid "Write cue identifiers"
@@ -5142,6 +5191,12 @@ msgctxt "tfrmsettings.btnfasterwhisper.caption"
 msgid "..."
 msgstr "..."
 
+#: tfrmsettings.btnfasterwhisperupdate.caption
+#, fuzzy
+msgctxt "tfrmsettings.btnfasterwhisperupdate.caption"
+msgid "Update"
+msgstr "Aggiorna"
+
 #: tfrmsettings.btnffmpeg.caption
 msgctxt "tfrmsettings.btnffmpeg.caption"
 msgid "..."
@@ -5191,6 +5246,12 @@ msgstr "..."
 msgctxt "tfrmsettings.btnwhispercpp.caption"
 msgid "..."
 msgstr "..."
+
+#: tfrmsettings.btnwhispercppupdate.caption
+#, fuzzy
+msgctxt "tfrmsettings.btnwhispercppupdate.caption"
+msgid "Update"
+msgstr "Aggiorna"
 
 #: tfrmsettings.btnytdlp.caption
 msgctxt "tfrmsettings.btnytdlp.caption"
@@ -5530,8 +5591,14 @@ msgid "Words per minute"
 msgstr "Parole per minuto"
 
 #: tfrmsettings.lblytdlp.caption
-msgid "YT-DLP"
-msgstr "YT-DLP"
+#, fuzzy
+#| msgid "yt-dlp"
+msgid "yt-dlp"
+msgstr "yt-dlp"
+
+#: tfrmsettings.lblytdlpcookies.caption
+msgid "Browser cookies (yt-dlp)"
+msgstr ""
 
 #: tfrmsettings.lblzerotodisable.caption
 msgid "(0 to disable)"

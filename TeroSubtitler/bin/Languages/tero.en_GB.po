@@ -55,6 +55,10 @@ msgstr "Bad values"
 msgid "Line(s) too long"
 msgstr "Line(s) too long"
 
+#: proclocalize.lngascheckingurl
+msgid "Checking the URL with yt-dlp..."
+msgstr "Checking the URL with yt-dlp..."
+
 #: proclocalize.lngascustom
 msgid "Custom"
 msgstr "Custom"
@@ -249,6 +253,11 @@ msgctxt "proclocalize.lngbtnclose"
 msgid "Close"
 msgstr "Close"
 
+#: proclocalize.lngbtndownload
+msgctxt "proclocalize.lngbtndownload"
+msgid "Download"
+msgstr "Download"
+
 #: proclocalize.lngbtnload
 msgid "Open"
 msgstr "Open"
@@ -379,6 +388,14 @@ msgstr "The shots are not contiguous: %d gaps, %d overlaps, %d without frames an
 #: proclocalize.lngdownloadcanceled
 msgid "Download canceled by user."
 msgstr "Download canceled by user."
+
+#: proclocalize.lngdownloadcompleted
+msgid "Model download completed."
+msgstr "Model download completed."
+
+#: proclocalize.lngdownloadingaudio
+msgid "Downloading the audio..."
+msgstr "Downloading the audio..."
 
 #: proclocalize.lngdropframe
 msgid "DF"
@@ -980,6 +997,10 @@ msgstr "Audio filters"
 msgid "Tero (built-in)"
 msgstr "Tero (built-in)"
 
+#: proclocalize.lngsccsv
+msgid "CSV"
+msgstr "CSV"
+
 #: proclocalize.lngscedit
 msgctxt "proclocalize.lngscedit"
 msgid "Edit"
@@ -1311,6 +1332,7 @@ msgid "Media player"
 msgstr "Media player"
 
 #: proclocalize.lngssshortcutnone
+msgctxt "proclocalize.lngssshortcutnone"
 msgid "None"
 msgstr "None"
 
@@ -1567,6 +1589,10 @@ msgstr "Tip: Use <%s> dock/undock waveform window"
 msgid "Error loading file, unrecognized format."
 msgstr "Error loading file, unrecognized format."
 
+#: proclocalize.lngunabletoloadurl
+msgid "Unable to load the media from the URL."
+msgstr "Unable to load the media from the URL."
+
 #: proclocalize.lngurl
 msgid "URL"
 msgstr "URL"
@@ -1682,6 +1708,23 @@ msgstr "Write denied. Please check folder permissions."
 #, object-pascal-format
 msgid "Writing %d/%d"
 msgstr "Writing %d/%d"
+
+#: proclocalize.lngytdlpcookieshint
+msgid "If the video needs a signed in session, choose your browser in Settings > Tools > \"Browser cookies\" and try again."
+msgstr "If the video needs a signed in session, choose your browser in Settings > Tools > \"Browser cookies\" and try again."
+
+#: proclocalize.lngytdlpnocookies
+msgctxt "proclocalize.lngytdlpnocookies"
+msgid "None"
+msgstr "None"
+
+#: proclocalize.lngytdlpnotinstalled
+msgid "yt-dlp, needed to open media from websites, is not installed. Download it now?"
+msgstr "yt-dlp, needed to open media from websites, is not installed. Download it now?"
+
+#: proclocalize.lngytdlpsays
+msgid "yt-dlp says:"
+msgstr "yt-dlp says:"
 
 #: tfrmabout.btnclose.caption
 msgctxt "tfrmabout.btnclose.caption"
@@ -2744,6 +2787,10 @@ msgstr "Format properties"
 #: tfrmformatproperties.chkvttusextimestamp.caption
 msgid "Use X-TIMESTAMP-MAP header"
 msgstr "Use X-TIMESTAMP-MAP header"
+
+#: tfrmformatproperties.chkvttvoicecolors.caption
+msgid "Color each voice (actor)"
+msgstr "Color each voice (actor)"
 
 #: tfrmformatproperties.chkvttwritecueidentifiers.caption
 msgid "Write cue identifiers"
@@ -5126,6 +5173,11 @@ msgctxt "tfrmsettings.btnfasterwhisper.caption"
 msgid "..."
 msgstr "..."
 
+#: tfrmsettings.btnfasterwhisperupdate.caption
+msgctxt "tfrmsettings.btnfasterwhisperupdate.caption"
+msgid "Update"
+msgstr "Update"
+
 #: tfrmsettings.btnffmpeg.caption
 msgctxt "tfrmsettings.btnffmpeg.caption"
 msgid "..."
@@ -5174,6 +5226,11 @@ msgstr "..."
 msgctxt "tfrmsettings.btnwhispercpp.caption"
 msgid "..."
 msgstr "..."
+
+#: tfrmsettings.btnwhispercppupdate.caption
+msgctxt "tfrmsettings.btnwhispercppupdate.caption"
+msgid "Update"
+msgstr "Update"
 
 #: tfrmsettings.btnytdlp.caption
 msgctxt "tfrmsettings.btnytdlp.caption"
@@ -5513,8 +5570,12 @@ msgid "Words per minute"
 msgstr "Words per minute"
 
 #: tfrmsettings.lblytdlp.caption
-msgid "YT-DLP"
-msgstr "YT-DLP"
+msgid "yt-dlp"
+msgstr "yt-dlp"
+
+#: tfrmsettings.lblytdlpcookies.caption
+msgid "Browser cookies (yt-dlp)"
+msgstr "Browser cookies (yt-dlp)"
 
 #: tfrmsettings.lblzerotodisable.caption
 msgid "(0 to disable)"

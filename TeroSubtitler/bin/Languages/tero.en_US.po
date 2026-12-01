@@ -50,6 +50,10 @@ msgstr ""
 msgid "Line(s) too long"
 msgstr ""
 
+#: proclocalize.lngascheckingurl
+msgid "Checking the URL with yt-dlp..."
+msgstr ""
+
 #: proclocalize.lngascustom
 msgid "Custom"
 msgstr ""
@@ -241,6 +245,11 @@ msgctxt "proclocalize.lngbtnclose"
 msgid "Close"
 msgstr ""
 
+#: proclocalize.lngbtndownload
+msgctxt "proclocalize.lngbtndownload"
+msgid "Download"
+msgstr ""
+
 #: proclocalize.lngbtnload
 msgid "Open"
 msgstr ""
@@ -370,6 +379,14 @@ msgstr ""
 
 #: proclocalize.lngdownloadcanceled
 msgid "Download canceled by user."
+msgstr ""
+
+#: proclocalize.lngdownloadcompleted
+msgid "Model download completed."
+msgstr ""
+
+#: proclocalize.lngdownloadingaudio
+msgid "Downloading the audio..."
 msgstr ""
 
 #: proclocalize.lngdropframe
@@ -972,6 +989,10 @@ msgstr ""
 msgid "Tero (built-in)"
 msgstr ""
 
+#: proclocalize.lngsccsv
+msgid "CSV"
+msgstr ""
+
 #: proclocalize.lngscedit
 msgctxt "proclocalize.lngscedit"
 msgid "Edit"
@@ -1298,6 +1319,7 @@ msgid "Media player"
 msgstr ""
 
 #: proclocalize.lngssshortcutnone
+msgctxt "proclocalize.lngssshortcutnone"
 msgid "None"
 msgstr ""
 
@@ -1554,6 +1576,10 @@ msgstr ""
 msgid "Error loading file, unrecognized format."
 msgstr ""
 
+#: proclocalize.lngunabletoloadurl
+msgid "Unable to load the media from the URL."
+msgstr ""
+
 #: proclocalize.lngurl
 msgid "URL"
 msgstr ""
@@ -1668,6 +1694,23 @@ msgstr ""
 #: proclocalize.lngwritestatus
 #, object-pascal-format
 msgid "Writing %d/%d"
+msgstr ""
+
+#: proclocalize.lngytdlpcookieshint
+msgid "If the video needs a signed in session, choose your browser in Settings > Tools > \"Browser cookies\" and try again."
+msgstr ""
+
+#: proclocalize.lngytdlpnocookies
+msgctxt "proclocalize.lngytdlpnocookies"
+msgid "None"
+msgstr ""
+
+#: proclocalize.lngytdlpnotinstalled
+msgid "yt-dlp, needed to open media from websites, is not installed. Download it now?"
+msgstr ""
+
+#: proclocalize.lngytdlpsays
+msgid "yt-dlp says:"
 msgstr ""
 
 #: tfrmabout.btnclose.caption
@@ -2728,6 +2771,10 @@ msgstr ""
 
 #: tfrmformatproperties.chkvttusextimestamp.caption
 msgid "Use X-TIMESTAMP-MAP header"
+msgstr ""
+
+#: tfrmformatproperties.chkvttvoicecolors.caption
+msgid "Color each voice (actor)"
 msgstr ""
 
 #: tfrmformatproperties.chkvttwritecueidentifiers.caption
@@ -5111,6 +5158,11 @@ msgctxt "tfrmsettings.btnfasterwhisper.caption"
 msgid "..."
 msgstr ""
 
+#: tfrmsettings.btnfasterwhisperupdate.caption
+msgctxt "tfrmsettings.btnfasterwhisperupdate.caption"
+msgid "Update"
+msgstr ""
+
 #: tfrmsettings.btnffmpeg.caption
 msgctxt "tfrmsettings.btnffmpeg.caption"
 msgid "..."
@@ -5158,6 +5210,11 @@ msgstr ""
 #: tfrmsettings.btnwhispercpp.caption
 msgctxt "tfrmsettings.btnwhispercpp.caption"
 msgid "..."
+msgstr ""
+
+#: tfrmsettings.btnwhispercppupdate.caption
+msgctxt "tfrmsettings.btnwhispercppupdate.caption"
+msgid "Update"
 msgstr ""
 
 #: tfrmsettings.btnytdlp.caption
@@ -5498,7 +5555,11 @@ msgid "Words per minute"
 msgstr ""
 
 #: tfrmsettings.lblytdlp.caption
-msgid "YT-DLP"
+msgid "yt-dlp"
+msgstr ""
+
+#: tfrmsettings.lblytdlpcookies.caption
+msgid "Browser cookies (yt-dlp)"
 msgstr ""
 
 #: tfrmsettings.lblzerotodisable.caption

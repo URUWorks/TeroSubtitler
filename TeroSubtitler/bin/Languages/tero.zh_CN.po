@@ -55,6 +55,10 @@ msgstr "非法值"
 msgid "Line(s) too long"
 msgstr "行数过长"
 
+#: proclocalize.lngascheckingurl
+msgid "Checking the URL with yt-dlp..."
+msgstr ""
+
 #: proclocalize.lngascustom
 msgid "Custom"
 msgstr "自定义"
@@ -249,6 +253,12 @@ msgctxt "proclocalize.lngbtnclose"
 msgid "Close"
 msgstr "关闭"
 
+#: proclocalize.lngbtndownload
+#, fuzzy
+msgctxt "proclocalize.lngbtndownload"
+msgid "Download"
+msgstr "下载"
+
 #: proclocalize.lngbtnload
 msgid "Open"
 msgstr "打开"
@@ -379,6 +389,14 @@ msgstr "镜头不连续：%d 个空隙，%d 个重叠，%d 个没有帧，%d 个
 #: proclocalize.lngdownloadcanceled
 msgid "Download canceled by user."
 msgstr "被用户取消下载。"
+
+#: proclocalize.lngdownloadcompleted
+msgid "Model download completed."
+msgstr ""
+
+#: proclocalize.lngdownloadingaudio
+msgid "Downloading the audio..."
+msgstr ""
 
 #: proclocalize.lngdropframe
 msgid "DF"
@@ -981,6 +999,10 @@ msgstr "音频滤镜"
 msgid "Tero (built-in)"
 msgstr "Tero (内置)"
 
+#: proclocalize.lngsccsv
+msgid "CSV"
+msgstr ""
+
 #: proclocalize.lngscedit
 msgctxt "proclocalize.lngscedit"
 msgid "Edit"
@@ -1307,6 +1329,7 @@ msgid "Media player"
 msgstr "视频播放器"
 
 #: proclocalize.lngssshortcutnone
+msgctxt "proclocalize.lngssshortcutnone"
 msgid "None"
 msgstr "无"
 
@@ -1563,6 +1586,10 @@ msgstr "提示：使用<%s>锁定/解锁音频停靠窗口"
 msgid "Error loading file, unrecognized format."
 msgstr "载入文件错误，格式无法识别。"
 
+#: proclocalize.lngunabletoloadurl
+msgid "Unable to load the media from the URL."
+msgstr ""
+
 #: proclocalize.lngurl
 msgid "URL"
 msgstr ""
@@ -1678,6 +1705,24 @@ msgstr "写入被拒绝，请确保有写入文件夹的权限。"
 #, object-pascal-format
 msgid "Writing %d/%d"
 msgstr "写入中 %d/%d"
+
+#: proclocalize.lngytdlpcookieshint
+msgid "If the video needs a signed in session, choose your browser in Settings > Tools > \"Browser cookies\" and try again."
+msgstr ""
+
+#: proclocalize.lngytdlpnocookies
+#, fuzzy
+msgctxt "proclocalize.lngytdlpnocookies"
+msgid "None"
+msgstr "无"
+
+#: proclocalize.lngytdlpnotinstalled
+msgid "yt-dlp, needed to open media from websites, is not installed. Download it now?"
+msgstr ""
+
+#: proclocalize.lngytdlpsays
+msgid "yt-dlp says:"
+msgstr ""
 
 #: tfrmabout.btnclose.caption
 msgctxt "tfrmabout.btnclose.caption"
@@ -2740,6 +2785,10 @@ msgstr "样式属性"
 #: tfrmformatproperties.chkvttusextimestamp.caption
 msgid "Use X-TIMESTAMP-MAP header"
 msgstr "使用 X-TIMESTAMP-MAP 标头"
+
+#: tfrmformatproperties.chkvttvoicecolors.caption
+msgid "Color each voice (actor)"
+msgstr ""
 
 #: tfrmformatproperties.chkvttwritecueidentifiers.caption
 msgid "Write cue identifiers"
@@ -5121,6 +5170,12 @@ msgctxt "tfrmsettings.btnfasterwhisper.caption"
 msgid "..."
 msgstr ""
 
+#: tfrmsettings.btnfasterwhisperupdate.caption
+#, fuzzy
+msgctxt "tfrmsettings.btnfasterwhisperupdate.caption"
+msgid "Update"
+msgstr "更新"
+
 #: tfrmsettings.btnffmpeg.caption
 msgctxt "tfrmsettings.btnffmpeg.caption"
 msgid "..."
@@ -5170,6 +5225,12 @@ msgstr ""
 msgctxt "tfrmsettings.btnwhispercpp.caption"
 msgid "..."
 msgstr ""
+
+#: tfrmsettings.btnwhispercppupdate.caption
+#, fuzzy
+msgctxt "tfrmsettings.btnwhispercppupdate.caption"
+msgid "Update"
+msgstr "更新"
 
 #: tfrmsettings.btnytdlp.caption
 msgctxt "tfrmsettings.btnytdlp.caption"
@@ -5509,7 +5570,11 @@ msgid "Words per minute"
 msgstr "每分钟字数"
 
 #: tfrmsettings.lblytdlp.caption
-msgid "YT-DLP"
+msgid "yt-dlp"
+msgstr ""
+
+#: tfrmsettings.lblytdlpcookies.caption
+msgid "Browser cookies (yt-dlp)"
 msgstr ""
 
 #: tfrmsettings.lblzerotodisable.caption
@@ -5737,13 +5802,11 @@ msgid "Apply to selected entries"
 msgstr ""
 
 #: tfrmstyles.btnclose.caption
-#, fuzzy
 msgctxt "tfrmstyles.btnclose.caption"
 msgid "Close"
 msgstr "关闭"
 
 #: tfrmstyles.btncopy.caption
-#, fuzzy
 msgctxt "tfrmstyles.btncopy.caption"
 msgid "Copy"
 msgstr "复制"
@@ -5766,37 +5829,31 @@ msgid "Styles"
 msgstr ""
 
 #: tfrmstyles.chkbold.caption
-#, fuzzy
 msgctxt "tfrmstyles.chkbold.caption"
 msgid "Bold"
 msgstr "粗体"
 
 #: tfrmstyles.chkitalic.caption
-#, fuzzy
 msgctxt "tfrmstyles.chkitalic.caption"
 msgid "Italic"
 msgstr "斜体"
 
 #: tfrmstyles.chkopaquebox.caption
-#, fuzzy
 msgctxt "tfrmstyles.chkopaquebox.caption"
 msgid "Box"
 msgstr "区域"
 
 #: tfrmstyles.chkstrikeout.caption
-#, fuzzy
 msgctxt "tfrmstyles.chkstrikeout.caption"
 msgid "Strikeout"
 msgstr "删除线"
 
 #: tfrmstyles.chkunderline.caption
-#, fuzzy
 msgctxt "tfrmstyles.chkunderline.caption"
 msgid "Underline"
 msgstr "下划线"
 
 #: tfrmstyles.lblalignment.caption
-#, fuzzy
 msgctxt "tfrmstyles.lblalignment.caption"
 msgid "Alignment"
 msgstr "对齐"
@@ -5806,7 +5863,6 @@ msgid "Angle"
 msgstr ""
 
 #: tfrmstyles.lblback.caption
-#, fuzzy
 msgctxt "tfrmstyles.lblback.caption"
 msgid "Shadow"
 msgstr "阴影"
@@ -5816,7 +5872,6 @@ msgid "Colors"
 msgstr ""
 
 #: tfrmstyles.lblfont.caption
-#, fuzzy
 msgctxt "tfrmstyles.lblfont.caption"
 msgid "Font"
 msgstr "字体"
@@ -5834,7 +5889,6 @@ msgid "Vertical margin"
 msgstr ""
 
 #: tfrmstyles.lblname.caption
-#, fuzzy
 msgctxt "tfrmstyles.lblname.caption"
 msgid "Name"
 msgstr "名称"
@@ -5866,7 +5920,6 @@ msgid "Secondary"
 msgstr ""
 
 #: tfrmstyles.lblshadow.caption
-#, fuzzy
 msgctxt "tfrmstyles.lblshadow.caption"
 msgid "Shadow"
 msgstr "阴影"

@@ -55,6 +55,10 @@ msgstr "Valores incorrectos"
 msgid "Line(s) too long"
 msgstr "Línea(s) demasiado largas"
 
+#: proclocalize.lngascheckingurl
+msgid "Checking the URL with yt-dlp..."
+msgstr "Comprobando la URL con yt-dlp..."
+
 #: proclocalize.lngascustom
 msgid "Custom"
 msgstr "Personalizado"
@@ -249,6 +253,11 @@ msgctxt "proclocalize.lngbtnclose"
 msgid "Close"
 msgstr "Cerrar"
 
+#: proclocalize.lngbtndownload
+msgctxt "proclocalize.lngbtndownload"
+msgid "Download"
+msgstr "Descargar"
+
 #: proclocalize.lngbtnload
 msgid "Open"
 msgstr "Abrir"
@@ -379,6 +388,14 @@ msgstr "Los planos no son contiguos: %d huecos, %d solapamientos, %d sin fotogra
 #: proclocalize.lngdownloadcanceled
 msgid "Download canceled by user."
 msgstr "Descarga cancelada por el usuario."
+
+#: proclocalize.lngdownloadcompleted
+msgid "Model download completed."
+msgstr "Descarga del modelo completada."
+
+#: proclocalize.lngdownloadingaudio
+msgid "Downloading the audio..."
+msgstr "Descargando el audio..."
 
 #: proclocalize.lngdropframe
 msgid "DF"
@@ -980,6 +997,10 @@ msgstr "Filtros de audio"
 msgid "Tero (built-in)"
 msgstr "Tero (integrado)"
 
+#: proclocalize.lngsccsv
+msgid "CSV"
+msgstr "CSV"
+
 #: proclocalize.lngscedit
 msgctxt "proclocalize.lngscedit"
 msgid "Edit"
@@ -1311,6 +1332,7 @@ msgid "Media player"
 msgstr "Reproductor"
 
 #: proclocalize.lngssshortcutnone
+msgctxt "proclocalize.lngssshortcutnone"
 msgid "None"
 msgstr "Ninguno"
 
@@ -1567,6 +1589,10 @@ msgstr "Consejo: utilice <%s> acoplar/desacoplar ventana de forma de onda"
 msgid "Error loading file, unrecognized format."
 msgstr "Error al cargar el archivo, formato no reconocido."
 
+#: proclocalize.lngunabletoloadurl
+msgid "Unable to load the media from the URL."
+msgstr "No es posible cargar el contenido multimedia desde la URL."
+
 #: proclocalize.lngurl
 msgid "URL"
 msgstr "URL"
@@ -1684,6 +1710,23 @@ msgstr "Escritura denegada. Verifique los permisos de la carpeta."
 #, object-pascal-format
 msgid "Writing %d/%d"
 msgstr "Escribiendo %d/%d"
+
+#: proclocalize.lngytdlpcookieshint
+msgid "If the video needs a signed in session, choose your browser in Settings > Tools > \"Browser cookies\" and try again."
+msgstr "Si el video requiere una sesión iniciada, selecciona tu navegador en Configuración > Herramientas > «Cookies del navegador» e inténtalo de nuevo."
+
+#: proclocalize.lngytdlpnocookies
+msgctxt "proclocalize.lngytdlpnocookies"
+msgid "None"
+msgstr "Ninguno"
+
+#: proclocalize.lngytdlpnotinstalled
+msgid "yt-dlp, needed to open media from websites, is not installed. Download it now?"
+msgstr "yt-dlp, necesario para abrir contenido multimedia desde sitios web, no está instalado. ¿Quieres descargarlo ahora?"
+
+#: proclocalize.lngytdlpsays
+msgid "yt-dlp says:"
+msgstr "yt-dlp dice:"
 
 #: tfrmabout.btnclose.caption
 msgctxt "tfrmabout.btnclose.caption"
@@ -2746,6 +2789,10 @@ msgstr "Propiedades de formato"
 #: tfrmformatproperties.chkvttusextimestamp.caption
 msgid "Use X-TIMESTAMP-MAP header"
 msgstr "Usar cabecera X-TIMESTAMP-MAP"
+
+#: tfrmformatproperties.chkvttvoicecolors.caption
+msgid "Color each voice (actor)"
+msgstr "Asigna un color a cada voz (actor)"
 
 #: tfrmformatproperties.chkvttwritecueidentifiers.caption
 msgid "Write cue identifiers"
@@ -5128,6 +5175,11 @@ msgctxt "tfrmsettings.btnfasterwhisper.caption"
 msgid "..."
 msgstr "..."
 
+#: tfrmsettings.btnfasterwhisperupdate.caption
+msgctxt "tfrmsettings.btnfasterwhisperupdate.caption"
+msgid "Update"
+msgstr "Actualizar"
+
 #: tfrmsettings.btnffmpeg.caption
 msgctxt "tfrmsettings.btnffmpeg.caption"
 msgid "..."
@@ -5176,6 +5228,11 @@ msgstr "..."
 msgctxt "tfrmsettings.btnwhispercpp.caption"
 msgid "..."
 msgstr "..."
+
+#: tfrmsettings.btnwhispercppupdate.caption
+msgctxt "tfrmsettings.btnwhispercppupdate.caption"
+msgid "Update"
+msgstr "Actualizar"
 
 #: tfrmsettings.btnytdlp.caption
 msgctxt "tfrmsettings.btnytdlp.caption"
@@ -5515,8 +5572,12 @@ msgid "Words per minute"
 msgstr "Palabras por minuto"
 
 #: tfrmsettings.lblytdlp.caption
-msgid "YT-DLP"
-msgstr "Ruta de YT-DLP"
+msgid "yt-dlp"
+msgstr "yt-dlp"
+
+#: tfrmsettings.lblytdlpcookies.caption
+msgid "Browser cookies (yt-dlp)"
+msgstr "Cookies del navegador (yt-dlp)"
 
 #: tfrmsettings.lblzerotodisable.caption
 msgid "(0 to disable)"

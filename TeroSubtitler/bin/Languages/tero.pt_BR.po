@@ -55,6 +55,10 @@ msgstr "Valores incorretos"
 msgid "Line(s) too long"
 msgstr "Linha(s) muito longa(s)"
 
+#: proclocalize.lngascheckingurl
+msgid "Checking the URL with yt-dlp..."
+msgstr ""
+
 #: proclocalize.lngascustom
 msgid "Custom"
 msgstr "Personalizado"
@@ -256,6 +260,12 @@ msgctxt "proclocalize.lngbtnclose"
 msgid "Close"
 msgstr "Fechar"
 
+#: proclocalize.lngbtndownload
+#, fuzzy
+msgctxt "proclocalize.lngbtndownload"
+msgid "Download"
+msgstr "Download"
+
 #: proclocalize.lngbtnload
 msgid "Open"
 msgstr "Abrir"
@@ -386,6 +396,14 @@ msgstr ""
 #: proclocalize.lngdownloadcanceled
 msgid "Download canceled by user."
 msgstr "Download cancelado pelo usuário."
+
+#: proclocalize.lngdownloadcompleted
+msgid "Model download completed."
+msgstr ""
+
+#: proclocalize.lngdownloadingaudio
+msgid "Downloading the audio..."
+msgstr ""
 
 #: proclocalize.lngdropframe
 msgid "DF"
@@ -992,6 +1010,10 @@ msgstr "Filtros de áudio"
 msgid "Tero (built-in)"
 msgstr ""
 
+#: proclocalize.lngsccsv
+msgid "CSV"
+msgstr ""
+
 #: proclocalize.lngscedit
 msgctxt "proclocalize.lngscedit"
 msgid "Edit"
@@ -1330,6 +1352,7 @@ msgid "Media player"
 msgstr "Reprodutor de vídeo"
 
 #: proclocalize.lngssshortcutnone
+msgctxt "proclocalize.lngssshortcutnone"
 msgid "None"
 msgstr "Nenhum"
 
@@ -1587,6 +1610,10 @@ msgstr "Dica: Use <%s> para acoplar/desacoplar janela da forma de onda"
 msgid "Error loading file, unrecognized format."
 msgstr "Erro ao carregar arquivo, formato não reconhecido."
 
+#: proclocalize.lngunabletoloadurl
+msgid "Unable to load the media from the URL."
+msgstr ""
+
 #: proclocalize.lngurl
 msgid "URL"
 msgstr "URL"
@@ -1707,6 +1734,24 @@ msgstr "Permissão de escrita negada. Por favor verifique as permissões da past
 #, object-pascal-format
 msgid "Writing %d/%d"
 msgstr "Escrevendo %d%d"
+
+#: proclocalize.lngytdlpcookieshint
+msgid "If the video needs a signed in session, choose your browser in Settings > Tools > \"Browser cookies\" and try again."
+msgstr ""
+
+#: proclocalize.lngytdlpnocookies
+#, fuzzy
+msgctxt "proclocalize.lngytdlpnocookies"
+msgid "None"
+msgstr "Nenhum"
+
+#: proclocalize.lngytdlpnotinstalled
+msgid "yt-dlp, needed to open media from websites, is not installed. Download it now?"
+msgstr ""
+
+#: proclocalize.lngytdlpsays
+msgid "yt-dlp says:"
+msgstr ""
 
 #: tfrmabout.btnclose.caption
 msgctxt "tfrmabout.btnclose.caption"
@@ -2786,6 +2831,10 @@ msgstr "Propriedades de formato"
 #: tfrmformatproperties.chkvttusextimestamp.caption
 msgid "Use X-TIMESTAMP-MAP header"
 msgstr "Usar cabeçalho X-TIMESTAMP-MAP"
+
+#: tfrmformatproperties.chkvttvoicecolors.caption
+msgid "Color each voice (actor)"
+msgstr ""
 
 #: tfrmformatproperties.chkvttwritecueidentifiers.caption
 msgid "Write cue identifiers"
@@ -5219,6 +5268,12 @@ msgctxt "tfrmsettings.btnfasterwhisper.caption"
 msgid "..."
 msgstr "..."
 
+#: tfrmsettings.btnfasterwhisperupdate.caption
+#, fuzzy
+msgctxt "tfrmsettings.btnfasterwhisperupdate.caption"
+msgid "Update"
+msgstr "Atualizar"
+
 #: tfrmsettings.btnffmpeg.caption
 msgctxt "tfrmsettings.btnffmpeg.caption"
 msgid "..."
@@ -5269,6 +5324,12 @@ msgstr "..."
 msgctxt "tfrmsettings.btnwhispercpp.caption"
 msgid "..."
 msgstr "..."
+
+#: tfrmsettings.btnwhispercppupdate.caption
+#, fuzzy
+msgctxt "tfrmsettings.btnwhispercppupdate.caption"
+msgid "Update"
+msgstr "Atualizar"
 
 #: tfrmsettings.btnytdlp.caption
 msgctxt "tfrmsettings.btnytdlp.caption"
@@ -5613,8 +5674,14 @@ msgid "Words per minute"
 msgstr "Palavras por minuto"
 
 #: tfrmsettings.lblytdlp.caption
-msgid "YT-DLP"
-msgstr "YT-DLP"
+#, fuzzy
+#| msgid "yt-dlp"
+msgid "yt-dlp"
+msgstr "yt-dlp"
+
+#: tfrmsettings.lblytdlpcookies.caption
+msgid "Browser cookies (yt-dlp)"
+msgstr ""
 
 #: tfrmsettings.lblzerotodisable.caption
 msgid "(0 to disable)"
@@ -5843,13 +5910,11 @@ msgid "Apply to selected entries"
 msgstr ""
 
 #: tfrmstyles.btnclose.caption
-#, fuzzy
 msgctxt "tfrmstyles.btnclose.caption"
 msgid "Close"
 msgstr "Fechar"
 
 #: tfrmstyles.btncopy.caption
-#, fuzzy
 msgctxt "tfrmstyles.btncopy.caption"
 msgid "Copy"
 msgstr "Copiar"
@@ -5863,7 +5928,6 @@ msgid "New"
 msgstr ""
 
 #: tfrmstyles.btnok.caption
-#, fuzzy
 msgctxt "tfrmstyles.btnok.caption"
 msgid "OK"
 msgstr "OK"
@@ -5873,37 +5937,31 @@ msgid "Styles"
 msgstr ""
 
 #: tfrmstyles.chkbold.caption
-#, fuzzy
 msgctxt "tfrmstyles.chkbold.caption"
 msgid "Bold"
 msgstr "Negrito"
 
 #: tfrmstyles.chkitalic.caption
-#, fuzzy
 msgctxt "tfrmstyles.chkitalic.caption"
 msgid "Italic"
 msgstr "Itálico"
 
 #: tfrmstyles.chkopaquebox.caption
-#, fuzzy
 msgctxt "tfrmstyles.chkopaquebox.caption"
 msgid "Box"
 msgstr "Caixa"
 
 #: tfrmstyles.chkstrikeout.caption
-#, fuzzy
 msgctxt "tfrmstyles.chkstrikeout.caption"
 msgid "Strikeout"
 msgstr "Tachado"
 
 #: tfrmstyles.chkunderline.caption
-#, fuzzy
 msgctxt "tfrmstyles.chkunderline.caption"
 msgid "Underline"
 msgstr "Sublinhado"
 
 #: tfrmstyles.lblalignment.caption
-#, fuzzy
 msgctxt "tfrmstyles.lblalignment.caption"
 msgid "Alignment"
 msgstr "Alinhamento"
@@ -5913,7 +5971,6 @@ msgid "Angle"
 msgstr ""
 
 #: tfrmstyles.lblback.caption
-#, fuzzy
 msgctxt "tfrmstyles.lblback.caption"
 msgid "Shadow"
 msgstr "Sombra"
@@ -5923,7 +5980,6 @@ msgid "Colors"
 msgstr ""
 
 #: tfrmstyles.lblfont.caption
-#, fuzzy
 msgctxt "tfrmstyles.lblfont.caption"
 msgid "Font"
 msgstr "Fonte"
@@ -5941,7 +5997,6 @@ msgid "Vertical margin"
 msgstr ""
 
 #: tfrmstyles.lblname.caption
-#, fuzzy
 msgctxt "tfrmstyles.lblname.caption"
 msgid "Name"
 msgstr "Nome"
@@ -5973,7 +6028,6 @@ msgid "Secondary"
 msgstr ""
 
 #: tfrmstyles.lblshadow.caption
-#, fuzzy
 msgctxt "tfrmstyles.lblshadow.caption"
 msgid "Shadow"
 msgstr "Sombra"

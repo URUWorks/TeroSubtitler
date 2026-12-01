@@ -55,6 +55,10 @@ msgstr "Лоши стойности"
 msgid "Line(s) too long"
 msgstr "Редът/редовете са твърде дълги"
 
+#: proclocalize.lngascheckingurl
+msgid "Checking the URL with yt-dlp..."
+msgstr ""
+
 #: proclocalize.lngascustom
 msgid "Custom"
 msgstr "Нагласено"
@@ -251,6 +255,12 @@ msgctxt "proclocalize.lngbtnclose"
 msgid "Close"
 msgstr "Затваряне"
 
+#: proclocalize.lngbtndownload
+#, fuzzy
+msgctxt "proclocalize.lngbtndownload"
+msgid "Download"
+msgstr "Сваляне"
+
 #: proclocalize.lngbtnload
 msgid "Open"
 msgstr "Отваряне"
@@ -381,6 +391,14 @@ msgstr ""
 #: proclocalize.lngdownloadcanceled
 msgid "Download canceled by user."
 msgstr "Изтеглянето е прекратено от потребителя."
+
+#: proclocalize.lngdownloadcompleted
+msgid "Model download completed."
+msgstr ""
+
+#: proclocalize.lngdownloadingaudio
+msgid "Downloading the audio..."
+msgstr ""
 
 #: proclocalize.lngdropframe
 msgid "DF"
@@ -987,6 +1005,10 @@ msgstr "Звукообработка"
 msgid "Tero (built-in)"
 msgstr ""
 
+#: proclocalize.lngsccsv
+msgid "CSV"
+msgstr ""
+
 #: proclocalize.lngscedit
 msgctxt "proclocalize.lngscedit"
 msgid "Edit"
@@ -1321,6 +1343,7 @@ msgid "Media player"
 msgstr "Видео възпроизводител"
 
 #: proclocalize.lngssshortcutnone
+msgctxt "proclocalize.lngssshortcutnone"
 msgid "None"
 msgstr "Няма"
 
@@ -1578,6 +1601,10 @@ msgstr "Съвет: С <%s> се закача и разкача прозорец
 msgid "Error loading file, unrecognized format."
 msgstr "Грешка при зареждане на файла, форматът не е разпознат."
 
+#: proclocalize.lngunabletoloadurl
+msgid "Unable to load the media from the URL."
+msgstr ""
+
 #: proclocalize.lngurl
 msgid "URL"
 msgstr "URL"
@@ -1698,6 +1725,24 @@ msgstr "Записът е забранен. Проверете разрешен�
 #, object-pascal-format
 msgid "Writing %d/%d"
 msgstr "Запис на  %d от %d"
+
+#: proclocalize.lngytdlpcookieshint
+msgid "If the video needs a signed in session, choose your browser in Settings > Tools > \"Browser cookies\" and try again."
+msgstr ""
+
+#: proclocalize.lngytdlpnocookies
+#, fuzzy
+msgctxt "proclocalize.lngytdlpnocookies"
+msgid "None"
+msgstr "Няма"
+
+#: proclocalize.lngytdlpnotinstalled
+msgid "yt-dlp, needed to open media from websites, is not installed. Download it now?"
+msgstr ""
+
+#: proclocalize.lngytdlpsays
+msgid "yt-dlp says:"
+msgstr ""
 
 #: tfrmabout.btnclose.caption
 msgctxt "tfrmabout.btnclose.caption"
@@ -2772,6 +2817,10 @@ msgstr "Свойства на оформлението"
 
 #: tfrmformatproperties.chkvttusextimestamp.caption
 msgid "Use X-TIMESTAMP-MAP header"
+msgstr ""
+
+#: tfrmformatproperties.chkvttvoicecolors.caption
+msgid "Color each voice (actor)"
 msgstr ""
 
 #: tfrmformatproperties.chkvttwritecueidentifiers.caption
@@ -5185,6 +5234,12 @@ msgctxt "tfrmsettings.btnfasterwhisper.caption"
 msgid "..."
 msgstr "..."
 
+#: tfrmsettings.btnfasterwhisperupdate.caption
+#, fuzzy
+msgctxt "tfrmsettings.btnfasterwhisperupdate.caption"
+msgid "Update"
+msgstr "Обновяване"
+
 #: tfrmsettings.btnffmpeg.caption
 msgctxt "tfrmsettings.btnffmpeg.caption"
 msgid "..."
@@ -5235,6 +5290,12 @@ msgstr "..."
 msgctxt "tfrmsettings.btnwhispercpp.caption"
 msgid "..."
 msgstr "..."
+
+#: tfrmsettings.btnwhispercppupdate.caption
+#, fuzzy
+msgctxt "tfrmsettings.btnwhispercppupdate.caption"
+msgid "Update"
+msgstr "Обновяване"
 
 #: tfrmsettings.btnytdlp.caption
 msgctxt "tfrmsettings.btnytdlp.caption"
@@ -5579,7 +5640,11 @@ msgid "Words per minute"
 msgstr "Думи в минута"
 
 #: tfrmsettings.lblytdlp.caption
-msgid "YT-DLP"
+msgid "yt-dlp"
+msgstr ""
+
+#: tfrmsettings.lblytdlpcookies.caption
+msgid "Browser cookies (yt-dlp)"
 msgstr ""
 
 #: tfrmsettings.lblzerotodisable.caption
@@ -5809,16 +5874,14 @@ msgid "Apply to selected entries"
 msgstr ""
 
 #: tfrmstyles.btnclose.caption
-#, fuzzy
 msgctxt "tfrmstyles.btnclose.caption"
 msgid "Close"
 msgstr "Затваряне"
 
 #: tfrmstyles.btncopy.caption
-#, fuzzy
 msgctxt "tfrmstyles.btncopy.caption"
 msgid "Copy"
-msgstr "Запомняне"
+msgstr "Копиране"
 
 #: tfrmstyles.btndelete.caption
 msgid "Delete"
@@ -5829,7 +5892,6 @@ msgid "New"
 msgstr ""
 
 #: tfrmstyles.btnok.caption
-#, fuzzy
 msgctxt "tfrmstyles.btnok.caption"
 msgid "OK"
 msgstr "Добре"
@@ -5839,13 +5901,11 @@ msgid "Styles"
 msgstr ""
 
 #: tfrmstyles.chkbold.caption
-#, fuzzy
 msgctxt "tfrmstyles.chkbold.caption"
 msgid "Bold"
 msgstr "Удебелен"
 
 #: tfrmstyles.chkitalic.caption
-#, fuzzy
 msgctxt "tfrmstyles.chkitalic.caption"
 msgid "Italic"
 msgstr "Наклонен"
@@ -5856,19 +5916,16 @@ msgid "Box"
 msgstr ""
 
 #: tfrmstyles.chkstrikeout.caption
-#, fuzzy
 msgctxt "tfrmstyles.chkstrikeout.caption"
 msgid "Strikeout"
 msgstr "Зачертан"
 
 #: tfrmstyles.chkunderline.caption
-#, fuzzy
 msgctxt "tfrmstyles.chkunderline.caption"
 msgid "Underline"
 msgstr "Подчертан"
 
 #: tfrmstyles.lblalignment.caption
-#, fuzzy
 msgctxt "tfrmstyles.lblalignment.caption"
 msgid "Alignment"
 msgstr "Подравняване"
@@ -5878,7 +5935,6 @@ msgid "Angle"
 msgstr ""
 
 #: tfrmstyles.lblback.caption
-#, fuzzy
 msgctxt "tfrmstyles.lblback.caption"
 msgid "Shadow"
 msgstr "Сянка"
@@ -5888,7 +5944,6 @@ msgid "Colors"
 msgstr ""
 
 #: tfrmstyles.lblfont.caption
-#, fuzzy
 msgctxt "tfrmstyles.lblfont.caption"
 msgid "Font"
 msgstr "Шрифт"
@@ -5906,7 +5961,6 @@ msgid "Vertical margin"
 msgstr ""
 
 #: tfrmstyles.lblname.caption
-#, fuzzy
 msgctxt "tfrmstyles.lblname.caption"
 msgid "Name"
 msgstr "Име"
@@ -5938,7 +5992,6 @@ msgid "Secondary"
 msgstr ""
 
 #: tfrmstyles.lblshadow.caption
-#, fuzzy
 msgctxt "tfrmstyles.lblshadow.caption"
 msgid "Shadow"
 msgstr "Сянка"
