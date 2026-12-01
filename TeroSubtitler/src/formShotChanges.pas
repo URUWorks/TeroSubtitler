@@ -77,6 +77,7 @@ type
     function LineToMs(const ALine: String; out AMs: Integer): Boolean;
     function DetectTimeCode(const ALine: String): Integer;
     function FillDialogFilter(const AAllSupportedFiles: Boolean): String;
+    procedure SaveShotChangesCSV(const AFileName: String);
     function GetDetectApp: Integer;
     procedure SetDetectApp(const AApp: Integer);
     function AppUsesSensitivity: Boolean;
@@ -93,7 +94,7 @@ implementation
 uses
   procTypes, procWorkspace, procConfig, procDialogs, UWSystem.TimeUtils,
   UWSystem.SysUtils, UWSystem.Process, formMain, UWSubtitleAPI.EDL,
-  formCustomSelectDlg, procMPV, procFiles;
+  formCustomSelectDlg, procMPV, procFiles, Math;
 
 const
   tcFrames       = 0;
@@ -240,6 +241,284 @@ begin
     if ms > 0 then
       ATimes.Add(ms.ToString);
   end;
+end;
+
+// -----------------------------------------------------------------------------
+
+{ CSV }
+
+// the fields of a CSV line, with quoted fields ("a, b", "" is a quote)
+function SplitCSVLine(const ALine: String; const ADelim: Char): TStringArray;
+var
+  i: Integer;
+  InQ: Boolean;
+  f: String;
+
+  procedure AddField;
+  begin
+    SetLength(Result, Length(Result)+1);
+    Result[High(Result)] := Trim(f);
+    f := '';
+  end;
+
+begin
+  Result := NIL;
+  f := '';
+  InQ := False;
+  i := 1;
+  while i <= Length(ALine) do
+  begin
+    if InQ then
+    begin
+      if ALine[i] = '"' then
+      begin
+        if (i < Length(ALine)) and (ALine[i+1] = '"') then
+        begin
+          f := f + '"';
+          Inc(i);
+        end
+        else
+          InQ := False;
+      end
+      else
+        f := f + ALine[i];
+    end
+    else if ALine[i] = '"' then
+      InQ := True
+    else if ALine[i] = ADelim then
+      AddField
+    else
+      f := f + ALine[i];
+    Inc(i);
+  end;
+  AddField;
+end;
+
+// the first column of AHeader (lowercase) that is one of ANames, in the order
+// of ANames (the first name is the preferred one). -1 if none
+function FindCSVColumn(const AHeader: TStringArray; const ANames: array of String): Integer;
+var
+  i, j: Integer;
+begin
+  Result := -1;
+  for j := 0 to High(ANames) do
+    for i := 0 to High(AHeader) do
+      if AHeader[i] = ANames[j] then
+        Exit(i);
+end;
+
+// a time of a CSV cell: SMPTE (hh:mm:ss:ff or ;ff), hh:mm:ss.zzz, seconds or
+// frames/ms. The header says what an integer or a decimal number is; without
+// it an integer is frames (editing apps) and a decimal number seconds
+function CSVValueToMs(const AValue, AHeader: String; out AMs: Integer; out ASMPTE: Boolean): Boolean;
+var
+  s: String;
+  n: Integer;
+begin
+  AMs := 0;
+  ASMPTE := False;
+  Result := False;
+  s := Trim(AValue);
+  if s = '' then Exit;
+
+  n := Length(s.Split([':', ';']));
+  if n = 4 then
+  begin
+    AMs := SMPTEStringToMS(s, GetFPS);
+    ASMPTE := True;
+    Result := True;
+  end
+  else if (n = 3) or (n = 2) then
+  begin
+    AMs := StringToTime(StringReplace(s, ',', '.', []));
+    Result := True;
+  end
+  else if IsInteger(s) then
+  begin
+    if (Pos('(ms)', AHeader) > 0) or (Pos('millisec', AHeader) > 0) then
+      AMs := StrToIntDef(s, 0)
+    else if (Pos('sec', AHeader) > 0) or (AHeader.EndsWith('(s)')) then
+      Result := SecondsToMs(s, AMs)
+    else
+      AMs := FramesToTime(StrToIntDef(s, 0), GetFPS);
+    Result := True;
+  end
+  else
+    Result := SecondsToMs(StringReplace(s, ',', '.', []), AMs);
+
+  Result := Result and (AMs >= 0);
+end;
+
+// the cuts (ms) of a CSV with a row per shot/clip/event: the one of
+// PySceneDetect, an edit index (DaVinci Resolve), a list of markers... The
+// columns are found by the header: the start of each shot (record/timeline
+// times first, then the source ones), or its end, or its duration (the cuts
+// are the sum). Without a known header, the first column. Timecodes that
+// start at 01:00:00:00 (or another hour) are counted from that hour. With a
+// track column, only the video tracks
+function ParseShotChangesCSV(const ALines: TStrings; const ATimes: TStrings): Boolean;
+const
+  StartNames: array[0..14] of String = ('record in', 'rec in', 'timeline in',
+    'start timecode', 'start time', 'start tc', 'timecode in', 'tc in', 'in',
+    'start', 'timecode', 'source in', 'src in', 'start time (seconds)', 'start frame');
+  EndNames: array[0..12] of String = ('record out', 'rec out', 'timeline out',
+    'end timecode', 'end time', 'end tc', 'timecode out', 'tc out', 'out',
+    'end', 'source out', 'src out', 'end time (seconds)');
+  DurNames: array[0..9] of String = ('duration', 'dur', 'duration (timecode)',
+    'length (timecode)', 'length', 'duration (seconds)', 'length (seconds)',
+    'duration (frames)', 'length (frames)', 'frames');
+  TrackNames: array[0..2] of String = ('v', 'track', 'track type');
+var
+  i, j, h, c, x, colStart, colEnd, colDur, colTrack, Base, Sum: Integer;
+  Delim: Char;
+  Cols, Head: TStringArray;
+  First: String;
+  Times: TIntegerDynArray;
+  AnySMPTE, IsSMPTE, OnlyVideo: Boolean;
+
+  procedure AddTime(const AValue: Integer);
+  begin
+    SetLength(Times, Length(Times)+1);
+    Times[High(Times)] := AValue;
+  end;
+
+  function Cell(const AIndex: Integer): String;
+  begin
+    if (AIndex >= 0) and (AIndex <= High(Cols)) then
+      Result := Cols[AIndex]
+    else
+      Result := '';
+  end;
+
+begin
+  Result := False;
+  Times := NIL;
+  Head := NIL;
+  if ALines.Count = 0 then Exit;
+
+  // the delimiter: the one the first lines use most
+  First := '';
+  for i := 0 to Min(ALines.Count-1, 5) do
+    First := First + ALines[i];
+  Delim := ',';
+  if (First.CountChar(';') > First.CountChar(Delim)) then Delim := ';';
+  if (First.CountChar(#9) > First.CountChar(Delim)) then Delim := #9;
+
+  // the header: the first line with a known column (PySceneDetect writes a
+  // "Timecode List:" line before it)
+  h := -1;
+  colStart := -1;
+  colEnd   := -1;
+  colDur   := -1;
+  colTrack := -1;
+  for i := 0 to Min(ALines.Count-1, 10) do
+  begin
+    Head := SplitCSVLine(LowerCase(StringReplace(ALines[i], #$EF#$BB#$BF, '', [])), Delim);
+    colStart := FindCSVColumn(Head, StartNames);
+    colEnd   := FindCSVColumn(Head, EndNames);
+    colDur   := FindCSVColumn(Head, DurNames);
+    if (colStart >= 0) or (colEnd >= 0) or (colDur >= 0) then
+    begin
+      h := i;
+      colTrack := FindCSVColumn(Head, TrackNames);
+      Break;
+    end;
+  end;
+
+  // without a header: the first column of every line
+  if h < 0 then
+  begin
+    Head := NIL;
+    colStart := 0;
+  end;
+
+  // only the video tracks, if the track column has any
+  OnlyVideo := False;
+  if colTrack >= 0 then
+    for i := h+1 to ALines.Count-1 do
+    begin
+      Cols := SplitCSVLine(ALines[i], Delim);
+      if Cell(colTrack).ToUpper.StartsWith('V') then
+      begin
+        OnlyVideo := True;
+        Break;
+      end;
+    end;
+
+  AnySMPTE := False;
+  Sum := 0;
+  for i := h+1 to ALines.Count-1 do
+  begin
+    if Trim(ALines[i]) = '' then Continue;
+    Cols := SplitCSVLine(ALines[i], Delim);
+    if OnlyVideo and not Cell(colTrack).ToUpper.StartsWith('V') then Continue;
+
+    if colStart >= 0 then
+    begin
+      if Head <> NIL then First := Head[colStart] else First := '';
+      if CSVValueToMs(Cell(colStart), First, x, IsSMPTE) then
+      begin
+        AddTime(x);
+        AnySMPTE := AnySMPTE or IsSMPTE;
+      end;
+    end
+    else if colEnd >= 0 then
+    begin
+      if CSVValueToMs(Cell(colEnd), Head[colEnd], x, IsSMPTE) then
+      begin
+        AddTime(x);
+        AnySMPTE := AnySMPTE or IsSMPTE;
+      end;
+    end
+    else if CSVValueToMs(Cell(colDur), Head[colDur], x, IsSMPTE) and (x > 0) then
+    begin
+      Sum := Sum + x;
+      AddTime(Sum);
+    end;
+  end;
+
+  if Length(Times) = 0 then Exit;
+
+  // sort (insertion, the list is almost sorted)
+  for i := 1 to High(Times) do
+  begin
+    x := Times[i];
+    c := i - 1;
+    while (c >= 0) and (Times[c] > x) do
+    begin
+      Times[c+1] := Times[c];
+      Dec(c);
+    end;
+    Times[c+1] := x;
+  end;
+
+  // with the ends (or the durations) the last one is the end of the video,
+  // not a cut
+  if colStart < 0 then
+  begin
+    SetLength(Times, Length(Times)-1);
+    if Length(Times) = 0 then Exit;
+  end;
+
+  // SMPTE timecodes usually start at 01:00:00:00: subtract the hour of the
+  // first one
+  Base := 0;
+  if AnySMPTE then
+    for j := 23 downto 1 do
+      if SMPTEStringToMS(Format('%.2d:00:00:00', [j]), GetFPS) <= Times[0] then
+      begin
+        Base := SMPTEStringToMS(Format('%.2d:00:00:00', [j]), GetFPS);
+        Break;
+      end;
+
+  // the start of the video and repeated cuts aren't cuts
+  for i := 0 to High(Times) do
+  begin
+    x := Times[i] - Base;
+    if (x > 0) and ((i = 0) or (Times[i] <> Times[i-1])) then
+      ATimes.Add(x.ToString);
+  end;
+  Result := ATimes.Count > 0;
 end;
 
 // -----------------------------------------------------------------------------
@@ -673,6 +952,28 @@ begin
           if Assigned(ATracks) then ATracks.Free;
         end;
       end
+      else if FileName.ToLower.EndsWith('.csv') then
+      begin
+        // a row per shot: PySceneDetect, an edit index, markers...
+        Tracks := TStringList.Create;
+        TrackNames := TStringList.Create;
+        try
+          Tracks.LoadFromFile(FileName);
+          if ParseShotChangesCSV(Tracks, TrackNames) then
+          begin
+            mmoTimes.Lines.Assign(TrackNames);
+            cboTimeCodeImport.ItemIndex := tcMilliseconds;
+            FFromWave := False;
+            // already real times, as the edl ones
+            FSMPTE := False;
+          end
+          else
+            ShowErrorMessageDialog(lngFailed);
+        finally
+          TrackNames.Free;
+          Tracks.Free;
+        end;
+      end
       else
       begin
         mmoTimes.Lines.LoadFromFile(FileName);
@@ -751,7 +1052,9 @@ begin
         // macOS: the dialog doesn't always add the extension of the selected
         // type (#3); without it the times were saved as a plain list
         if (FilterIndex >= 1) and (FilterIndex <= Length(TShotChangeExts)) then
-          FileName := EnsureSaveFileExt(FileName, TShotChangeExts[FilterIndex-1], Filter);
+          FileName := EnsureSaveFileExt(FileName, TShotChangeExts[FilterIndex-1], Filter)
+        else if FilterIndex = Length(TShotChangeExts)+1 then
+          FileName := EnsureSaveFileExt(FileName, '.csv', Filter);
         if FileName.IsEmpty then Exit;
 
         if FileName.ToLower.EndsWith('.edl') or FileName.ToLower.EndsWith('.xml') then
@@ -772,6 +1075,8 @@ begin
             edl.Free;
           end;
         end
+        else if FileName.ToLower.EndsWith('.csv') then
+          SaveShotChangesCSV(FileName)
         else
         begin
           //mmoTimes.Lines.SaveToFile(FileName);
@@ -1152,6 +1457,60 @@ end;
 
 // -----------------------------------------------------------------------------
 
+// a row per shot, with its start, end and duration as SMPTE timecode, seconds
+// and frames (an editing app or a spreadsheet takes the ones it needs, and
+// all of them are read back by the import). The last shot ends at the end of
+// the media, if it's loaded
+procedure TfrmShotChanges.SaveShotChangesCSV(const AFileName: String);
+var
+  sl: TStringList;
+  Cuts: TIntegerDynArray;
+  i, x, a, b: Integer;
+
+  function Cols(const AMs: Integer): String;
+  begin
+    Result := MSToHHMMSSFFTime(AMs, GetFPS) + ',' + MsToSeconds(AMs) + ',' + IntToStr(TimeToFrames(AMs, GetFPS));
+  end;
+
+begin
+  Cuts := NIL;
+  x := 0;
+  for i := 0 to mmoTimes.Lines.Count-1 do
+    if LineToMs(mmoTimes.Lines[i], a) and (a > x) then
+    begin
+      SetLength(Cuts, Length(Cuts)+1);
+      Cuts[High(Cuts)] := a;
+      x := a;
+    end;
+
+  sl := TStringList.Create;
+  try
+    sl.Add('Shot,Start Timecode,Start Time (seconds),Start Frame,' +
+      'End Timecode,End Time (seconds),End Frame,' +
+      'Duration (timecode),Duration (seconds),Duration (frames)');
+    for i := 0 to Length(Cuts) do
+    begin
+      if i = 0 then a := 0 else a := Cuts[i-1];
+      if i < Length(Cuts) then
+        b := Cuts[i]
+      else if frmMain.MPV.IsMediaLoaded and (frmMain.MPV.GetMediaLenInMs > a) then
+        b := frmMain.MPV.GetMediaLenInMs
+      else
+        b := -1;
+
+      if b >= 0 then
+        sl.Add(IntToStr(i+1) + ',' + Cols(a) + ',' + Cols(b) + ',' + Cols(b - a))
+      else
+        sl.Add(IntToStr(i+1) + ',' + Cols(a) + ',,,,,,');
+    end;
+    sl.SaveToFile(AFileName);
+  finally
+    sl.Free;
+  end;
+end;
+
+// -----------------------------------------------------------------------------
+
 function TfrmShotChanges.FillDialogFilter(const AAllSupportedFiles: Boolean): String;
 
   function GetLocalizeStr(const AID: Integer): String;
@@ -1175,6 +1534,9 @@ begin
     Result := Result + GetLocalizeStr(i) + ' (*' + TShotChangeExts[i] + ')|*' + TShotChangeExts[i] + '|';
     s := s + '*' + TShotChangeExts[i] + ';';
   end;
+  // CSV only here: it isn't loaded with the video as the others
+  Result := Result + lngscCSV + ' (*.csv)|*.csv|';
+  s := s + '*.csv;';
 
   if AAllSupportedFiles then
   begin
