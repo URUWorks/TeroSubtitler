@@ -174,7 +174,7 @@ begin
         // with the display aspect ratio, anamorphic videos looked distorted).
         // With the Auto-crop of the player they are cropped too, and a cropped
         // one is another file (the crop is in its name): the full frame ones
-        // stay as they are, and only those go to the project (.tero1, "*d.bmp")
+        // stay as they are. Both go to the project (.tero1)
         n := (FTimes[i] - FVideoOffset).ToString + 'd';
         if not FCrop.IsEmpty then
           n := n + '_' + FCrop.Replace('crop=', '').Replace(':', '_');
