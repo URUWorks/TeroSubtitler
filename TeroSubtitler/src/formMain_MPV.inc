@@ -34,7 +34,9 @@ begin
   // This runs inside the mpv event thread Synchronize: a modal dialog here
   // blocks that thread, and closing the media meanwhile (it waits for the
   // thread) freezes the app. Show it after the event returns.
-  if AReason = MPV_END_FILE_REASON_ERROR then
+  // not when closing the app (see FormClose)
+  if (AReason = MPV_END_FILE_REASON_ERROR) and not Application.Terminated and
+    not (csDestroying in ComponentState) then
     Application.QueueAsyncCall(@DoMPVLoadError, AError);
 end;
 
@@ -63,6 +65,15 @@ end;
 
 procedure TfrmMain.DoMPVLoadError(Data: PtrInt);
 begin
+  // an url: the usual failure is yt-dlp (missing, blocked video, etc.), the
+  // generic "unrecognized format" says nothing useful
+  if (FLoadingURL <> '') and (Data <> MPV_ERROR_AO_INIT_FAILED) and
+    (Data <> MPV_ERROR_VO_INIT_FAILED) then
+  begin
+    ShowURLLoadError(FLoadingURL);
+    Exit;
+  end;
+
   case Data of
     // Generic error on loading.
     //MPV_ERROR_LOADING_FAILED: ShowErrorMessageDialog(lngUnableToLoad);
@@ -81,10 +92,72 @@ end;
 
 // -----------------------------------------------------------------------------
 
+procedure TfrmMain.ShowURLLoadError(const AURL: String);
+var
+  Output: TStringList;
+  Args: TStringArray;
+  s, msg: String;
+  i: Integer;
+begin
+  // without yt-dlp mpv can only open direct links to media files
+  if (YTDLPFileName = '') or not FileExists(YTDLPFileName) then
+  begin
+    if CustomQuestionDialog(lngUnableToLoadURL, lngYTDLPNotInstalled, [dbYes, dbNo]) = mrYes then
+    begin
+      if UpdateYTDLP(YTDLPFileName, s) then
+        MPV.YTDLPFileName := YTDLPFileName
+      else if s <> '' then
+        ShowErrorMessageDialog(s);
+    end;
+    Exit;
+  end;
+
+  // ask yt-dlp itself (same options as the ytdl_hook) and show its error
+  msg := '';
+  SetStatusBarText(lngasCheckingURL, 0, False);
+  Screen.Cursor := crHourGlass;
+  Output := NIL;
+  try
+    Args := Concat(YTDLPExtraArgs, ['--simulate', '--no-playlist', '--no-warnings', AURL]);
+    ExecuteAppLoop(YTDLPFileName, Args, Output);
+    if Assigned(Output) then
+      for i := Output.Count-1 downto 0 do
+      begin
+        s := Trim(Output[i]);
+        if s.StartsWith('ERROR:') then
+        begin
+          msg := Trim(Copy(s, 7, Length(s)));
+          Break;
+        end;
+      end;
+  finally
+    Output.Free;
+    Screen.Cursor := crDefault;
+    SetStatusBarText('');
+  end;
+
+  // a signed in session needed (age restricted, "not a bot"): the cookies
+  if (msg <> '') and (Tools.YTDLP_Cookies = '') and (Pos('--cookies', msg) > 0) then
+    msg := msg + LineEnding + LineEnding + lngYTDLPCookiesHint;
+
+  if msg <> '' then
+    ShowErrorMessageDialog(lngUnableToLoadURL + LineEnding + LineEnding +
+      lngYTDLPSays + LineEnding + msg, '', False, False)
+  else
+    ShowErrorMessageDialog(lngUnableToLoadURL);
+end;
+
+// -----------------------------------------------------------------------------
+
 procedure TfrmMain.MPVStartFile(Sender: TObject);
 begin
   MPVOptions.EndTime := 0;
   MPVUpdateMediaTitle(True);
+
+  if MPV.FileName.StartsWith('http') then
+    FLoadingURL := MPV.FileName
+  else
+    FLoadingURL := '';
 
   if MPV.FileName.StartsWith('http') then
   begin
@@ -181,14 +254,16 @@ begin
   begin
     WAVE.EmptyText := lngasWaveformText;
     // not inside the mpv event (it's a modal form)
-    if MPVOptions.AutoExtractWaveform and not MPV.FileName.StartsWith('http') then
+    if MPVOptions.AutoExtractWaveform and not MPV.FileName.StartsWith('http') and
+      not Application.Terminated and not (csDestroying in ComponentState) then
       Application.QueueAsyncCall(@DoAutoExtractWaveform, 0);
   end;
 
   TimerPlayback.Enabled := True;
 
   // the fps of the video is known now (not inside the mpv event, it's a modal form)
-  Application.QueueAsyncCall(@DoCheckRoundTimesOnLoad, 0);
+  if not Application.Terminated and not (csDestroying in ComponentState) then
+    Application.QueueAsyncCall(@DoCheckRoundTimesOnLoad, 0);
 
   if MPVOptions.SubtitleHandleByMPV then
   begin
