@@ -157,10 +157,10 @@ begin
 
       //AddOption('log-file='+LogMPVFileName);
 
-      // Deno for the ytdl_hook (YouTube needs a JavaScript runtime); the path
-      // quoted with [] (it has ":" and maybe "," on Windows)
-      if YTDLPJSRuntime <> '' then
-        AddOption('ytdl-raw-options=js-runtimes=[' + YTDLPJSRuntime + ']')
+      // Deno for the ytdl_hook (YouTube needs a JavaScript runtime) and the
+      // browser cookies (videos that need a signed in session)
+      if YTDLPRawOptions <> '' then
+        AddOption('ytdl-raw-options=' + YTDLPRawOptions)
       else
         RemoveOption('ytdl-raw-options=');
 
