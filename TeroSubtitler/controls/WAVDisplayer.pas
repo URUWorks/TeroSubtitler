@@ -205,6 +205,11 @@ type
 
     FPrevSubIdx : Integer;
     FNextSubIdx : Integer;
+    // the neighbour Alt/Option + drag of an edge can move, and its times
+    // before the drag (for the undo)
+    FNeighbourSub   : PUWSubtitleItem;
+    FNeighbourOldIT : Integer;
+    FNeighbourOldFT : Integer;
 
     FSceneChangeList    : TIntegerDynArray;
     FSceneChangeEnabled : Boolean;
@@ -251,6 +256,7 @@ type
     FOnDynamicEditTime            : TTimeLineClickEvent;
     FOnSubtitleItemToggle         : TSubtitleItemIndexEvent;
     FOnSubtitleItemsMoved         : TSubtitleItemsMovedEvent;
+    FOnSubtitleItemsEdgeChanged   : TSubtitleItemsMovedEvent;
     FOnSubtitleItemRangeSelect    : TSubtitleItemIndexEvent;
     FSelIdxHint                   : Integer; // index of FSelectedSubtitle last time
     //FOnSubtitleItemStartDblClick  : TSubtitleItemDblClickEvent;
@@ -449,6 +455,9 @@ type
     property OnSubtitleItemToggle          : TSubtitleItemIndexEvent      read FOnSubtitleItemToggle         write FOnSubtitleItemToggle;
     // several selected entries were dragged together (the list is already sorted)
     property OnSubtitleItemsMoved          : TSubtitleItemsMovedEvent     read FOnSubtitleItemsMoved         write FOnSubtitleItemsMoved;
+    // Alt/Option + drag of an edge moved the neighbour too: the entry [0] and
+    // the neighbour [1], with their times before the drag (one undo step)
+    property OnSubtitleItemsEdgeChanged    : TSubtitleItemsMovedEvent     read FOnSubtitleItemsEdgeChanged   write FOnSubtitleItemsEdgeChanged;
     // Shift+click on another entry: select the entries from the selected one to it
     property OnSubtitleItemRangeSelect     : TSubtitleItemIndexEvent      read FOnSubtitleItemRangeSelect    write FOnSubtitleItemRangeSelect;
     property OnSceneChangeListChange       : TNotifyEvent                 read FOnSceneChangeListChange      write FOnSceneChangeListChange;
@@ -1566,6 +1575,7 @@ begin
 
   FPrevSubIdx := -1;
   FNextSubIdx := -1;
+  FNeighbourSub := NIL;
   UpdateFlags  := [];
 
   // take the keyboard focus, so the keys (arrows...) work in the timeline
@@ -1821,6 +1831,18 @@ begin
         end;
       end;
     end;
+    // the neighbour that Alt/Option + drag can push, as it is now
+    FNeighbourSub := NIL;
+    if FPrevSubIdx <> -1 then
+      FNeighbourSub := FSubtitles.ItemPointer[FPrevSubIdx]
+    else if FNextSubIdx <> -1 then
+      FNeighbourSub := FSubtitles.ItemPointer[FNextSubIdx];
+    if Assigned(FNeighbourSub) then
+    begin
+      FNeighbourOldIT := FNeighbourSub^.InitialTime;
+      FNeighbourOldFT := FNeighbourSub^.FinalTime;
+    end;
+
     if FGroupDrag then
       PrepareGroupDrag(FEnableMouseAntiOverlapping and not (ssAlt in Shift));
 
@@ -2181,7 +2203,22 @@ begin
     // The selected sub has changed, we need to keep Subtitle list sorted
     if FNeedToSortList then
     begin
-      if Assigned(FOnItemChangedEvent) and Assigned(FSelectedSubtitle) then
+      // Alt/Option + drag of an edge moved the neighbour too: both in the
+      // same undo step (before, undo restored only the dragged entry)
+      if Assigned(FNeighbourSub) and Assigned(FSelectedSubtitle) and
+        Assigned(FOnSubtitleItemsEdgeChanged) and
+        ((FNeighbourSub^.InitialTime <> FNeighbourOldIT) or (FNeighbourSub^.FinalTime <> FNeighbourOldFT)) then
+      begin
+        SetLength(Moved, 2);
+        Moved[0].Index          := FSubtitles.IndexOf(FSelectedSubtitle);
+        Moved[0].OldInitialTime := FOldInitialTime;
+        Moved[0].OldFinalTime   := FOldFinalTime;
+        Moved[1].Index          := FSubtitles.IndexOf(FNeighbourSub);
+        Moved[1].OldInitialTime := FNeighbourOldIT;
+        Moved[1].OldFinalTime   := FNeighbourOldFT;
+        FOnSubtitleItemsEdgeChanged(Self, Moved);
+      end
+      else if Assigned(FOnItemChangedEvent) and Assigned(FSelectedSubtitle) then
         FOnItemChangedEvent(Self, FSubtitles.IndexOf(FSelectedSubtitle), FOldInitialTime, FOldFinalTime, FNeedToSortList);
 
       // Make sure we keep the list sorted internally
@@ -2200,6 +2237,7 @@ begin
     FMaxSelTime        := -1;
     FPrevSubIdx        := -1;
     FNextSubIdx        := -1;
+    FNeighbourSub      := NIL;
     // a click keeps the snapped position of MouseDown/MouseMove (a shot
     // change, an entry edge...): without it the cursor ended a few ms off
     // the shot change and "Delete shot change" didn't find it
@@ -2346,6 +2384,7 @@ begin
   FMaxSelTime            := -1;
   FPrevSubIdx            := -1;
   FNextSubIdx            := -1;
+  FNeighbourSub          := NIL;
 
   FMouseIsDown           := False;
   FNeedToSortList        := False;
