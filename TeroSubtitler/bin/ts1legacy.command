@@ -12,6 +12,15 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 SRC_APP="$HERE/tero.app"
 DEST_APP="$HOME/Desktop/Tero Subtitler.app"
 
+# Modo nightly: NIGHTLY=1 en el entorno (CI) o un archivo vacío llamado NIGHTLY en esta
+# carpeta (doble clic). Cambia nombre, bundle id e icono para que se distinga del estable
+# y pueda instalarse al lado.
+NIGHTLY="${NIGHTLY:-0}"
+[ -f "$HERE/NIGHTLY" ] && NIGHTLY=1
+if [ "$NIGHTLY" = "1" ]; then
+  DEST_APP="$HOME/Desktop/Tero Subtitler Nightly.app"
+fi
+
 die() { echo "ERROR: $*" >&2; echo; read -n 1 -s -r -p "Presioná una tecla para cerrar..."; exit 1; }
 
 [ -d "$SRC_APP" ] || die "No encuentro tero.app en $HERE"
@@ -57,6 +66,19 @@ for d in Dictionaries OCR CustomFormat; do
   ditto "$HERE/$d" "$DEST_APP/Contents/Resources/$d"
   find "$DEST_APP/Contents/Resources/$d" -name '.DS_Store' -delete
 done
+
+if [ "$NIGHTLY" = "1" ]; then
+  echo "==> Modo nightly: nombre, bundle id e icono"
+  [ -f "$HERE/tero-nightly.icns" ] || die "No encuentro tero-nightly.icns en $HERE"
+  PLIST="$DEST_APP/Contents/Info.plist"
+  # plutil -replace crea la clave si no existe
+  plutil -replace CFBundleName        -string "Tero Nightly"               "$PLIST"
+  plutil -replace CFBundleDisplayName -string "Tero Subtitler Nightly"     "$PLIST"
+  plutil -replace CFBundleIdentifier  -string "com.uruworks.tero.nightly"  "$PLIST"
+  # Se mantiene el nombre tero.icns, así CFBundleIconFile no cambia
+  cp "$HERE/tero-nightly.icns" "$DEST_APP/Contents/Resources/tero.icns"
+  touch "$DEST_APP"
+fi
 
 echo "==> Quitando cuarentena y firmando ad-hoc"
 xattr -cr "$DEST_APP"
