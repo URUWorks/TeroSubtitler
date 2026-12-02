@@ -254,7 +254,8 @@ begin
   begin
     WAVE.EmptyText := lngasWaveformText;
     // not inside the mpv event (it's a modal form)
-    if MPVOptions.AutoExtractWaveform and not MPV.FileName.StartsWith('http') and
+    // also with media from an url: the extractor gets its audio with yt-dlp
+    if MPVOptions.AutoExtractWaveform and
       not Application.Terminated and not (csDestroying in ComponentState) then
       Application.QueueAsyncCall(@DoAutoExtractWaveform, 0);
   end;

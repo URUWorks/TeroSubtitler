@@ -44,9 +44,12 @@ type
     FOnReady   : TThumbnailReadyEvent;
     FCurTime   : Integer;
     FCurFile   : String;
+    FYTDLP     : String;       // media from an url: yt-dlp gives the stream
+    FYTDLPArgs : TStringArray; // to ffmpeg (read in the main thread)
     procedure SetCrop(const ARect: TRect);
     procedure DoReadySync;
     procedure RunAndWait(const AProcess: TProcess);
+    function GetInput: String;
   protected
     procedure Execute; override;
   public
@@ -65,7 +68,28 @@ function GetThumbnailsCacheDir(const AVideoFile: String): String;
 implementation
 
 uses
-  procTypes, Math, crc, LazFileUtils;
+  procTypes, procConfig, Math, crc, LazFileUtils, DateUtils;
+
+// -----------------------------------------------------------------------------
+
+function IsOnlineMedia(const AFileName: String): Boolean;
+begin
+  Result := AFileName.ToLower.StartsWith('http://') or AFileName.ToLower.StartsWith('https://');
+end;
+
+// -----------------------------------------------------------------------------
+
+// The url of the video stream of the last online media, given by yt-dlp. It's
+// kept for the next threads (one for each change of the scene changes), and
+// renewed after a while because the stream urls of youtube & co expire
+var
+  StreamLock : TRTLCriticalSection;
+  StreamPage : String = '';
+  StreamURL  : String = '';
+  StreamTime : TDateTime = 0;
+
+const
+  StreamMaxAgeMin = 60;
 
 // -----------------------------------------------------------------------------
 
@@ -76,6 +100,14 @@ begin
   // the full name, extension included (video.mp4 and video.mkv used to share
   // the folder, mixing their thumbnails), plus the date and size of the file,
   // so a replaced video doesn't reuse the old ones
+  // An url has no date nor size, and its name ("watch?v=...") is not valid
+  // for a folder in Windows: the folder of an url is named by its crc only
+  if IsOnlineMedia(AVideoFile) then
+  begin
+    s := AVideoFile;
+    Result := ConcatPaths([GetTempDir, 'url_' + IntToHex(crc32(0, PByte(PChar(s)), Length(s)), 8)]);
+    Exit;
+  end;
   s := AVideoFile + '|' + IntToStr(FileAgeUTF8(AVideoFile)) + '|' + IntToStr(FileSizeUtf8(AVideoFile));
   Result := ConcatPaths([GetTempDir, ExtractFileName(AVideoFile) + '_' +
     IntToHex(crc32(0, PByte(PChar(s)), Length(s)), 8)]);
@@ -98,6 +130,15 @@ begin
   OnTerminate     := AOnTerminate;
   FTempDir        := GetThumbnailsCacheDir(FFileName);
   FreeOnTerminate := True;
+
+  if IsOnlineMedia(FFileName) then
+  begin
+    FYTDLP := YTDLPFileName;
+    if not FileExists(FYTDLP) then FYTDLP := '';
+    FYTDLPArgs := YTDLPExtraArgs;
+  end
+  else
+    FYTDLP := '';
 
   // half a frame, so ffmpeg doesn't give the last frame of the previous shot
   if AFPS > 0 then
@@ -147,14 +188,101 @@ end;
 
 // -----------------------------------------------------------------------------
 
+// What ffmpeg opens: the file, or for media from an url the video stream that
+// yt-dlp gives (ffmpeg can't open the page of youtube & co). A direct link to a
+// media file is used as is if yt-dlp is not there or fails
+function TGenerateThumbnails.GetInput: String;
+var
+  AProcess : TProcess;
+  Output   : TStringList;
+  i, n     : Integer;
+  s, Buf   : String;
+begin
+  Result := FFileName;
+  if FYTDLP.IsEmpty then Exit;
+
+  EnterCriticalSection(StreamLock);
+  try
+    if (StreamPage = FFileName) and not StreamURL.IsEmpty and
+      (MinutesBetween(Now, StreamTime) < StreamMaxAgeMin) then
+    begin
+      Result := StreamURL;
+      Exit;
+    end;
+  finally
+    LeaveCriticalSection(StreamLock);
+  end;
+
+  Output   := TStringList.Create;
+  AProcess := TProcess.Create(NIL);
+  try
+    AProcess.ShowWindow := swoHide;
+    AProcess.Options    := [poUsePipes, poStderrToOutPut, poNoConsole];
+    AProcess.Executable := FYTDLP;
+    for i := 0 to High(FYTDLPArgs) do
+      AProcess.Parameters.Add(FYTDLPArgs[i]);
+    // a small video stream is enough for 120 px high thumbnails; h264 first,
+    // every ffmpeg build decodes it
+    AProcess.Parameters.AddStrings(['-g', '-f',
+      'bv*[height<=480][vcodec^=avc1]/bv*[height<=480]/bv*/b',
+      '--no-playlist', '--no-warnings', FFileName]);
+    try
+      AProcess.Execute;
+      // read while it runs, a full pipe would block it
+      s := '';
+      while (AProcess.Running or (AProcess.Output.NumBytesAvailable > 0)) do
+      begin
+        if Terminated then
+        begin
+          AProcess.Terminate(0);
+          Exit;
+        end;
+        n := AProcess.Output.NumBytesAvailable;
+        if n > 0 then
+        begin
+          SetLength(Buf, n);
+          n := AProcess.Output.Read(Buf[1], n);
+          s := s + Copy(Buf, 1, n);
+        end
+        else
+          Sleep(20);
+      end;
+      Output.Text := s;
+    except
+      Exit;
+    end;
+
+    for i := 0 to Output.Count-1 do
+      if IsOnlineMedia(Trim(Output[i])) then
+      begin
+        Result := Trim(Output[i]);
+        EnterCriticalSection(StreamLock);
+        try
+          StreamPage := FFileName;
+          StreamURL  := Result;
+          StreamTime := Now;
+        finally
+          LeaveCriticalSection(StreamLock);
+        end;
+        Break;
+      end;
+  finally
+    AProcess.Free;
+    Output.Free;
+  end;
+end;
+
+// -----------------------------------------------------------------------------
+
 procedure TGenerateThumbnails.Execute;
 var
   AProcess : TProcess;
   AParamArray : TStringArray;
   i, x : Integer;
-  s, tmp, n : String;
+  s, tmp, n, AInput : String;
 begin
   if Length(FTimes) = 0 then Exit;
+  AInput := ''; // the input of ffmpeg, only looked for if a thumbnail is missing
 
   AProcess := TProcess.Create(NIL);
   try
@@ -191,13 +319,18 @@ begin
 
         if not FileExists(s) then
         begin
+          if AInput.IsEmpty then
+          begin
+            AInput := GetInput;
+            if Terminated then Exit;
+          end;
           AProcess.Parameters.Clear;
           for x := 0 to High(AParamArray) do
           begin
             if AParamArray[x] = '%timestr' then
               AProcess.Parameters.Add(Max(FTimes[i] - FVideoOffset + FOffsetMS, 0).ToString + 'ms')
             else if AParamArray[x].Contains('%input') then
-              AProcess.Parameters.Add(FFileName)
+              AProcess.Parameters.Add(AInput)
             else if AParamArray[x].Contains('%output') then
               AProcess.Parameters.Add(tmp)
             else if not FCrop.IsEmpty and AParamArray[x].StartsWith('scale=') then
@@ -232,6 +365,14 @@ begin
     AProcess.Free;
   end;
 end;
+
+// -----------------------------------------------------------------------------
+
+initialization
+  InitCriticalSection(StreamLock);
+
+finalization
+  DoneCriticalSection(StreamLock);
 
 // -----------------------------------------------------------------------------
 

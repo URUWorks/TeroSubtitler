@@ -30,6 +30,7 @@ uses
 function GetDefaultExtFromFilter(const AIndex: Integer; const AFilter: String): String;
 function GetSubtitleFormatExt(const AFormat: TUWSubtitleFormats): String;
 function EnsureSaveFileExt(const AFileName, AExt: String; const AKnownFilter: String = ''): String;
+function SaveDialogFileName(const AFileName, AExt: String): String;
 
 { Subtitle files }
 
@@ -126,7 +127,7 @@ uses
   RegExpr,
   UWSubtitleAPI.Tags, UWTranslateAPI.Google, formCustomSelectDlgWithPreview,
   FileUtil, Math, URIParser, formCustomQuestionDlg, DolbyVision, ITunesTimedText, procThumbnails,
-  LazUTF8, MPVPlayer, ActnList
+  LazUTF8, MPVPlayer, ActnList, procConventions
   {$IFDEF DARWIN}
   , formWelcome
   {$ENDIF};
@@ -153,6 +154,15 @@ function ProjectWouldLoseVideo(const AProjectFile: String): Boolean; forward;
 // -----------------------------------------------------------------------------
 
 { Helpers }
+
+// -----------------------------------------------------------------------------
+
+// media opened from a URL (File > Open media from URL, played by mpv with
+// yt-dlp): it's not a file, FileExists is always False for it
+function IsMediaURL(const AFileName: String): Boolean;
+begin
+  Result := AFileName.ToLower.StartsWith('http://') or AFileName.ToLower.StartsWith('https://');
+end;
 
 // -----------------------------------------------------------------------------
 
@@ -1331,8 +1341,14 @@ begin
     not SameFileName(FileName, PendingProjectVideo) then
     FreeAndNil(PendingProjectState);
 
+  // a URL needs yt-dlp: not on macOS 10.11-10.14, where Open media from URL
+  // is hidden (#519). A project saved on another Mac doesn't open it either
+  if IsMediaURL(FileName) and not frmMain.actLoadMediaFromURL.Visible then
+    Exit;
+
   with frmMain do
-    if FileExists(FileName) then
+    // a URL too (a project or the recent files with media opened from a URL)
+    if FileExists(FileName) or IsMediaURL(FileName) then
     begin
       Result := True;
 
@@ -1629,6 +1645,23 @@ begin
     Result := '';
 end;
 
+// -----------------------------------------------------------------------------
+
+// The name suggested in a save dialog. macOS: without the extension, the save
+// panel shows the one of the filter (it was in the name too, "movie.srt").
+// Only AExt is removed ("Movie.S01E02" is a name). EnsureSaveFileExt adds it
+// back after the dialog if the panel didn't
+function SaveDialogFileName(const AFileName, AExt: String): String;
+begin
+  Result := AFileName;
+  {$IFDEF DARWIN}
+  if not AExt.IsEmpty and SameText(ExtractFileExt(Result), AExt) then
+    Result := ChangeFileExt(Result, '');
+  {$ENDIF}
+end;
+
+// -----------------------------------------------------------------------------
+
 procedure SaveSubtitleWithDialog(const SubtitleMode: TSubtitleMode = smText);
 var
   SD : TSaveDialog;
@@ -1666,7 +1699,7 @@ begin
       SD.Filter := Subtitles.FillDialogFilter('');
       SD.FilterIndex := frmMain.cboFormat.ItemIndex+1;
       SD.DefaultExt := GetDefaultExtFromFilter(SD.FilterIndex, SD.Filter);
-      SD.FileName := GetSuggestedFileNameForSave{$IFDEF DARWIN}+SD.DefaultExt{$ENDIF};
+      SD.FileName := GetSuggestedFileNameForSave;
       {$IFDEF UNIX}
       SD.OnTypeChange := @frmMain.DoSaveDialogTypeChange;
       {$ENDIF}
@@ -2001,7 +2034,7 @@ begin
       SD.Filter := lngscShotChanges + ' (*.txt)|*.txt';
       SD.FilterIndex := 0;
       SD.DefaultExt := '.txt';
-      SD.FileName := ChangeFileExt(ExtractFileName(SubtitleInfo.Text.FileName), '.txt');
+      SD.FileName := SaveDialogFileName(ChangeFileExt(ExtractFileName(SubtitleInfo.Text.FileName), '.txt'), '.txt');
       SD.Options := [ofOverwritePrompt, ofEnableSizing];
       if SD.Execute then
       begin
@@ -2021,8 +2054,155 @@ end;
 
 // -----------------------------------------------------------------------------
 
+// the texts of the conventions in the ini of the project: in hex (UTF-8), the
+// ini would lose their spaces at the start/end and the quotes around them.
+// With an "x" first: an empty value would remove the key from the TStrings
+function ProjectStrEncode(const S: String): String;
+var
+  i: Integer;
+begin
+  Result := 'x';
+  for i := 1 to Length(S) do
+    Result := Result + IntToHex(Ord(S[i]), 2);
+end;
+
+function ProjectStrDecode(const S: String; out AValue: String): Boolean;
+var
+  i, b: Integer;
+begin
+  AValue := '';
+  Result := S.StartsWith('x') and not Odd(Length(S)-1);
+  if not Result then Exit;
+  SetLength(AValue, (Length(S)-1) div 2);
+  for i := 1 to Length(AValue) do
+  begin
+    b := StrToIntDef('$' + Copy(S, i*2, 2), -1);
+    if b < 0 then Exit(False);
+    AValue[i] := Chr(b);
+  end;
+end;
+
+// -----------------------------------------------------------------------------
+
+// the conventions the project was worked with (Tools > Settings >
+// Conventions: the profile and its values, the user may have changed them)
+procedure GetProjectConventions(const AState: TStrings);
+begin
+  with AppOptions.Conventions do
+  begin
+    AState.Values['Conventions']                   := '1';
+    AState.Values['Conventions.Name']              := ProjectStrEncode(Name);
+    AState.Values['Conventions.RepeatableChars']   := ProjectStrEncode(RepeatableChars);
+    AState.Values['Conventions.ProhibitedChars']   := ProjectStrEncode(ProhibitedChars);
+    AState.Values['Conventions.CPSLineLenStrategy']:= ProjectStrEncode(CPSLineLenStrategy);
+    AState.Values['Conventions.NewSubtitleMs']     := NewSubtitleMs.ToString;
+    AState.Values['Conventions.MaxLines']          := MaxLines.ToString;
+    AState.Values['Conventions.MaxDuration']       := MaxDuration.ToString;
+    AState.Values['Conventions.MinDuration']       := MinDuration.ToString;
+    AState.Values['Conventions.MinDurationPerWord']:= MinDurationPerWord.ToString;
+    AState.Values['Conventions.MinPause']          := MinPause.ToString;
+    AState.Values['Conventions.PauseInFrames']     := SysUtils.BoolToStr(PauseInFrames, '1', '0');
+    AState.Values['Conventions.MaxCPS']            := MaxCPS.ToString;
+    AState.Values['Conventions.RepeatedTolerance'] := RepeatedTolerance.ToString;
+    AState.Values['Conventions.WPM']               := WPM.ToString;
+    AState.Values['Conventions.CPL']               := CPL.ToString;
+    AState.Values['Conventions.CPLOneLine']        := CPLOneLine.ToString;
+    AState.Values['Conventions.DotsOnSplit']       := SysUtils.BoolToStr(DotsOnSplit, '1', '0');
+    AState.Values['Conventions.AddHyphenSpace']    := SysUtils.BoolToStr(AddHyphenSpace, '1', '0');
+    AState.Values['Conventions.ShotcutSnapArea']   := ShotcutSnapArea.ToString;
+    AState.Values['Conventions.ShotcutThreshold']  := ShotcutThreshold.ToString;
+    AState.Values['Conventions.ShotcutInCues']     := ShotcutInCues.ToString;
+    AState.Values['Conventions.ShotcutOutCues']    := ShotcutOutCues.ToString;
+    AState.Values['Conventions.Chaining']          := Chaining.ToString;
+  end;
+end;
+
+// -----------------------------------------------------------------------------
+
+// the ones of the project are the conventions of the app again (the same as
+// when they are changed in Settings, and saved with the settings). Before the
+// subtitle is loaded: its errors are checked with them
+procedure ApplyProjectConventions(const AState: TStrings);
+var
+  c: TProfileItem;
+
+  function GetStr(const AName: String; const ADefault: String): String;
+  begin
+    if (AState.IndexOfName('Conventions.' + AName) < 0) or
+      not ProjectStrDecode(AState.Values['Conventions.' + AName], Result) then
+      Result := ADefault;
+  end;
+
+  function GetInt(const AName: String; const ADefault: Cardinal): Cardinal;
+  var
+    x: Int64;
+  begin
+    x := StrToInt64Def(AState.Values['Conventions.' + AName], -1);
+    if (x < 0) or (x > High(Cardinal)) then
+      Result := ADefault
+    else
+      Result := x;
+  end;
+
+  function GetBool(const AName: String; const ADefault: Boolean): Boolean;
+  begin
+    if AState.IndexOfName('Conventions.' + AName) < 0 then
+      Result := ADefault
+    else
+      Result := AState.Values['Conventions.' + AName] = '1';
+  end;
+
+begin
+  // projects of older versions don't have them: the ones of the app are kept
+  if AState.Values['Conventions'] <> '1' then Exit;
+
+  c := AppOptions.Conventions;
+  with c do
+  begin
+    Name               := GetStr('Name', Name);
+    RepeatableChars    := GetStr('RepeatableChars', RepeatableChars);
+    ProhibitedChars    := GetStr('ProhibitedChars', ProhibitedChars);
+    CPSLineLenStrategy := GetStr('CPSLineLenStrategy', CPSLineLenStrategy);
+    NewSubtitleMs      := GetInt('NewSubtitleMs', NewSubtitleMs);
+    if GetInt('MaxLines', MaxLines) <= High(Byte) then
+      MaxLines         := GetInt('MaxLines', MaxLines);
+    MaxDuration        := GetInt('MaxDuration', MaxDuration);
+    MinDuration        := GetInt('MinDuration', MinDuration);
+    MinDurationPerWord := GetInt('MinDurationPerWord', MinDurationPerWord);
+    MinPause           := GetInt('MinPause', MinPause);
+    PauseInFrames      := GetBool('PauseInFrames', PauseInFrames);
+    MaxCPS             := GetInt('MaxCPS', MaxCPS);
+    RepeatedTolerance  := GetInt('RepeatedTolerance', RepeatedTolerance);
+    WPM                := GetInt('WPM', WPM);
+    CPL                := GetInt('CPL', CPL);
+    CPLOneLine         := GetInt('CPLOneLine', CPLOneLine);
+    DotsOnSplit        := GetBool('DotsOnSplit', DotsOnSplit);
+    AddHyphenSpace     := GetBool('AddHyphenSpace', AddHyphenSpace);
+    ShotcutSnapArea    := GetInt('ShotcutSnapArea', ShotcutSnapArea);
+    ShotcutThreshold   := GetInt('ShotcutThreshold', ShotcutThreshold);
+    ShotcutInCues      := GetInt('ShotcutInCues', ShotcutInCues);
+    ShotcutOutCues     := GetInt('ShotcutOutCues', ShotcutOutCues);
+    Chaining           := GetInt('Chaining', Chaining);
+  end;
+  AppOptions.Conventions := c;
+
+  // what Settings updates when they are changed
+  with AppOptions.Conventions do
+  begin
+    if PauseInFrames then
+      frmMain.WAVE.MinimumBlank := FramesToTime(MinPause, Workspace.FPS.OutputFPS.FPS)
+    else
+      frmMain.WAVE.MinimumBlank := MinPause;
+
+    frmMain.mmoText.CPSBar.Max := MaxCPS;
+  end;
+end;
+
+// -----------------------------------------------------------------------------
+
 // the state of the work saved in the project (Name=Value, all optional):
-//  VideoOffset, ViewMode, VideoPreview, InputFPS(Mode): applied when it's opened
+//  VideoOffset, ViewMode, VideoPreview, InputFPS(Mode), Conventions.*: applied
+//  when it's opened
 //  VideoCrop, Thumbnails, AspectRatio, PanAndScan, Volume, AudioTrack, Filters,
 //  WaveformPosition and the position of the video: when its video is loaded
 procedure GetProjectState(const AState: TStrings);
@@ -2045,6 +2225,7 @@ begin
     // the fps the subtitle was opened with (asked when it's opened)
     AState.Values['InputFPS']     := FloatToStr(Workspace.FPS.InputFPS.FPS, fs);
     AState.Values['InputFPSMode'] := Ord(Workspace.FPS.InputFPS.Mode).ToString;
+    GetProjectConventions(AState);
 
     if MPV.IsMediaLoaded then
     begin
@@ -2221,19 +2402,28 @@ begin
               ProjectInputFPS := i;
               Break;
             end;
-        if not Movie.IsEmpty and FileExists(Movie) then
+        // the conventions of the project, before its subtitle is loaded
+        ApplyProjectConventions(State);
+
+        // a video file, or media opened from a URL (played again from it,
+        // not on macOS 10.11-10.14: see LoadVideo)
+        if not Movie.IsEmpty and (FileExists(Movie) or
+          (IsMediaURL(Movie) and frmMain.actLoadMediaFromURL.Visible)) then
         begin
-          // the thumbnails saved in the project (.tero1) go to the cache of the
-          // video before it's opened, so they are not generated with ffmpeg
-          RestoreThumbnails(GetThumbnailsCacheDir(Movie), Movie);
-          // the same with the shot changes: to their cache file, where they are
-          // loaded from with the waveform (it's the file Video > Shot changes
-          // writes; the ones of the project are the last ones the user had)
-          RestoreShotChanges(ShotChangesFileName(Movie, '.shotchanges'), Movie);
-          // and the waveform, if there's none for the video (so it's not
-          // extracted again)
-          if GetMediaFileNameIfExists(Movie, TWaveformAudioExts).IsEmpty then
-            RestoreWaveform(ConcatPaths([WaveformsFolder, ExtractFileName(ChangeFileExt(Movie, '.peak'))]), Movie);
+          if FileExists(Movie) then
+          begin
+            // the thumbnails saved in the project (.tero1) go to the cache of the
+            // video before it's opened, so they are not generated with ffmpeg
+            RestoreThumbnails(GetThumbnailsCacheDir(Movie), Movie);
+            // the same with the shot changes: to their cache file, where they are
+            // loaded from with the waveform (it's the file Video > Shot changes
+            // writes; the ones of the project are the last ones the user had)
+            RestoreShotChanges(ShotChangesFileName(Movie, '.shotchanges'), Movie);
+            // and the waveform, if there's none for the video (so it's not
+            // extracted again)
+            if GetMediaFileNameIfExists(Movie, TWaveformAudioExts).IsEmpty then
+              RestoreWaveform(ConcatPaths([WaveformsFolder, ExtractFileName(ChangeFileExt(Movie, '.peak'))]), Movie);
+          end;
 
           // the state of the player, when the video is loaded (before it's
           // opened: dialogs while the subtitle is loaded can let it load)
@@ -2319,7 +2509,14 @@ begin
 
     // the video (it wasn't saved), its thumbnails, waveform and shot changes
     with frmMain do
-      if MPV.IsMediaLoaded and FileExists(MPV.FileName) then
+      if MPV.IsMediaLoaded and IsMediaURL(MPV.FileName) then
+      begin
+        // media opened from a URL: only the URL and the position (the
+        // waveform extracted from it is in its cache, found by the URL)
+        Movie         := MPV.FileName;
+        MoviePos      := MPV.GetMediaPosInMs;
+      end
+      else if MPV.IsMediaLoaded and FileExists(MPV.FileName) then
       begin
         Movie         := MPV.FileName;
         MoviePos      := MPV.GetMediaPosInMs;
@@ -2436,10 +2633,10 @@ begin
     if not CurrentProjectFile.IsEmpty then
     begin
       SD.InitialDir := ExtractFileDir(CurrentProjectFile);
-      SD.FileName := ExtractFileName(CurrentProjectFile);
+      SD.FileName := SaveDialogFileName(ExtractFileName(CurrentProjectFile), TProjectExt);
     end
     else
-      SD.FileName := ChangeFileExt(ExtractFileName(SubtitleInfo.Text.FileName), TProjectExt);
+      SD.FileName := SaveDialogFileName(ChangeFileExt(ExtractFileName(SubtitleInfo.Text.FileName), TProjectExt), TProjectExt);
 
     if SD.Execute then
     begin
