@@ -297,6 +297,10 @@ begin
     SubtitleChangedReset;
     VST.RootNodeCount := 0;
     Subtitles.Clear;
+    // the format of the closed subtitle is not the one of the next: a new
+    // subtitle (or a video alone) is saved in the default format
+    cboFormat.ItemIndex := Integer(Workspace.DefFormat)-1;
+    Subtitles.Format    := Workspace.DefFormat;
     mmoSourceView.Lines.Clear;
     mmoText.Clear;
     mmoTranslation.Clear;
