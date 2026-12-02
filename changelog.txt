@@ -7,14 +7,12 @@
 - fixed: Shot changes was enabled without media loaded #516
 - fixed: [macOS] The last entry of the list was cut off at the bottom when the list had to scroll #528
 - fixed: The waveform of some videos opened from a URL could not be extracted: yt-dlp now downloads the audio first #527
-- fixed: [macOS] Crash when closing Tero (TApplication.Destroy > ProcessAsyncCallQueue): the calls still queued ran after the main window had freed what they use
 - fixed: [macOS] Possible crash when leaving the transcription mode with the keyboard while typing in it: the editor was freed inside its own key event
-- added: Alt/Option + the start/end time in the list (arrows, spin buttons or wheel) also moves the previous/next entry to keep the minimum gap #515
-- added: Update buttons for Whisper.cpp and Faster-Whisper in Settings > Tools #270
-- added: WebVTT: option to give each voice (Actor) its own color in the STYLE block (Format properties) #146
-- added: WebVTT: the voice colors of an opened file (::cue(v[voice=...])) are kept and saved again #146
-- added: Shot changes: import and export CSV. The import finds the start, end or duration column (PySceneDetect, an edit index of an editing app, markers...); the export writes the start, end and duration of each shot as timecode, seconds and frames
-- changed: The buttons of the tools in Settings say Download when the tool isn't found, and Update when it is
+- fixed: [macOS] Crash when quitting from the Welcome window
+- fixed: The project (.tero1) didn't keep the Conventions nor the media opened from a URL #526
+- fixed: "Extract waveform automatically" didn't work with media opened from a URL
+- fixed: Thumbnails of the shot changes were not generated for media opened from a URL
+- fixed: [macOS] The file name of the save and export dialogs included the extension
 - fixed: Play selection didn't stop at the end with 2 or more repetitions #511
 - fixed: iTunes Timed Text: partial bold and color are no longer exported (only allowed in the whole entry); the warning before saving lists the entries #510
 - fixed: iTunes Timed Text: ttp:timeBase is always "smpte", as Apple requires (it was "media" when the project was not in SMPTE mode, with the same SMPTE timecodes) #510
@@ -73,8 +71,8 @@
 - fixed: [macOS/Linux] OCR stopped after a few hundred entries ("Tesseract could not be run")
 - fixed: [macOS/Linux] Correct frame doesn't always display when stepping with the mouse wheel
 - fixed: CPS and timings don't update while dragging entries on the timeline
-- Fixed: Spell check errors with quotes, symbols, tags and non-Latin languages
-- Fixed: Audio transcription errors involving invalid values and missing words			
+- fixed: Spell check errors with quotes, symbols, tags and non-Latin languages
+- fixed: Audio transcription errors involving invalid values and missing words			
 - fixed: Thumbnails of anamorphic videos were distorted
 - fixed: The layout chosen in the Setup wizard was lost when the wizard was reopened before Tero was closed for the first time
 - fixed: Recent files was enabled and empty when no file had been opened yet
@@ -220,6 +218,7 @@
 - changed: "Move entry" (Media > Subtitles) renamed to "Move entry to playback position" #508
 - changed: Settings have a version, so the settings of older versions can be converted when something changes
 - changed: The nightly release notes list the minimum system requirements; the build instructions in the README are up to date
+- changed: The buttons of the tools in Settings say Download when the tool isn't found, and Update when it is
 - improved: [macOS] Now uses the standalone yt-dlp, which can update itself
 - improved: [SubtitleAPI] Cavena 890 & EBU (accents, special chars, tags, language/code page and alignment)
 - improved: [SubtitleAPI] Cheetah & Cheetah Caption (italics, accents, line breaks)
@@ -295,6 +294,11 @@
 - added: Help/Open error log and Copy diagnostic information, for bug reports
 - added: Help/Reset settings (the current ones are kept in tero.cfg.bak)
 - added: PySceneDetect can be installed and updated from Tero: the latest official build on Windows, with pipx on macOS and Linux
+- added: Alt/Option + the start/end time in the list (arrows, spin buttons or wheel) also moves the previous/next entry to keep the minimum gap #515
+- added: Update buttons for Whisper.cpp and Faster-Whisper in Settings > Tools #270
+- added: WebVTT: option to give each voice (Actor) its own color in the STYLE block (Format properties) #146
+- added: WebVTT: the voice colors of an opened file (::cue(v[voice=...])) are kept and saved again #146
+- added: Shot changes: import and export CSV. The import finds the start, end or duration column (PySceneDetect, an edit index of an editing app, markers...); the export writes the start, end and duration of each shot as timecode, seconds and frames
 
 1.0.2.3 (18.09.2026)
 - fixed: Corrupted undo/redo stack when changing input/output FPS
