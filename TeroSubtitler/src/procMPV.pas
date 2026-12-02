@@ -68,7 +68,8 @@ procedure MPVApplySubtitleDelay;
 implementation
 
 uses procConfig, UWSystem.Encoding, UWSystem.SysUtils, MPVPlayer.Filters,
-  procSubtitle, formCustomMessageDlg, procLocalize, procDialogs, procWorkspace;
+  procSubtitle, formCustomMessageDlg, procLocalize, procDialogs, procWorkspace,
+  Process, Forms, Controls;
 
 var
   // "Play selection": its end (video time) until its last pass ends
@@ -79,11 +80,85 @@ var
 
 // -----------------------------------------------------------------------------
 
+// mpv gives the file name of the url ("watch?v=...") as media-title when the
+// title is not known yet, or if its ytdl hook didn't give one: not a title
+function IsURLNameNotTitle(const ATitle: String): Boolean;
+var
+  s: String;
+begin
+  s := frmMain.MPV.FileName;
+  Result := ATitle.IsEmpty or (ATitle = s) or (ATitle = ExtractFileName(s)) or
+    ATitle.StartsWith('http://') or ATitle.StartsWith('https://');
+end;
+
+// -----------------------------------------------------------------------------
+
+// the title of the url, asked to yt-dlp (the same one mpv uses). Only when
+// mpv didn't give it, it takes a few seconds
+function GetURLTitleFromYTDLP(const AURL: String): String;
+var
+  Args: TStringArray;
+  Output: String;
+  OldCursor: TCursor;
+  i: Integer;
+  sl: TStringList;
+begin
+  Result := '';
+  if not FileExists(procConfig.YTDLPFileName) then Exit;
+
+  Args := Concat(YTDLPExtraArgs, ['--skip-download', '--no-playlist',
+    '--no-warnings', '--print', 'title', AURL]);
+  OldCursor := Screen.Cursor;
+  Screen.Cursor := crHourGlass;
+  try
+    Output := '';
+    if RunCommand(procConfig.YTDLPFileName, Args, Output, [poNoConsole], swoHide) then
+    begin
+      sl := TStringList.Create;
+      try
+        sl.Text := Output;
+        for i := 0 to sl.Count-1 do
+          if Trim(sl[i]) <> '' then
+          begin
+            Result := Trim(sl[i]);
+            Break;
+          end;
+      finally
+        sl.Free;
+      end;
+    end;
+  finally
+    Screen.Cursor := OldCursor;
+  end;
+end;
+
+// -----------------------------------------------------------------------------
+
 procedure MPVUpdateMediaTitle(const AClear: Boolean = False);
 begin
   MediaTitle := '';
   if not AClear and frmMain.MPV.FileName.StartsWith('http') then
+  begin
     MediaTitle := Trim(frmMain.MPV.mpv_get_property_string_('media-title'));
+    if IsURLNameNotTitle(MediaTitle) then MediaTitle := '';
+  end;
+end;
+
+// -----------------------------------------------------------------------------
+
+// the title of the media of an url: the one mpv gave when it was loaded, or
+// mpv now (it may know it later), or yt-dlp. '' if it isn't an url or there's
+// no title
+function GetURLMediaTitle: String;
+begin
+  if (MediaTitle = '') and frmMain.MPV.FileName.StartsWith('http') and
+    frmMain.MPV.IsMediaLoaded then
+  begin
+    MediaTitle := Trim(frmMain.MPV.mpv_get_property_string_('media-title'));
+    if IsURLNameNotTitle(MediaTitle) then
+      MediaTitle := GetURLTitleFromYTDLP(frmMain.MPV.FileName);
+  end;
+  Result := MediaTitle;
 end;
 
 // -----------------------------------------------------------------------------
@@ -104,14 +179,16 @@ var
   c: Char;
 begin
   // to suggest file names (subtitle, screenshots...)
-  if MediaTitle <> '' then
-  begin
-    Result := MediaTitle;
-    for c in '\/:*?"<>|' do
-      Result := StringReplace(Result, c, '_', [rfReplaceAll]);
-  end
+  if GetURLMediaTitle <> '' then
+    Result := MediaTitle
+  else if frmMain.MPV.FileName.StartsWith('http') then
+    // without a title: the name of the url ("watch?v=xyz"), valid as a file name
+    Result := ExtractFileName(frmMain.MPV.FileName)
   else
     Result := ChangeFileExt(ExtractFileName(frmMain.MPV.FileName), '');
+  for c in '\/:*?"<>|' do
+    Result := StringReplace(Result, c, '_', [rfReplaceAll]);
+  Result := Trim(Result);
 end;
 
 // -----------------------------------------------------------------------------
