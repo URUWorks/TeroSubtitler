@@ -34,6 +34,10 @@ const
   ProgramHelpURL    = 'https://help.uruworks.net';
   ProgramUpdateURL  = 'https://raw.githubusercontent.com/URUWorks/TeroSubtitler/main/version.txt';
   ProgramReleaseURL = 'https://github.com/URUWorks/TeroSubtitler/releases';
+  ProgramCommitURL  = 'https://github.com/URUWorks/TeroSubtitler/commit/';
+  // the commit this build comes from: the workflows (nightly, release) set the
+  // TERO_COMMIT environment variable for the compiler; empty in local builds
+  BuildCommit       = {$I %TERO_COMMIT%};
   UWDonateURL       = 'https://www.paypal.me/URUWorks';
   RootCfg           = 'tero';
 

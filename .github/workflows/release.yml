@@ -41,6 +41,9 @@ env:
   LAZARUS_SOURCE_TAG: lazarus_5_0_RC1
   # FPC main only bootstraps from FPC 3.2.2 (Windows ARM64 cross compiler)
   FPC_BOOTSTRAP_WIN64_URL: https://sourceforge.net/projects/lazarus/files/Lazarus%20Windows%2064%20bits/Lazarus%204.8/lazarus-4.8-fpc-3.2.2-win64.exe/download
+  # the commit of the build, shown in Help > About (BuildCommit in procTypes.pas: the
+  # compiler reads it from this variable)
+  TERO_COMMIT: ${{ github.sha }}
   # Inno Setup for the Windows installer (6.5 or later: ArchiveExtraction)
   INNOSETUP_URL: https://github.com/jrsoftware/issrc/releases/download/is-6_5_4/innosetup-6.5.4.exe
   # the stable app and its installer ids (no channel: see channel.inc)
@@ -991,7 +994,8 @@ jobs:
     # with or without ARM64 (experimental)
     if: always() && needs.build.result == 'success'
     runs-on: windows-latest
-    timeout-minutes: 20
+    # longer with code signing: SignPath waits for the approval of each request
+    timeout-minutes: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' && 80 || 20 }}
     env:
       GH_TOKEN: ${{ github.token }}
       BASE: ${{ needs.check.outputs.base }}
@@ -1036,6 +1040,49 @@ jobs:
             -DicBaseUrl "https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/TeroSubtitler/bin/Dictionaries/" `
             -AppVersion "${{ needs.check.outputs.version }}" `
             -OutputName "$env:BASE-win-setup" -OutputDir dist
+
+      # Code signing of the installer (Windows shows "Unknown publisher" without it), with
+      # SignPath (free for open source: signpath.org). Off until the SIGNPATH_ORGANIZATION_ID
+      # variable and the SIGNPATH_API_TOKEN secret exist (Settings > Secrets and variables >
+      # Actions).
+      # The project, signing policy and artifact configuration slugs can be changed with the
+      # variables SIGNPATH_PROJECT, SIGNPATH_POLICY and SIGNPATH_ARTIFACT_CONFIG.
+      - name: Upload unsigned installer
+        id: unsigned
+        if: vars.SIGNPATH_ORGANIZATION_ID != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: installer-unsigned
+          path: dist/*.exe
+          retention-days: 1
+
+      - name: Sign installer
+        if: vars.SIGNPATH_ORGANIZATION_ID != ''
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT || 'TeroSubtitler' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY || 'release-signing' }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIG || 'installer' }}
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          # SignPath Foundation approves each signing request by hand: up to an hour
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: signed
+
+      # the signed installer replaces the unsigned one (same name) and is checked
+      - name: Use the signed installer
+        if: vars.SIGNPATH_ORGANIZATION_ID != ''
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'stop'
+          $exe = Get-ChildItem signed -Recurse -Filter *.exe | Select-Object -First 1
+          if (-not $exe) { Write-Error 'SignPath returned no .exe' }
+          Copy-Item $exe.FullName dist/ -Force
+          $sig = Get-AuthenticodeSignature (Join-Path dist $exe.Name)
+          "Signature: $($sig.Status), $($sig.SignerCertificate.Subject)"
+          if ($sig.Status -ne 'Valid') { Write-Error 'the installer signature is not valid' }
 
       # silent install on Windows x64: downloads, checks and installs everything
       - name: Test installer

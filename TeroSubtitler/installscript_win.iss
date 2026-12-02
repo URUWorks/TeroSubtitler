@@ -469,6 +469,83 @@ begin
     Result := '';
 end;
 
+// Tero open from this installation (another channel or folder doesn't matter): its
+// processes as "/PID n /PID m" for taskkill, empty when it isn't running. By the full
+// path of tero.exe, so it also finds the versions without a mutex for the installer.
+function RunningTeroPids(const Exe: String): String;
+var
+  Locator, Service, Procs, Item: Variant;
+  Path: String;
+  I, Pid: Integer;
+begin
+  Result := '';
+  Path := Exe;
+  StringChangeEx(Path, '\', '\\', True);
+  StringChangeEx(Path, '''', '\''', True);
+  try
+    Locator := CreateOleObject('WbemScripting.SWbemLocator');
+    Service := Locator.ConnectServer('.', 'root\CIMV2');
+    Procs := Service.ExecQuery('SELECT ProcessId FROM Win32_Process WHERE ExecutablePath = ''' + Path + '''');
+    for I := 0 to Procs.Count - 1 do
+    begin
+      Item := Procs.ItemIndex(I);
+      Pid := Item.ProcessId;
+      Result := Result + ' /PID ' + IntToStr(Pid);
+    end;
+  except
+    // without WMI the Restart Manager (CloseApplications) still finds tero.exe in use
+    Log('Could not list the running processes: ' + GetExceptionMessage);
+  end;
+  Result := Trim(Result);
+end;
+
+// Before installing or uninstalling: if Tero is open, it offers to close it. It is
+// closed as with its X button (taskkill without /F), so a Tero with unsaved changes
+// asks to save them first and nothing is lost. Empty when it isn't open anymore.
+function CloseRunningTero(Silent: Boolean): String;
+var
+  Exe, Pids, Msg: String;
+  Attempt, Waited, Code: Integer;
+begin
+  Result := '';
+  Exe := ExpandConstant('{app}\{#MyAppExeName}');
+  if not FileExists(Exe) then
+    Exit;
+  Pids := RunningTeroPids(Exe);
+  Attempt := 0;
+  while Pids <> '' do
+  begin
+    Attempt := Attempt + 1;
+    Log(Format('%s is running (%s), try %d to close it', [Exe, Pids, Attempt]));
+    // a silent install (updates) closes it without asking; if it doesn't close
+    // (it waits for the user to save the changes), it fails instead of waiting forever
+    if Silent and (Attempt > 3) then
+    begin
+      Result := FmtMessage(CustomMessage('TeroNotClosed'), ['{#MyAppName}']);
+      Exit;
+    end;
+    if Attempt = 1 then
+      Msg := CustomMessage('TeroRunning')
+    else
+      Msg := CustomMessage('TeroStillRunning');
+    if SuppressibleMsgBox(FmtMessage(Msg, ['{#MyAppName}']), mbConfirmation, MB_OKCANCEL, IDOK) <> IDOK then
+    begin
+      Result := FmtMessage(CustomMessage('TeroNotClosed'), ['{#MyAppName}']);
+      Exit;
+    end;
+    Exec(ExpandConstant('{sys}\taskkill.exe'), Pids, '', SW_HIDE, ewWaitUntilTerminated, Code);
+    // up to 10 seconds to close (saving the settings, libmpv...)
+    Waited := 0;
+    repeat
+      Sleep(500);
+      Waited := Waited + 500;
+      Pids := RunningTeroPids(Exe);
+    until (Pids = '') or (Waited >= 10000);
+  end;
+  if Attempt > 0 then
+    Log(Exe + ' was closed');
+end;
+
 #ifdef WebInstall
 var
   DownloadPage: TDownloadWizardPage;
@@ -568,7 +645,7 @@ begin
 end;
 
 // Called in silent installs too: downloads, checks the SHA-256 and extracts the libraries
-function PrepareToInstall(var NeedsRestart: Boolean): String;
+function PrepareLibraries: String;
 var
   Libs: String;
 begin
@@ -606,3 +683,24 @@ begin
   end;
 end;
 #endif
+
+// Called in silent installs too: Tero closed first, then the libraries (web installer)
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+begin
+  Result := CloseRunningTero(WizardSilent);
+#ifdef WebInstall
+  if Result = '' then
+    Result := PrepareLibraries;
+#endif
+end;
+
+// Uninstalling with Tero open left tero.exe (and the folder) behind
+function InitializeUninstall: Boolean;
+var
+  ErrorMsg: String;
+begin
+  ErrorMsg := CloseRunningTero(UninstallSilent);
+  Result := ErrorMsg = '';
+  if not Result then
+    SuppressibleMsgBox(ErrorMsg, mbError, MB_OK, IDOK);
+end;

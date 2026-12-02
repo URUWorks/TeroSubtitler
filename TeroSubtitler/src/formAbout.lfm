@@ -1,12 +1,12 @@
 object frmAbout: TfrmAbout
   Left = 236
-  Height = 316
+  Height = 336
   Top = 114
   Width = 380
   BorderIcons = []
   BorderStyle = bsSingle
   Caption = 'About'
-  ClientHeight = 316
+  ClientHeight = 336
   ClientWidth = 380
   OnClose = FormClose
   OnCreate = FormCreate
@@ -23,15 +23,42 @@ object frmAbout: TfrmAbout
     Stretch = True
   end
   object btnClose: TButton
-    Left = 144
+    Left = 197
     Height = 26
-    Top = 280
+    Top = 300
     Width = 91
     Cancel = True
     Caption = 'Close'
     Default = True
-    TabOrder = 0
+    TabOrder = 1
     OnClick = btnCloseClick
+  end
+  object btnCopy: TButton
+    Left = 92
+    Height = 26
+    Hint = 'Copy the version, commit and system information to paste in a bug report'
+    Top = 300
+    Width = 97
+    Caption = 'Copy info'
+    ParentShowHint = False
+    ShowHint = True
+    TabOrder = 0
+    OnClick = btnCopyClick
+  end
+  object lblCommit: TLabel
+    Cursor = crHandPoint
+    Left = 0
+    Height = 16
+    Hint = 'Open this commit on GitHub'
+    Top = 146
+    Width = 380
+    Alignment = taCenter
+    AutoSize = False
+    ParentColor = False
+    ParentShowHint = False
+    ShowHint = True
+    Visible = False
+    OnClick = lblCommitClick
   end
   object lblInfo: TLabel
     Left = 0
@@ -46,7 +73,7 @@ object frmAbout: TfrmAbout
     Cursor = crHandPoint
     Left = 0
     Height = 40
-    Top = 224
+    Top = 244
     Width = 380
     Alignment = taCenter
     AutoSize = False
@@ -59,7 +86,7 @@ object frmAbout: TfrmAbout
     Cursor = crHandPoint
     Left = 0
     Height = 48
-    Top = 160
+    Top = 180
     Width = 380
     Alignment = taCenter
     AutoSize = False

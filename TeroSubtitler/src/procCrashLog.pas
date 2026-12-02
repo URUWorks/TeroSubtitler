@@ -45,6 +45,8 @@ procedure InstallCrashLog;
 function CrashLogFileName: String;
 // what is needed in a bug report (Help > Copy diagnostic information)
 function DiagnosticInfo: String;
+// version, commit and system, to paste in a bug report (About > Copy)
+function VersionInfo: String;
 
 // -----------------------------------------------------------------------------
 
@@ -145,7 +147,10 @@ end;
 
 function GetSystemInfo: String;
 begin
-  Result := 'Tero ' + GetProgramVersion + '  ' + GetOSDescription;
+  Result := 'Tero ' + GetProgramVersion + ChannelTitle;
+  if BuildCommit <> '' then
+    Result += ' (' + Copy(BuildCommit, 1, 7) + ')';
+  Result += '  ' + GetOSDescription;
   try
     if Assigned(WidgetSet) then
       Result += '  ' + LCLPlatformDisplayNames[WidgetSet.LCLPlatform];
@@ -257,6 +262,27 @@ begin
   ClosedForms[ClosedCount].Name := DescribeComponent(AForm);
   ClosedForms[ClosedCount].Tick := GetTickCount64;
   Inc(ClosedCount);
+end;
+
+// -----------------------------------------------------------------------------
+
+function VersionInfo: String;
+var
+  s: String;
+begin
+  Result := ProgramTitle + ' ' + GetProgramVersion + LineEnding;
+  // the full URL: GitHub and Discord show it as a link to the commit
+  if BuildCommit <> '' then
+    Result += 'Commit: ' + ProgramCommitURL + BuildCommit + LineEnding;
+  Result += 'OS: ' + GetOSDescription + LineEnding;
+  s := '';
+  try
+    if Assigned(WidgetSet) then
+      s := LCLPlatformDisplayNames[WidgetSet.LCLPlatform] + ', ';
+  except
+  end;
+  Result += 'Build: ' + s + 'LCL ' + lcl_version + ', FPC ' + {$I %FPCVERSION%} +
+    ', ' + {$I %DATE%};
 end;
 
 // -----------------------------------------------------------------------------

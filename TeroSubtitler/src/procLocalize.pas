@@ -230,6 +230,8 @@ resourcestring
 
   //AboutStrings
   lngabVersion = 'version %s'+ LineEnding + LineEnding + 'Compiled at %s on %s' + LineEnding + 'Compiler version: %s' + LineEnding + 'Target CPU: %s';
+  lngabCommit = 'Commit: %s';
+  lngabCopied = 'Copied!';
 
   //AdjustSubtitleStrings
   lngIndex = '#';

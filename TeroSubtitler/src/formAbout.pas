@@ -35,18 +35,24 @@ type
 
   TfrmAbout = class(TForm)
     btnClose: TButton;
+    btnCopy: TButton;
     imgLogo: TImage;
+    lblCommit: TLabel;
     lblDonate: TLabel;
     lblInfo: TLabel;
     lblUW: TLabel;
     procedure btnCloseClick(Sender: TObject);
+    procedure btnCopyClick(Sender: TObject);
     procedure FormClose(Sender: TObject; var CloseAction: TCloseAction);
     procedure FormCreate(Sender: TObject);
     procedure FormShow(Sender: TObject);
+    procedure lblCommitClick(Sender: TObject);
     procedure lblDonateClick(Sender: TObject);
     procedure lblUWClick(Sender: TObject);
   private
-
+    FCopyCaption: String;
+    FCopyTimer: TTimer;
+    procedure CopyTimerTimer(Sender: TObject);
   public
 
   end;
@@ -59,7 +65,7 @@ var
 implementation
 
 uses
-  procTypes, procWorkspace, procColorTheme;
+  Clipbrd, procTypes, procWorkspace, procColorTheme, procCrashLog;
 
 {$R *.lfm}
 
@@ -82,6 +88,21 @@ begin
     lblUW.Caption := 'uruworks.net' + sLineBreak + FileVerInfo.VersionStrings.Values['LegalCopyright'];
   finally
     FileVerInfo.Free;
+  end;
+
+  // the commit of the build (nightly and release builds, see BuildCommit):
+  // click to open it on GitHub, "Copy info" to paste it in a bug report
+  lblCommit.Visible := BuildCommit <> '';
+  if lblCommit.Visible then
+    lblCommit.Caption := Format(lngabCommit, [Copy(BuildCommit, 1, 7)])
+  else
+  begin
+    // local build: without the commit line, as before
+    lblDonate.Top   := lblDonate.Top - 20;
+    lblUW.Top       := lblUW.Top - 20;
+    btnCopy.Top     := btnCopy.Top - 20;
+    btnClose.Top    := btnClose.Top - 20;
+    ClientHeight    := ClientHeight - 20;
   end;
 end;
 
@@ -118,6 +139,39 @@ end;
 procedure TfrmAbout.btnCloseClick(Sender: TObject);
 begin
   Close;
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure TfrmAbout.btnCopyClick(Sender: TObject);
+begin
+  Clipboard.AsText := VersionInfo;
+  // "Copied!" for a moment, as the copy buttons of GitHub or Discord
+  if FCopyTimer = NIL then
+  begin
+    FCopyCaption := btnCopy.Caption;
+    FCopyTimer := TTimer.Create(Self);
+    FCopyTimer.Interval := 1500;
+    FCopyTimer.OnTimer := @CopyTimerTimer;
+  end;
+  btnCopy.Caption := lngabCopied;
+  FCopyTimer.Enabled := False;
+  FCopyTimer.Enabled := True;
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure TfrmAbout.CopyTimerTimer(Sender: TObject);
+begin
+  FCopyTimer.Enabled := False;
+  btnCopy.Caption := FCopyCaption;
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure TfrmAbout.lblCommitClick(Sender: TObject);
+begin
+  OpenURL(ProgramCommitURL + BuildCommit);
 end;
 
 // -----------------------------------------------------------------------------
