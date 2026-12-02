@@ -207,6 +207,9 @@ initialization
 // -----------------------------------------------------------------------------
 
 finalization
+  // CleanAll may still be queued if Tero is closed right away
+  if Assigned(FSystemMenus) and Assigned(Application) then
+    Application.RemoveAsyncCalls(FSystemMenus);
   FSystemMenus.Free;
 
 {$ELSE}
