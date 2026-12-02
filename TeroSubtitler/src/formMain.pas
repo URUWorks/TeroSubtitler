@@ -554,7 +554,6 @@ type
     MenuItem162: TMenuItem;
     MenuItem163: TMenuItem;
     MenuItem164: TMenuItem;
-    MenuItem165: TMenuItem;
     MenuItem166: TMenuItem;
     MenuItem167: TMenuItem;
     MenuItem168: TMenuItem;
@@ -815,7 +814,6 @@ type
     Separator54: TMenuItem;
     Separator55: TMenuItem;
     Separator56: TMenuItem;
-    Separator58: TMenuItem;
     Separator59: TMenuItem;
     Separator60: TMenuItem;
     Separator8: TMenuItem;
@@ -2564,7 +2562,6 @@ begin
     with TSaveDialog(Sender) do
     begin
       DefaultExt := GetDefaultExtFromFilter(FilterIndex, Filter);
-      {$ifdef darwin}FileName := ChangeFileExt(FileName, DefaultExt);{$endif}
     end;
 end;
 {$ENDIF}

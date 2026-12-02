@@ -2111,12 +2111,6 @@ object frmMain: TfrmMain
         object Separator16: TMenuItem
           Caption = '-'
         end
-        object MenuItem165: TMenuItem
-          Action = actSort
-        end
-        object Separator58: TMenuItem
-          Caption = '-'
-        end
         object MenuItem229: TMenuItem
           Action = actJumpToNextEmpty
         end
@@ -3427,7 +3421,7 @@ object frmMain: TfrmMain
     object actPasteTexts: TAction
       Tag = 1
       Category = 'Edit'
-      Caption = 'Paste texts'
+      Caption = 'Paste text'
       OnExecute = actPasteTextsExecute
     end
     object actPasteTranslations: TAction
@@ -3439,7 +3433,7 @@ object frmMain: TfrmMain
     object actPasteAsTranslations: TAction
       Tag = 1
       Category = 'Edit'
-      Caption = 'Paste texts as translations'
+      Caption = 'Paste text as translations'
       OnExecute = actPasteAsTranslationsExecute
     end
     object actPasteTimes: TAction
