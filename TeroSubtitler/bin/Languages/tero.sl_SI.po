@@ -4187,11 +4187,11 @@ msgid "Paste"
 msgstr "Prilepi"
 
 #: tfrmmain.actpasteastranslations.caption
-msgid "Paste texts as translations"
+msgid "Paste text as translations"
 msgstr ""
 
 #: tfrmmain.actpastetexts.caption
-msgid "Paste texts"
+msgid "Paste text"
 msgstr ""
 
 #: tfrmmain.actpastetimes.caption

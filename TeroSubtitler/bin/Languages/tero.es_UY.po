@@ -3981,12 +3981,12 @@ msgid "Paste"
 msgstr "Pegar"
 
 #: tfrmmain.actpasteastranslations.caption
-msgid "Paste texts as translations"
-msgstr "Pegar textos como traducciones"
+msgid "Paste text as translations"
+msgstr "Pegar texto como traducciones"
 
 #: tfrmmain.actpastetexts.caption
-msgid "Paste texts"
-msgstr "Pegar textos"
+msgid "Paste text"
+msgstr "Pegar texto"
 
 #: tfrmmain.actpastetimes.caption
 msgid "Paste times"
@@ -6535,3 +6535,4 @@ msgstr "Invertido"
 msgctxt "tfrmwizard.rdolayout2.caption"
 msgid "Vertical"
 msgstr "Vertical"
+

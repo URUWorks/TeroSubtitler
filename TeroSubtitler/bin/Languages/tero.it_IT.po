@@ -3997,11 +3997,11 @@ msgid "Paste"
 msgstr "Incolla"
 
 #: tfrmmain.actpasteastranslations.caption
-msgid "Paste texts as translations"
+msgid "Paste text as translations"
 msgstr "Incolla come traduzioni"
 
 #: tfrmmain.actpastetexts.caption
-msgid "Paste texts"
+msgid "Paste text"
 msgstr "Incolla testo"
 
 #: tfrmmain.actpastetimes.caption

@@ -3977,11 +3977,11 @@ msgid "Paste"
 msgstr "粘贴"
 
 #: tfrmmain.actpasteastranslations.caption
-msgid "Paste texts as translations"
+msgid "Paste text as translations"
 msgstr "文本粘贴到翻译栏"
 
 #: tfrmmain.actpastetexts.caption
-msgid "Paste texts"
+msgid "Paste text"
 msgstr "粘贴文本"
 
 #: tfrmmain.actpastetimes.caption
