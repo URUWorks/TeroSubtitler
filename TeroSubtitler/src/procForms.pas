@@ -585,7 +585,7 @@ begin
   try
     SD.Filter     := lngAllSupportedFiles + ' (*.tmx)|*.tmx';
     SD.DefaultExt := 'tmx';
-    SD.FileName   := ExtractFileName(TMX.FileName);
+    SD.FileName   := SaveDialogFileName(ExtractFileName(TMX.FileName), '.tmx');
     SD.Options    := [ofOverwritePrompt, ofEnableSizing];
 
     if SD.Execute then

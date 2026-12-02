@@ -101,7 +101,7 @@ begin
     Filter := lngscShotChanges + ' (*.txt)|*.txt';
     FilterIndex := 0;
     DefaultExt := '.txt';
-    FileName := ChangeFileExt(ExtractFileName(SubtitleInfo.Text.FileName), DefaultExt);
+    FileName := SaveDialogFileName(ChangeFileExt(ExtractFileName(SubtitleInfo.Text.FileName), DefaultExt), DefaultExt);
     Options := [ofOverwritePrompt, ofEnableSizing];
     if Execute then
     begin

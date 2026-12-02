@@ -333,7 +333,7 @@ begin
     SD.Title   := lngSaveFile;
     SD.Options := [ofOverwritePrompt, ofEnableSizing];
     SD.Filter  := lngAllSupportedFiles + '|' + '*' + ExtractFileExt(frmMain.MPV.FileName);
-    SD.FileName := 'dubbing_' + ExtractFileName(frmMain.MPV.FileName);
+    SD.FileName := SaveDialogFileName('dubbing_' + ExtractFileName(frmMain.MPV.FileName), ExtractFileExt(frmMain.MPV.FileName));
 
     if SD.Execute then
       // macOS: the dialog doesn't always add the extension (#3), and ffmpeg

@@ -141,7 +141,7 @@ uses
   procMPV,
   procTypes, procWorkspace, procColorTheme, procConfig, procCustomFormat,
   procGenerateVideo, formMain, UWSubtitleAPI, UWSubtitleAPI.Formats,
-  UWSystem.Encoding, UWSystem.TimeUtils, UWSystem.SysUtils, procDialogs;
+  UWSystem.Encoding, UWSystem.TimeUtils, UWSystem.SysUtils, procDialogs, procFiles;
 
 {$R *.lfm}
 
@@ -618,7 +618,7 @@ begin
     ext := TFFFormats[cboFormat.ItemIndex].Value;
 
     Options  := [ofOverwritePrompt, ofEnableSizing];
-    FileName := ChangeFileExt(SuggestNewVideoFileName, ext);
+    FileName := SaveDialogFileName(ChangeFileExt(SuggestNewVideoFileName, ext), ext);
 
     if Execute then
     begin

@@ -79,7 +79,7 @@ implementation
 
 uses
   procTypes, procWorkspace, procColorTheme, procConfig, procGenerateVideo,
-  procDialogs, procCustomFormat, UWSystem.TimeUtils;
+  procDialogs, procCustomFormat, UWSystem.TimeUtils, procFiles;
 
 {$R *.lfm}
 
@@ -242,7 +242,7 @@ begin
     SD.Filter := lngAllSupportedFiles + ' (*.mp4)|*.mp4';
     SD.FilterIndex := 0;
     SD.Options := [ofOverwritePrompt, ofEnableSizing];
-    SD.FileName := lngNoName + '.mp4';
+    SD.FileName := SaveDialogFileName(lngNoName + '.mp4', '.mp4');
     if SD.Execute then
     begin
       SetControlsEnabled(False);

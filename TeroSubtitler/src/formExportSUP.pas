@@ -157,7 +157,7 @@ begin
     SD.Title  := lngSaveFile;
     SD.Filter := Format('%s (*%s)|*%s', ['Blu-Ray', TBluRayExt, TBluRayExt]);
     SD.FilterIndex := 0;
-    SD.FileName := ChangeFileExt(ExtractFileName(SubtitleInfo.Text.FileName), TBluRayExt);
+    SD.FileName := SaveDialogFileName(ChangeFileExt(ExtractFileName(SubtitleInfo.Text.FileName), TBluRayExt), TBluRayExt);
     SD.Options := [ofOverwritePrompt, ofEnableSizing];
     if SD.Execute then
     begin

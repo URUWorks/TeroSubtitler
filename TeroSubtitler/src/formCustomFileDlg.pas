@@ -66,7 +66,7 @@ var
 implementation
 
 uses
-  procWorkspace, procTypes, UWSystem.Encoding, LCLTranslator;
+  procWorkspace, procTypes, UWSystem.Encoding, LCLTranslator, procFiles;
 
 {$R *.lfm}
 
@@ -176,7 +176,8 @@ begin
       SD.Title  := lngSaveFile;
       SD.Filter := Subtitles.FillDialogFilter('');
       SD.FilterIndex := cboFormat.ItemIndex+1;
-      SD.FileName := ExtractFileName(edtFileName.Text);
+      SD.FileName := SaveDialogFileName(ExtractFileName(edtFileName.Text),
+        GetSubtitleFormatExt(TUWSubtitleFormats(cboFormat.ItemIndex+1)));
       SD.Options := [ofOverwritePrompt, ofEnableSizing];
       if SD.Execute then
         edtFileName.Text := SD.FileName;
