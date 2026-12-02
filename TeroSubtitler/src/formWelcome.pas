@@ -129,7 +129,10 @@ end;
 procedure TfrmWelcome.FormClose(Sender: TObject; var CloseAction: TCloseAction);
 begin
   {$IFDEF DARWIN}
-  if not frmMain.Visible then frmMain.Show;
+  // not when quitting (Exit): showing the main form while the application
+  // ends lays it out again and queues more work (crash on exit, legacy
+  // scroll bars)
+  if not frmMain.Visible and not Application.Terminated then frmMain.Show;
   {$ENDIF}
 
   AppOptions.ShowWelcomeAtStartup := chkShowOnStartup.Checked;
