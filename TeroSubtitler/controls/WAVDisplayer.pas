@@ -210,6 +210,11 @@ type
     FNeighbourSub   : PUWSubtitleItem;
     FNeighbourOldIT : Integer;
     FNeighbourOldFT : Integer;
+    // Alt/Option + drag of a whole entry: the end of the previous entry and
+    // the start of the next one before the drag. They give way to the moved
+    // entry and come back when it moves away
+    FPrevOldFT : Integer;
+    FNextOldIT : Integer;
 
     FSceneChangeList    : TIntegerDynArray;
     FSceneChangeEnabled : Boolean;
@@ -1757,7 +1762,31 @@ begin
       begin
         if Assigned(FSelectedSubtitle) then
         begin
-          if (FDynamicEditMode = demWhole) and not (ssAlt in Shift) then
+          if (FDynamicEditMode = demWhole) and (ssAlt in Shift) and not FGroupDrag then
+          begin
+            // Alt/Option + drag of the whole entry: the neighbours give way,
+            // they get shorter (gap included) down to one frame (or one
+            // millisecond) and there the entry stops. It never covers an
+            // entry. A neighbour that already overlapped it is left as is
+            i := FSubtitles.IndexOf(FSelectedSubtitle);
+            FMinSelTime := 0;
+            FMaxSelTime := MaxInt;
+            if (i > 0) and (FSubtitles[i-1].FinalTime <= FSelectedSubtitle^.InitialTime) then
+            begin
+              FPrevSubIdx := i-1;
+              FPrevOldFT  := FSubtitles[FPrevSubIdx].FinalTime;
+              FMinSelTime := Min(FSelectedSubtitle^.InitialTime,
+                GetCorrectTimePos(FSubtitles[FPrevSubIdx].InitialTime) + FGAP + MinNeighbourLength);
+            end;
+            if (i >= 0) and (i < FSubtitles.Count-1) and (FSubtitles[i+1].InitialTime >= FSelectedSubtitle^.FinalTime) then
+            begin
+              FNextSubIdx := i+1;
+              FNextOldIT  := FSubtitles[FNextSubIdx].InitialTime;
+              FMaxSelTime := Max(FSelectedSubtitle^.FinalTime,
+                GetCorrectTimePos(FSubtitles[FNextSubIdx].FinalTime) - FGAP - MinNeighbourLength);
+            end;
+          end
+          else if (FDynamicEditMode = demWhole) and not (ssAlt in Shift) then
           begin
             i := FSubtitles.IndexOf(FSelectedSubtitle);
             if (i > 0) then
@@ -1990,7 +2019,21 @@ begin
             NewFT := NewIT + SubLen;
           end;
 
-          if FEnableMouseAntiOverlapping and not (ssAlt in Shift) then
+          if (FPrevSubIdx <> -1) or (FNextSubIdx <> -1) then
+          begin
+            // Alt/Option: up to where the neighbours can give way
+            if (FNextSubIdx <> -1) and (NewFT > FMaxSelTime) then
+            begin
+              NewFT := FMaxSelTime;
+              NewIT := NewFT-SubLen;
+            end
+            else if (FPrevSubIdx <> -1) and (NewIT < FMinSelTime) then
+            begin
+              NewIT := FMinSelTime;
+              NewFT := NewIT+SubLen;
+            end;
+          end
+          else if FEnableMouseAntiOverlapping and not (ssAlt in Shift) then
           begin
             if NewFT >= FMaxSelTime then
             begin
@@ -2018,6 +2061,17 @@ begin
 
             FDynamicSelection.InitialTime := FOldInitialTime + GroupDelta;
             FDynamicSelection.FinalTime   := FDynamicSelection.InitialTime + SubLen;
+          end
+          else
+          begin
+            // Alt/Option: the neighbours give way to the entry, and get back
+            // their times (not more) when it moves away
+            if (FPrevSubIdx <> -1) then
+              FSubtitles.ItemPointer[FPrevSubIdx]^.FinalTime :=
+                Min(FPrevOldFT, FDynamicSelection.InitialTime - FGAP);
+            if (FNextSubIdx <> -1) then
+              FSubtitles.ItemPointer[FNextSubIdx]^.InitialTime :=
+                Max(FNextOldIT, FDynamicSelection.FinalTime + FGAP);
           end;
         end; //Drag selection
 
@@ -2203,6 +2257,25 @@ begin
     // The selected sub has changed, we need to keep Subtitle list sorted
     if FNeedToSortList then
     begin
+      // Alt/Option + drag of a whole entry: the neighbour that gave way (only
+      // one can end shorter, the entry keeps its length) goes in the undo
+      if (FDynamicEditMode = demWhole) and ((FPrevSubIdx <> -1) or (FNextSubIdx <> -1)) then
+      begin
+        FNeighbourSub := NIL;
+        if (FPrevSubIdx <> -1) and (FSubtitles[FPrevSubIdx].FinalTime <> FPrevOldFT) then
+        begin
+          FNeighbourSub   := FSubtitles.ItemPointer[FPrevSubIdx];
+          FNeighbourOldIT := FNeighbourSub^.InitialTime;
+          FNeighbourOldFT := FPrevOldFT;
+        end
+        else if (FNextSubIdx <> -1) and (FSubtitles[FNextSubIdx].InitialTime <> FNextOldIT) then
+        begin
+          FNeighbourSub   := FSubtitles.ItemPointer[FNextSubIdx];
+          FNeighbourOldIT := FNextOldIT;
+          FNeighbourOldFT := FNeighbourSub^.FinalTime;
+        end;
+      end;
+
       // Alt/Option + drag of an edge moved the neighbour too: both in the
       // same undo step (before, undo restored only the dragged entry)
       if Assigned(FNeighbourSub) and Assigned(FSelectedSubtitle) and
