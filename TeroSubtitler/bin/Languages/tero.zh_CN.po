@@ -11,6 +11,15 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: Poedit 3.10\n"
 
+#: proclocalize.lngabcommit
+#, object-pascal-format
+msgid "Commit: %s"
+msgstr ""
+
+#: proclocalize.lngabcopied
+msgid "Copied!"
+msgstr ""
+
 #: proclocalize.lngabversion
 #, object-pascal-format
 msgid ""
@@ -1729,10 +1738,22 @@ msgctxt "tfrmabout.btnclose.caption"
 msgid "Close"
 msgstr "关闭"
 
+#: tfrmabout.btncopy.caption
+msgid "Copy info"
+msgstr ""
+
+#: tfrmabout.btncopy.hint
+msgid "Copy the version, commit and system information to paste in a bug report"
+msgstr ""
+
 #: tfrmabout.caption
 msgctxt "tfrmabout.caption"
 msgid "About"
 msgstr "关于"
+
+#: tfrmabout.lblcommit.hint
+msgid "Open this commit on GitHub"
+msgstr ""
 
 #: tfrmabout.lbldonate.caption
 msgctxt "tfrmabout.lbldonate.caption"

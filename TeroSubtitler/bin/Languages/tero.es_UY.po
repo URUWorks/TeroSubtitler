@@ -12,6 +12,15 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: Poedit 3.10\n"
 
+#: proclocalize.lngabcommit
+#, object-pascal-format
+msgid "Commit: %s"
+msgstr "Commit: %s"
+
+#: proclocalize.lngabcopied
+msgid "Copied!"
+msgstr "¡Copiado!"
+
 #: proclocalize.lngabversion
 #, object-pascal-format
 msgid ""
@@ -1733,10 +1742,22 @@ msgctxt "tfrmabout.btnclose.caption"
 msgid "Close"
 msgstr "Cerrar"
 
+#: tfrmabout.btncopy.caption
+msgid "Copy info"
+msgstr "Copiar información"
+
+#: tfrmabout.btncopy.hint
+msgid "Copy the version, commit and system information to paste in a bug report"
+msgstr "Copia la información sobre la versión, el commit y el sistema para pegarla en un informe de error. "
+
 #: tfrmabout.caption
 msgctxt "tfrmabout.caption"
 msgid "About"
 msgstr "Acerca de"
+
+#: tfrmabout.lblcommit.hint
+msgid "Open this commit on GitHub"
+msgstr "Abre este commit en GitHub"
 
 #: tfrmabout.lbldonate.caption
 msgctxt "tfrmabout.lbldonate.caption"
@@ -6535,4 +6556,3 @@ msgstr "Invertido"
 msgctxt "tfrmwizard.rdolayout2.caption"
 msgid "Vertical"
 msgstr "Vertical"
-
