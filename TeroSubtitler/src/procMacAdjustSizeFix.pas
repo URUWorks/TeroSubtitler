@@ -47,10 +47,18 @@ implementation
 // queues nothing new when a call is already pending). So when a form goes
 // away, the main form, still alive, takes its place: the pending call does
 // an AdjustSize of the main form, harmless.
+//
+// On exit the main form goes away too (opening Tero and quitting from the
+// Welcome window: access violation in TApplication.Destroy >
+// ProcessAsyncCallQueue). The queue runs once more when the application is
+// destroyed, after this unit's finalization and while the forms are being
+// freed, so then an invisible control without a parent takes the place:
+// its AdjustSize does nothing. That control and the handler stay until the
+// process ends (they can't be freed before TApplication.Destroy).
 
 {$IFDEF LCLCocoa}
 uses
-  Classes, Forms, CocoaWSScrolling; // Lazarus 5 (4.x: CocoaWSScrollers, TCocoaWSScrollerUtil)
+  Classes, Controls, Forms, CocoaWSScrolling; // Lazarus 5 (4.x: CocoaWSScrollers, TCocoaWSScrollerUtil)
 
 type
   TMacAdjustSizeFix = class
@@ -59,6 +67,18 @@ type
 
 var
   Fix: TMacAdjustSizeFix = NIL;
+  Dummy: TWinControl = NIL; // never shown, never freed (see above)
+
+// -----------------------------------------------------------------------------
+
+procedure PointToDummy;
+begin
+  if (Dummy = NIL) or (Application = NIL) then Exit;
+  try
+    TCocoaWSScrollingUtil.asyncAdjustSize(Dummy);
+  except
+  end;
+end;
 
 // -----------------------------------------------------------------------------
 
@@ -66,14 +86,16 @@ procedure TMacAdjustSizeFix.RemoveForm(Sender: TObject; AForm: TCustomForm);
 var
   Main: TCustomForm;
 begin
+  if Application = NIL then Exit;
   Main := Application.MainForm;
   if (Main = NIL) or (Main = AForm) or (csDestroying in Main.ComponentState) or
-     (csDestroying in Application.ComponentState) then Exit;
-
-  try
-    TCocoaWSScrollingUtil.asyncAdjustSize(Main);
-  except
-  end;
+     (csDestroying in Application.ComponentState) or Application.Terminated then
+    PointToDummy // the main form is going away too
+  else
+    try
+      TCocoaWSScrollingUtil.asyncAdjustSize(Main);
+    except
+    end;
 end;
 
 // -----------------------------------------------------------------------------
@@ -81,6 +103,8 @@ end;
 procedure MacAdjustSizeFixInstall;
 begin
   if Fix <> NIL then Exit;
+  Dummy := TWinControl.Create(NIL);
+  Dummy.Visible := False; // AdjustSize of an invisible control does nothing
   Fix := TMacAdjustSizeFix.Create;
   Screen.AddHandlerRemoveForm(@Fix.RemoveForm);
 end;
@@ -88,12 +112,11 @@ end;
 // -----------------------------------------------------------------------------
 
 finalization
+  // Application.Run has finished, the forms are still alive: whatever is
+  // pending, it goes to the dummy. The handler stays installed for the forms
+  // freed by TApplication.Destroy (Fix and Dummy are not freed on purpose).
   if Fix <> NIL then
-  begin
-    if Assigned(Screen) then
-      Screen.RemoveHandlerRemoveForm(@Fix.RemoveForm);
-    Fix.Free;
-  end;
+    PointToDummy;
 
 {$ELSE}
 
