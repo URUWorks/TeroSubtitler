@@ -1,4 +1,4 @@
-1.0.2.4 (xx.11.2026)
+1.0.2.4 (2026 shl 16) or (12 shl 8)
 - fixed: Audio stream, Audio filters and the other audio controls stayed enabled for videos without an audio track #518
 - fixed: Dragging a subtitle edge together with its neighbour on the timeline could leave less than the configured minimum gap #515
 - fixed: Undo after dragging an edge together with its neighbour (Alt/Option) only restored the dragged entry #515
