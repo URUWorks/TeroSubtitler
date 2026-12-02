@@ -44,8 +44,8 @@ type
     FOnReady   : TThumbnailReadyEvent;
     FCurTime   : Integer;
     FCurFile   : String;
-    FYTDLP     : String;       // media from an url: yt-dlp gives the stream
-    FYTDLPArgs : TStringArray; // to ffmpeg (read in the main thread)
+    FYTDLP     : String;       // media from an url: yt-dlp downloads a copy
+    FYTDLPArgs : TStringArray; // for ffmpeg (read in the main thread)
     procedure SetCrop(const ARect: TRect);
     procedure DoReadySync;
     procedure RunAndWait(const AProcess: TProcess);
@@ -68,7 +68,7 @@ function GetThumbnailsCacheDir(const AVideoFile: String): String;
 implementation
 
 uses
-  procTypes, procConfig, Math, crc, LazFileUtils, DateUtils;
+  procTypes, procConfig, Math, crc, LazFileUtils;
 
 // -----------------------------------------------------------------------------
 
@@ -79,17 +79,19 @@ end;
 
 // -----------------------------------------------------------------------------
 
-// The url of the video stream of the last online media, given by yt-dlp. It's
-// kept for the next threads (one for each change of the scene changes), and
-// renewed after a while because the stream urls of youtube & co expire
+// Media from an url: yt-dlp downloads a small copy of the video to the folder
+// of its thumbnails, and ffmpeg reads it (#13). ffmpeg reading the url of the
+// stream failed: YouTube refuses (403) a stream asked without the requests and
+// headers of yt-dlp, the same reason of the waveform (#527).
+// One download at a time for an url: a thread cancelled (the scene changes
+// changed) lets its download end, killing yt-dlp could leave its child process
+// writing the file (Windows), and the next thread waits for it
 var
-  StreamLock : TRTLCriticalSection;
-  StreamPage : String = '';
-  StreamURL  : String = '';
-  StreamTime : TDateTime = 0;
+  DownloadLock : TRTLCriticalSection;
+  DownloadBusy : String = ''; // the url being downloaded
 
 const
-  StreamMaxAgeMin = 60;
+  DownloadName = 'source.video';
 
 // -----------------------------------------------------------------------------
 
@@ -188,88 +190,90 @@ end;
 
 // -----------------------------------------------------------------------------
 
-// What ffmpeg opens: the file, or for media from an url the video stream that
-// yt-dlp gives (ffmpeg can't open the page of youtube & co). A direct link to a
-// media file is used as is if yt-dlp is not there or fails
+// What ffmpeg opens: the file, or for media from an url the copy that yt-dlp
+// downloads (see DownloadLock). A direct link to a video file is read as is,
+// and so is any url if yt-dlp is not there or the download fails
 function TGenerateThumbnails.GetInput: String;
 var
   AProcess : TProcess;
-  Output   : TStringList;
-  i, n     : Integer;
-  s, Buf   : String;
+  i        : Integer;
+  AFile    : String;
+  Mine     : Boolean;
 begin
   Result := FFileName;
   if FYTDLP.IsEmpty then Exit;
 
-  EnterCriticalSection(StreamLock);
-  try
-    if (StreamPage = FFileName) and not StreamURL.IsEmpty and
-      (MinutesBetween(Now, StreamTime) < StreamMaxAgeMin) then
-    begin
-      Result := StreamURL;
-      Exit;
-    end;
-  finally
-    LeaveCriticalSection(StreamLock);
-  end;
+  // a link to a video file (.mp4, .mkv...): ffmpeg reads it
+  AFile := LowerCase(ExtractFileExt(Copy(FFileName, 1, Pos('?', FFileName + '?')-1)));
+  for i := 0 to High(TVideoExts) do
+    if AFile = TVideoExts[i] then Exit;
 
-  Output   := TStringList.Create;
+  AFile := ConcatPaths([FTempDir, DownloadName]);
+  Mine  := False;
+  repeat
+    EnterCriticalSection(DownloadLock);
+    try
+      if FileExists(AFile) then
+      begin
+        Result := AFile;
+        Exit;
+      end;
+      if DownloadBusy <> FFileName then
+      begin
+        DownloadBusy := FFileName;
+        Mine := True;
+      end;
+    finally
+      LeaveCriticalSection(DownloadLock);
+    end;
+    if not Mine then
+    begin
+      // another thread is downloading it
+      if Terminated then Exit;
+      Sleep(200);
+    end;
+  until Mine;
+
   AProcess := TProcess.Create(NIL);
   try
     AProcess.ShowWindow := swoHide;
-    AProcess.Options    := [poUsePipes, poStderrToOutPut, poNoConsole];
+    AProcess.Options    := [poNoConsole];
     AProcess.Executable := FYTDLP;
     for i := 0 to High(FYTDLPArgs) do
       AProcess.Parameters.Add(FYTDLPArgs[i]);
-    // a small video stream is enough for 120 px high thumbnails; h264 first,
-    // every ffmpeg build decodes it
-    AProcess.Parameters.AddStrings(['-g', '-f',
-      'bv*[height<=480][vcodec^=avc1]/bv*[height<=480]/bv*/b',
-      '--no-playlist', '--no-warnings', FFileName]);
+    // a small video, without audio, is enough for 120 px high thumbnails;
+    // h264 first, every ffmpeg build decodes it. A download cut before (Tero
+    // closed) goes on from its .part
+    AProcess.Parameters.AddStrings(['-f',
+      'bv*[height<=360][vcodec^=avc1]/bv*[height<=360]/wv*/b',
+      '--no-playlist', '--no-warnings', '-o',
+      StringReplace(AFile, '%', '%%', [rfReplaceAll]), FFileName]);
     try
       AProcess.Execute;
-      // read while it runs, a full pipe would block it
-      s := '';
-      while (AProcess.Running or (AProcess.Output.NumBytesAvailable > 0)) do
+      // not cancelled with the thread (see DownloadLock), only when Tero closes
+      while AProcess.Running do
       begin
-        if Terminated then
+        if Application.Terminated then
         begin
           AProcess.Terminate(0);
-          Exit;
+          Break;
         end;
-        n := AProcess.Output.NumBytesAvailable;
-        if n > 0 then
-        begin
-          SetLength(Buf, n);
-          n := AProcess.Output.Read(Buf[1], n);
-          s := s + Copy(Buf, 1, n);
-        end
-        else
-          Sleep(20);
+        Sleep(100);
       end;
-      Output.Text := s;
     except
-      Exit;
     end;
-
-    for i := 0 to Output.Count-1 do
-      if IsOnlineMedia(Trim(Output[i])) then
-      begin
-        Result := Trim(Output[i]);
-        EnterCriticalSection(StreamLock);
-        try
-          StreamPage := FFileName;
-          StreamURL  := Result;
-          StreamTime := Now;
-        finally
-          LeaveCriticalSection(StreamLock);
-        end;
-        Break;
-      end;
   finally
     AProcess.Free;
-    Output.Free;
+    EnterCriticalSection(DownloadLock);
+    try
+      DownloadBusy := '';
+    finally
+      LeaveCriticalSection(DownloadLock);
+    end;
   end;
+
+  if FileExists(AFile) then
+    Result := AFile;
 end;
 
 // -----------------------------------------------------------------------------
@@ -369,10 +373,10 @@ end;
 // -----------------------------------------------------------------------------
 
 initialization
-  InitCriticalSection(StreamLock);
+  InitCriticalSection(DownloadLock);
 
 finalization
-  DoneCriticalSection(StreamLock);
+  DoneCriticalSection(DownloadLock);
 
 // -----------------------------------------------------------------------------
 
