@@ -299,6 +299,8 @@
 - added: WebVTT: option to give each voice (Actor) its own color in the STYLE block (Format properties) #146
 - added: WebVTT: the voice colors of an opened file (::cue(v[voice=...])) are kept and saved again #146
 - added: Shot changes: import and export CSV. The import finds the start, end or duration column (PySceneDetect, an edit index of an editing app, markers...); the export writes the start, end and duration of each shot as timecode, seconds and frames
+- added: yt-dlp cookies: "System default browser" option
+- added: Warn once when the subtitle's own frame rate doesn't match the video's
 
 1.0.2.3 (18.09.2026)
 - fixed: Corrupted undo/redo stack when changing input/output FPS
