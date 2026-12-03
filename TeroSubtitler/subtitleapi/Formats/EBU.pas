@@ -240,6 +240,9 @@ begin
         // FrameRate = FRAMES POR SEGUNDO del archivo ('STL25.01' -> 25)
         FileFps := StrToIntDef(Trim(String(FieldStr(GSIBlock.DiskFormatCode[3], 2))), 25);
         if (FileFps < 20) or (FileFps > 60) then FileFps := 25;
+        // to compare it with the video: STL30 is also used for 29.97
+        Subtitles.FileFrameRate := FileFps;
+        Subtitles.FileFrameRateNominal := True;
 
         TotalRows := StrToIntDef(Trim(String(FieldStr(GSIBlock.MaxNumberDisplayableRows, 2))), 23);
         if TotalRows <= 0 then TotalRows := 23;

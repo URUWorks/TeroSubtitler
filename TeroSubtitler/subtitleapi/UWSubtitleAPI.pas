@@ -148,6 +148,8 @@ type
   private
     FFormat           : TUWSubtitleFormats;
     FFPS              : Double;
+    FFileFPS          : Double;  // the frame rate written in the file (0 = the file has none, e.g. SubRip)
+    FFileFPSNominal   : Boolean; // FFileFPS is written rounded (STL30 for 29.97, 24 for 23.976)
     FTimecodeMode     : TTimecodeMode;
     FEIType           : TUWSubtitleExtraInfoType;
     FList             : TUWSubtitleItemList;
@@ -249,6 +251,10 @@ type
     property CodePage: Integer read FCodePage;
     property FrameRate: Double read FFPS write FFPS;
     property TimecodeMode: TTimecodeMode read FTimecodeMode write FTimecodeMode;
+    // the frame rate the loaded file declares (0 if the format doesn't store one),
+    // FrameRate is also set from the fps used to load it
+    property FileFrameRate: Double read FFileFPS write FFileFPS;
+    property FileFrameRateNominal: Boolean read FFileFPSNominal write FFileFPSNominal;
     property WriteBOM: Boolean read FWriteBOM write FWriteBOM;
     property AutoSort: Boolean read FAutoSort write FAutoSort; // Auto sort subtitles on load
     property Items[Index: Integer]: TUWSubtitleItem read GetItem write PutItem; default;
@@ -949,6 +955,8 @@ begin
   FCodePage      := -1;
   FFormat        := sfInvalid;
   FFPS           := -1;
+  FFileFPS       := 0;
+  FFileFPSNominal := False;
   FTimecodeMode  := tcNDF;
   FList          := TUWSubtitleItemList.Create;
   FExtraInfo     := TList.Create;
@@ -1592,6 +1600,8 @@ end;
 procedure TUWSubtitles.Clear;
 begin
   FIsRTL := False;
+  FFileFPS := 0;
+  FFileFPSNominal := False;
   FASSHeader := '';
   FASSFooter := '';
   FVTTVoiceColors := '';
@@ -1999,6 +2009,11 @@ begin
       AFPS := FPS.FPS;
       if AFPS <= 0 then AFPS := 25;
       FFPS := AFPS; //-1;
+      if ClearAll then
+      begin
+        FFileFPS := 0;
+        FFileFPSNominal := False;
+      end;
       FTimeCodeMode := FPS.Mode;
       FTimeBase := stbMedia;
 

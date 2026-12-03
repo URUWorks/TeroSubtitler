@@ -38,6 +38,7 @@ function CloseSubtitle(const AKeepVideoOpen: Boolean): Boolean;
 procedure NewSubtitle(const InsertEmptySubtitle: Boolean = True);
 procedure LoadSubtitle(const FileName: String; const AFormat: TUWSubtitleFormats = sfInvalid; const AEncoding: TEncoding = NIL; const AFPS: Single = -1; const AKeepVideoOpen: Boolean = False; const AVideoFile: String = ''; const AddToMRU: Boolean = True);
 procedure CheckRoundTimesOnLoad;
+procedure CheckFPSMismatchOnLoad;
 procedure ImportSubtitle(const FileName: String; const AFormat: TUWSubtitleFormats = sfInvalid; const AEncoding: TEncoding = NIL; const AFPS: Single = -1);
 procedure SaveSubtitle(const FileName: String; const Format: TUWSubtitleFormats; const SubtitleMode: TSubtitleMode; const AEncoding: TEncoding = NIL; const AFPS: Single = -1);
 procedure SaveSubtitleAutoBackup;
@@ -148,6 +149,18 @@ var
   // a subtitle in milliseconds was opened in frames mode: once the video is
   // loaded (its fps is known) we offer to round its timings to frames
   RoundTimesOnLoadPending: Boolean = False;
+  // the subtitle opened has its own fps (EBU STL, TTML, iTT, Dolby Vision,
+  // D-Cinema, a project...): once there is a video it's compared
+  // with the video's (see CheckFPSMismatchOnLoad). Not with SubRip, WebVTT
+  // and the others in ms: their fps is the one we chose to open them
+  FPSMismatchPending: Boolean = False;
+  FPSMismatchFileFPS: Double = 0;
+  FPSMismatchNominal: Boolean = False; // written rounded (STL30 for 29.97)
+  // subtitle|video already asked: once (reopening it doesn't ask again)
+  FPSMismatchAsked: String = '';
+  // the rates of the conversion (ApplyFPSMismatchConvert)
+  FPSMismatchFrom: Double = 0;
+  FPSMismatchTo: Double = 0;
 
 function ProjectWouldLoseVideo(const AProjectFile: String): Boolean; forward;
 
@@ -297,6 +310,8 @@ begin
     SubtitleChangedReset;
     VST.RootNodeCount := 0;
     Subtitles.Clear;
+    // its fps is not compared with the next video
+    FPSMismatchPending := False;
     // the format of the closed subtitle is not the one of the next: a new
     // subtitle (or a video alone) is saved in the default format
     cboFormat.ItemIndex := Integer(Workspace.DefFormat)-1;
@@ -654,6 +669,98 @@ end;
 
 // -----------------------------------------------------------------------------
 
+// The frame rate written in the subtitle and the one of the video differ (a
+// 25 fps STL with a 23.976 video): the timings drift away from the video
+// little by little. We warn once, when both are loaded, and offer to convert
+// the subtitle to the fps of the video (the same frames at the new rate, like
+// changing the FPS in the toolbar). 23.976 and 23.98 are the same rate, and a
+// rate written rounded (STL30, 24 in a SoftNI or D-Cinema file) is the same as
+// its 1000/1001 one.
+
+function SameFPS(const AFileFPS, AVideoFPS: Double; const ANominal: Boolean): Boolean;
+begin
+  Result := (Abs(AFileFPS - AVideoFPS) < 0.01) or
+    (ANominal and (Round(AFileFPS) = Round(AVideoFPS)));
+end;
+
+procedure ApplyFPSMismatchConvert(const Item: PUWSubtitleItem; const Index: Integer);
+var
+  it, ft: Integer;
+begin
+  with Item^ do
+  begin
+    it := Round(Int64(InitialTime) * FPSMismatchFrom / FPSMismatchTo);
+    ft := Round(Int64(FinalTime) * FPSMismatchFrom / FPSMismatchTo);
+    if (it <> InitialTime) or (ft <> FinalTime) then
+      SetSubtitleTimes(Index, it, ft, False, False);
+  end;
+end;
+
+procedure CheckFPSMismatchOnLoad;
+var
+  VideoFPS: Double;
+  i, Index: Integer;
+  Key: String;
+  DontShow: Boolean;
+begin
+  if not FPSMismatchPending then Exit;
+  if (Subtitles.Count = 0) or not frmMain.MPV.IsMediaLoaded then Exit; // waits for the video
+  FPSMismatchPending := False;
+
+  if not AppOptions.WarnFPSMismatch or (FPSMismatchFileFPS <= 0) then Exit;
+
+  // audio only, or a rate mpv doesn't know (some streams, vfr)
+  VideoFPS := frmMain.MPV.GetVideoFPS;
+  if (VideoFPS < 1) or (VideoFPS > 240) then Exit;
+  if SameFPS(FPSMismatchFileFPS, VideoFPS, FPSMismatchNominal) then Exit;
+
+  // the rate of the video in our list (the combos only have these), with
+  // the timecode mode we use now if it has both
+  Index := -1;
+  for i := 0 to High(DefFPSList) do
+    if Abs(DefFPSList[i].FPS - VideoFPS) < 0.01 then
+    begin
+      if DefFPSList[i].Mode = Workspace.FPS.OutputFPS.Mode then
+      begin
+        Index := i;
+        Break;
+      end
+      else if Index < 0 then
+        Index := i;
+    end;
+  if Index < 0 then Exit;
+
+  Key := SubtitleInfo.Text.FileName + '|' + frmMain.MPV.FileName;
+  if SameText(Key, FPSMismatchAsked) then Exit;
+  FPSMismatchAsked := Key;
+
+  DontShow := False;
+  if ShowQuestionDialogWithCheck(lngFPSMismatchTitle, Format(lngFPSMismatch,
+    [SingleToStr(FPSMismatchFileFPS, FormatSettings), SingleToStr(DefFPSList[Index].FPS, FormatSettings)]),
+    ProgramName, lngFPSMismatchConvert, lngFPSMismatchIgnore, lngDontShowAgain, DontShow) = mrYes then
+  begin
+    FPSMismatchFrom := FPSMismatchFileFPS;
+    FPSMismatchTo   := DefFPSList[Index].FPS;
+    VSTDoLoop(frmMain.VST, @ApplyFPSMismatchConvert, dlAll, True, True);
+
+    // now the subtitle is at the rate of the video
+    with frmMain do
+    begin
+      cboInputFPS.ItemIndex := Index;
+      cboInputFPSSelect(NIL);
+      cboFPS.ItemIndex := Index;
+      cboFPSSelect(NIL);
+    end;
+    DoAutoCheckErrors;
+    UpdateValues(True);
+  end;
+
+  if DontShow then
+    AppOptions.WarnFPSMismatch := False;
+end;
+
+// -----------------------------------------------------------------------------
+
 procedure LoadSubtitle(const FileName: String; const AFormat: TUWSubtitleFormats = sfInvalid; const AEncoding: TEncoding = NIL; const AFPS: Single = -1; const AKeepVideoOpen: Boolean = False; const AVideoFile: String = ''; const AddToMRU: Boolean = True);
 var
   _FPS: TFPSInfo;
@@ -819,6 +926,18 @@ begin
     RoundTimesOnLoadPending := (Workspace.WorkMode = wmFrames) and
       (Subtitles.TimeBase = stbMedia) and not (Subtitles.Format in [sfTeroSubtitler, sfDolbyVision]);
 
+    // the fps written in the file (or the one of the project), to compare it
+    // with the video's once it's loaded
+    FPSMismatchFileFPS := Subtitles.FileFrameRate;
+    FPSMismatchNominal := Subtitles.FileFrameRateNominal;
+    if (FPSMismatchFileFPS <= 0) and LoadingProject and
+      (ProjectInputFPS >= 0) and (ProjectInputFPS <= High(DefFPSList)) then
+    begin
+      FPSMismatchFileFPS := DefFPSList[ProjectInputFPS].FPS;
+      FPSMismatchNominal := False;
+    end;
+    FPSMismatchPending := FPSMismatchFileFPS > 0;
+
     SubtitleInfo.Text.FileName := FileName;
     RefreshAppTitle;
 
@@ -855,8 +974,9 @@ begin
     end;
 
     // without a video to load the fps is already the final one (with one,
-    // MPVFileLoaded asks once it's loaded)
-    if RoundTimesOnLoadPending and not VFisLoaded then
+    // MPVFileLoaded asks once it's loaded). The fps of the subtitle is
+    // compared here with a video that was kept open
+    if (RoundTimesOnLoadPending or FPSMismatchPending) and not VFisLoaded then
       Application.QueueAsyncCall(@frmMain.DoCheckRoundTimesOnLoad, 0);
 
     if AddToMRU then

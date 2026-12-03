@@ -78,6 +78,9 @@ const
   // videos that need a signed in session (age restricted, "not a bot"...)
   YTDLP_COOKIE_BROWSERS : array[0..{$IFDEF DARWIN}7{$ELSE}6{$ENDIF}] of String = (
     'firefox', 'chrome', 'chromium', 'edge', 'brave', 'opera', 'vivaldi'{$IFDEF DARWIN}, 'safari'{$ENDIF});
+  // the "System default browser" option: the browser is found on each start
+  // (procSystemBrowser), the settings keep this value
+  YTDLP_COOKIES_SYSTEM = 'system';
 
   DefFramesFormat = 'hh:mm:ss:ff';
   DefFPS          = 23.976;
@@ -529,6 +532,7 @@ type
     AutoCheckErrors        : Boolean;
     AskForDeleteLines      : Boolean;
     AskForInputFPS         : Boolean;
+    WarnFPSMismatch        : Boolean; // the fps written in the subtitle and the video's differ (see CheckFPSMismatchOnLoad)
     AskForInputEncoding    : Boolean;
     CheckErrorsBeforeSave  : Boolean;
     HIRoundBrackets        : Boolean; // (...) marks hearing impaired text

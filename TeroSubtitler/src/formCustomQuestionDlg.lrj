@@ -3,5 +3,6 @@
 {"hash":24515,"name":"tfrmcustomquestiondlg.btnyes.caption","sourcebytes":[89,101,115],"value":"Yes"},
 {"hash":5966629,"name":"tfrmcustomquestiondlg.lbltitle.caption","sourcebytes":[84,105,116,108,101],"value":"Title"},
 {"hash":197831646,"name":"tfrmcustomquestiondlg.lblquestion.caption","sourcebytes":[81,117,101,115,116,105,111,110],"value":"Question"},
-{"hash":1359,"name":"tfrmcustomquestiondlg.btnno.caption","sourcebytes":[78,111],"value":"No"}
+{"hash":1359,"name":"tfrmcustomquestiondlg.btnno.caption","sourcebytes":[78,111],"value":"No"},
+{"hash":51792494,"name":"tfrmcustomquestiondlg.chkdontshowagain.caption","sourcebytes":[68,111,110,39,116,32,115,104,111,119,32,116,104,105,115,32,97,103,97,105,110],"value":"Don't show this again"}
 ]}

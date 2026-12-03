@@ -131,6 +131,9 @@ function UpdateYTDLP(const AFileName: String; out AOutput: String): Boolean;
 function DenoFileName: String;
 function DownloadDeno: Boolean;
 function YTDLPJSRuntime: String;
+function YTDLPCookiesBrowser: String;
+function SystemBrowserCookiesWarning: String;
+function YTDLPCookiesErrorHint(const AError: String): String;
 function YTDLPExtraArgs: TStringArray;
 function YTDLPRawOptions: String;
 function DownloadWhisperCPP: Boolean;
@@ -158,7 +161,7 @@ uses
   LCLProc, UWSystem.Globalization, UWSystem.TimeUtils, libMPV.Client, procMPV,
   UWSpellcheck.Hunspell, procConventions, UWSystem.InetUtils, lazfileutils,
   fileinfo, winpeimagereader, elfreader, machoreader,LCLIntf, UWSystem.StrUtils, Math,
-  UWSystem.Process, formDownload, Zipper{$IFDEF UNIX}, BaseUnix{$ENDIF};
+  UWSystem.Process, formDownload, Zipper, procSystemBrowser{$IFDEF UNIX}, BaseUnix{$ENDIF};
 
 // -----------------------------------------------------------------------------
 
@@ -372,6 +375,7 @@ begin
     AutoCheckErrors        := True;
     AskForDeleteLines      := True;
     AskForInputFPS         := True;
+    WarnFPSMismatch        := True;
     AskForInputEncoding    := True;
     CheckErrorsBeforeSave  := True;
     HIRoundBrackets        := True;
@@ -599,6 +603,7 @@ begin
       UseOwnFileDialog := GetValue('UseOwnFileDialog', UseOwnFileDialog);
       AskForDeleteLines := GetValue('AskForDeleteLines', AskForDeleteLines);
       AskForInputFPS := GetValue('AskForInputFPS', AskForInputFPS);
+      WarnFPSMismatch := GetValue('WarnFPSMismatch', WarnFPSMismatch);
       AskForInputEncoding := GetValue('AskForInputEncoding', AskForInputEncoding);
       CheckErrorsBeforeSave := GetValue('CheckErrorsBeforeSave', CheckErrorsBeforeSave);
       HIRoundBrackets := GetValue('HIRoundBrackets', HIRoundBrackets);
@@ -1152,6 +1157,7 @@ begin
       SetValue('UseOwnFileDialog', UseOwnFileDialog);
       SetValue('AskForDeleteLines', AskForDeleteLines);
       SetValue('AskForInputFPS', AskForInputFPS);
+      SetValue('WarnFPSMismatch', WarnFPSMismatch);
       SetValue('AskForInputEncoding', AskForInputEncoding);
       SetValue('CheckErrorsBeforeSave', CheckErrorsBeforeSave);
       SetValue('HIRoundBrackets', HIRoundBrackets);
@@ -2845,14 +2851,100 @@ end;
 
 // -----------------------------------------------------------------------------
 
+// the browser for --cookies-from-browser: the one chosen, or the default one
+// of the system ('' if it can't be found or yt-dlp can't take its cookies,
+// they aren't used then). '' = none
+function YTDLPCookiesBrowser: String;
+begin
+  if Tools.YTDLP_Cookies = YTDLP_COOKIES_SYSTEM then
+    Result := SystemBrowserYTDLPName
+  else
+    Result := Tools.YTDLP_Cookies;
+end;
+
+// -----------------------------------------------------------------------------
+
+// the browsers yt-dlp can take the cookies from, by name (Firefox, Chrome...)
+function YTDLPCookieBrowserNames: String;
+var
+  i: Integer;
+begin
+  Result := '';
+  for i := 0 to High(YTDLP_COOKIE_BROWSERS) do
+  begin
+    if Result <> '' then Result := Result + ', ';
+    Result := Result + UpperCase(YTDLP_COOKIE_BROWSERS[i][1]) + Copy(YTDLP_COOKIE_BROWSERS[i], 2, MaxInt);
+  end;
+end;
+
+// -----------------------------------------------------------------------------
+
+// why the default browser of the system can't be used for the cookies: not
+// found, or yt-dlp can't take its cookies
+function SystemBrowserCookiesWarning: String;
+begin
+  if SystemBrowserId = '' then
+    Result := Format(lngYTDLPSystemBrowserNotFound, [YTDLPCookieBrowserNames])
+  else
+    Result := Format(lngYTDLPSystemBrowserNotSupported, [SystemBrowserId, YTDLPCookieBrowserNames]);
+end;
+
+// -----------------------------------------------------------------------------
+
+// what to add to the yt-dlp error of a url that couldn't be loaded, about the
+// browser cookies ('' if it isn't about them)
+function YTDLPCookiesErrorHint(const AError: String): String;
+var
+  s, browser, name: String;
+begin
+  Result := '';
+  if AError = '' then Exit;
+  s := LowerCase(AError);
+  browser := YTDLPCookiesBrowser;
+
+  // the site asks for a signed in session (age restricted, "not a bot"):
+  // yt-dlp says "use --cookies-from-browser or --cookies"
+  if Pos('--cookies', s) > 0 then
+  begin
+    if Tools.YTDLP_Cookies = '' then
+      Result := lngYTDLPCookiesHint
+    else if browser = '' then // the default browser, it can't be used
+      Result := SystemBrowserCookiesWarning + LineEnding + LineEnding + lngYTDLPCookiesChooseHint
+    else
+      Result := Format(lngYTDLPCookiesSignIn, [UpperCase(browser[1]) + Copy(browser, 2, MaxInt)]);
+    Exit;
+  end;
+
+  // yt-dlp couldn't read the cookies of the browser: not installed, locked,
+  // encrypted (Chrome/Edge on Windows), no access (Safari on macOS)
+  if (browser <> '') and ((Pos('cookie', s) > 0) or (Pos('dpapi', s) > 0) or
+    (Pos('not permitted', s) > 0) or (Pos('permission denied', s) > 0)) then
+  begin
+    name := UpperCase(browser[1]) + Copy(browser, 2, MaxInt);
+    {$IFDEF DARWIN}
+    if browser = 'safari' then
+      Result := lngYTDLPCookiesSafari
+    else
+    {$ENDIF}
+    {$IFDEF WINDOWS}
+    if browser <> 'firefox' then // the Chromium based ones
+      Result := Format(lngYTDLPCookiesChromiumWindows, [name])
+    else
+    {$ENDIF}
+      Result := Format(lngYTDLPCookiesFailed, [name]);
+  end;
+end;
+
+// -----------------------------------------------------------------------------
+
 // the options we pass to every yt-dlp run: our Deno and the browser cookies
 function YTDLPExtraArgs: TStringArray;
 begin
   Result := [];
   if YTDLPJSRuntime <> '' then
     Result := Concat(Result, ['--js-runtimes', YTDLPJSRuntime]);
-  if Tools.YTDLP_Cookies <> '' then
-    Result := Concat(Result, ['--cookies-from-browser', Tools.YTDLP_Cookies]);
+  if YTDLPCookiesBrowser <> '' then
+    Result := Concat(Result, ['--cookies-from-browser', YTDLPCookiesBrowser]);
 end;
 
 // -----------------------------------------------------------------------------
@@ -2864,10 +2956,10 @@ begin
   Result := '';
   if YTDLPJSRuntime <> '' then
     Result := 'js-runtimes=[' + YTDLPJSRuntime + ']';
-  if Tools.YTDLP_Cookies <> '' then
+  if YTDLPCookiesBrowser <> '' then
   begin
     if Result <> '' then Result := Result + ',';
-    Result := Result + 'cookies-from-browser=' + Tools.YTDLP_Cookies;
+    Result := Result + 'cookies-from-browser=' + YTDLPCookiesBrowser;
   end;
 end;
 

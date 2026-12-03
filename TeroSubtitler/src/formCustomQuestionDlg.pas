@@ -22,7 +22,8 @@ unit formCustomQuestionDlg;
 interface
 
 uses
-  Classes, SysUtils, Forms, Controls, Graphics, Dialogs, StdCtrls, ExtCtrls;
+  Classes, SysUtils, Forms, Controls, Graphics, Dialogs, StdCtrls, ExtCtrls,
+  UWCheckBox;
 
 type
 
@@ -35,6 +36,7 @@ type
     btnCancel: TButton;
     btnYes: TButton;
     btnNo: TButton;
+    chkDontShowAgain: TUWCheckBox;
     ImageDlg: TImage;
     ImageList: TImageList;
     lblTitle: TLabel;
@@ -48,6 +50,8 @@ type
   end;
 
 function ShowQuestionDialog(const ATitle, AQuestion: String; const ACaption: String = ''; AButtons: TCustomDlgButtons = []): Integer;
+// Yes/No with their own captions and a "Don't show this again" check box
+function ShowQuestionDialogWithCheck(const ATitle, AQuestion, ACaption, AYesCaption, ANoCaption, ACheckCaption: String; var AChecked: Boolean): Integer;
 
 var
   frmCustomQuestionDlg: TfrmCustomQuestionDlg;
@@ -142,6 +146,18 @@ begin
     ClientHeight    := ClientHeight + d;
   end;
 
+  // the check box (hidden unless ShowQuestionDialogWithCheck shows it): in
+  // its own row, above the buttons
+  if chkDontShowAgain.Visible then
+  begin
+    d := chkDontShowAgain.Height + 8;
+    chkDontShowAgain.Top := btnYes.Top;
+    btnYes.Top      := btnYes.Top + d;
+    btnNo.Top       := btnNo.Top + d;
+    btnCancel.Top   := btnCancel.Top + d;
+    ClientHeight    := ClientHeight + d;
+  end;
+
   Result := ShowModal;
 end;
 
@@ -152,6 +168,24 @@ begin
   with TfrmCustomQuestionDlg.Create(NIL) do
   try
     Result := Execute(ATitle, AQuestion, ACaption, AButtons);
+  finally
+    Free;
+  end;
+end;
+
+// -----------------------------------------------------------------------------
+
+function ShowQuestionDialogWithCheck(const ATitle, AQuestion, ACaption, AYesCaption, ANoCaption, ACheckCaption: String; var AChecked: Boolean): Integer;
+begin
+  with TfrmCustomQuestionDlg.Create(NIL) do
+  try
+    if AYesCaption <> '' then btnYes.Caption := AYesCaption;
+    if ANoCaption <> '' then btnNo.Caption := ANoCaption;
+    chkDontShowAgain.Caption := ACheckCaption;
+    chkDontShowAgain.Checked := AChecked;
+    chkDontShowAgain.Visible := True;
+    Result   := Execute(ATitle, AQuestion, ACaption, [dbYes, dbNo]);
+    AChecked := chkDontShowAgain.Checked;
   finally
     Free;
   end;

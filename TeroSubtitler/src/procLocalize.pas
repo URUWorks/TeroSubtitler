@@ -55,6 +55,15 @@ resourcestring
   lngDownloadingAudio = 'Downloading the audio...';
   lngYTDLPCookiesHint = 'If the video needs a signed in session, choose your browser in Settings > Tools > "Browser cookies" and try again.';
   lngYTDLPNoCookies = 'None';
+  lngYTDLPSystemBrowser = 'System default browser';
+  lngYTDLPBrowserNotSupported = 'not supported';
+  lngYTDLPSystemBrowserNotFound = 'Your default browser couldn''t be found, its cookies won''t be used. yt-dlp can take them from: %s.';
+  lngYTDLPSystemBrowserNotSupported = 'Your default browser (%s) can''t be used for the cookies, they won''t be used. yt-dlp can take them from: %s.';
+  lngYTDLPCookiesChooseHint = 'Choose one of them in Settings > Tools > "Browser cookies" and try again.';
+  lngYTDLPCookiesSignIn = 'The cookies of %s were used but the site still asks for a signed in session. Sign in to the site in that browser and try again.';
+  lngYTDLPCookiesFailed = 'yt-dlp couldn''t read the cookies of %s. Check that the browser is installed and that you have signed in to the site, or choose another browser in Settings > Tools > "Browser cookies".';
+  lngYTDLPCookiesChromiumWindows = 'On Windows, %s encrypts its cookies and locks them while it''s open, so yt-dlp often can''t read them. Close the browser completely (also from the notification area) and try again, or use Firefox.';
+  lngYTDLPCookiesSafari = 'To read the Safari cookies, Tero Subtitler needs Full Disk Access: System Settings > Privacy & Security > Full Disk Access, add Tero Subtitler and try again.';
   lngYTDLPNotInstalled = 'yt-dlp, needed to open media from websites, is not installed. Download it now?';
   lngFileNotFound = 'File cannot be found.';
   lngSaveSubtitleError = 'Error trying to save the file.';
@@ -82,6 +91,11 @@ resourcestring
   lngSpecBold = 'Bold: not allowed. It will be removed.';
   lngRoundTimesOnLoadTitle = 'Round the timings to frames?';
   lngRoundTimesOnLoad = 'The file is in milliseconds, and some timings are not on a frame at %1:s fps (entries: %0:d). Round them to the nearest frame? It can be undone.';
+  lngFPSMismatchTitle = 'The frame rates of the subtitle and the video don''t match';
+  lngFPSMismatch = 'The subtitle is at %0:s fps and the video at %1:s fps, so the timings will drift away from the video. Convert the subtitle to %1:s fps? It can be undone.';
+  lngFPSMismatchConvert = 'Convert';
+  lngFPSMismatchIgnore = 'Ignore';
+  lngDontShowAgain = 'Don''t show this again';
   lngSpecUnderline = 'Underline: not allowed. It will be removed.';
   lngSpecStrikeout = 'Strikethrough: not allowed. It will be removed (the text is kept).';
   lngSpecColor = 'Color: not allowed. It will be removed.';

@@ -515,6 +515,12 @@ begin
           if Assigned(TCNode) then
             Rate := StrToIntDef(Trim(TCNode.TextContent), Rate);
           if Rate <= 0 then Rate := TimeCodeRate(FPS);
+          // to compare it with the video (an integer, 24 for 23.976 too)
+          if Assigned(TCNode) then
+          begin
+            Subtitles.FileFrameRate := Rate;
+            Subtitles.FileFrameRateNominal := True;
+          end;
         end;
 
         Walk(Node, NoStyle);

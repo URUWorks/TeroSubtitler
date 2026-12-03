@@ -443,6 +443,18 @@ object frmSettings: TfrmSettings
       Caption = 'Save the timeline thumbnails in projects'
       TabOrder = 24
     end
+    object chkWarnFPSMismatch: TUWCheckBox
+      AnchorSideTop.Control = chkProjectThumbnails
+      AnchorSideTop.Side = asrBottom
+      Left = 435
+      Height = 24
+      Top = 508
+      Width = 22
+      AutoSize = False
+      BorderSpacing.Top = 2
+      Caption = 'Warn if subtitle and video FPS don''t match'
+      TabOrder = 25
+    end
   end
   object lyoConventions: TUWLayout
     Left = -635

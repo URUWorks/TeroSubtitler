@@ -42,7 +42,7 @@ uses
   formCustomSelectDlgWithPreview, formTTS, formVideoDubbing, formImportSUP,
   formImportSUPLanguages, procMacOpenFiles, procMacMediaKeys, procMacMenuKeys,
   procMacSystemMenus, procMacTextView, procMacAdjustSizeFix,
-  procCrashLog, procSingleInstance;
+  procCrashLog, procSingleInstance, procSystemBrowser;
 
 {$R *.res}
 

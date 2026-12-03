@@ -73,6 +73,16 @@ object frmCustomQuestionDlg: TfrmCustomQuestionDlg
     ModalResult = 7
     TabOrder = 1
   end
+  object chkDontShowAgain: TUWCheckBox
+    Left = 64
+    Height = 24
+    Top = 136
+    Width = 22
+    AutoSize = False
+    Caption = 'Don''t show this again'
+    TabOrder = 3
+    Visible = False
+  end
   object ImageList: TImageList
     Height = 32
     Width = 32

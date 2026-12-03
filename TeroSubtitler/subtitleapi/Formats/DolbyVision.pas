@@ -1188,6 +1188,7 @@ begin
   Subtitles.SourceText    := XML;
   Subtitles.SourceOrigin  := Origin;
   Subtitles.FrameRate     := Doc.RateNum / Doc.RateDen;
+  Subtitles.FileFrameRate := Subtitles.FrameRate;
   Subtitles.TimecodeMode  := tcNDF;
 
   for i := 0 to High(Doc.Shots) do

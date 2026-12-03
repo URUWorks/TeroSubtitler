@@ -57,6 +57,9 @@ end;
 
 procedure TfrmMain.DoCheckRoundTimesOnLoad(Data: PtrInt);
 begin
+  // the fps of the subtitle and the video's differ: convert it? (procFiles)
+  // before rounding: that one is done with the fps of the video
+  CheckFPSMismatchOnLoad;
   // opened a file in ms in frames mode: round its timings? (procFiles)
   CheckRoundTimesOnLoad;
 end;
@@ -136,9 +139,11 @@ begin
     SetStatusBarText('');
   end;
 
-  // a signed in session needed (age restricted, "not a bot"): the cookies
-  if (msg <> '') and (Tools.YTDLP_Cookies = '') and (Pos('--cookies', msg) > 0) then
-    msg := msg + LineEnding + LineEnding + lngYTDLPCookiesHint;
+  // a signed in session needed (age restricted, "not a bot"), or the cookies
+  // of the browser couldn't be read: what to do
+  s := YTDLPCookiesErrorHint(msg);
+  if s <> '' then
+    msg := msg + LineEnding + LineEnding + s;
 
   if msg <> '' then
     ShowErrorMessageDialog(lngUnableToLoadURL + LineEnding + LineEnding +

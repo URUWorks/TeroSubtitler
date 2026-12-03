@@ -136,6 +136,8 @@ begin
 
           if XMLHasAttribute(Node, 'ttp:frameRateMultiplier') then
             Subtitles.FrameRate := XMLGetCorrectFPS(Subtitles.FrameRate, XMLGetAttrValue(Node, 'ttp:frameRateMultiplier'));
+          // declared in the file (to compare it with the video)
+          Subtitles.FileFrameRate := Subtitles.FrameRate;
         end;
 
         if XMLHasAttribute(Node, 'ttp:timeBase') then

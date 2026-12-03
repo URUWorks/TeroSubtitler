@@ -124,6 +124,8 @@ begin
         FS.DecimalSeparator := '.';
         Subtitles.FrameRate := StrToFloatDef(ReplaceString(XMLGetAttrValue(Node, 'ttp:frameRate'), ',', '.'), FPS, FS);
         if Subtitles.FrameRate <= 0 then Subtitles.FrameRate := FPS;
+        // declared in the file (to compare it with the video)
+        Subtitles.FileFrameRate := Subtitles.FrameRate;
       end;
 
       Node := XMLFindNodeByName(XmlDoc, 'p');

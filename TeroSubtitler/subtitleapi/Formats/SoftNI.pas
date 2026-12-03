@@ -117,9 +117,15 @@ begin
           // of the same rate, that one (its timecode counts frames, see
           // TimecodeLabelToMS)
           if TryStrToFloat(TimingParts[1], FileFPS, FS) and
-             (FileFPS >= 1) and (FileFPS <= 240) and
-             not (IsNTSCFPS(FPS) and (Round(FileFPS) = Round(FPS))) then
-            LocalFPS := FileFPS;
+             (FileFPS >= 1) and (FileFPS <= 240) then
+          begin
+            if not (IsNTSCFPS(FPS) and (Round(FileFPS) = Round(FPS))) then
+              LocalFPS := FileFPS;
+            // to compare it with the video: the rate it's read with (it's
+            // written rounded, 24 for 23.976)
+            Subtitles.FileFrameRate := LocalFPS;
+            Subtitles.FileFrameRateNominal := True;
+          end;
         end;
       end;
       Break;

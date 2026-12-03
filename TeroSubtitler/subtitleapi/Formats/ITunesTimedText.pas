@@ -788,6 +788,10 @@ begin
         // multiplier "1 1") is always non-drop, even if dropMode says otherwise
         if IsInteger(Subtitles.FrameRate) then
           Subtitles.TimecodeMode := tcNDF;
+
+        // declared in the file (to compare it with the video)
+        if XMLHasAttribute(Node, 'ttp:frameRate') then
+          Subtitles.FileFrameRate := Subtitles.FrameRate;
       end;
 
       // Regiones

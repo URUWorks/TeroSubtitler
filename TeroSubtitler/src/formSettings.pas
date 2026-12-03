@@ -61,6 +61,7 @@ type
     cboDefaultFrameRate: TComboBox;
     cboDefaultFileEncoding: TComboBox;
     chkPromptForInputFPS: TUWCheckBox;
+    chkWarnFPSMismatch: TUWCheckBox;
     chkPromptForInputEncoding: TUWCheckBox;
     chkPromptForSaveWithErrors: TUWCheckBox;
     chkHIRoundBrackets: TUWCheckBox;
@@ -249,6 +250,7 @@ type
     procedure SelectSubFont(const AFont: String);
     procedure UpdateToolButtons;
     procedure edtToolChange(Sender: TObject);
+    procedure cboYTDLPCookiesChange(Sender: TObject);
   public
 
   end;
@@ -263,7 +265,7 @@ implementation
 uses
   procTypes, procWorkspace, procConfig, procDialogs, UWSystem.SysUtils, procIcons,
   procColorTheme, formMain, UWSystem.Globalization, formConventions,
-  procShortCut, procMPV, UWSystem.TimeUtils, UWSubtitles.Utils
+  procShortCut, procMPV, UWSystem.TimeUtils, UWSubtitles.Utils, procSystemBrowser
   {$IFDEF WINDOWS}
   , FileUtil, procFileTypes
   {$ENDIF};
@@ -287,10 +289,17 @@ begin
   edtYTDLP.OnChange := @edtToolChange;
   UpdateToolButtons;
 
-  // the browser names as is (proper names), the first one "none"
+  // the browser names as is (proper names), the first one "none", the second
+  // one the default browser of the system (asked again, it may have changed)
+  ResetSystemBrowser;
   cboYTDLPCookies.Items.Add(lngYTDLPNoCookies);
+  if SystemBrowserYTDLPName <> '' then
+    cboYTDLPCookies.Items.Add(Format('%s (%s)', [lngYTDLPSystemBrowser, SystemBrowserDisplayName]))
+  else
+    cboYTDLPCookies.Items.Add(Format('%s (%s)', [lngYTDLPSystemBrowser, lngYTDLPBrowserNotSupported]));
   for i := 0 to High(YTDLP_COOKIE_BROWSERS) do
     cboYTDLPCookies.Items.Add(UpperCase(YTDLP_COOKIE_BROWSERS[i][1]) + Copy(YTDLP_COOKIE_BROWSERS[i], 2, MaxInt));
+  cboYTDLPCookies.OnChange := @cboYTDLPCookiesChange;
 
   FLngList := TStringList.Create;
   try
@@ -387,6 +396,7 @@ begin
     chkDrawWaveformGAP.Checked          := frmMain.WAVE.DrawGAP;
     chkPromptForDeleteSubtitles.Checked := AskForDeleteLines;
     chkPromptForInputFPS.Checked        := AskForInputFPS;
+    chkWarnFPSMismatch.Checked          := WarnFPSMismatch;
     chkPromptForInputEncoding.Checked   := AskForInputEncoding;
     chkPromptForSaveWithErrors.Checked  := CheckErrorsBeforeSave;
     chkHIRoundBrackets.Checked          := HIRoundBrackets;
@@ -447,9 +457,12 @@ begin
   edtFasterWhisper.Text := Tools.FasterWhisper;
   edtYTDLP.Text := Tools.YTDLP;
   cboYTDLPCookies.ItemIndex := 0;
-  for i := 0 to High(YTDLP_COOKIE_BROWSERS) do
-    if YTDLP_COOKIE_BROWSERS[i] = Tools.YTDLP_Cookies then
-      cboYTDLPCookies.ItemIndex := i+1;
+  if Tools.YTDLP_Cookies = YTDLP_COOKIES_SYSTEM then
+    cboYTDLPCookies.ItemIndex := 1
+  else
+    for i := 0 to High(YTDLP_COOKIE_BROWSERS) do
+      if YTDLP_COOKIE_BROWSERS[i] = Tools.YTDLP_Cookies then
+        cboYTDLPCookies.ItemIndex := i+2;
   edtTesseract.Text := Tools.Tesseract;
   edtAPI_TTS.Text := Tools.API_KEY_TTS;
 
@@ -537,6 +550,7 @@ begin
     Subtitles.WriteBOM := chkWriteBOM.Checked;
     AskForDeleteLines   := chkPromptForDeleteSubtitles.Checked;
     AskForInputFPS      := chkPromptForInputFPS.Checked;
+    WarnFPSMismatch     := chkWarnFPSMismatch.Checked;
     AskForInputEncoding := chkPromptForInputEncoding.Checked;
     CheckErrorsBeforeSave := chkPromptForSaveWithErrors.Checked;
     HIRoundBrackets := chkHIRoundBrackets.Checked;
@@ -597,8 +611,10 @@ begin
   Tools.WhisperCPP := edtWhisperCPP.Text;
   Tools.FasterWhisper := edtFasterWhisper.Text;
   Tools.YTDLP := edtYTDLP.Text;
-  if cboYTDLPCookies.ItemIndex > 0 then
-    Tools.YTDLP_Cookies := YTDLP_COOKIE_BROWSERS[cboYTDLPCookies.ItemIndex-1]
+  if cboYTDLPCookies.ItemIndex = 1 then
+    Tools.YTDLP_Cookies := YTDLP_COOKIES_SYSTEM
+  else if cboYTDLPCookies.ItemIndex > 1 then
+    Tools.YTDLP_Cookies := YTDLP_COOKIE_BROWSERS[cboYTDLPCookies.ItemIndex-2]
   else
     Tools.YTDLP_Cookies := '';
   Tools.Tesseract := edtTesseract.Text;
@@ -758,6 +774,16 @@ end;
 procedure TfrmSettings.edtToolChange(Sender: TObject);
 begin
   UpdateToolButtons;
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure TfrmSettings.cboYTDLPCookiesChange(Sender: TObject);
+begin
+  // the default browser chosen but yt-dlp can't take its cookies (or it
+  // wasn't found): said now, not when a video fails to load
+  if (cboYTDLPCookies.ItemIndex = 1) and (SystemBrowserYTDLPName = '') then
+    ShowMessageDialog(SystemBrowserCookiesWarning);
 end;
 
 // -----------------------------------------------------------------------------
