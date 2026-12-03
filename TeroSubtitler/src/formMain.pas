@@ -1923,7 +1923,23 @@ begin
         end;
       end
       // Alt/Option + start or end time: the previous/next entry is moved
-      // too when the minimum gap would shrink (#515)
+      // too when the minimum gap would shrink (#515). The duration too: it
+      // changes the end, so it moves the next entry like the end time
+      else if (VST.SelectedCount = 1) and (Tag = TAG_CONTROL_DURATION) and
+        (ssAlt in GetKeyShiftState) then
+      begin
+        Delta := Subtitles.ItemPointer[Idx]^.InitialTime + Integer(NewTime);
+        if SetSubtitleTimePushingNeighbour(Idx, Delta, TAG_CONTROL_FINALTIME) <> Delta then
+        begin
+          // limited (the neighbour keeps one frame): show the time set
+          DoBeep;
+          SS := SelStart;
+          SL := SelLength;
+          UpdateTimeValuesForSelection;
+          SelStart  := SS;
+          SelLength := SL;
+        end;
+      end
       else if (VST.SelectedCount = 1) and ((Tag = TAG_CONTROL_INITIALTIME) or (Tag = TAG_CONTROL_FINALTIME)) and
         (ssAlt in GetKeyShiftState) then
       begin
