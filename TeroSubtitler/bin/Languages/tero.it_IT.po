@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Tero Subtitler - IT - 26.11.2026\n"
+"Project-Id-Version: Tero Subtitler - IT - 04.12.2026\n"
 "POT-Creation-Date: \n"
 "PO-Revision-Date: \n"
 "Last-Translator: bovirus <bovirus@gmail.com>\n"
@@ -15,11 +15,11 @@ msgstr ""
 #: proclocalize.lngabcommit
 #, object-pascal-format
 msgid "Commit: %s"
-msgstr ""
+msgstr "Commit: %s"
 
 #: proclocalize.lngabcopied
 msgid "Copied!"
-msgstr ""
+msgstr "Copiato!"
 
 #: proclocalize.lngabversion
 #, object-pascal-format
@@ -39,7 +39,7 @@ msgstr ""
 #: proclocalize.lngadddictionary
 msgctxt "proclocalize.lngadddictionary"
 msgid "Add dictionary..."
-msgstr ""
+msgstr "Aggiungi dizionario..."
 
 #: proclocalize.lngadditionaloption
 msgid "Additional option"
@@ -67,7 +67,7 @@ msgstr "Linea/e troppo estesa/e"
 
 #: proclocalize.lngascheckingurl
 msgid "Checking the URL with yt-dlp..."
-msgstr ""
+msgstr "Verifica URL con yt-dlp..."
 
 #: proclocalize.lngascustom
 msgid "Custom"
@@ -95,7 +95,7 @@ msgstr "Vuoi scaricare le librerie per usare una scheda grafica NVIDIA (circa 1,
 
 #: proclocalize.lngaskdownloadscenedetect
 msgid "Install PySceneDetect (about 200 MB)?"
-msgstr ""
+msgstr "Vuoi installare PySceneDetect (circa 200 MB)?"
 
 #: proclocalize.lngaskdownloadtesseract
 msgid "Tesseract was not found. Download it now?"
@@ -103,7 +103,7 @@ msgstr "Tesseract non è stato trovato. Vuoi scaricarlo?"
 
 #: proclocalize.lngaskresetsettings
 msgid "Reset all settings to their default values?"
-msgstr ""
+msgstr "Vuoi ripristinare tutte le impostazioni ai valori predefiniti?"
 
 #: proclocalize.lngasktosave
 #, object-pascal-format
@@ -264,7 +264,6 @@ msgid "Close"
 msgstr "Chiudi"
 
 #: proclocalize.lngbtndownload
-#, fuzzy
 msgctxt "proclocalize.lngbtndownload"
 msgid "Download"
 msgstr "Download"
@@ -311,11 +310,11 @@ msgstr "Tentando di rilevare le parti con dialoghi, tutti i sottotitoli in elenc
 
 #: proclocalize.lngdiagnosticinfocopied
 msgid "The diagnostic information was copied to the clipboard. Paste it in your bug report, with the error log if there is one."
-msgstr ""
+msgstr "Le informazioni diagnostiche sono state copiate negli appunti.\nIncollale nella segnalazione del bug, con il registro degli errori, se presente."
 
 #: proclocalize.lngdictionaryfiles
 msgid "Hunspell dictionaries"
-msgstr ""
+msgstr "Dizionari Hunspell"
 
 #: proclocalize.lngdoviapplied
 #, object-pascal-format
@@ -402,11 +401,11 @@ msgstr "Download annullato dall’utente."
 
 #: proclocalize.lngdownloadcompleted
 msgid "Model download completed."
-msgstr ""
+msgstr "Download modello completato."
 
 #: proclocalize.lngdownloadingaudio
 msgid "Downloading the audio..."
-msgstr ""
+msgstr "Download audio..."
 
 #: proclocalize.lngdropframe
 msgid "DF"
@@ -525,7 +524,6 @@ msgid "Undefined"
 msgstr "Non definito"
 
 #: proclocalize.lngfpsguessed
-#, object-pascal-format, fuzzy
 #| msgid "The times of this subtitle match %s fps. Use this frame rate?"
 msgid "The timings of this subtitle file match %s FPS. Use this video rate?"
 msgstr ""
@@ -822,7 +820,7 @@ msgstr "È disponibile una nuova versione."
 
 #: proclocalize.lngnodictionaryfound
 msgid "No dictionary was found in the file. A Hunspell dictionary is a .dic file with its .aff file next to it (or a LibreOffice .oxt extension)."
-msgstr ""
+msgstr "Nel file non è stato trovato alcun dizionario.\nUn dizionario Hunspell è un file .dic con accanto il file .aff (o un'estensione .oxt di LibreOffice)."
 
 #: proclocalize.lngnoentriesmarked
 msgctxt "proclocalize.lngnoentriesmarked"
@@ -831,7 +829,7 @@ msgstr "Non sono presenti elementi contrassegnati."
 
 #: proclocalize.lngnoerrorslogged
 msgid "No errors have been logged."
-msgstr ""
+msgstr "Non è stato registrato nessun errore."
 
 #: proclocalize.lngnointernetconnection
 msgid "No Internet connection available"
@@ -973,10 +971,9 @@ msgstr "Nome file"
 
 #: proclocalize.lngresetsettingsinfo
 msgid "Tero Subtitler will close and the next time it will start as the first time. The current settings are kept in tero.cfg.bak; shortcut presets, profiles, styles and recent files are not changed."
-msgstr ""
+msgstr "Tero Subtitler si chiuderà e la volta successiva si avvierà come la prima volta.\nLe impostazioni attuali vengono mantenute in tero.cfg.bak; le preimpostazioni di collegamento, i profili, gli stili e i file recenti non vengono modificati."
 
 #: proclocalize.lngroundtimesonload
-#, object-pascal-format, fuzzy
 #| msgid "The file is in milliseconds and some timings are not on a frame at %1:s fps (entries: %0:d). Round them to the nearest frame? It can be undone."
 msgid "The file is in milliseconds, and some timings are not on a frame at %1:s fps (entries: %0:d). Round them to the nearest frame? It can be undone."
 msgstr "Il file è in millisecondi e alcuni tempi non sono su un fotogramma a %1:s fps (voci: %0:d). Vuoi arrotondare al fotogramma più vicino? L'operazione può essere annullata."
@@ -1017,7 +1014,7 @@ msgstr "Tero (integrato)"
 
 #: proclocalize.lngsccsv
 msgid "CSV"
-msgstr ""
+msgstr "CSV"
 
 #: proclocalize.lngscedit
 msgctxt "proclocalize.lngscedit"
@@ -1041,6 +1038,11 @@ msgid ""
 "\n"
 "More information at scenedetect.com."
 msgstr ""
+"PySceneDetect è un programma Python e Tero Subtitler lo installa con pipx, che non è stato trovato.\nInstalla pipx (macOS: brew install pipx; Linux: sudo apt install pipx) e riprova, o installa PySceneDetect da un terminale con:\n"
+"\n"
+"pipx install \"scenedetect[opencv]\"\n"
+"\n"
+"Ulteriori informazioni su scenedetect.com."
 
 #: proclocalize.lngscenedetectnoresults
 #, object-pascal-format
@@ -1051,7 +1053,7 @@ msgstr ""
 
 #: proclocalize.lngscenedetectoptional
 msgid "It is optional: the built-in detector of Tero Subtitler and FFmpeg don't need it."
-msgstr ""
+msgstr "È facoltativo: il rilevatore integrato di Tero Subtitler e FFmpeg non ne hanno bisogno."
 
 #: proclocalize.lngscentries
 msgctxt "proclocalize.lngscentries"
@@ -1075,7 +1077,7 @@ msgstr "Fotogrammi"
 
 #: proclocalize.lngscgetscenedetect
 msgid "PySceneDetect (install)..."
-msgstr ""
+msgstr "PySceneDetect (installa)..."
 
 #: proclocalize.lngschelp
 msgctxt "proclocalize.lngschelp"
@@ -1612,7 +1614,7 @@ msgstr "Errore nel caricamento del file: formato non riconosciuto."
 
 #: proclocalize.lngunabletoloadurl
 msgid "Unable to load the media from the URL."
-msgstr ""
+msgstr "Impossibile caricare il file multimediale dall'URL."
 
 #: proclocalize.lngurl
 msgid "URL"
@@ -1736,21 +1738,20 @@ msgstr "Scrittura %d/%d"
 
 #: proclocalize.lngytdlpcookieshint
 msgid "If the video needs a signed in session, choose your browser in Settings > Tools > \"Browser cookies\" and try again."
-msgstr ""
+msgstr "Se è necessario accedere alla sessione per il video, scegli il browser in Impostazioni > Strumenti > 'Cookie browser' e riprova."
 
 #: proclocalize.lngytdlpnocookies
-#, fuzzy
 msgctxt "proclocalize.lngytdlpnocookies"
 msgid "None"
 msgstr "Nessuno"
 
 #: proclocalize.lngytdlpnotinstalled
 msgid "yt-dlp, needed to open media from websites, is not installed. Download it now?"
-msgstr ""
+msgstr "yt-dlp, necessario per aprire contenuti multimediali dai siti web, non è installato. Vuoi scaricarlo?"
 
 #: proclocalize.lngytdlpsays
 msgid "yt-dlp says:"
-msgstr ""
+msgstr "yt-dlp segnala:"
 
 #: tfrmabout.btnclose.caption
 msgctxt "tfrmabout.btnclose.caption"
@@ -1759,11 +1760,11 @@ msgstr "Chiudi"
 
 #: tfrmabout.btncopy.caption
 msgid "Copy info"
-msgstr ""
+msgstr "Copia info"
 
 #: tfrmabout.btncopy.hint
 msgid "Copy the version, commit and system information to paste in a bug report"
-msgstr ""
+msgstr "Copia la versione, il commit e le informazioni di sistema per incollarle in una segnalazione bug"
 
 #: tfrmabout.caption
 msgctxt "tfrmabout.caption"
@@ -1772,7 +1773,7 @@ msgstr "Info sul programma"
 
 #: tfrmabout.lblcommit.hint
 msgid "Open this commit on GitHub"
-msgstr ""
+msgstr "Apri questo commit in GitHub"
 
 #: tfrmabout.lbldonate.caption
 msgctxt "tfrmabout.lbldonate.caption"
@@ -2829,7 +2830,7 @@ msgstr "Usa intestazione X-TIMESTAMP-MAP"
 
 #: tfrmformatproperties.chkvttvoicecolors.caption
 msgid "Color each voice (actor)"
-msgstr ""
+msgstr "Colora ogni voce (attore)"
 
 #: tfrmformatproperties.chkvttwritecueidentifiers.caption
 msgid "Write cue identifiers"
@@ -3489,7 +3490,7 @@ msgstr "Copia"
 
 #: tfrmmain.actcopydiagnosticinfo.caption
 msgid "Copy diagnostic information"
-msgstr ""
+msgstr "Copia informazioni diagnostiche"
 
 #: tfrmmain.actcopyvideopostoclipboard.caption
 msgid "Copy video position to clipboard"
@@ -4113,7 +4114,7 @@ msgstr "Sostituisci..."
 
 #: tfrmmain.actresetsettings.caption
 msgid "Reset settings..."
-msgstr ""
+msgstr "Ripristina impostazioni..."
 
 #: tfrmmain.actrestorebackup.caption
 msgid "Restore backup..."
@@ -5213,7 +5214,6 @@ msgid "..."
 msgstr "..."
 
 #: tfrmsettings.btnfasterwhisperupdate.caption
-#, fuzzy
 msgctxt "tfrmsettings.btnfasterwhisperupdate.caption"
 msgid "Update"
 msgstr "Aggiorna"
@@ -5244,7 +5244,6 @@ msgid "..."
 msgstr "..."
 
 #: tfrmsettings.btnscenedetectupdate.caption
-#, fuzzy
 msgctxt "tfrmsettings.btnscenedetectupdate.caption"
 msgid "Update"
 msgstr "Aggiorna"
@@ -5269,7 +5268,6 @@ msgid "..."
 msgstr "..."
 
 #: tfrmsettings.btnwhispercppupdate.caption
-#, fuzzy
 msgctxt "tfrmsettings.btnwhispercppupdate.caption"
 msgid "Update"
 msgstr "Aggiorna"
@@ -5327,7 +5325,7 @@ msgstr "Quando trascini un bordo  nella timeline visualizza il fotogramma"
 
 #: tfrmsettings.chkprojectthumbnails.caption
 msgid "Save the timeline thumbnails in projects"
-msgstr ""
+msgstr "Salva le miniature timeline nei progetti"
 
 #: tfrmsettings.chkpromptfordeletesubtitles.caption
 msgid "Prompt when deleting subtitles"
@@ -5612,14 +5610,13 @@ msgid "Words per minute"
 msgstr "Parole per minuto"
 
 #: tfrmsettings.lblytdlp.caption
-#, fuzzy
 #| msgid "yt-dlp"
 msgid "yt-dlp"
 msgstr "yt-dlp"
 
 #: tfrmsettings.lblytdlpcookies.caption
 msgid "Browser cookies (yt-dlp)"
-msgstr ""
+msgstr "Cookie browser (yt-dlp)"
 
 #: tfrmsettings.lblzerotodisable.caption
 msgid "(0 to disable)"
@@ -5745,7 +5742,7 @@ msgstr "Aggiungi"
 #: tfrmspellcheck.btnadddictionary.caption
 msgctxt "tfrmspellcheck.btnadddictionary.caption"
 msgid "Add dictionary..."
-msgstr ""
+msgstr "Aggiungi dizionario..."
 
 #: tfrmspellcheck.btnchange.caption
 msgctxt "tfrmspellcheck.btnchange.caption"

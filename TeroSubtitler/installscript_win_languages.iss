@@ -21,17 +21,17 @@ Name: "slovenian";           MessagesFile: "compiler:Languages\Slovenian.isl"
 Name: "turkish";             MessagesFile: "compiler:Languages\Turkish.isl"
 
 [CustomMessages]
-english.Dictionaries=Spell checking dictionaries
-english.OtherTasks=Other tasks:
-english.AssocSubtitles=Associate subtitle files with %1
-english.TypeCompact=Compact installation
-english.TypeFull=Full installation
-english.TypeCustom=Custom installation
-english.DownloadingFile=Downloading file %1 of %2
-english.DownloadRetry=Downloading file %1 of %2 (try %3)
-english.TeroRunning=%1 is open. Setup will close it to continue (if there are unsaved changes, %1 will ask you to save them).%n%nClick OK to close it, or Cancel to leave it open.
-english.TeroStillRunning=%1 is still open. It may be waiting for you to save the changes.%n%nClose it, or click OK to try again.
-english.TeroNotClosed=%1 is open. Close it and try again.
+Dictionaries=Spell checking dictionaries
+OtherTasks=Other tasks:
+AssocSubtitles=Associate subtitle files with %1
+TypeCompact=Compact installation
+TypeFull=Full installation
+TypeCustom=Custom installation
+DownloadingFile=Downloading file %1 of %2
+DownloadRetry=Downloading file %1 of %2 (try %3)
+TeroRunning=%1 is open. Setup will close it to continue (if there are unsaved changes, %1 will ask you to save them).%n%nClick OK to close it, or Cancel to leave it open.
+TeroStillRunning=%1 is still open. It may be waiting for you to save the changes.%n%nClose it, or click OK to try again.
+TeroNotClosed=%1 is open. Close it and try again.
 
 spanish.Dictionaries=Diccionarios ortográficos
 spanish.OtherTasks=Otras tareas:
@@ -81,23 +81,23 @@ german.TeroRunning=%1 ist geöffnet. Das Setup schließt es, um fortzufahren (be
 german.TeroStillRunning=%1 ist noch geöffnet. Möglicherweise wartet es darauf, dass Sie die Änderungen speichern.%n%nSchließen Sie es oder klicken Sie auf OK, um es erneut zu versuchen.
 german.TeroNotClosed=%1 ist geöffnet. Schließen Sie es und versuchen Sie es erneut.
 
-italian.Dictionaries=Dizionari per il controllo ortografico
+italian.Dictionaries=Dizionari controllo ortografico
 italian.OtherTasks=Altre attività:
-italian.AssocSubtitles=Associa i file di sottotitoli a %1
+italian.AssocSubtitles=Associa file sottotitoli a %1
 italian.TypeCompact=Installazione compatta
 italian.TypeFull=Installazione completa
 italian.TypeCustom=Installazione personalizzata
 italian.DownloadingFile=Download file %1 / %2
 italian.DownloadRetry=Download del file %1 / %2 (tentativo %3)
-italian.TeroRunning=%1 è aperto. L'installazione lo chiuderà per continuare (se ci sono modifiche non salvate, %1 chiederà di salvarle).%n%nFai clic su OK per chiuderlo, o su Annulla per lasciarlo aperto.
-italian.TeroStillRunning=%1 è ancora aperto. Potrebbe essere in attesa che tu salvi le modifiche.%n%nChiudilo, o fai clic su OK per riprovare.
-italian.TeroNotClosed=%1 è aperto. Chiudilo e riprova.
+italian.TeroRunning=%1 è aperto.%n%nPer poter continuare l'installazione lo chiuderà (se ci sono modifiche non salvate, %1 chiederà di salvarle).%n%nPer chiuderlo seleziona 'OK', o 'Annulla' per lasciarlo aperto.
+italian.TeroStillRunning=%1 è ancora aperto.%n%nPotrebbe essere in attesa che salvi le modifiche.%n%nChiudilo, o seleziona 'OK' per riprovare.
+italian.TeroNotClosed=%1 è aperto.%n%nChiudilo e riprova.
 italian.NameAndVersion={#MyAppName} {#AppVersion}
 italian.LaunchProgram=Esegui {#MyAppName}
 italian.AdditionalIcons=Collegamenti:
 italian.CreateDesktopIcon=Crea collegamento programma sul &desktop
 italian.CreateQuickLaunchIcon=Crea collegamento programma nella &barra 'Avvio veloce'
-italian.AssocFileExtension=&Associa i file con estensione '%2' a '%1'
+italian.AssocFileExtension=&Associa file con estensione '%2' a '%1'
 italian.AssocingFileExtension=Associazione file con estensione '%2' a '%1'...
 
 russian.Dictionaries=Словари для проверки орфографии
