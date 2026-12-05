@@ -401,12 +401,17 @@ end;
 
 procedure TfrmWizard.btnDownloadYTDLPClick(Sender: TObject);
 begin
-  {$IFDEF UNIX}
-  ForceDirectories(YTDLPFolder);
-  ShowDownloadDialog(URL_YTDLP, ConcatPaths([YTDLPFolder, YTDLP_EXE]));
-  {$ELSE}
-  ShowDownloadDialog(URL_YTDLP, YTDLPFileName);
+  {$IFDEF WINDOWS}
+  // the one configured, except in the MSIX package: always in its user folder
+  // (the settings may have the one of an old install)
+  if not IsPackagedApp then
+    ShowDownloadDialog(URL_YTDLP, YTDLPFileName)
+  else
   {$ENDIF}
+  begin
+    ForceDirectories(YTDLPFolder);
+    ShowDownloadDialog(URL_YTDLP, ConcatPaths([YTDLPFolder, YTDLP_EXE]));
+  end;
   if FileExists(ConcatPaths([YTDLPFolder, YTDLP_EXE])) then
   begin
     MakeFileExecutable(ConcatPaths([YTDLPFolder, YTDLP_EXE]));
@@ -427,6 +432,7 @@ begin
 //  {$ELSE}
 //  ShowDownloadDialog(URL_FFMPEG, ConcatPaths([ffmpegFolder, 'ffmpeg.zip']));
 //  {$ENDIF}
+  ForceDirectories(ffmpegFolder);
   ShowDownloadDialog(URL_FFMPEG, ConcatPaths([ffmpegFolder, 'ffmpeg.zip']));
   if FileExists(ConcatPaths([ffmpegFolder, FFMPEG_EXE])) then
   begin
