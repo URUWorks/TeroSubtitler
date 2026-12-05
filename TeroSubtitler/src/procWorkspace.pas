@@ -803,15 +803,22 @@ var
 begin
   with frmMain do
   begin
-    // Volume can also be set before opening a file.
+    // Volume can also be set before opening a file, with the slider; the
+    // menu and its shortcuts only with media loaded (the submenus of the
+    // Media menu were enabled without media, their items were not)
     HasAudio := not MPV.Initialized or MPVHasAudioTrack;
-    mnuVideoVolume.Enabled := HasAudio;
     sbrVolume.Enabled := HasAudio;
-    actMediaVolumeUp.Enabled := HasAudio;
-    actMediaVolumeDown.Enabled := HasAudio;
-    actMediaVolumeMute.Enabled := HasAudio;
-
     MediaAudioEnabled := actMediaPlay.Enabled and HasAudio;
+    mnuVideoVolume.Enabled := MediaAudioEnabled;
+    actMediaVolumeUp.Enabled := MediaAudioEnabled;
+    actMediaVolumeDown.Enabled := MediaAudioEnabled;
+    actMediaVolumeMute.Enabled := MediaAudioEnabled;
+
+    mnuVideoPlayback.Enabled := actMediaPlay.Enabled;
+    mnuVideoSubtitles.Enabled := actMediaPlay.Enabled;
+    mnuVideoAspectRatio.Enabled := actMediaPlay.Enabled;
+    mnuVideoVideoFilters.Enabled := actMediaPlay.Enabled;
+
     mnuVideoAudioStream.Enabled := MediaAudioEnabled;
     mnuVideoAudioFilters.Enabled := MediaAudioEnabled;
     actAudioFilterDialoguEnhance.Enabled := MediaAudioEnabled;
