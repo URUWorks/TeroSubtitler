@@ -134,7 +134,10 @@ jobs:
           $env:INSTANTFPCOPTIONS = '-FuC:\Lazarus\components\lazutils'
           instantfpc '.github/workflows/make.pas' build
           if ($LastExitCode -ne 0) { exit $LastExitCode }
-          lazbuild --build-all --build-mode=Release --no-write-project TeroSubtitler/src/tero.lpi
+          # Release with line info (-gl): the crash logs of the nightly show unit
+          # and line, not only addresses. Only Tero's own units, the packages
+          # are built as in Release
+          lazbuild --build-all --build-mode=Release_LineInfo --no-write-project TeroSubtitler/src/tero.lpi
           if ($LastExitCode -ne 0) { exit $LastExitCode }
 
       - name: Package Windows

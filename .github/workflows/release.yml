@@ -1110,6 +1110,160 @@ jobs:
           path: dist/*.exe
           retention-days: 7
 
+  # MSIX for the Microsoft Store (TeroSubtitler/msix): the win64 build, and the ARM64 one
+  # when it passed its test, packed with makeappx without signing (the Store signs it), a
+  # .msixbundle with both and the .msixupload for Partner Center. Only as an artifact (an
+  # unsigned MSIX can't be installed outside the Store), not added to the release.
+  # The identity comes from the repository variables MSSTORE_IDENTITY_NAME,
+  # MSSTORE_PUBLISHER and MSSTORE_PUBLISHER_DISPLAY_NAME (Partner Center > the app >
+  # Product identity). Without them it uses test values: the package is built and checked,
+  # but the Store doesn't accept it.
+  msix:
+    needs: [check, build, test-winarm64]
+    if: always() && needs.build.result == 'success'
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      BASE: ${{ needs.check.outputs.base }}
+      VERSION: ${{ needs.check.outputs.version }}
+      IDENTITY_NAME: ${{ vars.MSSTORE_IDENTITY_NAME || 'URUWorks.TeroSubtitler' }}
+      PUBLISHER: ${{ vars.MSSTORE_PUBLISHER || 'CN=00000000-0000-0000-0000-000000000000' }}
+      PUBLISHER_DISPLAY_NAME: ${{ vars.MSSTORE_PUBLISHER_DISPLAY_NAME || 'URUWorks' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Download Windows build
+        uses: actions/download-artifact@v8
+        with:
+          name: win64
+          path: artifacts/win64
+
+      - name: Download Windows ARM64 build
+        if: needs.test-winarm64.result == 'success'
+        uses: actions/download-artifact@v8
+        with:
+          name: winarm64
+          path: artifacts/winarm64
+
+      - name: Build MSIX
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'stop'
+          if (-not $env:IDENTITY_NAME.Contains('.') -or $env:PUBLISHER -like 'CN=00000000-*') {
+            '::warning::MSSTORE_IDENTITY_NAME/MSSTORE_PUBLISHER not set: test identity, the Store will not accept this package'
+          }
+          # makeappx and makepri of the newest Windows SDK of the runner
+          $tool = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin\10.*\x64\makeappx.exe' |
+            Sort-Object { [version]$_.Directory.Parent.Name } | Select-Object -Last 1
+          if (-not $tool) { Write-Error 'makeappx.exe not found' }
+          $sdk = $tool.DirectoryName
+          "Windows SDK: $sdk"
+          # the Store needs the last number in 0: a.b.c.d -> a.b.(c*100+d).0
+          $v = $env:VERSION.Split('.') | ForEach-Object { [int]$_ }
+          if ($v[3] -ge 100 -or ($v[2] * 100 + $v[3]) -gt 65535) { Write-Error "version $env:VERSION does not fit in the MSIX version" }
+          $msixVersion = '{0}.{1}.{2}.0' -f $v[0], $v[1], ($v[2] * 100 + $v[3])
+          "MSIX version: $msixVersion"
+          $esc = { param($s) [Security.SecurityElement]::Escape($s) }
+          New-Item -ItemType Directory -Force dist, bundle | Out-Null
+          foreach ($p in @(@{ Arch = 'x64'; Name = 'win64' }, @{ Arch = 'arm64'; Name = 'winarm64' })) {
+            $zip = "artifacts/$($p.Name)/$env:BASE-$($p.Name).zip"
+            if (-not (Test-Path $zip)) { "No $($p.Name) build"; continue }
+            $work = "$env:RUNNER_TEMP\msix-$($p.Arch)"
+            Expand-Archive $zip -DestinationPath $work
+            $layout = "$work\$env:BASE-$($p.Name)"
+            Copy-Item -Recurse TeroSubtitler/msix/Assets "$layout\Assets"
+            $m = Get-Content -Raw TeroSubtitler/msix/AppxManifest.xml
+            # __PUBLISHER_DISPLAY_NAME__ before __PUBLISHER__
+            $m = $m.Replace('__IDENTITY_NAME__', (& $esc $env:IDENTITY_NAME))
+            $m = $m.Replace('__PUBLISHER_DISPLAY_NAME__', (& $esc $env:PUBLISHER_DISPLAY_NAME))
+            $m = $m.Replace('__PUBLISHER__', (& $esc $env:PUBLISHER))
+            $m = $m.Replace('__VERSION__', $msixVersion).Replace('__ARCH__', $p.Arch)
+            if ($m -match '__[A-Z_]+__') { Write-Error "manifest value not replaced: $($Matches[0])" }
+            [IO.File]::WriteAllText("$layout\AppxManifest.xml", $m, [Text.UTF8Encoding]::new($false))
+            # resources.pri: the scale and target size variants of the logos
+            & "$sdk\makepri.exe" createconfig /cf "$work\priconfig.xml" /dq en-US /pv 10.0.0 /o
+            if ($LastExitCode -ne 0) { exit $LastExitCode }
+            & "$sdk\makepri.exe" new /pr $layout /cf "$work\priconfig.xml" /mn "$layout\AppxManifest.xml" /of "$layout\resources.pri" /o
+            if ($LastExitCode -ne 0) { exit $LastExitCode }
+            # makeappx also checks the manifest
+            $out = "dist/$env:BASE-$($p.Name).msix"
+            & "$sdk\makeappx.exe" pack /d $layout /p $out /o
+            if ($LastExitCode -ne 0) { exit $LastExitCode }
+            Copy-Item $out bundle/
+          }
+          # one bundle with every architecture, and the .msixupload (a zip with the bundle)
+          $bundle = "dist/$env:BASE-win.msixbundle"
+          & "$sdk\makeappx.exe" bundle /d bundle /p $bundle /bv $msixVersion /o
+          if ($LastExitCode -ne 0) { exit $LastExitCode }
+          Compress-Archive -Path $bundle -DestinationPath "dist/$env:BASE-win.zip"
+          Move-Item "dist/$env:BASE-win.zip" "dist/$env:BASE-win.msixupload" -Force
+          Get-ChildItem dist | Format-Table Name, Length
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: msix
+          path: |
+            dist/*.msix
+            dist/*.msixbundle
+            dist/*.msixupload
+          retention-days: 14
+
+  # Microsoft Store submission with the Microsoft Store Developer CLI (msstore). OFF: it
+  # only runs with the repository variable MSSTORE_SUBMIT = true. The first submission is
+  # made by hand in Partner Center (listing, screenshots, age rating, privacy policy and
+  # the runFullTrust reason); this one only sends the new package of the next versions.
+  # Needs the variable MSSTORE_PRODUCT_ID (Partner Center > the app > Product identity >
+  # Store ID, e.g. 9NXXXXXXXXXX) and the secrets of a Microsoft Entra (Azure AD) app added
+  # in Partner Center > Account settings > User management > Microsoft Entra applications:
+  # MSSTORE_TENANT_ID, MSSTORE_SELLER_ID, MSSTORE_CLIENT_ID and MSSTORE_CLIENT_SECRET.
+  # With "draft" checked the submission is left uncommitted, to send it from Partner Center.
+  msstore:
+    needs: [check, msix, publish]
+    if: >-
+      always() && vars.MSSTORE_SUBMIT == 'true' &&
+      needs.msix.result == 'success' && needs.publish.result == 'success'
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: msix
+          path: dist
+
+      - name: Setup Microsoft Store Developer CLI
+        uses: microsoft/microsoft-store-apppublisher@v1.1
+
+      - name: Configure Microsoft Store Developer CLI
+        shell: pwsh
+        env:
+          TENANT_ID: ${{ secrets.MSSTORE_TENANT_ID }}
+          SELLER_ID: ${{ secrets.MSSTORE_SELLER_ID }}
+          CLIENT_ID: ${{ secrets.MSSTORE_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.MSSTORE_CLIENT_SECRET }}
+        run: |
+          $ErrorActionPreference = 'stop'
+          foreach ($n in 'TENANT_ID','SELLER_ID','CLIENT_ID','CLIENT_SECRET') {
+            if (-not [Environment]::GetEnvironmentVariable($n)) { Write-Error "secret MSSTORE_$n missing" }
+          }
+          msstore reconfigure --tenantId $env:TENANT_ID --sellerId $env:SELLER_ID --clientId $env:CLIENT_ID --clientSecret $env:CLIENT_SECRET
+          if ($LastExitCode -ne 0) { exit $LastExitCode }
+
+      - name: Submit to the Microsoft Store
+        shell: pwsh
+        env:
+          PRODUCT_ID: ${{ vars.MSSTORE_PRODUCT_ID }}
+        run: |
+          $ErrorActionPreference = 'stop'
+          if (-not $env:PRODUCT_ID) { Write-Error 'variable MSSTORE_PRODUCT_ID missing' }
+          $file = (Get-ChildItem dist/*.msixupload | Select-Object -First 1).FullName
+          if (-not $file) { Write-Error 'no .msixupload' }
+          $opts = @()
+          if ('${{ inputs.draft }}' -eq 'true') { $opts += '--noCommit' }
+          msstore publish (Split-Path $file) --inputFile $file --appId $env:PRODUCT_ID @opts
+          if ($LastExitCode -ne 0) { exit $LastExitCode }
+
   # the same installer on a real ARM64 Windows: it must pick the ARM64 build
   test-installer-winarm64:
     needs: [installer, test-winarm64]

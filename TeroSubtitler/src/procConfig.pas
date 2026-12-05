@@ -65,8 +65,10 @@ function GetRandomTipString: String;
 
 function GetCustomFolderPath(const SubFolder: String): String;
 function UserConfigDir: String;
+function IsPackagedApp: Boolean;
 function GetCustomUserPath(const AFolder: String): String;
 function GetCustomFilePath(const FileName: String): String;
+function GetUserFilePath(const FileName: String): String;
 function SettingsFileName: String;
 function CurrentWorkFileName: String;
 function LanguageFolder: String;
@@ -161,7 +163,8 @@ uses
   LCLProc, UWSystem.Globalization, UWSystem.TimeUtils, libMPV.Client, procMPV,
   UWSpellcheck.Hunspell, procConventions, UWSystem.InetUtils, lazfileutils,
   fileinfo, winpeimagereader, elfreader, machoreader,LCLIntf, UWSystem.StrUtils, Math,
-  UWSystem.Process, formDownload, Zipper, procSystemBrowser{$IFDEF UNIX}, BaseUnix{$ENDIF};
+  UWSystem.Process, formDownload, Zipper, procSystemBrowser{$IFDEF UNIX}, BaseUnix{$ENDIF}
+  {$IFDEF WINDOWS}, Registry, dynlibs{$ENDIF};
 
 // -----------------------------------------------------------------------------
 
@@ -1728,12 +1731,65 @@ end;
 
 // -----------------------------------------------------------------------------
 
+// True when Tero runs from an MSIX package (Microsoft Store): its folder
+// (C:\Program Files\WindowsApps\...) is read-only, so the user files go to
+// UserConfigDir (%LOCALAPPDATA%\tero\) instead of next to tero.exe.
+// TERO_PACKAGED=1 does the same without the package (to test it).
+{$IFDEF WINDOWS}
+var
+  PackagedChecked: Boolean = False;
+  PackagedValue: Boolean = False;
+{$ENDIF}
+
+function IsPackagedApp: Boolean;
+{$IFDEF WINDOWS}
+type
+  TGetCurrentPackageFullName = function(var ALength: UInt32; AName: PWideChar): LongInt; stdcall;
+const
+  ERROR_INSUFFICIENT_BUFFER = 122; // packaged (APPMODEL_ERROR_NO_PACKAGE = 15700 otherwise)
+var
+  h: TLibHandle;
+  f: TGetCurrentPackageFullName;
+  len: UInt32;
+{$ENDIF}
+begin
+  {$IFDEF WINDOWS}
+  if not PackagedChecked then
+  begin
+    PackagedChecked := True;
+    PackagedValue := GetEnvironmentVariable('TERO_PACKAGED') = '1';
+    if not PackagedValue then
+    begin
+      // Windows 8 and later, looked up at runtime (Windows 7 doesn't have it)
+      h := dynlibs.LoadLibrary('kernel32.dll');
+      if h <> NilHandle then
+      try
+        f := TGetCurrentPackageFullName(dynlibs.GetProcedureAddress(h, 'GetCurrentPackageFullName'));
+        len := 0;
+        if Assigned(f) then
+          PackagedValue := f(len, NIL) = ERROR_INSUFFICIENT_BUFFER;
+      finally
+        dynlibs.FreeLibrary(h);
+      end;
+    end;
+  end;
+  Result := PackagedValue;
+  {$ELSE}
+  Result := False;
+  {$ENDIF}
+end;
+
+// -----------------------------------------------------------------------------
+
 function GetCustomUserPath(const AFolder: String): String;
 begin
   {$IFDEF DARWIN}
   Result := Format('%s%s/%s/', [GetUserDir, UserDirName, AFolder]);
   {$ELSE}
-  Result := GetCustomFolderPath(AFolder);
+  if IsPackagedApp then
+    Result := IncludeTrailingPathDelimiter(ConcatPaths([UserConfigDir, AFolder]))
+  else
+    Result := GetCustomFolderPath(AFolder);
   {$ENDIF}
 end;
 
@@ -1750,26 +1806,35 @@ end;
 
 // -----------------------------------------------------------------------------
 
+// a file of the user (settings, recent files, styles...): ~/tero/ on macOS,
+// UserConfigDir in the MSIX package, next to the executable otherwise
+// (portable zip and installer, as before)
+function GetUserFilePath(const FileName: String): String;
+begin
+  {$IFDEF DARWIN}
+  Result := GetUserDir + UserDirName + '/' + FileName;
+  {$ELSE}
+  if IsPackagedApp then
+    Result := ConcatPaths([UserConfigDir, FileName])
+  else
+    Result := GetCustomFilePath(FileName);
+  {$ENDIF}
+end;
+
+// -----------------------------------------------------------------------------
+
 function SettingsFileName: String;
 begin
   if SettingsResetPending then
     Exit(ConcatPaths([GetTempDir, RootCfg + '-reset.cfg']));
-  {$IFDEF DARWIN}
-  Result := GetUserDir + UserDirName+'/'+RootCfg+'.cfg';
-  {$ELSE}
-  Result := GetCustomFilePath(RootCfg+'.cfg');
-  {$ENDIF}
+  Result := GetUserFilePath(RootCfg+'.cfg');
 end;
 
 // -----------------------------------------------------------------------------
 
 function CurrentWorkFileName: String;
 begin
-  {$IFDEF DARWIN}
-  Result := GetUserDir + UserDirName+'/'+RootCfg+'.wsf';
-  {$ELSE}
-  Result := GetCustomFilePath(RootCfg+'.wsf');
-  {$ENDIF}
+  Result := GetUserFilePath(RootCfg+'.wsf');
 end;
 
 // -----------------------------------------------------------------------------
@@ -1841,16 +1906,13 @@ end;
 
 // -----------------------------------------------------------------------------
 
-// the presets saved by the user: in macOS in the user folder, not inside the
-// app (it breaks its signature, it can be read-only in /Applications and it's
+// the presets saved by the user: in macOS (and the MSIX package of Windows)
+// in the user folder, not inside the app (it breaks its signature, it can be read-only in /Applications and it's
 // lost with each update); the ones of the app are the defaults
 function ShortCutUserFolder: String;
 begin
-  {$IFDEF DARWIN}
+  // the same as ShortCutFolder on Windows/Linux, except in the MSIX package
   Result := GetCustomUserPath('Shortcuts');
-  {$ELSE}
-  Result := ShortCutFolder;
-  {$ENDIF}
 end;
 
 // -----------------------------------------------------------------------------
@@ -1969,11 +2031,7 @@ end;
 
 function MRUFileName: String;
 begin
-  {$IFDEF DARWIN}
-  Result := GetUserDir + UserDirName+'/'+RootCfg+'.mru';
-  {$ELSE}
-  Result := GetCustomFilePath(RootCfg+'.mru');
-  {$ENDIF}
+  Result := GetUserFilePath(RootCfg+'.mru');
 end;
 
 // -----------------------------------------------------------------------------
@@ -2020,22 +2078,14 @@ end;
 
 function StylesFileName: String;
 begin
-  {$IFDEF DARWIN}
-  Result := GetUserDir + UserDirName+'/'+RootCfg+'.sts';
-  {$ELSE}
-  Result := GetCustomFilePath(RootCfg+'.sts');
-  {$ENDIF}
+  Result := GetUserFilePath(RootCfg+'.sts');
 end;
 
 // -----------------------------------------------------------------------------
 
 function ActorsFileName: String;
 begin
-  {$IFDEF DARWIN}
-  Result := GetUserDir + UserDirName+'/'+RootCfg+'.act';
-  {$ELSE}
-  Result := GetCustomFilePath(RootCfg+'.act');
-  {$ENDIF}
+  Result := GetUserFilePath(RootCfg+'.act');
 end;
 
 // -----------------------------------------------------------------------------
@@ -2044,11 +2094,7 @@ function NamesFileName: String;
 begin
   // names, places, acronyms... written as they must be kept, one per line
   // (convert case, smart)
-  {$IFDEF DARWIN}
-  Result := GetUserDir + UserDirName+'/'+RootCfg+'.nam';
-  {$ELSE}
-  Result := GetCustomFilePath(RootCfg+'.nam');
-  {$ENDIF}
+  Result := GetUserFilePath(RootCfg+'.nam');
 end;
 
 // -----------------------------------------------------------------------------
@@ -2269,11 +2315,7 @@ end;
 
 function LogMPVFileName: String;
 begin
-  {$IFDEF DARWIN}
-  Result := GetUserDir + UserDirName+'/'+RootCfg+'_mpv.log';
-  {$ELSE}
-  Result := GetCustomFilePath(RootCfg+'_mpv.log');
-  {$ENDIF}
+  Result := GetUserFilePath(RootCfg+'_mpv.log');
 end;
 
 // -----------------------------------------------------------------------------
@@ -2777,7 +2819,11 @@ begin
   // DefaultValues looks for it there
   Result := GetCustomUserPath('ytdlp');
   {$ELSE}
-  Result := libmpvFolder;
+  // next to tero.exe, or in the user folder in the MSIX package (read-only)
+  if IsPackagedApp then
+    Result := GetCustomUserPath('ytdlp')
+  else
+    Result := libmpvFolder;
   {$ENDIF}
 end;
 
@@ -3085,11 +3131,9 @@ end;
 
 function ffmpegFolder: String;
 begin
-  {$IFDEF DARWIN}
+  // the program folder on Windows/Linux, the user folder on macOS and in the
+  // MSIX package
   Result := GetCustomUserPath('ffmpeg');
-  {$ELSE}
-  Result := GetCustomFolderPath('ffmpeg');
-  {$ENDIF}
 end;
 
 // -----------------------------------------------------------------------------
@@ -3272,6 +3316,115 @@ end;
 // -----------------------------------------------------------------------------
 // -----------------------------------------------------------------------------
 
+{$IFDEF WINDOWS}
+// the first start of the MSIX package (Microsoft Store): the user files of a
+// Tero installed before with the installer (or a copy in Program Files) are
+// copied to UserConfigDir, the old install isn't changed and keeps working.
+// Copied: settings, recent files, current work, styles, actors, names, the
+// shortcut presets made or changed by the user, backups, projects, translation
+// memories, terminology, shot changes and screenshots. Not copied: the tools
+// (FFmpeg, yt-dlp, Whisper, Tesseract) and the Whisper models, they can be
+// GBs; the settings keep the paths of the tools of the old install, so they
+// still work while it's there. Waveforms are a cache, made again.
+procedure MigrateToPackagedFolders;
+const
+  InnoUninstallKey = '\Software\Microsoft\Windows\CurrentVersion\Uninstall\{216B2DAF-093C-4C88-9C82-E34CE46580E5}_is1';
+  REG_KEY_READ        = $20019;
+  REG_KEY_WOW64_64KEY = $0100;
+var
+  Dst, Src, f, AppKey, UserKey: String;
+  sr: TSearchRec;
+
+  // the folder where the installer put Tero (per user or for all users)
+  function InstallLocation(const AAllUsers: Boolean): String;
+  begin
+    Result := '';
+    with TRegistry.Create(REG_KEY_READ or REG_KEY_WOW64_64KEY) do
+    try
+      if AAllUsers then
+        RootKey := HKEY_LOCAL_MACHINE
+      else
+        RootKey := HKEY_CURRENT_USER;
+      try
+        if OpenKeyReadOnly(InnoUninstallKey) then
+        begin
+          Result := ReadString('InstallLocation');
+          CloseKey;
+        end;
+      except
+        Result := '';
+      end;
+    finally
+      Free;
+    end;
+  end;
+
+  // an old install with settings of the user in its folder
+  function IsOldInstall(const ADir: String): Boolean;
+  begin
+    Result := (ADir <> '') and FileExists(ConcatPaths([ADir, RootCfg + '.cfg']));
+  end;
+
+  function FindOldInstall: String;
+  var
+    d: String;
+  begin
+    // only the stable channel is published in the Store
+    if ChannelSuffix = '' then
+    begin
+      Result := InstallLocation(False);
+      if IsOldInstall(Result) then Exit;
+      Result := InstallLocation(True);
+      if IsOldInstall(Result) then Exit;
+    end;
+    for d in TStringArray.Create(GetEnvironmentVariable('ProgramW6432'), GetEnvironmentVariable('ProgramFiles'),
+      ConcatPaths([GetEnvironmentVariable('LOCALAPPDATA'), 'Programs'])) do
+      if (d <> '') and IsOldInstall(ConcatPaths([d, ProgramName])) then
+        Exit(ConcatPaths([d, ProgramName]));
+    Result := '';
+  end;
+
+begin
+  if not IsPackagedApp then Exit;
+  Dst := UserConfigDir;
+  ForceDirectories(Dst);
+  // already migrated, or used before
+  if FileExists(Dst + RootCfg + '.cfg') then Exit;
+  Src := FindOldInstall;
+  if Src = '' then Exit;
+  Src := IncludeTrailingPathDelimiter(Src);
+  try
+    for f in TStringArray.Create('.mru', '.wsf', '.sts', '.act', '.nam', '.cfg') do
+      if FileExists(Src + RootCfg + f) and not FileExists(Dst + RootCfg + f) then
+        CopyFile(Src + RootCfg + f, Dst + RootCfg + f);
+
+    // the presets of the user: the ones the app doesn't have or that were
+    // changed (an unchanged copy would hide the updated ones of the app)
+    AppKey := ShortCutFolder;
+    if FindFirst(Src + 'Shortcuts' + PathDelim + '*.key', faAnyFile, sr) = 0 then
+    try
+      ForceDirectories(Dst + 'Shortcuts');
+      repeat
+        UserKey := Src + 'Shortcuts' + PathDelim + sr.Name;
+        if ((sr.Attr and faDirectory) = 0) and
+          (not FileExists(AppKey + sr.Name) or (ReadFileToString(UserKey) <> ReadFileToString(AppKey + sr.Name))) and
+          not FileExists(Dst + 'Shortcuts' + PathDelim + sr.Name) then
+          CopyFile(UserKey, Dst + 'Shortcuts' + PathDelim + sr.Name);
+      until FindNext(sr) <> 0;
+    finally
+      FindClose(sr);
+    end;
+
+    for f in TStringArray.Create('Backup', 'Projects', 'TM', 'Terminology', 'ShotChanges', 'Screenshots') do
+      if DirectoryExists(Src + f) then
+        CopyDirTree(Src + f, Dst + f, [cffCreateDestDirectory, cffPreserveTime]);
+  except
+  end;
+end;
+{$ENDIF}
+
+// -----------------------------------------------------------------------------
+
 // the first start of a nightly/beta/RC build: a copy of the settings, profiles,
 // styles, actors, names, shortcut presets and dictionaries of the stable one,
 // so it starts as the user has it but never writes the stable files. The
@@ -3316,6 +3469,9 @@ end;
 // -----------------------------------------------------------------------------
 
 initialization
+  {$IFDEF WINDOWS}
+  MigrateToPackagedFolders;
+  {$ENDIF}
   ImportStableUserFiles;
 
 end.

@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  MSIX package of Tero Subtitler for the Microsoft Store (see README.md in this folder).
+  release.yml replaces the __...__ values:
+    __IDENTITY_NAME__, __PUBLISHER__, __PUBLISHER_DISPLAY_NAME__: Partner Center > the app >
+      Product management > Product identity (Package/Identity/Name, Package/Identity/Publisher
+      and Package/Properties/PublisherDisplayName), from the repository variables
+      MSSTORE_IDENTITY_NAME, MSSTORE_PUBLISHER and MSSTORE_PUBLISHER_DISPLAY_NAME
+    __VERSION__: the version of tero.lpi as major.minor.(revision*100+build).0 (the Store
+      needs the last number in 0)
+    __ARCH__: x64 or arm64
+-->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap rescap">
+
+  <Identity
+    Name="__IDENTITY_NAME__"
+    Publisher="__PUBLISHER__"
+    Version="__VERSION__"
+    ProcessorArchitecture="__ARCH__" />
+
+  <Properties>
+    <DisplayName>Tero Subtitler</DisplayName>
+    <PublisherDisplayName>__PUBLISHER_DISPLAY_NAME__</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+  </Properties>
+
+  <!-- 1903 or later: the writes to %LOCALAPPDATA% of older versions are not merged with the real folder -->
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.18362.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <!-- the languages of the interface (bin/Languages), the first one is the default -->
+  <Resources>
+    <Resource Language="en-US" />
+    <Resource Language="es-UY" />
+    <Resource Language="bg-BG" />
+    <Resource Language="de-CH" />
+    <Resource Language="en-GB" />
+    <Resource Language="it-IT" />
+    <Resource Language="pt-BR" />
+    <Resource Language="ru-RU" />
+    <Resource Language="sl-SI" />
+    <Resource Language="sv-SE" />
+    <Resource Language="tr-TR" />
+    <Resource Language="zh-CN" />
+  </Resources>
+
+  <Applications>
+    <Application Id="TeroSubtitler" Executable="tero.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="Tero Subtitler"
+        Description="Subtitle editor"
+        BackgroundColor="transparent"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png">
+        <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" ShortName="Tero" />
+      </uap:VisualElements>
+
+      <!-- the same file types as the installer (installscript_win.iss), except .scr (screen saver):
+           "Open with" for all of them, the user chooses the default app in Windows -->
+      <Extensions>
+        <uap:Extension Category="windows.fileTypeAssociation">
+          <uap:FileTypeAssociation Name="n890">
+            <uap:DisplayName>Cavena 890</uap:DisplayName>
+            <uap:Logo>Assets\FileTypes\890.png</uap:Logo>
+            <uap:SupportedFileTypes>
+                <uap:FileType>.890</uap:FileType>
+            </uap:SupportedFileTypes>
+          </uap:FileTypeAssociation>
+        </uap:Extension>
+        <uap:Extension Category="windows.fileTypeAssociation">
+          <uap:FileTypeAssociation Name="aqt">
+            <uap:DisplayName>AQTitle</uap:DisplayName>
+            <uap:Logo>Assets\FileTypes\aqt.png</uap:Logo>
+            <uap:SupportedFileTypes>
+                <uap:FileType>.aqt</uap:FileType>
+            </uap:SupportedFileTypes>
+          </uap:FileTypeAssociation>
+        </uap:Extension>
+        <uap:Extension Category="windows.fileTypeAssociation">
+          <uap:FileTypeAssociation Name="asc">
+            <uap:DisplayName>Subtitle (.asc)</uap:DisplayName>
+            <uap:Logo>Assets\FileTypes\asc.png</uap:Logo>
+            <uap:SupportedFileTypes>
+                <uap:FileType>.asc</uap:FileType>
+            </uap:SupportedFileTypes>
+          </uap:FileTypeAssociation>
+        </uap:Extension>
+        <uap:Extension Category="windows.fileTypeAssociation">
+          <uap:FileTypeAssociation Name="ass">
+            <uap:DisplayName>Advanced SubStation Alpha</uap:DisplayName>
+            <uap:Logo>Assets\FileTypes\ass.png</uap:Logo>
+            <uap:SupportedFileTypes>
+                <uap:FileType>.ass</uap:FileType>
+            </uap:SupportedFileTypes>
+          </uap:FileTypeAssociation>
+        </uap:Extension>
+        <uap:Extension Category="windows.fileTypeAssociation">
+          <uap:FileTypeAssociation Name="dfxp">
+            <uap:DisplayName>DFXP / TTML</uap:DisplayName>
+            <uap:Logo>Assets\FileTypes\dfxp.png</uap:Logo>
+            <uap:SupportedFileTypes>
+                <uap:FileType>.dfxp</uap:FileType>
+            </uap:SupportedFileTypes>
+          </uap:FileTypeAssociation>
+        </uap:Extension>
+        <uap:Extension Category="windows.fileTypeAssociation">
+          <uap:FileTypeAssociation Name="itt">
+            <uap:DisplayName>iTunes Timed Text</uap:DisplayName>
+            <uap:Logo>Assets\FileTypes\itt.png</uap:Logo>
+            <uap:SupportedFileTypes>
+                <uap:FileType>.itt</uap:FileType>
+            </uap:SupportedFileTypes>
+          </uap:FileTypeAssociation>
+        </uap:Extension>
+        <uap:Extension Category="windows.fileTypeAssociation">
+          <uap:FileTypeAssociation Name="sbv">
+            <uap:DisplayName>YouTube SBV</uap:DisplayName>
+            <uap:Logo>Assets\FileTypes\sbv.png</uap:Logo>
+            <uap:SupportedFileTypes>
+                <uap:FileType>.sbv</uap:FileType>
+            </uap:SupportedFileTypes>
+          </uap:FileTypeAssociation>
+        </uap:Extension>
+        <uap:Extension Category="windows.fileTypeAssociation">
+          <uap:FileTypeAssociation Name="srt">
+            <uap:DisplayName>SubRip</uap:DisplayName>
+            <uap:Logo>Assets\FileTypes\srt.png</uap:Logo>
+            <uap:SupportedFileTypes>
+                <uap:FileType>.srt</uap:FileType>
+            </uap:SupportedFileTypes>
+          </uap:FileTypeAssociation>
+        </uap:Extension>
+        <uap:Extension Category="windows.fileTypeAssociation">
+          <uap:FileTypeAssociation Name="ssa">
+            <uap:DisplayName>SubStation Alpha</uap:DisplayName>
+            <uap:Logo>Assets\FileTypes\ssa.png</uap:Logo>
+            <uap:SupportedFileTypes>
+                <uap:FileType>.ssa</uap:FileType>
+            </uap:SupportedFileTypes>
+          </uap:FileTypeAssociation>
+        </uap:Extension>
+        <uap:Extension Category="windows.fileTypeAssociation">
+          <uap:FileTypeAssociation Name="stl">
+            <uap:DisplayName>Subtitle (.stl)</uap:DisplayName>
+            <uap:Logo>Assets\FileTypes\stl.png</uap:Logo>
+            <uap:SupportedFileTypes>
+                <uap:FileType>.stl</uap:FileType>
+            </uap:SupportedFileTypes>
+          </uap:FileTypeAssociation>
+        </uap:Extension>
+        <uap:Extension Category="windows.fileTypeAssociation">
+          <uap:FileTypeAssociation Name="sub">
+            <uap:DisplayName>Subtitle (.sub)</uap:DisplayName>
+            <uap:Logo>Assets\FileTypes\sub.png</uap:Logo>
+            <uap:SupportedFileTypes>
+                <uap:FileType>.sub</uap:FileType>
+            </uap:SupportedFileTypes>
+          </uap:FileTypeAssociation>
+        </uap:Extension>
+        <uap:Extension Category="windows.fileTypeAssociation">
+          <uap:FileTypeAssociation Name="vtt">
+            <uap:DisplayName>WebVTT</uap:DisplayName>
+            <uap:Logo>Assets\FileTypes\vtt.png</uap:Logo>
+            <uap:SupportedFileTypes>
+                <uap:FileType>.vtt</uap:FileType>
+                <uap:FileType>.webvtt</uap:FileType>
+            </uap:SupportedFileTypes>
+          </uap:FileTypeAssociation>
+        </uap:Extension>
+        <uap:Extension Category="windows.fileTypeAssociation">
+          <uap:FileTypeAssociation Name="xas">
+            <uap:DisplayName>Subtitle (.xas)</uap:DisplayName>
+            <uap:Logo>Assets\FileTypes\xas.png</uap:Logo>
+            <uap:SupportedFileTypes>
+                <uap:FileType>.xas</uap:FileType>
+            </uap:SupportedFileTypes>
+          </uap:FileTypeAssociation>
+        </uap:Extension>
+        <uap:Extension Category="windows.fileTypeAssociation">
+          <uap:FileTypeAssociation Name="teroproject">
+            <uap:DisplayName>Tero Subtitler</uap:DisplayName>
+            <uap:Logo>Assets\FileTypes\tero.png</uap:Logo>
+            <uap:SupportedFileTypes>
+                <uap:FileType>.tero</uap:FileType>
+                <uap:FileType>.tero1</uap:FileType>
+            </uap:SupportedFileTypes>
+          </uap:FileTypeAssociation>
+        </uap:Extension>
+        <uap:Extension Category="windows.fileTypeAssociation">
+          <uap:FileTypeAssociation Name="subtitles">
+            <uap:DisplayName>Subtitles</uap:DisplayName>
+            <uap:Logo>Assets\FileTypes\tero.png</uap:Logo>
+            <uap:SupportedFileTypes>
+                <uap:FileType>.cap</uap:FileType>
+                <uap:FileType>.dks</uap:FileType>
+                <uap:FileType>.dtc</uap:FileType>
+                <uap:FileType>.ttxt</uap:FileType>
+                <uap:FileType>.lrc</uap:FileType>
+                <uap:FileType>.vkt</uap:FileType>
+                <uap:FileType>.mpl</uap:FileType>
+            </uap:SupportedFileTypes>
+          </uap:FileTypeAssociation>
+        </uap:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <Capability Name="internetClient" />
+    <!-- a classic desktop app (Win32): Partner Center asks why, see README.md -->
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>
