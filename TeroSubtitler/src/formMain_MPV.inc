@@ -95,6 +95,47 @@ end;
 
 // -----------------------------------------------------------------------------
 
+// the error of yt-dlp without the sentences with links ("See https://... for
+// how to manually pass cookies"), ALink is the first one
+function YTDLPErrorWithoutLinks(const AMsg: String; var ALink: String): String;
+var
+  re: TRegExpr;
+  parts: TStringArray;
+  p: String;
+  i: Integer;
+begin
+  Result := AMsg;
+  ALink := '';
+  if Pos('http', AMsg) = 0 then Exit;
+
+  re := TRegExpr.Create('https?://[^\s)\]>"'']+');
+  try
+    if re.Exec(AMsg) then
+      ALink := re.Match[0];
+  finally
+    re.Free;
+  end;
+  // the dot that ends the sentence is not part of the link
+  while (ALink <> '') and (ALink[Length(ALink)] in ['.', ',', ';', ':']) do
+    SetLength(ALink, Length(ALink)-1);
+
+  Result := '';
+  parts := AMsg.Split(['. ']);
+  for i := 0 to High(parts) do
+  begin
+    p := Trim(parts[i]);
+    if (p = '') or (Pos('http', p) > 0) then Continue;
+    if not (p[Length(p)] in ['.', '!', '?']) then
+      p := p + '.';
+    if Result <> '' then Result := Result + ' ';
+    Result := Result + p;
+  end;
+  // only links: keep it as it was
+  if Result = '' then Result := AMsg;
+end;
+
+// -----------------------------------------------------------------------------
+
 procedure TfrmMain.ShowURLLoadError(const AURL: String);
 var
   Output: TStringList;
@@ -142,14 +183,35 @@ begin
   // a signed in session needed (age restricted, "not a bot"), or the cookies
   // of the browser couldn't be read: what to do
   s := YTDLPCookiesErrorHint(msg);
+
+  // the links of yt-dlp (its FAQ, made for the command line) don't wrap
+  // and were cut: the sentences with them are removed and the first one is
+  // opened with "More information"
+  FURLErrorLink := '';
+  msg := YTDLPErrorWithoutLinks(msg, FURLErrorLink);
+
   if s <> '' then
     msg := msg + LineEnding + LineEnding + s;
 
   if msg <> '' then
-    ShowErrorMessageDialog(lngUnableToLoadURL + LineEnding + LineEnding +
-      lngYTDLPSays + LineEnding + msg, '', False, False)
+  begin
+    if FURLErrorLink <> '' then
+      ShowErrorMessageDialog(lngUnableToLoadURL + LineEnding + LineEnding +
+        lngYTDLPSays + LineEnding + msg, '', False, False, lngURLErrorMoreInfo, @URLErrorLinkClick)
+    else
+      ShowErrorMessageDialog(lngUnableToLoadURL + LineEnding + LineEnding +
+        lngYTDLPSays + LineEnding + msg, '', False, False);
+  end
   else
     ShowErrorMessageDialog(lngUnableToLoadURL);
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure TfrmMain.URLErrorLinkClick(Sender: TObject);
+begin
+  if FURLErrorLink <> '' then
+    OpenURL(FURLErrorLink);
 end;
 
 // -----------------------------------------------------------------------------
