@@ -121,7 +121,7 @@ msgid "Loading media from URL (yt-dlp)... %s"
 msgstr ""
 
 #: proclocalize.lngasmaxcps
-msgid "Too many CPS"
+msgid "Too many characters per second"
 msgstr "Preveč zn/s"
 
 #: proclocalize.lngasmaxlines
@@ -312,6 +312,11 @@ msgstr ""
 
 #: proclocalize.lngdictionaryfiles
 msgid "Hunspell dictionaries"
+msgstr ""
+
+#: proclocalize.lngdontshowagain
+msgctxt "proclocalize.lngdontshowagain"
+msgid "Don't show this again"
 msgstr ""
 
 #: proclocalize.lngdoviapplied
@@ -524,6 +529,23 @@ msgstr "Nedoločeno"
 #: proclocalize.lngfpsguessed
 #, object-pascal-format
 msgid "The timings of this subtitle file match %s FPS. Use this video rate?"
+msgstr ""
+
+#: proclocalize.lngfpsmismatch
+#, object-pascal-format
+msgid "The subtitle(s) are at %0:s FPS, and the video is %1:s FPS, so the timings will drift. Convert the timings to %1:s FPS? It can be undone."
+msgstr ""
+
+#: proclocalize.lngfpsmismatchconvert
+msgid "Convert"
+msgstr ""
+
+#: proclocalize.lngfpsmismatchignore
+msgid "Ignore"
+msgstr ""
+
+#: proclocalize.lngfpsmismatchtitle
+msgid "The frame rates of the subtitle and the video don't match"
 msgstr ""
 
 #: proclocalize.lngfsaction
@@ -1652,6 +1674,10 @@ msgstr ""
 msgid "URL"
 msgstr "URL"
 
+#: proclocalize.lngurlerrormoreinfo
+msgid "More information"
+msgstr ""
+
 #: proclocalize.lngvdgeneratingtts
 #, fuzzy
 msgid "Generating text to speech..."
@@ -1774,8 +1800,35 @@ msgstr "Poteka zapisovanje dovoljenj mape …"
 msgid "Writing %d/%d"
 msgstr "Notranja napaka %d pri pisanju v datoteko %s\n"
 
+#: proclocalize.lngytdlpbrowsernotsupported
+msgid "not supported"
+msgstr ""
+
+#: proclocalize.lngytdlpcookieschoosehint
+msgid "Choose one of them in Settings > Tools > \"Browser cookies\" and try again."
+msgstr ""
+
+#: proclocalize.lngytdlpcookieschromiumwindows
+#, object-pascal-format
+msgid "On Windows, %s encrypts its cookies and locks them while it's open, so yt-dlp often can't read them. Close the browser completely (also from the notification area) and try again, or use Firefox."
+msgstr ""
+
+#: proclocalize.lngytdlpcookiesfailed
+#, object-pascal-format
+msgid "yt-dlp couldn't read the cookies of %s. Check that the browser is installed and that you have signed in to the site, or choose another browser in Settings > Tools > \"Browser cookies\"."
+msgstr ""
+
 #: proclocalize.lngytdlpcookieshint
 msgid "If the video needs a signed in session, choose your browser in Settings > Tools > \"Browser cookies\" and try again."
+msgstr ""
+
+#: proclocalize.lngytdlpcookiessafari
+msgid "To read the Safari cookies, Tero Subtitler needs Full Disk Access: System Settings > Privacy & Security > Full Disk Access, add Tero Subtitler and try again."
+msgstr ""
+
+#: proclocalize.lngytdlpcookiessignin
+#, object-pascal-format
+msgid "The cookies of %s were used but the site still asks for a signed in session. Sign in to the site in that browser and try again."
 msgstr ""
 
 #: proclocalize.lngytdlpnocookies
@@ -1790,6 +1843,20 @@ msgstr ""
 
 #: proclocalize.lngytdlpsays
 msgid "yt-dlp says:"
+msgstr ""
+
+#: proclocalize.lngytdlpsystembrowser
+msgid "System default browser"
+msgstr ""
+
+#: proclocalize.lngytdlpsystembrowsernotfound
+#, object-pascal-format
+msgid "Your default browser couldn't be found, its cookies won't be used. yt-dlp can take them from: %s."
+msgstr ""
+
+#: proclocalize.lngytdlpsystembrowsernotsupported
+#, object-pascal-format
+msgid "Your default browser (%s) can't be used for the cookies, they won't be used. yt-dlp can take them from: %s."
 msgstr ""
 
 #: tfrmabout.btnclose.caption
@@ -2412,6 +2479,11 @@ msgstr "Ne"
 msgctxt "tfrmcustomquestiondlg.btnyes.caption"
 msgid "Yes"
 msgstr "Da"
+
+#: tfrmcustomquestiondlg.chkdontshowagain.caption
+msgctxt "tfrmcustomquestiondlg.chkdontshowagain.caption"
+msgid "Don't show this again"
+msgstr ""
 
 #: tfrmcustomquestiondlg.lblquestion.caption
 msgid "Question"
@@ -5687,6 +5759,10 @@ msgstr "Omogoči dekodiranje s strojno opremo: %1"
 #, fuzzy
 msgid "Use Tero file dialog"
 msgstr "Pogovorno okno izbirnika datotek"
+
+#: tfrmsettings.chkwarnfpsmismatch.caption
+msgid "Warn if subtitle and video FPS don't match"
+msgstr ""
 
 #: tfrmsettings.chkwritebom.caption
 #, fuzzy
