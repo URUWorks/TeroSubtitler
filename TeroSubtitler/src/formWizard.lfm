@@ -500,6 +500,25 @@ object frmWizard: TfrmWizard
       TabOrder = 0
     end
   end
+  object btnCancel: TButton
+    AnchorSideLeft.Control = Owner
+    AnchorSideBottom.Control = Owner
+    AnchorSideBottom.Side = asrBottom
+    Left = 10
+    Height = 32
+    Top = 429
+    Width = 114
+    Anchors = [akLeft, akBottom]
+    AutoSize = True
+    BorderSpacing.Left = 10
+    BorderSpacing.Bottom = 10
+    Cancel = True
+    Caption = 'Cancel'
+    Constraints.MinWidth = 114
+    TabOrder = 6
+    Visible = False
+    OnClick = btnCancelClick
+  end
   object btnPrevious: TButton
     AnchorSideRight.Control = btnNext
     AnchorSideBottom.Control = Owner

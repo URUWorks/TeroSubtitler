@@ -37,6 +37,7 @@ type
     btnNext: TButton;
     btnDownload: TButton;
     btnPrevious: TButton;
+    btnCancel: TButton;
     cboLanguage: TComboBox;
     cboTimeCode: TComboBox;
     imgLayout0: TImage;
@@ -76,6 +77,7 @@ type
     procedure btnDownloadFasterWhisperClick(Sender: TObject);
     procedure btnNextClick(Sender: TObject);
     procedure btnPreviousClick(Sender: TObject);
+    procedure btnCancelClick(Sender: TObject);
     procedure cboLanguageChange(Sender: TObject);
     procedure FormClose(Sender: TObject; var CloseAction: TCloseAction);
     procedure FormCreate(Sender: TObject);
@@ -84,6 +86,8 @@ type
     FIndex: Integer;
     FLngList: TStrings;
     FReopened: Boolean; // opened from the menu, not on first start
+    FFinished: Boolean; // closed from the last page, not cancelled
+    FOldLanguage: String; // restored when cancelled
     procedure SetPageStep(const AForward: Boolean = True);
     function CheckState_libMPV: Boolean;
     function CheckState_ytdlp: Boolean;
@@ -179,6 +183,14 @@ begin
   // not set from the current one and layout 0 was applied on close
   FReopened := FileExists(SettingsFileName) or WizardShown;
   WizardShown := True;
+  FFinished := False;
+  FOldLanguage := AppOptions.GUILanguage;
+  // reopened from the menu it can be cancelled (button, Esc or the close
+  // button of the window), without changing anything; on first start the
+  // steps must be done
+  btnCancel.Visible := FReopened;
+  if FReopened then
+    BorderIcons := [biSystemMenu];
 
   btnDownloadYTDLP.Caption   := btnDownload.Caption;
   btnDownloadFFMPEG.Caption  := btnDownload.Caption;
@@ -235,6 +247,22 @@ procedure TfrmWizard.FormClose(Sender: TObject; var CloseAction: TCloseAction);
 var
   i : Integer;
 begin
+  CloseAction := caFree;
+
+  // cancelled (reopened from the menu and closed before the last page):
+  // nothing changes, the language was changed while choosing it
+  if FReopened and not FFinished then
+  begin
+    if AppOptions.GUILanguage <> FOldLanguage then
+    begin
+      AppOptions.GUILanguage := FOldLanguage;
+      SetGUILanguage;
+    end;
+    FLngList.Free;
+    frmWizard := NIL;
+    Exit;
+  end;
+
   if rdoLayout1.Checked then
     Workspace.Layout := 1
   else if rdoLayout2.Checked then
@@ -268,9 +296,15 @@ begin
         popDictionaries.Items[i].Checked := (AppOptions.HunspellLanguage = GetDictionaryNameFromCaption(popDictionaries.Items[i].Caption));
   end;
 
-  CloseAction := caFree;
   FLngList.Free;
   frmWizard := NIL;
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure TfrmWizard.btnCancelClick(Sender: TObject);
+begin
+  Close;
 end;
 
 // -----------------------------------------------------------------------------
@@ -320,7 +354,12 @@ begin
   else
     Dec(FIndex);
 
-  if FIndex = 3 then Close;
+  if FIndex = 3 then
+  begin
+    FFinished := True;
+    Close;
+    Exit;
+  end;
 
   for i := 0 to ControlCount-1 do
     if Controls[i] is TUWLayout then
@@ -377,6 +416,8 @@ begin
     lblLanguage.Caption := 'Language / ' + lngwizLanguage
   else
     lblLanguage.Caption := lngwizLanguage;
+
+  btnCancel.Caption := lngbtnCancel;
 
   cboTimeCode.Items[0] := lngHHMMSSFF;
   cboTimeCode.Items[1] := lngHHMMSSZZZ;
