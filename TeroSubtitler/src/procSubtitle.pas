@@ -92,6 +92,13 @@ function GetSubtitleMarkedCount: Integer;
 
 // -----------------------------------------------------------------------------
 
+var
+  // incremented by SubtitleChanged: the auto backup is only saved when it
+  // changed since the last one
+  SubtitleChangeCount: Int64 = 0;
+
+// -----------------------------------------------------------------------------
+
 implementation
 
 uses
@@ -623,6 +630,7 @@ end;
 
 procedure SubtitleChanged(const AText, ATranslation: Boolean);
 begin
+  Inc(SubtitleChangeCount);
   with SubtitleInfo do
   begin
     if AText        then Text.Changed        := True;
