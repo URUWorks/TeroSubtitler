@@ -397,24 +397,33 @@ begin
   with WAVE do
     if IsTimeLineEnabled then
     begin
+      if FPS > 0 then
+        FrameMS := Round(1000 / FPS)
+      else
+        FrameMS := 0;
+
+      // the video stops at the start of the frame of the shot change, a few
+      // ms before or after it (the shot change is rarely at the exact ms of
+      // a frame): that one is the shot change where we are, not the next or
+      // previous one, and Next (#506) or Previous didn't move from there
       if APrevious then
-        x := GetPreviousSceneChange(CursorPosMS-1)
+      begin
+        x := GetPreviousSceneChange(CursorPosMS-1);
+        if MPV.IsMediaLoaded then
+          while (x >= 0) and (CursorPosMS - x < FrameMS) do
+            x := GetPreviousSceneChange(x-1);
+      end
       else
       begin
         x := GetNextSceneChange(CursorPosMS+1);
-        // the video stops at the start of the frame of the shot change, a few
-        // ms before it (the shot change is rarely at the exact ms of a frame):
-        // that one is the shot change where we are, not the next one, and
-        // Next shot change didn't move from there (#506)
-        if MPV.IsMediaLoaded and (FPS > 0) then
-        begin
-          FrameMS := Round(1000 / FPS);
-          while (x > 0) and (x - CursorPosMS < FrameMS) do
+        if MPV.IsMediaLoaded then
+          while (x >= 0) and (x - CursorPosMS < FrameMS) do
             x := GetNextSceneChange(x+1);
-        end;
       end;
 
-      if x > 0 then
+      // also a shot change at 0 (GetNext/GetPreviousSceneChange give -1
+      // when there is none)
+      if x >= 0 then
       begin
         if MPV.IsMediaLoaded then
         begin
@@ -662,6 +671,27 @@ end;
 
 // -----------------------------------------------------------------------------
 
+procedure TfrmMain.MemoKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+var
+  Ctrl: TWinControl;
+begin
+  // Esc in the text boxes: back to where Enter came from (the list or the
+  // timeline), otherwise to the list
+  if (Key <> VK_ESCAPE) or (Shift * [ssShift, ssCtrl, ssAlt, ssMeta] <> []) then Exit;
+
+  Ctrl := FEditReturnCtrl;
+  FEditReturnCtrl := NIL;
+  if (Ctrl = NIL) or not Ctrl.CanSetFocus then
+    Ctrl := VST;
+  if (Workspace.ViewMode = vmList) and Ctrl.CanSetFocus then
+  begin
+    Ctrl.SetFocus;
+    Key := 0;
+  end;
+end;
+
+// -----------------------------------------------------------------------------
+
 // selects an entry (or extends the selection from FKeySelAnchor up to it), in
 // the list and in the timeline
 procedure TfrmMain.KeySelectEntry(const AIndex: Integer; const AExtend: Boolean);
@@ -691,7 +721,8 @@ end;
 // keys of the timeline and the list (only the ones without a shortcut):
 //   Space                  play/pause
 //   Del, Backspace         delete the selected entries (with undo)
-//   Enter                  the video to the start of the focused entry
+//   Enter                  the video to the start of the focused entry, again
+//                          (or without video) edit its text; Esc comes back
 //   Shift+Left/Right       rewind/forward (Seek time of the options)
 //   Ctrl+Home/End          start/end of the video (Cmd too on macOS)
 // only in the timeline (the list already has them):
@@ -708,6 +739,7 @@ begin
   Result := False;
   Mods   := Shift * [ssShift, ssCtrl, ssAlt, ssMeta];
   Idx    := VSTFocusedNode(VST);
+  if Key <> VK_RETURN then FEnterSeekIdx := -1;
 
   if Mods = [] then
     case Key of
@@ -733,12 +765,26 @@ begin
         end;
 
       VK_RETURN:
-        if MPV.IsMediaLoaded and Subtitles.ValidIndex(Idx) then
+        if Subtitles.ValidIndex(Idx) then
         begin
-          // like a double click on the entry, but the focus stays here
-          if WAVE.IsPeakDataLoaded or WAVE.IsTimeLineEnabled then
-            WAVE.SelectSubtitle(Idx, True, True);
-          MPV.SetMediaPosInMs(EntryToVideoMS(Subtitles.ItemPointer[Idx]^.InitialTime));
+          if MPV.IsMediaLoaded and (FEnterSeekIdx <> Idx) then
+          begin
+            // like a double click on the entry, but the focus stays here
+            if WAVE.IsPeakDataLoaded or WAVE.IsTimeLineEnabled then
+              WAVE.SelectSubtitle(Idx, True, True);
+            MPV.SetMediaPosInMs(EntryToVideoMS(Subtitles.ItemPointer[Idx]^.InitialTime));
+            FEnterSeekIdx := Idx;
+          end
+          else if (Workspace.ViewMode = vmList) and LayoutVST.Visible then
+          begin
+            // pressed again (or without video): edit the text, Esc comes back
+            FEnterSeekIdx := -1;
+            if AFromTimeline then
+              FEditReturnCtrl := WAVE
+            else
+              FEditReturnCtrl := VST;
+            FocusMemo(False);
+          end;
           Result := True;
         end;
 
