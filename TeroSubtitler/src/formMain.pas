@@ -1077,12 +1077,14 @@ type
     procedure WAVEKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
     procedure VSTKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
     function DoTimelineListKey(const Key: Word; const Shift: TShiftState; const AFromTimeline: Boolean): Boolean;
+    procedure MemoKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
     procedure KeySelectEntry(const AIndex: Integer; const AExtend: Boolean);
     // formMain_MPV
     procedure MPVClick(Sender: TObject);
     procedure MPVEndFile(ASender: TObject; AReason, AError: Integer);
     procedure DoMPVLoadError(Data: PtrInt);
     procedure ShowURLLoadError(const AURL: String);
+    procedure URLErrorLinkClick(Sender: TObject);
     procedure DoAutoExtractWaveform(Data: PtrInt);
     procedure DoCheckRoundTimesOnLoad(Data: PtrInt);
     procedure MPVStartFile(Sender: TObject);
@@ -1426,6 +1428,9 @@ type
     FWAVEValuesTimer: TTimer;     // times/CPS while dragging in the timeline
     FWAVESelInStatus: Boolean;    // the status bar shows the timeline selection
     FKeySelAnchor: Integer;       // Shift+Up/Down in the timeline: where the selection started
+    FURLErrorLink: String;        // link of the yt-dlp error shown, opened from the dialog
+    FEnterSeekIdx: Integer;       // Enter in the list/timeline: entry the video went to, Enter again edits it
+    FEditReturnCtrl: TWinControl; // Enter edited the entry from the list or timeline: Esc goes back there
     FTimelineWithoutMedia: Boolean; // timeline used without video (its length is the one of the entries)
     // the text doesn't change while an entry is dragged: its length and the
     // label (chars of each line) are calculated once, only the CPS changes
@@ -1593,6 +1598,11 @@ begin
   WAVE.OnKeyDown := @WAVEKeyDown;
   VST.OnKeyDown  := @VSTKeyDown;
   FKeySelAnchor  := -1;
+  FEnterSeekIdx  := -1;
+  FEditReturnCtrl := NIL;
+  // Esc in the text boxes: back to the list or the timeline (#513)
+  mmoText.OnKeyDown        := @MemoKeyDown;
+  mmoTranslation.OnKeyDown := @MemoKeyDown;
   FDragIdx := -1;
   // QuickAction
   edtQuickAction.LocalizeFunc := @LocalizeCategory;
