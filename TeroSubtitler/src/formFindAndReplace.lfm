@@ -3,9 +3,10 @@ object frmFindAndReplace: TfrmFindAndReplace
   Height = 550
   Top = 127
   Width = 650
-  BorderIcons = []
+  BorderIcons = [biSystemMenu]
   BorderStyle = bsSingle
   Caption = 'Find and replace'
+  FormStyle = fsStayOnTop
   ClientHeight = 550
   ClientWidth = 650
   DesignTimePPI = 120

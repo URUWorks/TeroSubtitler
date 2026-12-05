@@ -214,6 +214,8 @@ end;
 function TfrmFindAndReplace.FindSource: TFindSource;
 begin
   Result := fsTextAndTranslation;
+  // Find next/previous (F3) with the window closed: it was read from NIL
+  if frmFindAndReplace = NIL then Exit;
   if frmFindAndReplace.rbnText.Checked then exit (fsText);
   if frmFindAndReplace.rbnTranslation.Checked then exit (fsTranslation);
 end;

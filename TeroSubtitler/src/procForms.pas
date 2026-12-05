@@ -191,7 +191,8 @@ begin
   begin
     frmFindAndReplace := TfrmFindAndReplace.Create(Application);
     frmFindAndReplace.chkReplaceWith.Checked := ReplaceMode;
-    ShowForm(frmFindAndReplace);
+    // not modal: the entries can be edited with it open (#524)
+    ShowForm(frmFindAndReplace, False);
   end
   else
   begin
