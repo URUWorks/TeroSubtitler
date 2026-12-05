@@ -708,7 +708,7 @@ begin
 
   Enc := GetEncodingFromLangID(LangID);
   try
-    Stream := TFileStream.Create(FileName, fmCreate);
+    Stream := TFileStream.Create(SafeSaveTempName(FileName), fmCreate); // replaces FileName when it ends well
     try
       // HEADER (el idioma tambien en los offsets 146/147 que lee LoadSubtitle)
       SetLength(Header, SizeOf(TCavena890_Info));
@@ -743,6 +743,7 @@ begin
       Result := True;
     finally
       Stream.Free;
+      Result := SafeSaveCommit(FileName, Result);
     end;
   finally
     Enc.Free;

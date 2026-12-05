@@ -460,7 +460,7 @@ begin
       AnsiStringToAnsiChar(EditorContact, 'uruworks.net');
     end;
 
-    Stream := TFileStream.Create(FileName, fmCreate);
+    Stream := TFileStream.Create(SafeSaveTempName(FileName), fmCreate); // replaces FileName when it ends well
     try
       Stream.WriteBuffer(GSIBlock, SizeOf(TGSIBlock));
       for i := 0 to BlockCount - 1 do
@@ -468,6 +468,7 @@ begin
       Result := True;
     finally
       Stream.Free;
+      Result := SafeSaveCommit(FileName, Result);
     end;
   finally
     // Enc es una instancia compartida de la caché, no se libera

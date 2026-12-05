@@ -318,7 +318,7 @@ var
 begin
   Result := False;
 
-  Stream := TFileStream.Create(FileName, fmCreate);
+  Stream := TFileStream.Create(SafeSaveTempName(FileName), fmCreate); // replaces FileName when it ends well
   try
     // HEADER
     with HeaderBlock do
@@ -463,6 +463,7 @@ begin
     Result := True;
   finally
     Stream.Free;
+    Result := SafeSaveCommit(FileName, Result);
   end;
 end;
 

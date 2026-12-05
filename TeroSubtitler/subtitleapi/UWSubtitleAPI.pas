@@ -326,6 +326,15 @@ type
 
 // -----------------------------------------------------------------------------
 
+// Safe saving: the file is written to SafeSaveTempName(FileName) and, when it
+// was written well (AOk), replaces FileName; if not, the temporary file is
+// deleted and FileName stays as it was. An interrupted save (error, disk full,
+// crash) can't leave a cut subtitle. Returns True if FileName was replaced.
+function SafeSaveTempName(const FileName: String): String;
+function SafeSaveCommit(const FileName: String; const AOk: Boolean): Boolean;
+
+// -----------------------------------------------------------------------------
+
 implementation
 
 uses UWSystem.StrUtils, UWSystem.SysUtils, UWSystem.Encoding, UWSystem.FileUtils,
@@ -449,13 +458,61 @@ end;
 
 // -----------------------------------------------------------------------------
 
+function SafeSaveTempName(const FileName: String): String;
+begin
+  Result := FileName + '.tmp';
+end;
+
+// -----------------------------------------------------------------------------
+
+function SafeSaveCommit(const FileName: String; const AOk: Boolean): Boolean;
+var
+  TmpName,
+  BakName : String;
+begin
+  Result  := False;
+  TmpName := SafeSaveTempName(FileName);
+
+  if not AOk then
+  begin
+    if FileExists(TmpName) then DeleteFile(TmpName);
+    Exit;
+  end;
+
+  if FileExists(FileName) then
+  begin
+    BakName := FileName + '.bak~';
+    if FileExists(BakName) then DeleteFile(BakName);
+    if not RenameFile(FileName, BakName) then
+    begin
+      DeleteFile(TmpName);
+      Exit;
+    end;
+    if RenameFile(TmpName, FileName) then
+    begin
+      DeleteFile(BakName);
+      Result := True;
+    end
+    else
+    begin
+      RenameFile(BakName, FileName);
+      DeleteFile(TmpName);
+    end;
+  end
+  else if RenameFile(TmpName, FileName) then
+    Result := True
+  else
+    DeleteFile(TmpName);
+end;
+
+// -----------------------------------------------------------------------------
+
 procedure TUWStringList.SaveToFile(const FileName: String; Encoding: TEncoding);
 var
   Stream   : TFileStream;
   Buffer,
   Preamble : TBytes;
-  TmpName,
-  BakName  : String;
+  Ok       : Boolean;
 begin
   if (FCount = 0) or (FileName.IsEmpty) then Exit;
 
@@ -466,40 +523,19 @@ begin
 
   // write to a temporary file first and replace the original only when
   // everything was written, so an interrupted save can't truncate it
-  TmpName := FileName + '.tmp';
-  Stream := TFileStream.Create(TmpName, fmCreate);
+  Ok := False;
+  Stream := TFileStream.Create(SafeSaveTempName(FileName), fmCreate);
   try
     if FWriteBOM and (Length(Preamble) > 0) then
       Stream.WriteBuffer(Preamble[0], Length(Preamble));
 
     if Length(Buffer) > 0 then
       Stream.WriteBuffer(Buffer[0], Length(Buffer));
+    Ok := True;
   finally
     Stream.Free;
-  end;
-
-  if FileExists(FileName) then
-  begin
-    BakName := FileName + '.bak~';
-    if FileExists(BakName) then DeleteFile(BakName);
-    if not RenameFile(FileName, BakName) then
-    begin
-      DeleteFile(TmpName);
+    if not SafeSaveCommit(FileName, Ok) and Ok then
       raise EFCreateError.CreateFmt('Unable to replace file "%s"', [FileName]);
-    end;
-    if RenameFile(TmpName, FileName) then
-      DeleteFile(BakName)
-    else
-    begin
-      RenameFile(BakName, FileName);
-      DeleteFile(TmpName);
-      raise EFCreateError.CreateFmt('Unable to replace file "%s"', [FileName]);
-    end;
-  end
-  else if not RenameFile(TmpName, FileName) then
-  begin
-    DeleteFile(TmpName);
-    raise EFCreateError.CreateFmt('Unable to create file "%s"', [FileName]);
   end;
 end;
 

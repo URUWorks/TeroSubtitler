@@ -1232,12 +1232,13 @@ begin
 
   try
     // as it was read: same encoding, BOM and line breaks
-    fs := TFileStream.Create(FileName, fmCreate);
+    fs := TFileStream.Create(SafeSaveTempName(FileName), fmCreate); // replaces FileName when it ends well
     try
       if Length(XML) > 0 then fs.WriteBuffer(XML[1], Length(XML));
       Result := True;
     finally
       fs.Free;
+      Result := SafeSaveCommit(FileName, Result);
     end;
   except
     Result := False;
