@@ -201,6 +201,12 @@
 - fixed: A timed message in the status bar removed the info of the timeline selection
 - fixed: Opening media from a URL showed "unrecognized format": now it says why (yt-dlp missing, or the yt-dlp error)
 - fixed: Some style editor translations were marked as fuzzy and not used
+- fixed: Cancelling Audio to text, Generate video or Blank video now stops whisper/ffmpeg right away instead of leaving it running in the background
+- fixed: Generate video and Blank video said "saved" and left a cut video when cancelled or when ffmpeg failed
+- fixed: Audio to text didn't show an error when the transcription app failed without transcribing anything
+- fixed: Crash in Split at position with the list focused
+- fixed: Split at position could delete the entry (texts with accents), lost the translation and didn't keep the style, actor and ASS data
+- fixed: The frame rate warning didn't appear when the video's fps wasn't known yet when the subtitle was loaded (mpv reported 23.976)
 - changed: [Windows] Only one Tero Subtitler runs at a time by default
 - changed: Dragging the video seek bar updates the video while the mouse button is held down, not only when it is released
 - changed: Projects (.tero1) keep their state (position, audio track, crop...) when they are closed, not only when they are saved, and the window title shows the name of the project
@@ -219,6 +225,8 @@
 - changed: Settings have a version, so the settings of older versions can be converted when something changes
 - changed: The nightly release notes list the minimum system requirements; the build instructions in the README are up to date
 - changed: The buttons of the tools in Settings say Download when the tool isn't found, and Update when it is
+- changed: The frame rate warning is shown every time the subtitle is opened
+- changed: Auto backup only saves when there are new changes, and keeps the 20 most recent of each subtitle (older than 30 days are deleted)
 - improved: [macOS] Now uses the standalone yt-dlp, which can update itself
 - improved: [SubtitleAPI] Cavena 890 & EBU (accents, special chars, tags, language/code page and alignment)
 - improved: [SubtitleAPI] Cheetah & Cheetah Caption (italics, accents, line breaks)
@@ -227,6 +235,7 @@
 - improved: [SubtitleAPI] Advanced SubStation Alpha (reads \an alignment back, Format: column order, inline colors)
 - improved: [SubtitleAPI] MicroDVD, MPlayer2, JACOSub & SubViewer
 - improved: [SubtitleAPI] SubRip (timing lines without spaces around -->)
+- improved: [SubtitleAPI] Safe save also for EBU, Cavena 890, Cheetah Caption and Dolby Vision
 - improved: Encoding detection now covers more languages (Baltic, Ukrainian, Serbian, Farsi, Nordic...)
 - improved: Language list with generic languages (English, Español...), more languages and correct BCP 47 codes
 - improved: Exporting shot changes in seconds now keeps milliseconds
@@ -301,6 +310,7 @@
 - added: Shot changes: import and export CSV. The import finds the start, end or duration column (PySceneDetect, an edit index of an editing app, markers...); the export writes the start, end and duration of each shot as timecode, seconds and frames
 - added: yt-dlp cookies: "System default browser" option
 - added: Warn once when the subtitle's own frame rate doesn't match the video's
+- added: [Windows] MSIX package for the Microsoft Store (settings in AppData only inside the package)
 
 1.0.2.3 (18.09.2026)
 - fixed: Corrupted undo/redo stack when changing input/output FPS
