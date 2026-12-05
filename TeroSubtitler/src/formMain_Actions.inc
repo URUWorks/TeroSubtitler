@@ -247,7 +247,12 @@ end;
 
 procedure TfrmMain.actCopyExecute(Sender: TObject);
 begin
-  if edtQuickAction.Focused then
+  // from the popup of a time code: that one, focused or not (the focus set
+  // by the right click is not always there yet, then it copied the entries
+  // or nothing)
+  if (actCopy.ActionComponent = mnuTimeEditCopy) and (popTimeEdit.PopupComponent is TUWTimeEdit) then
+    TUWTimeEdit(popTimeEdit.PopupComponent).CopyToClipboard
+  else if edtQuickAction.Focused then
     edtQuickAction.CopyToClipboard
   else if Workspace.ViewMode = vmList then
     CopyToClipboard
@@ -261,7 +266,12 @@ end;
 
 procedure TfrmMain.actPasteExecute(Sender: TObject);
 begin
-  if edtQuickAction.Focused then
+  if (actPaste.ActionComponent = mnuTimeEditPaste) and (popTimeEdit.PopupComponent is TUWTimeEdit) then
+  begin
+    with TUWTimeEdit(popTimeEdit.PopupComponent) do
+      if Enabled and not ReadOnly then PasteFromClipboard;
+  end
+  else if edtQuickAction.Focused then
     edtQuickAction.PasteFromClipboard
   else if Workspace.ViewMode = vmList then
     PasteFromClipboard
