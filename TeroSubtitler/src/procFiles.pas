@@ -156,8 +156,6 @@ var
   FPSMismatchPending: Boolean = False;
   FPSMismatchFileFPS: Double = 0;
   FPSMismatchNominal: Boolean = False; // written rounded (STL30 for 29.97)
-  // subtitle|video already asked: once (reopening it doesn't ask again)
-  FPSMismatchAsked: String = '';
   // the rates of the conversion (ApplyFPSMismatchConvert)
   FPSMismatchFrom: Double = 0;
   FPSMismatchTo: Double = 0;
@@ -633,12 +631,33 @@ begin
   end;
 end;
 
+// The fps of the video, 0 if it's not known yet. Not MPV.GetVideoFPS: it
+// gives 23.976 when mpv doesn't have it, and a 23.976 subtitle was then the
+// same as any video (e.g. right after the file is loaded, before the video
+// output is ready; it's known on the video reconfig, see MPVTracksReconfigured)
+function GetLoadedVideoFPS: Double;
+begin
+  with frmMain.MPV do
+  begin
+    Result := mpv_get_property_double('container-fps');
+    if Result < 0.1 then
+      Result := mpv_get_property_double('current-tracks/video/demux-fps');
+    if Result < 0.1 then
+      Result := mpv_get_property_double('estimated-vf-fps');
+  end;
+  if IsNan(Result) or IsInfinite(Result) or (Result < 0.1) then
+    Result := 0;
+end;
+
 procedure CheckRoundTimesOnLoad;
 var
   i, n, it, ft: Integer;
   FPS, VideoFPS: Double;
 begin
   if not RoundTimesOnLoadPending then Exit;
+  // the fps of the video is not known yet: after the fps check (it can
+  // change the fps of the subtitle), on the video reconfig
+  if FPSMismatchPending and frmMain.MPV.IsMediaLoaded and (GetLoadedVideoFPS = 0) then Exit;
   RoundTimesOnLoadPending := False;
 
   if (Workspace.WorkMode <> wmFrames) or (Subtitles.Count = 0) then Exit;
@@ -647,7 +666,7 @@ begin
 
   if frmMain.MPV.IsMediaLoaded then
   begin
-    VideoFPS := frmMain.MPV.GetVideoFPS;
+    VideoFPS := GetLoadedVideoFPS;
     if (VideoFPS > 0) and (Abs(VideoFPS - FPS) > 0.01) then Exit;
   end;
 
@@ -700,18 +719,23 @@ procedure CheckFPSMismatchOnLoad;
 var
   VideoFPS: Double;
   i, Index: Integer;
-  Key: String;
   DontShow: Boolean;
 begin
   if not FPSMismatchPending then Exit;
   if (Subtitles.Count = 0) or not frmMain.MPV.IsMediaLoaded then Exit; // waits for the video
+  if not AppOptions.WarnFPSMismatch or (FPSMismatchFileFPS <= 0) then
+  begin
+    FPSMismatchPending := False;
+    Exit;
+  end;
+
+  // the fps of the video may not be known yet when the file is loaded: it's
+  // checked again on the video reconfig (audio only: it never is)
+  VideoFPS := GetLoadedVideoFPS;
+  if VideoFPS < 1 then Exit;
   FPSMismatchPending := False;
-
-  if not AppOptions.WarnFPSMismatch or (FPSMismatchFileFPS <= 0) then Exit;
-
-  // audio only, or a rate mpv doesn't know (some streams, vfr)
-  VideoFPS := frmMain.MPV.GetVideoFPS;
-  if (VideoFPS < 1) or (VideoFPS > 240) then Exit;
+  // a rate mpv doesn't know well (some streams, vfr)
+  if VideoFPS > 240 then Exit;
   if SameFPS(FPSMismatchFileFPS, VideoFPS, FPSMismatchNominal) then Exit;
 
   // the rate of the video in our list (the combos only have these), with
@@ -730,10 +754,8 @@ begin
     end;
   if Index < 0 then Exit;
 
-  Key := SubtitleInfo.Text.FileName + '|' + frmMain.MPV.FileName;
-  if SameText(Key, FPSMismatchAsked) then Exit;
-  FPSMismatchAsked := Key;
-
+  // once each time the subtitle is opened (before, once per subtitle and
+  // video in the session: opened again, after a project with them, nothing)
   DontShow := False;
   if ShowQuestionDialogWithCheck(lngFPSMismatchTitle, Format(lngFPSMismatch,
     [SingleToStr(FPSMismatchFileFPS, FormatSettings), SingleToStr(DefFPSList[Index].FPS, FormatSettings)]),
@@ -1353,12 +1375,65 @@ end;
 
 // -----------------------------------------------------------------------------
 
+const
+  AutoBackupsPerFile   = 20; // the newest ones of each subtitle are kept
+  AutoBackupMaxAgeDays = 30; // older backups are deleted
+
+var
+  LastAutoBackupChangeCount: Int64 = -1;
+
+// The backups are named "yyyy-mm-dd_hh-nn-ss_<subtitle>.tero": the oldest of
+// each subtitle (beyond AutoBackupsPerFile) and the ones older than
+// AutoBackupMaxAgeDays are deleted. Before, one was added every 5 minutes
+// forever and the Restore backup list grew to thousands of files.
+procedure PruneAutoBackups;
+var
+  Files, Names : TStringList;
+  i, n         : Integer;
+  AName        : String;
+  ADate        : TDateTime;
+begin
+  Files := FindAllFiles(BackupFolder, '*.tero', False);
+  Names := TStringList.Create;
+  try
+    Files.Sort; // by date, the name starts with it
+    Names.Sorted := True;
+    Names.Duplicates := dupIgnore;
+    for i := Files.Count-1 downto 0 do // newest first
+    begin
+      AName := ExtractFileName(Files[i]);
+      if Length(AName) <= 20 then Continue; // not one of ours
+      AName := Copy(AName, 21, MaxInt);
+
+      // how many newer of the same subtitle
+      n := Names.IndexOf(AName);
+      if n < 0 then
+        n := Names.AddObject(AName, TObject(PtrInt(0)));
+      Names.Objects[n] := TObject(PtrInt(Names.Objects[n]) + 1);
+
+      if FileAge(Files[i], ADate) and (Now - ADate > AutoBackupMaxAgeDays) then
+        DeleteFile(Files[i])
+      else if PtrInt(Names.Objects[n]) > AutoBackupsPerFile then
+        DeleteFile(Files[i]);
+    end;
+  finally
+    Names.Free;
+    Files.Free;
+  end;
+end;
+
+// -----------------------------------------------------------------------------
+
 procedure SaveSubtitleAutoBackup;
 var
   AFPS      : TFPSInfo;
   AFileName : String;
   ATimeDate : String;
 begin
+  // only when there are unsaved changes and they are not already backed up
+  if not (SubtitleInfo.Text.Changed or SubtitleInfo.Translation.Changed) or
+    (SubtitleChangeCount = LastAutoBackupChangeCount) then Exit;
+
   AFPS := Workspace.FPS.OutputFPS;
 
   if SubtitleInfo.Text.FileName.IsEmpty then
@@ -1369,7 +1444,11 @@ begin
   ATimeDate := FormatDateTime('yyyy-mm-dd_hh-nn-ss_', Now);
 
   if Subtitles.SaveToFile(BackupFolder+ATimeDate+ChangeFileExt(AFileName, '.tero'), AFPS, TEncoding.UTF8, sfTeroSubtitler, smText) then
+  begin
+    LastAutoBackupChangeCount := SubtitleChangeCount;
     SetStatusBarText(lngBackupSaved);
+    PruneAutoBackups;
+  end;
 end;
 
 // -----------------------------------------------------------------------------

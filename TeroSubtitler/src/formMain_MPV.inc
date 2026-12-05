@@ -323,6 +323,12 @@ procedure TfrmMain.MPVTracksReconfigured(Sender: TObject);
 begin
   UpdateMediaAudioControls;
   FillMenuWithAudioStreams(mnuVideoAudioStream);
+
+  // the fps of the video can be known only now, not when the file was
+  // loaded: the fps warning and the rounding of the timings waiting for it
+  // (procFiles, they do nothing if they are not waiting)
+  if MPV.IsMediaLoaded and not Application.Terminated and not (csDestroying in ComponentState) then
+    Application.QueueAsyncCall(@DoCheckRoundTimesOnLoad, 0);
 end;
 
 // -----------------------------------------------------------------------------
