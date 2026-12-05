@@ -1,0 +1,65 @@
+---
+name: Translator context
+
+# Writes the context for translators ("#." comments, shown by Poedit as
+# "Notes for translators") in tero.pot and tero.*.po with tools/po_context.py,
+# and commits the result to the same branch. Runs when the language files, the
+# sources the context comes from or the script change, and by hand.
+# Only the "#." lines are touched: the translations are kept as they are.
+# A push made with GITHUB_TOKEN does not start other workflows (nor this one).
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'TeroSubtitler/bin/Languages/tero.pot'
+      - 'TeroSubtitler/bin/Languages/tero.*.po'
+      - 'TeroSubtitler/bin/Shortcuts/Tero.key'
+      - 'TeroSubtitler/src/**.pas'
+      - 'TeroSubtitler/src/**.lfm'
+      - 'TeroSubtitler/src/**.inc'
+      - 'tools/po_context.py'
+      - 'tools/po_descriptions.json'
+      - '.github/workflows/po-context.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: po-context-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  po-context:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Update the translator context
+        run: python3 tools/po_context.py
+
+      - name: Commit the changes
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- TeroSubtitler/bin/Languages; then
+            echo "The language files already have the context."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add TeroSubtitler/bin/Languages/tero.pot TeroSubtitler/bin/Languages/tero.*.po
+          git commit -m "Update the context for translators (po_context.py)"
+          # someone pushed in the meantime: on top of it (only "#." lines change)
+          for i in 1 2 3; do
+            if git push; then exit 0; fi
+            git pull --rebase
+            python3 tools/po_context.py
+            git add TeroSubtitler/bin/Languages/tero.pot TeroSubtitler/bin/Languages/tero.*.po
+            git diff --cached --quiet || git commit --amend --no-edit
+          done
+          exit 1
