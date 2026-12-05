@@ -1395,41 +1395,125 @@ end;
 // -----------------------------------------------------------------------------
 
 procedure TfrmMain.actSplitEntryAtPositionExecute(Sender: TObject);
+
+  // the other column (text or translation) is divided near the same relative
+  // position, at a space: before, the translation was always lost
+  procedure SplitOther(const AText: String; const ARatio: Double; out A, B: String);
+  var
+    len, p, i : Integer;
+  begin
+    A := AText;
+    B := '';
+    len := UTF8Length(AText);
+    if len < 2 then Exit;
+    p := Round(len * ARatio);
+    if p < 1 then p := 1;
+    if p >= len then p := len-1;
+    // the nearest space or line break
+    for i := 0 to len do
+    begin
+      if (p-i >= 1) and (UTF8Copy(AText, p-i, 1)[1] in [' ', #10, #13]) then
+      begin
+        p := p-i;
+        Break;
+      end;
+      if (p+i < len) and (UTF8Copy(AText, p+i, 1)[1] in [' ', #10, #13]) then
+      begin
+        p := p+i;
+        Break;
+      end;
+      if (p-i < 1) and (p+i >= len) then Exit; // a single word: all in the first part
+    end;
+    A := UTF8Copy(AText, 1, p).Trim;
+    B := UTF8Copy(AText, p+1, len-p).Trim;
+  end;
+
 var
-  Memo  : TUWMemo;
-  idx   : Integer;
-  sl    : TStringList;
-  x, c,
-  t1,t2 : Integer;
+  Memo   : TUWMemo;
+  idx    : Integer;
+  sl     : TStringList;
+  x, c, i,
+  t1, t2,
+  it, ft : Integer;
+  Item   : TUWSubtitleItem;
+  Parts  : array of TUWSubtitleItem;
+  Extras : array of Pointer;
+  Other  : array[0..1] of String;
+  InTranslation : Boolean;
 begin
+  // the entry is split at the caret of the text or translation box: with the
+  // list focused there is no caret (before, "and" let it go on with Memo = NIL)
   Memo := GetMemoFocused;
-  if (Memo = NIL) and (VST.SelectedCount <> 1) then Exit;
+  if (Memo = NIL) or (VST.SelectedCount <> 1) then Exit;
 
+  // SelStart counts characters, not bytes
   idx := Memo.SelStart;
-  if (idx <= 0) or (idx >= Length(Memo.Text)) then Exit;
+  if (idx <= 0) or (idx >= UTF8Length(Memo.Text)) then Exit;
 
-  x  := VSTFocusedNode(VST);
+  x := VSTFocusedNode(VST);
+  if not Subtitles.ValidIndex(x) then Exit;
+  InTranslation := (Memo = mmoTranslation);
+  Item := Subtitles[x];
+
   sl := TStringList.Create;
   try
-    with Subtitles[x] do
-      SplitRegExpr('\|\|', DivideLinesAtPosition(Memo.Text, InitialTime, FinalTime, idx, GetCorrectTime(AppOptions.Conventions.MinPause, AppOptions.Conventions.PauseInFrames)), sl);
+    SplitRegExpr('\|\|', DivideLinesAtPosition(Memo.Text, Item.InitialTime, Item.FinalTime, idx, GetCorrectTime(AppOptions.Conventions.MinPause, AppOptions.Conventions.PauseInFrames)), sl);
+    // nothing to split: the entry is not deleted
+    if sl.Count < 6 then Exit;
 
-    DeleteSubtitle(x, False, False);
+    // the other column, divided where it fits best
+    if InTranslation then
+      SplitOther(Item.Text, idx / UTF8Length(Memo.Text), Other[0], Other[1])
+    else
+      SplitOther(Item.Translation, idx / UTF8Length(Memo.Text), Other[0], Other[1]);
 
+    // the parts keep style, actor, alignment and extra info (ASS layer,
+    // margins...) of the original; the notes stay in the first one
+    SetLength(Parts, 0);
+    SetLength(Extras, 0);
+    c := 0;
     while sl.Count >= 3 do
     begin
+      SetLength(Parts, c+1);
+      SetLength(Extras, c+1);
+      Parts[c] := Item;
+      Parts[c].ErrorType := [];
+      if c > 0 then Parts[c].Notes := '';
       t1 := StrToIntDef(sl[0], 0);
       t2 := StrToIntDef(sl[1], 0);
-      InsertSubtitle(x, t1, t2, sl[2], '', False, False);
-      for c := 1 to 3 do sl.Delete(0);
-      inc(x);
+      if Workspace.WorkMode = wmFrames then
+      begin
+        RoundFramesValue(t1, t2, Workspace.FPS.OutputFPS.FPS, it, ft);
+        t1 := it;
+        t2 := ft;
+      end;
+      Parts[c].InitialTime := t1;
+      Parts[c].FinalTime   := t2;
+      if InTranslation then
+      begin
+        Parts[c].Translation := sl[2];
+        if c <= 1 then Parts[c].Text := Other[c] else Parts[c].Text := '';
+      end
+      else
+      begin
+        Parts[c].Text := sl[2];
+        if c <= 1 then Parts[c].Translation := Other[c] else Parts[c].Translation := '';
+      end;
+      Extras[c] := Subtitles.CopyExtraInfo(x);
+      for i := 1 to 3 do sl.Delete(0);
+      inc(c);
     end;
   finally
     sl.Free;
   end;
 
+  DeleteSubtitle(x, False, False);
+  for c := 0 to High(Parts) do
+    InsertSubtitle(x+c, Parts[c], False, False, Extras[c]);
+
   UndoInstance.IncrementUndoGroup;
   SubtitleChanged(True, True);
+  DoAutoCheckErrors;
   UpdateValues(True);
 end;
 
