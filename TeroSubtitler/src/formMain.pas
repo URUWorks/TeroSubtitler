@@ -1541,6 +1541,12 @@ begin
     actLoadMediaFromURL.Enabled := False;
   end;
   {$ENDIF}
+  // the Microsoft Store updates the MSIX package
+  if IsPackagedApp then
+  begin
+    actCheckForUpdates.Visible := False;
+    actCheckForUpdates.Enabled := False;
+  end;
   // Link undo event
   UndoInstance.OnChange := @UndoChanged;
   // Set default values

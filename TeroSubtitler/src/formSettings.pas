@@ -312,7 +312,10 @@ begin
       Add(lngssMPV);
       Add(lngssTools);
       {$IFDEF WINDOWS}
-      Add(lngssFileTypeAssociations);
+      // the MSIX package (Microsoft Store) has its file types in its manifest,
+      // the registry keys of a packaged app aren't seen by Explorer
+      if not IsPackagedApp then
+        Add(lngssFileTypeAssociations);
       {$ENDIF}
     end;
     lstTree.ItemIndex := 0;
@@ -650,7 +653,8 @@ begin
   UpdateMPVStartOptions(OldMPVOptions); // applied the next time a video is loaded
 
   {$IFDEF WINDOWS}
-  UpdateFileTypeAssociations;
+  if not IsPackagedApp then
+    UpdateFileTypeAssociations;
   {$ENDIF}
 
   FShortCutListCategory.Free;
