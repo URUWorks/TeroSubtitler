@@ -52,6 +52,7 @@ resourcestring
   lngUnableToLoad = 'Error loading file, unrecognized format.';
   lngUnableToLoadURL = 'Unable to load the media from the URL.';
   lngYTDLPSays = 'yt-dlp says:';
+  lngURLErrorMoreInfo = 'More information';
   lngDownloadingAudio = 'Downloading the audio...';
   lngYTDLPCookiesHint = 'If the video needs a signed in session, choose your browser in Settings > Tools > "Browser cookies" and try again.';
   lngYTDLPNoCookies = 'None';
@@ -92,7 +93,7 @@ resourcestring
   lngRoundTimesOnLoadTitle = 'Round the timings to frames?';
   lngRoundTimesOnLoad = 'The file is in milliseconds, and some timings are not on a frame at %1:s fps (entries: %0:d). Round them to the nearest frame? It can be undone.';
   lngFPSMismatchTitle = 'The frame rates of the subtitle and the video don''t match';
-  lngFPSMismatch = 'The subtitle is at %0:s fps and the video at %1:s fps, so the timings will drift away from the video. Convert the subtitle to %1:s fps? It can be undone.';
+  lngFPSMismatch = 'The subtitle(s) are at %0:s FPS, and the video is %1:s FPS, so the timings will drift. Convert the timings to %1:s FPS? It can be undone.';
   lngFPSMismatchConvert = 'Convert';
   lngFPSMismatchIgnore = 'Ignore';
   lngDontShowAgain = 'Don''t show this again';
@@ -201,7 +202,7 @@ resourcestring
   lngasTimeTooLong = 'Duration too long';
   lngasTimeTooShort = 'Duration too short';
   lngasGapTooShort = 'Gap too short';
-  lngasMaxCPS = 'Too many CPS';
+  lngasMaxCPS = 'Too many characters per second';
   lngasOverlappingWithPrev = 'Overlapping with previous entry';
   lngasOverlappingWithNext = 'Overlapping with following entry';
   lngasFixTags = 'Invalid or incomplete tags';
