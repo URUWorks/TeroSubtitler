@@ -31,7 +31,7 @@ function InputDialog(const ACaption, APrompt, ADefault: String; const AHelp: Str
 
 { Custom message dialogs }
 
-procedure ShowErrorMessageDialog(const AMessage: String; const ACaption: String = ''; const ABold: Boolean = True; const ACenter: Boolean = True);
+procedure ShowErrorMessageDialog(const AMessage: String; const ACaption: String = ''; const ABold: Boolean = True; const ACenter: Boolean = True; const ACustomAction: String = ''; const ACustomActionClick: TNotifyEvent = NIL);
 procedure ShowMessageDialog(const AMessage: String; const ACaption: String = ''; const ACustomAction: String = ''; const ACustomActionClick: TNotifyEvent = NIL);
 
 { Custom question dialogs }
@@ -79,11 +79,11 @@ end;
 
 // -----------------------------------------------------------------------------
 
-procedure ShowErrorMessageDialog(const AMessage: String; const ACaption: String = ''; const ABold: Boolean = True; const ACenter: Boolean = True);
+procedure ShowErrorMessageDialog(const AMessage: String; const ACaption: String = ''; const ABold: Boolean = True; const ACenter: Boolean = True; const ACustomAction: String = ''; const ACustomActionClick: TNotifyEvent = NIL);
 begin
   with TfrmCustomMessageDlg.Create(NIL) do
   try
-    Execute(AMessage, ACaption, imQuestion, ABold, ACenter);
+    Execute(AMessage, ACaption, imQuestion, ABold, ACenter, ACustomAction, ACustomActionClick);
   finally
     Free;
   end;
