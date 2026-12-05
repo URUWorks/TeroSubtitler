@@ -159,6 +159,21 @@ uses
 
 // -----------------------------------------------------------------------------
 
+// a cancelled or failed ffmpeg left a cut video that was reported as saved
+function RunFFmpeg(const AParamArray: TStringArray; const AOutputVideoFileName: String; const ACB: TOnDataReceived): Boolean;
+var
+  R : TUWThreadProcessResult;
+begin
+  R := ExecuteThreadProcessEx(Tools.FFmpeg, AParamArray, NIL, ACB);
+  Result := R.Started and not R.Cancelled and (R.ExitCode = 0) and
+    FileExists(AOutputVideoFileName) and (FileSize(AOutputVideoFileName) > 0);
+
+  if not Result and FileExists(AOutputVideoFileName) then
+    DeleteFile(AOutputVideoFileName);
+end;
+
+// -----------------------------------------------------------------------------
+
 procedure FillComboWithArrayType(const Combo: TComboBox; const AType: array of TFFmpegEncoderInfoS; const AIndex: Integer = 0; const AClear: Boolean = True);
 var
   i: Byte;
@@ -361,9 +376,7 @@ begin
         ['%input', '%extra', '%subtitle', '%output', '%%'],
         [AVideoFileName, AExtra, ASubtitleFileName, AOutputVideoFileName, ' '], [rfReplaceAll]);
 
-    ExecuteThreadProcess(Tools.FFmpeg, AParamArray, ACB);
-
-    Result := FileExists(AOutputVideoFileName) and (FileSize(AOutputVideoFileName) > 0);
+    Result := RunFFmpeg(AParamArray, AOutputVideoFileName, ACB);
   finally
     SetLength(AParamArray, 0);
   end;
@@ -416,9 +429,7 @@ begin
         ['%Duration', '%VideoWidth', '%VideoHeight', '%fps', '%ImageFile', '%Color', '%OutputFileName'],
         [IntToStr(ADuration div 1000), AWidth.ToString, AHeight.ToString, fps, AImageFile, HexColor, AOutputVideoFileName], [rfReplaceAll]);
 
-    ExecuteThreadProcess(Tools.FFmpeg, AParamArray, ACB);
-
-    Result := FileExists(AOutputVideoFileName) and (FileSize(AOutputVideoFileName) > 0);
+    Result := RunFFmpeg(AParamArray, AOutputVideoFileName, ACB);
   finally
     SetLength(AParamArray, 0);
   end;

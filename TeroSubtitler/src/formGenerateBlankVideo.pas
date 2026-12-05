@@ -260,7 +260,7 @@ begin
         prbProgress.Position := 100;
         ShowMessageDialog(lngFileSavedSuccessfully, '', lngOpenContainingFolder, @OpenFolderClick)
       end
-      else
+      else if not CancelGeneration then // cancelled: the cut file was deleted
         ShowErrorMessageDialog(lngVideoGenerationFailed);
 
       SetControlsEnabled(True);

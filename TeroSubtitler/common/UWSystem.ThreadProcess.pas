@@ -29,6 +29,17 @@ type
   TOnDataReceived = procedure(Output: String; var ATerminate: Boolean);
   TOnTimeElapsed  = procedure(const ATime: Double);
 
+  { TUWThreadProcessResult }
+
+  TUWThreadProcessResult = record
+    Started   : Boolean; // the app could be run
+    Cancelled : Boolean; // stopped by the callback (ATerminate), the app was killed
+    ExitCode  : Integer; // exit status of the app (-1 if it didn't start or was killed)
+    Error     : String;  // why it couldn't be run
+  end;
+
+  { TUWThreadProcess }
+
   TUWThreadProcess = class(TThread)
   private
     FFileName  : String;
@@ -42,12 +53,23 @@ type
     OutputString     : String;
     Environment      : TStringArray;
     TimeElapsed      : Double;
+    Started          : Boolean;
+    Cancelled        : Boolean;
+    ExitCode         : Integer;
+    ErrorMessage     : String;
     constructor Create(const AFileName: String; const AParams: TStringArray; AOnDataReceived: TOnDataReceived = NIL; AOnDone: TNotifyEvent = NIL);
     property Terminated;
   end;
 
+// Runs AAppFileName in a thread and waits for it (keeping the UI alive).
+// AOnDataReceived receives the output (stdout + stderr) in the main thread; it's
+// also called with an empty output every 100 ms, so setting ATerminate to True
+// cancels at once (the app is killed) even when the app writes nothing.
+// Result: False only if the app couldn't be run.
 function ExecuteThreadProcess(const AAppFileName: String; const AParams: TStringArray; const AOnDataReceived: TOnDataReceived = NIL; const AOnTimeElapsed: TOnTimeElapsed = NIL): Boolean; overload;
 function ExecuteThreadProcess(const AAppFileName: String; const AParams: TStringArray; const AEnvironment: TStringArray; const AOnDataReceived: TOnDataReceived = NIL; const AOnTimeElapsed: TOnTimeElapsed = NIL): Boolean; overload;
+// the same, with the details: cancelled, exit code and error
+function ExecuteThreadProcessEx(const AAppFileName: String; const AParams: TStringArray; const AEnvironment: TStringArray; const AOnDataReceived: TOnDataReceived = NIL; const AOnTimeElapsed: TOnTimeElapsed = NIL): TUWThreadProcessResult;
 
 // -----------------------------------------------------------------------------
 
@@ -66,7 +88,13 @@ begin
   OnTerminate      := AOnDone;
   OutputString     := '';
   TimeElapsed      := 0;
-  FreeOnTerminate  := True;
+  Started          := False;
+  Cancelled        := False;
+  ExitCode         := -1;
+  ErrorMessage     := '';
+  // the owner frees it (after WaitFor): with FreeOnTerminate, the loop of
+  // ExecuteThreadProcess read Finished and wrote TimeElapsed in a freed object
+  FreeOnTerminate  := False;
   SetLength(Environment, 0);
 end;
 
@@ -78,56 +106,93 @@ const
 
 var
   AProcess  : TProcess;
-  BytesRead : LongInt;
   Buffer    : array[1..BUF_SIZE] of Byte;
   i         : Integer;
+
+  // reads what is in the pipe now, without blocking
+  function ReadAvailable: Boolean;
+  var
+    Avail, BytesRead : LongInt;
+  begin
+    Result := False;
+    Avail  := AProcess.Output.NumBytesAvailable;
+    while Avail > 0 do
+    begin
+      if Avail > BUF_SIZE then Avail := BUF_SIZE;
+      BytesRead := AProcess.Output.Read(Buffer, Avail);
+      if BytesRead <= 0 then Break;
+      Result := True;
+      SetLength(OutputString, BytesRead);
+      Move(Buffer[1], OutputString[1], BytesRead);
+      if Assigned(FOnProcess) then
+        Synchronize(@DataReceived);
+      if TerminateProcess then Exit;
+      Avail := AProcess.Output.NumBytesAvailable;
+    end;
+  end;
+
 begin
   AProcess := TProcess.Create(NIL);
   try
-    // Set up the process
-    AProcess.ShowWindow := swoHide;
-    AProcess.Executable := FFileName;
-
-    // Process option poUsePipes has to be used so the output can be captured.
-    // Process option poWaitOnExit can not be used because that would block
-    // this program, preventing it from reading the output data of the process.
-    AProcess.Options := [poUsePipes, poStderrToOutPut];
-
-    // Params
-    for i := 0 to High(FParams) do
-      AProcess.Parameters.Add(FParams[i]);
-
-    // Environment
-    for i := 1 to GetEnvironmentVariableCount do
-      AProcess.Environment.Add(GetEnvironmentString(i));
-
-    if Length(Environment) > 0 then
-      for i := 0 to High(Environment) do
-        if Environment[i] <> '' then
-          AProcess.Environment.Add(Environment[i]);
-
     try
+      // Set up the process
+      AProcess.ShowWindow := swoHide;
+      AProcess.Executable := FFileName;
+
+      // Process option poUsePipes has to be used so the output can be captured.
+      // Process option poWaitOnExit can not be used because that would block
+      // this program, preventing it from reading the output data of the process.
+      AProcess.Options := [poUsePipes, poStderrToOutPut];
+
+      // Params
+      for i := 0 to High(FParams) do
+        AProcess.Parameters.Add(FParams[i]);
+
+      // Environment
+      for i := 1 to GetEnvironmentVariableCount do
+        AProcess.Environment.Add(GetEnvironmentString(i));
+
+      if Length(Environment) > 0 then
+        for i := 0 to High(Environment) do
+          if Environment[i] <> '' then
+            AProcess.Environment.Add(Environment[i]);
+
       // Start the process
       AProcess.Execute;
+      Started := True;
 
-      // All generated output from AProcess is read in a loop until no more data is available
+      // the output is read without blocking, so a cancel is seen at once
+      // (a blocking Read waited until the app wrote something)
       while AProcess.Running and not TerminateProcess do
+        if not ReadAvailable then
+          Sleep(20);
+
+      if TerminateProcess and AProcess.Running then
       begin
-        // Get the new data from the process to a maximum of the buffer size that was allocated.
-        // Note that all read(...) calls will block except for the last one, which returns 0 (zero).
-        BytesRead := AProcess.Output.Read(Buffer, BUF_SIZE);
-        SetLength(OutputString, BytesRead);
-        if BytesRead > 0 then
-          Move(Buffer[1], OutputString[1], BytesRead);
-
-        if Assigned(FOnProcess) then
-          Synchronize(@DataReceived);
-
-        if BytesRead = 0 then Break; // Stop if no more data is available
+        // freeing TProcess doesn't stop the app: whisper or ffmpeg went on
+        // in the background (CPU/GPU) after Cancel
+        AProcess.Terminate(1);
+        AProcess.WaitOnExit;
+        Cancelled := True;
+      end
+      else
+      begin
+        // what the app wrote just before ending was lost
+        ReadAvailable;
+        if TerminateProcess then
+          Cancelled := True
+        else
+          ExitCode := AProcess.ExitCode;
       end;
     except
-      on e: Exception do
+      on E: Exception do
       begin
+        ErrorMessage := E.Message;
+        if Started and AProcess.Running then
+        begin
+          AProcess.Terminate(1);
+          Cancelled := True;
+        end;
       end;
     end;
   finally
@@ -146,45 +211,61 @@ end;
 
 // -----------------------------------------------------------------------------
 
-function ExecuteThreadProcess(const AAppFileName: String; const AParams: TStringArray; const AOnDataReceived: TOnDataReceived = NIL; const AOnTimeElapsed: TOnTimeElapsed = NIL): Boolean;
+function ExecuteThreadProcessEx(const AAppFileName: String; const AParams: TStringArray; const AEnvironment: TStringArray; const AOnDataReceived: TOnDataReceived = NIL; const AOnTimeElapsed: TOnTimeElapsed = NIL): TUWThreadProcessResult;
+var
+  Thread  : TUWThreadProcess;
+  Elapsed : Double;
+  Cancel  : Boolean;
 begin
-  Result := False;
-  with TUWThreadProcess.Create(AAppFileName, AParams, AOnDataReceived) do
-  begin
-    TimeElapsed := 0;
-    Start;
-    while not Finished do
+  Result.Started   := False;
+  Result.Cancelled := False;
+  Result.ExitCode  := -1;
+  Result.Error     := '';
+
+  Elapsed := 0;
+  Thread  := TUWThreadProcess.Create(AAppFileName, AParams, AOnDataReceived);
+  try
+    Thread.Environment := AEnvironment;
+    Thread.Start;
+    while not Thread.Finished do
     begin
       Application.ProcessMessages;
       Sleep(100);
-      TimeElapsed += 0.1;
+      Elapsed += 0.1;
+      Thread.TimeElapsed := Elapsed;
       if Assigned(AOnTimeElapsed) then
-        AOnTimeElapsed(TimeElapsed);
+        AOnTimeElapsed(Elapsed);
+      // the cancel button is checked even if the app writes nothing
+      if Assigned(AOnDataReceived) and not Thread.TerminateProcess then
+      begin
+        Cancel := False;
+        AOnDataReceived('', Cancel);
+        if Cancel then Thread.TerminateProcess := True;
+      end;
     end;
-    Result := True;
+    Thread.WaitFor;
+
+    Result.Started   := Thread.Started;
+    Result.Cancelled := Thread.Cancelled;
+    Result.ExitCode  := Thread.ExitCode;
+    Result.Error     := Thread.ErrorMessage;
+  finally
+    Thread.Free;
   end;
+end;
+
+// -----------------------------------------------------------------------------
+
+function ExecuteThreadProcess(const AAppFileName: String; const AParams: TStringArray; const AOnDataReceived: TOnDataReceived = NIL; const AOnTimeElapsed: TOnTimeElapsed = NIL): Boolean;
+begin
+  Result := ExecuteThreadProcessEx(AAppFileName, AParams, NIL, AOnDataReceived, AOnTimeElapsed).Started;
 end;
 
 // -----------------------------------------------------------------------------
 
 function ExecuteThreadProcess(const AAppFileName: String; const AParams: TStringArray; const AEnvironment: TStringArray; const AOnDataReceived: TOnDataReceived = NIL; const AOnTimeElapsed: TOnTimeElapsed = NIL): Boolean;
 begin
-  Result := False;
-  with TUWThreadProcess.Create(AAppFileName, AParams, AOnDataReceived) do
-  begin
-    Environment := AEnvironment;
-    TimeElapsed := 0;
-    Start;
-    while not Finished do
-    begin
-      Application.ProcessMessages;
-      Sleep(100);
-      TimeElapsed += 0.1;
-      if Assigned(AOnTimeElapsed) then
-        AOnTimeElapsed(TimeElapsed);
-    end;
-    Result := True;
-  end;
+  Result := ExecuteThreadProcessEx(AAppFileName, AParams, AEnvironment, AOnDataReceived, AOnTimeElapsed).Started;
 end;
 
 // -----------------------------------------------------------------------------

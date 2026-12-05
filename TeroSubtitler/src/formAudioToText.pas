@@ -470,6 +470,7 @@ var
   isPlaying: Boolean;
   TimerSub: Boolean;
   FirstNew: Integer;
+  R: TUWThreadProcessResult;
   wfile, wfallback: String;
   jsonfile: String;
   Speakers: TSpeakerTimes;
@@ -641,7 +642,10 @@ begin
           begin
             FirstNew := Subtitles.Count;
             //if ExecuteAppEx(GetAudioToTextAppFile, AParamArray, AEnvironment, @ThreadProcessCB) then
-            if ExecuteThreadProcess(GetAudioToTextAppFile, AParamArray, AEnvironment, @ThreadProcessCB, @ThreadProcessCBTime) then
+            R := ExecuteThreadProcessEx(GetAudioToTextAppFile, AParamArray, AEnvironment, @ThreadProcessCB, @ThreadProcessCBTime);
+            // it failed if it couldn't be run, or ended with an error without
+            // transcribing anything (before, that looked like a silent success)
+            if R.Started and (R.Cancelled or (R.ExitCode = 0) or (Subtitles.Count > FirstNew)) then
             begin
               // delete wave file
               DeleteFile(s);
@@ -671,7 +675,13 @@ begin
               end;
             end
             else
-              ShowErrorMessageDialog(Format(lngErrorExecuting, [ExtractFileName(Tools.FFmpeg)]));
+            begin
+              DeleteFile(s);
+              frmMain.TimerPlayback.Enabled := TimerSub;
+              if isPlaying then frmMain.MPV.Resume;
+              // the app that failed is the transcription one, not ffmpeg
+              ShowErrorMessageDialog(Format(lngErrorExecuting, [ExtractFileName(GetAudioToTextAppFile)]));
+            end;
           end
           else
           begin
