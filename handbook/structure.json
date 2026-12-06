@@ -1,0 +1,74 @@
+{
+  "hero": "main",
+  "groups": [
+    {
+      "id": "getting-started",
+      "kind": "chapter",
+      "pages": [
+        "introduction",
+        "installation",
+        "main-window"
+      ]
+    },
+    {
+      "id": "working-with-subtitles",
+      "kind": "chapter",
+      "pages": [
+        "files-and-formats",
+        "editing",
+        "timing"
+      ]
+    },
+    {
+      "id": "video-and-audio",
+      "kind": "chapter",
+      "pages": [
+        "media-and-timeline",
+        "shot-changes",
+        "audio-to-text"
+      ]
+    },
+    {
+      "id": "translation-and-quality",
+      "kind": "chapter",
+      "pages": [
+        "translation",
+        "quality-control"
+      ]
+    },
+    {
+      "id": "tools-and-reference",
+      "kind": "chapter",
+      "pages": [
+        "more-tools",
+        "keyboard-shortcuts",
+        "preferences",
+        "troubleshooting"
+      ]
+    },
+    {
+      "id": "guides",
+      "kind": "guide",
+      "pages": [
+        "sync-subtitles",
+        "convert-srt-to-ass",
+        "fix-subtitle-delay",
+        "convert-fps",
+        "generate-subtitles-whisper",
+        "edit-bluray-subtitles",
+        "create-subtitles-from-audio",
+        "translate-subtitles",
+        "burn-subtitles-into-video",
+        "check-netflix-guidelines",
+        "snap-to-shot-changes",
+        "batch-convert-subtitles",
+        "subtitles-from-transcript",
+        "fix-overlapping-fast-subtitles",
+        "identify-speakers",
+        "spell-check-subtitles",
+        "dolby-vision-metadata",
+        "recover-after-crash"
+      ]
+    }
+  ]
+}

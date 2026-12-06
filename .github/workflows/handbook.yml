@@ -1,0 +1,81 @@
+name: Handbook
+
+# Builds the handbook on every change under handbook/.
+# Pull requests: check and build only (secrets are never used).
+# Push to main or "Run workflow" on main: build and upload handbook/dist/ to the web server.
+#
+# Repository secrets:   FTP_SERVER, FTP_USERNAME, FTP_PASSWORD
+# Repository variables (optional, Settings > Secrets and variables > Actions > Variables):
+#   FTP_PROTOCOL     ftps (default), ftp or sftp
+#   FTP_SERVER_DIR   folder on the server for the handbook (default: the folder the account opens in)
+#   FTP_VERIFY_CERT  set to "no" only if the host's FTPS certificate does not match its name
+
+on:
+  pull_request:
+    paths:
+      - 'handbook/**'
+  push:
+    branches: [main]
+    paths:
+      - 'handbook/**'
+      - '.github/workflows/handbook.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: handbook-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - run: pip install markdown
+      - name: Check and build
+        run: |
+          python3 handbook/tools/build.py --check
+          python3 handbook/tools/build.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: handbook-site
+          path: handbook/dist/
+
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: handbook-site
+          path: site
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+      - name: Upload to the web server
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_PROTOCOL: ${{ vars.FTP_PROTOCOL || 'ftps' }}
+          FTP_SERVER_DIR: ${{ vars.FTP_SERVER_DIR || '.' }}
+          FTP_VERIFY_CERT: ${{ vars.FTP_VERIFY_CERT || 'yes' }}
+        run: |
+          if [ -z "$FTP_SERVER" ] || [ -z "$FTP_USERNAME" ] || [ -z "$LFTP_PASSWORD" ]; then
+            echo "::error::Missing FTP_SERVER, FTP_USERNAME or FTP_PASSWORD secret"; exit 1
+          fi
+          host="${FTP_SERVER#*://}"; host="${host%%/*}"
+          case "$FTP_PROTOCOL" in
+            ftps) url="ftp://$host"; tls="set ftp:ssl-force true; set ftp:ssl-protect-data true;" ;;
+            ftp)  url="ftp://$host"; tls="set ftp:ssl-allow false;" ;;
+            sftp) url="sftp://$host"; tls="set sftp:auto-confirm yes;" ;;
+            *) echo "::error::FTP_PROTOCOL must be ftps, ftp or sftp"; exit 1 ;;
+          esac
+          if [ "$FTP_VERIFY_CERT" = "no" ]; then tls="$tls set ssl:verify-certificate false;"; fi
+          lftp -c "set net:max-retries 2; set net:timeout 30; $tls
+            open --env-password -u \"$FTP_USERNAME\" $url
+            mirror --reverse --verbose --parallel=4 site/ \"$FTP_SERVER_DIR\""

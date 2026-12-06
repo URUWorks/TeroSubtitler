@@ -1,0 +1,497 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Tero Subtitler Handbook</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: documentation handbook. Sticky top bar, chapter sidebar on the left,
+   reading column in the middle, "On this page" outline on the right. */
+:root {
+  --bg: #f5f7fa;
+  --surface: #ffffff;
+  --fg: #16202b;
+  --muted: #5b6878;
+  --line: #dfe4eb;
+  --accent: #1764b8;
+  --accent-ink: #ffffff;
+  --accent-soft: #e7f0fa;
+  --caption-bg: #0f1720;
+  --caption-fg: #ffffff;
+  --code-bg: #eef2f6;
+  --shadow: 0 1px 2px rgba(22, 32, 43, .06), 0 4px 16px rgba(22, 32, 43, .06);
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --top: 56px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d131a; --surface: #131b24; --fg: #e3e9f0; --muted: #93a0b0; --line: #24303c;
+    --accent: #6aa6ec; --accent-ink: #0d131a; --accent-soft: #15263a; --caption-bg: #000000; --caption-fg: #ffffff;
+    --code-bg: #1a2430; --shadow: 0 1px 2px rgba(0,0,0,.4), 0 4px 16px rgba(0,0,0,.3);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d131a; --surface: #131b24; --fg: #e3e9f0; --muted: #93a0b0; --line: #24303c;
+  --accent: #6aa6ec; --accent-ink: #0d131a; --accent-soft: #15263a; --caption-bg: #000000; --caption-fg: #ffffff;
+  --code-bg: #1a2430; --shadow: 0 1px 2px rgba(0,0,0,.4), 0 4px 16px rgba(0,0,0,.3);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.6; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--surface); }
+a { color: var(--accent); text-underline-offset: 2px; }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+/* top bar */
+.topbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; height: var(--top); background: var(--surface); border-bottom: 1px solid var(--line);
+  display: flex; align-items: center; gap: 16px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.brand { display: flex; align-items: baseline; gap: 10px; text-decoration: none; color: var(--fg); white-space: nowrap; }
+.wordmark { font-weight: 700; font-size: 20px; letter-spacing: -.02em; }
+.wordmark b { color: var(--fg); }
+.wordmark span { color: var(--accent); font-weight: 600; }
+.brand small { font-size: 13px; color: var(--muted); font-weight: 500; border-left: 1px solid var(--line); padding-left: 10px; }
+.menu-btn { display: none; background: none; border: 1px solid var(--line); color: var(--fg); border-radius: 6px; width: 36px; height: 36px; cursor: pointer; font-size: 18px; line-height: 1; }
+.search { position: relative; margin-left: auto; width: min(360px, 40vw); }
+.search input { width: 100%; height: 36px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); border-radius: 8px; padding: 0 12px 0 34px; font: inherit; font-size: 14px; }
+.search svg { position: absolute; left: 10px; top: 10px; width: 16px; height: 16px; stroke: var(--muted); fill: none; stroke-width: 2; }
+.results { position: absolute; top: 42px; right: 0; width: min(480px, calc(100vw - 32px)); max-height: 70vh; overflow: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); padding: 6px; }
+.results a { display: block; padding: 8px 10px; border-radius: 6px; text-decoration: none; color: var(--fg); }
+.results a:hover, .results a.active { background: var(--accent-soft); }
+.results .r-path { font-size: 12px; color: var(--muted); }
+.results .r-title { font-weight: 600; font-size: 14px; }
+.results .r-snip { font-size: 13px; color: var(--muted); }
+.results mark { background: none; color: var(--accent); font-weight: 600; }
+.results .empty { padding: 10px; color: var(--muted); font-size: 14px; }
+
+.lang { display: inline-flex; flex: none; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--bg); }
+.lang button { font: inherit; font-size: 13px; font-weight: 600; letter-spacing: .04em; color: var(--muted); background: none; border: 0; height: 34px; min-width: 40px; padding: 0 10px; cursor: pointer; }
+.lang button + button { border-left: 1px solid var(--line); }
+.lang button:hover { color: var(--fg); }
+.lang button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.lang select { font: inherit; font-size: 13px; font-weight: 600; color: var(--fg); background: none; border: 0; height: 34px; padding: 0 8px; cursor: pointer; }
+
+/* frame */
+.frame { display: grid; grid-template-columns: 272px minmax(0, 1fr); min-height: calc(100vh - var(--top)); }
+.sidebar { position: sticky; top: calc(var(--top) + env(safe-area-inset-top, 0px)); align-self: start; height: calc(100vh - var(--top) - env(safe-area-inset-top, 0px)); overflow: auto;
+  border-right: 1px solid var(--line); background: var(--surface); padding: 20px 12px 40px max(16px, env(safe-area-inset-left, 0px)); }
+.nav-home { display: block; padding: 6px 10px; border-radius: 6px; text-decoration: none; color: var(--fg); font-weight: 600; font-size: 14px; margin-bottom: 8px; }
+.nav-group { margin-top: 18px; }
+.nav-group h4 { margin: 0 0 6px; padding: 0 10px; font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; }
+.nav-group a { display: flex; gap: 8px; padding: 6px 10px; border-radius: 6px; text-decoration: none; color: var(--fg); font-size: 14.5px; line-height: 1.35; }
+.nav-group a .n { font-family: var(--font-mono); font-size: 12px; color: var(--muted); min-width: 1.6em; padding-top: 1px; }
+.nav-home:hover, .nav-group a:hover { background: var(--bg); }
+.nav-group a[aria-current="page"], .nav-home[aria-current="page"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.nav-group a[aria-current="page"] .n { color: var(--accent); }
+.nav-sub { margin: 2px 0 6px 36px; border-left: 1px solid var(--line); }
+.nav-sub a { font-size: 13.5px; padding: 4px 10px; color: var(--muted); border-radius: 0 6px 6px 0; }
+.nav-sub a:hover { color: var(--fg); }
+
+.main { min-width: 0; padding-block: 32px 80px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.page { display: grid; grid-template-columns: minmax(0, 760px) 220px; gap: 48px; justify-content: center; }
+.article { min-width: 0; }
+.crumbs { font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.crumbs a { color: var(--muted); text-decoration: none; }
+.crumbs a:hover { color: var(--accent); }
+.eyebrow { font-family: var(--font-mono); font-size: 12.5px; color: var(--accent); letter-spacing: .04em; text-transform: uppercase; }
+.article h1 { font-size: clamp(28px, 4vw, 38px); line-height: 1.15; letter-spacing: -.02em; margin: 4px 0 14px; text-wrap: balance; }
+.article .summary { font-size: 18px; color: var(--muted); margin: 0 0 28px; max-width: 62ch; }
+.article h3 { font-size: 21px; letter-spacing: -.01em; margin: 40px 0 10px; scroll-margin-top: calc(var(--top) + 20px); text-wrap: balance; }
+.article p, .article li { max-width: 68ch; }
+.article ul, .article ol { padding-left: 1.3em; }
+.article li { margin: 4px 0; }
+.article li::marker { color: var(--muted); }
+.article strong { font-weight: 600; }
+code { font-family: var(--font-mono); font-size: .88em; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+kbd { font-family: var(--font-mono); font-size: .82em; background: var(--surface); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; white-space: nowrap; color: var(--fg); }
+.table-wrap { overflow-x: auto; margin: 16px 0 20px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+th, td { text-align: left; vertical-align: top; padding: 9px 14px; border-bottom: 1px solid var(--line); }
+th { font-size: 12.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; background: var(--bg); }
+tr:last-child td { border-bottom: 0; }
+td:first-child { font-weight: 500; }
+
+figure.shot { margin: 22px 0 26px; }
+figure.shot .zoom { display: block; padding: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); box-shadow: var(--shadow); cursor: zoom-in; overflow: hidden; max-width: 100%; }
+figure.shot img { display: block; max-width: 100%; height: auto; }
+figure.shot figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; max-width: 68ch; }
+
+.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--line); }
+.pager a { display: block; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; text-decoration: none; background: var(--surface); }
+.pager a:hover { border-color: var(--accent); }
+.pager small { display: block; font-size: 12.5px; color: var(--muted); }
+.pager span { font-weight: 600; color: var(--fg); }
+.pager .next { text-align: right; grid-column: 2; }
+
+.toc { position: sticky; top: calc(var(--top) + 32px); align-self: start; font-size: 13.5px; max-height: calc(100vh - var(--top) - 64px); overflow: auto; }
+.toc h5 { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.toc a { display: block; padding: 4px 0 4px 12px; border-left: 2px solid var(--line); color: var(--muted); text-decoration: none; line-height: 1.35; }
+.toc a:hover { color: var(--fg); }
+.toc a.on { color: var(--accent); border-left-color: var(--accent); }
+
+/* home */
+.home { max-width: 1040px; margin: 0 auto; }
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 40px; align-items: center; padding: 8px 0 40px; }
+.hero h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.08; letter-spacing: -.03em; margin: 8px 0 16px; text-wrap: balance; }
+.hero p { font-size: 17px; color: var(--muted); margin: 0 0 22px; }
+.hero .cta { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn { display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: 8px; font-weight: 600; font-size: 15px; text-decoration: none; border: 1px solid var(--line); color: var(--fg); background: var(--surface); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.hero-shot { position: relative; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); box-shadow: var(--shadow); background: var(--surface); }
+.hero-shot img { display: block; width: 100%; height: auto; }
+.cue { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); background: var(--caption-bg); color: var(--caption-fg); font-weight: 600; font-size: 13px; padding: 4px 10px; border-radius: 4px; white-space: nowrap; max-width: 92%; overflow: hidden; text-overflow: ellipsis; opacity: .92; }
+.cue .tc { font-family: var(--font-mono); font-weight: 400; opacity: .7; margin-right: 8px; }
+.home h2 { font-size: 22px; letter-spacing: -.01em; margin: 36px 0 14px; }
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.card { display: flex; flex-direction: column; gap: 6px; padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); text-decoration: none; color: var(--fg); }
+.card:hover { border-color: var(--accent); }
+.card .eyebrow { font-size: 11.5px; }
+.card strong { font-size: 17px; }
+.card span { color: var(--muted); font-size: 14.5px; }
+.home-sub { margin: -6px 0 16px; color: var(--muted); }
+.guide-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.gcard { display: flex; flex-direction: column; gap: 6px; padding: 16px 18px; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 10px; background: var(--surface); text-decoration: none; color: var(--fg); }
+.gcard:hover { border-color: var(--accent); }
+.gcard strong { font-size: 15.5px; }
+.gcard span { color: var(--muted); font-size: 14px; line-height: 1.45; }
+.groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.group { padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.group h3 { margin: 0 0 10px; font-size: 15px; }
+.group a { display: flex; gap: 8px; padding: 5px 0; text-decoration: none; color: var(--fg); font-size: 15px; }
+.group a .n { font-family: var(--font-mono); font-size: 12.5px; color: var(--muted); min-width: 1.6em; padding-top: 2px; }
+.group a:hover { color: var(--accent); }
+.home-foot { margin-top: 40px; font-size: 13.5px; color: var(--muted); }
+
+/* lightbox */
+.lightbox { position: fixed; inset: 0; z-index: 50; background: rgba(5, 9, 14, .86); display: flex; align-items: center; justify-content: center; padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); cursor: zoom-out; }
+.lightbox img { max-width: 100%; max-height: 100%; border-radius: 8px; background: #fff; }
+
+.scrim { display: none; }
+@media (max-width: 1180px) {
+  .page { grid-template-columns: minmax(0, 760px); }
+  .toc { display: none; }
+}
+@media (max-width: 900px) {
+  .frame { grid-template-columns: minmax(0, 1fr); }
+  .menu-btn { display: inline-block; }
+  .sidebar { position: fixed; z-index: 25; left: 0; top: calc(var(--top) + env(safe-area-inset-top, 0px)); width: min(300px, 86vw); height: calc(100% - var(--top) - env(safe-area-inset-top, 0px)); transform: translateX(-102%); transition: transform .2s ease; box-shadow: var(--shadow); }
+  body.nav-open .sidebar { transform: none; }
+  body.nav-open .scrim { display: block; position: fixed; inset: 0; z-index: 24; background: rgba(0,0,0,.3); }
+  .hero { grid-template-columns: minmax(0, 1fr); }
+  .cards { grid-template-columns: minmax(0, 1fr); }
+  .brand small { display: none; }
+  .search { width: auto; flex: 1; }
+}
+@media (max-width: 480px) {
+  .topbar { gap: 10px; }
+  .wordmark { font-size: 17px; }
+  .search input { padding-left: 30px; }
+  .lang button { min-width: 34px; padding: 0 8px; }
+  .pager { grid-template-columns: minmax(0, 1fr); }
+  .pager .next { grid-column: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .sidebar { transition: none; } html { scroll-behavior: auto !important; } }
+</style>
+
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" type="button" aria-label="Open chapters" aria-expanded="false">&#9776;</button>
+  <a class="brand" href="#" aria-label="Tero Subtitler Handbook home">
+    <span class="wordmark"><b>tero</b><span>subtitler</span></span>
+    <small>Handbook</small>
+  </a>
+  <div class="search" role="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+    <input id="q" type="search" placeholder="Search the handbook" autocomplete="off" aria-label="Search the handbook">
+    <div class="results" id="results" hidden></div>
+  </div>
+  <div class="lang" role="group" id="langSwitch" aria-label="Language"></div>
+</header>
+
+<div class="frame">
+  <nav class="sidebar" id="sidebar" aria-label="Chapters"></nav>
+  <div class="scrim" id="scrim"></div>
+  <main class="main" id="main"></main>
+</div>
+
+<div class="lightbox" id="lightbox" hidden><img id="lightboxImg" alt=""></div>
+
+
+<script>
+const DATA = /*@@DATA@@*/null;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* the single-file build stores each screenshot once and refers to it by name */
+if (DATA.imgs) {
+  const fix = s => s.replace(/@@IMG:(\w+)@@/g, (m, n) => DATA.imgs[n]);
+  for (const k in DATA.langs) for (const p of DATA.langs[k].pages) p.html = fix(p.html);
+  DATA.hero = fix(DATA.hero);
+}
+let lang = 'en', L, pages, bySlug, order, index = [];
+
+/* language selector: one button per language, or a drop-down when there are many */
+const LANGS = Object.keys(DATA.langs);
+const MAX_BUTTONS = 4;
+function buildLangSwitch() {
+  const box = $('#langSwitch');
+  if (LANGS.length < 2) { box.hidden = true; return; }
+  if (LANGS.length <= MAX_BUTTONS) {
+    box.innerHTML = LANGS.map(c => `<button type="button" data-lang="${c}" lang="${c}" title="${esc(DATA.langs[c].name)}">${esc(c.toUpperCase())}</button>`).join('');
+  } else {
+    box.innerHTML = `<select id="langSelect">${LANGS.map(c => `<option value="${c}" lang="${c}">${esc(DATA.langs[c].name)}</option>`).join('')}</select>`;
+    $('#langSelect').addEventListener('change', e => switchLang(e.target.value));
+  }
+}
+
+function pickLang() {
+  let q = null;
+  try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+  if (q && DATA.langs[q]) return q;
+  try { const s = localStorage.getItem('tero-handbook-lang'); if (s && DATA.langs[s]) return s; } catch (e) {}
+  try {
+    for (const n of navigator.languages || [navigator.language]) {
+      const c = String(n).toLowerCase();
+      if (DATA.langs[c]) return c;
+      const base = c.split('-')[0];
+      if (DATA.langs[base]) return base;
+    }
+  } catch (e) {}
+  return DATA.langs.en ? 'en' : LANGS[0];
+}
+
+function setLang(l, save) {
+  lang = l; L = DATA.langs[l];
+  pages = L.pages;
+  bySlug = Object.fromEntries(pages.map(p => [p.slug, p]));
+  order = L.groups.flatMap(g => g.pages);
+  index = [];
+  for (const p of pages) for (const s of p.sections) index.push({slug: p.slug, page: p.title, num: p.num, id: s.id, title: s.t || p.title, text: s.x, low: (s.t + ' ' + s.x).toLowerCase(), tlow: (s.t || p.title).toLowerCase()});
+  document.documentElement.lang = l;
+  const u = L.ui;
+  $('#q').placeholder = matchMedia('(max-width: 480px)').matches ? u.searchShort : u.search; $('#q').setAttribute('aria-label', u.search);
+  $('#menuBtn').setAttribute('aria-label', u.openChapters);
+  $('#sidebar').setAttribute('aria-label', u.chapters);
+  $('.brand small').textContent = u.handbook;
+  $('.brand').setAttribute('aria-label', u.title);
+  $('#langSwitch').setAttribute('aria-label', u.language);
+  document.querySelectorAll('#langSwitch button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
+  const ls = $('#langSelect'); if (ls) { ls.value = l; ls.setAttribute('aria-label', u.language); }
+  if (save) { try { localStorage.setItem('tero-handbook-lang', l); } catch (e) {} }
+  if ($('#q').value) search($('#q').value);
+}
+
+function buildNav(current) {
+  let h = `<a class="nav-home" href="#" ${current ? '' : 'aria-current="page"'}>${esc(L.ui.home)}</a>`;
+  for (const g of L.groups) {
+    h += `<div class="nav-group"><h4>${esc(g.name)}</h4>`;
+    for (const s of g.pages) {
+      const p = bySlug[s];
+      const on = current === s;
+      h += `<a href="#${s}" ${on ? 'aria-current="page"' : ''}><span class="n">${p.kind === 'guide' ? '&rsaquo;' : p.num}</span><span>${esc(p.title)}</span></a>`;
+      if (on && p.toc.length) {
+        h += '<div class="nav-sub">' + p.toc.map(t => `<a href="#${s}" data-anchor="${t[0]}">${esc(t[1])}</a>`).join('') + '</div>';
+      }
+    }
+    h += '</div>';
+  }
+  $('#sidebar').innerHTML = h;
+}
+
+function renderHome() {
+  const u = L.ui;
+  const card = (slug, label, blurb) => { const p = bySlug[slug]; return `<a class="card" href="#${slug}"><span class="eyebrow">${esc(label)}</span><strong>${esc(p.title)}</strong><span>${esc(blurb)}</span></a>`; };
+  $('#main').innerHTML = `
+  <div class="home">
+    <section class="hero">
+      <div>
+        <div class="eyebrow">${esc(u.eyebrow)}</div>
+        <h1>${esc(u.title)}</h1>
+        ${L.lead}
+        <div class="cta">
+          <a class="btn primary" href="#introduction">${esc(u.start)}</a>
+          <a class="btn" href="https://github.com/URUWorks/TeroSubtitler/releases" target="_blank" rel="noopener">${esc(u.latest)}</a>
+        </div>
+      </div>
+      <div class="hero-shot">
+        <img src="${DATA.hero}" alt="${esc(u.heroAlt)}">
+      </div>
+    </section>
+    <h2>${esc(u.gs)}</h2>
+    <div class="cards">
+      ${card('installation', u.step + ' 1', u.card1)}
+      ${card('main-window', u.step + ' 2', u.card2)}
+      ${card('files-and-formats', u.step + ' 3', u.card3)}
+    </div>
+    <h2>${esc(u.browse)}</h2>
+    <div class="groups">
+      ${L.groups.filter(g => g.kind !== 'guide').map(g => `<div class="group"><h3>${esc(g.name)}</h3>${g.pages.map(s => `<a href="#${s}"><span class="n">${bySlug[s].num}</span><span>${esc(bySlug[s].title)}</span></a>`).join('')}</div>`).join('')}
+    </div>
+    <h2>${esc(u.guides)}</h2>
+    <p class="home-sub">${esc(u.guidesIntro)}</p>
+    <div class="guide-cards">
+      ${pages.filter(p => p.kind === 'guide').map(p => `<a class="gcard" href="#${p.slug}"><strong>${esc(p.title)}</strong><span>${esc(p.summary)}</span></a>`).join('')}
+    </div>
+    <p class="home-foot">${esc(u.foot)}</p>
+  </div>`;
+  buildNav(null);
+  document.title = u.title;
+}
+
+function renderPage(p) {
+  const u = L.ui;
+  const seq = order.filter(s => bySlug[s].kind === p.kind);
+  const i = seq.indexOf(p.slug);
+  const prev = i > 0 ? bySlug[seq[i - 1]] : null;
+  const next = i < seq.length - 1 ? bySlug[seq[i + 1]] : null;
+  const toc = p.toc.length ? `<aside class="toc" aria-label="${esc(u.onPage)}"><h5>${esc(u.onPage)}</h5>${p.toc.map(t => `<a href="#${p.slug}" data-anchor="${t[0]}">${esc(t[1])}</a>`).join('')}</aside>` : '<aside class="toc"></aside>';
+  $('#main').innerHTML = `
+  <div class="page">
+    <article class="article">
+      <div class="crumbs"><a href="#">${esc(u.handbook)}</a><span>/</span><span>${esc(p.group)}</span></div>
+      <div class="eyebrow">${p.kind === 'guide' ? esc(u.guide) : esc(u.chapter) + ' ' + p.num}</div>
+      <h1>${esc(p.title)}</h1>
+      ${p.html}
+      <nav class="pager" aria-label="${esc(u.pager)}">
+        ${prev ? `<a class="prev" href="#${prev.slug}"><small>&larr; ${esc(u.prev)}</small><span>${esc(prev.title)}</span></a>` : ''}
+        ${next ? `<a class="next" href="#${next.slug}"><small>${esc(u.next)} &rarr;</small><span>${esc(next.title)}</span></a>` : ''}
+      </nav>
+    </article>
+    ${toc}
+  </div>`;
+  buildNav(p.slug);
+  document.title = p.title + ' – ' + u.title;
+  watchToc();
+}
+
+let pendingAnchor = null;
+function route() {
+  const slug = location.hash.slice(1);
+  const p = bySlug[slug];
+  if (p) renderPage(p); else renderHome();
+  document.body.classList.remove('nav-open');
+  $('#menuBtn').setAttribute('aria-expanded', 'false');
+  if (pendingAnchor) { const el = document.getElementById(pendingAnchor); pendingAnchor = null; if (el) { el.scrollIntoView({block: 'start'}); return; } }
+  window.scrollTo(0, 0);
+}
+
+function goTo(slug, anchor) {
+  if (location.hash.slice(1) === slug) {
+    const el = anchor && document.getElementById(anchor);
+    if (el) el.scrollIntoView({block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+    else window.scrollTo(0, 0);
+    document.body.classList.remove('nav-open');
+  } else {
+    pendingAnchor = anchor || null;
+    location.hash = slug;
+  }
+}
+
+/* switching language keeps the reader on the same chapter and section */
+function switchLang(l) {
+  if (l === lang) return;
+  let anchor = null;
+  const heads = [...document.querySelectorAll('.article h3[id]')];
+  for (const h of heads) { if (h.getBoundingClientRect().top < 120) anchor = h.id; else break; }
+  const y = window.scrollY;
+  setLang(l, true);
+  const slug = location.hash.slice(1);
+  if (bySlug[slug]) { renderPage(bySlug[slug]); const el = anchor && document.getElementById(anchor); if (el) el.scrollIntoView({block: 'start'}); else window.scrollTo(0, y > 0 && !heads.length ? y : 0); }
+  else { renderHome(); window.scrollTo(0, 0); }
+}
+
+document.addEventListener('click', e => {
+  const lb = e.target.closest('#langSwitch button');
+  if (lb) { switchLang(lb.dataset.lang); return; }
+  const a = e.target.closest('a[data-anchor]');
+  if (a) { e.preventDefault(); goTo(a.getAttribute('href').slice(1), a.dataset.anchor); return; }
+  const z = e.target.closest('figure.shot .zoom');
+  if (z) { const img = z.querySelector('img'); $('#lightboxImg').src = img.src; $('#lightboxImg').alt = img.alt; $('#lightbox').hidden = false; return; }
+  if (e.target.closest('#lightbox')) { $('#lightbox').hidden = true; return; }
+  if (!e.target.closest('.search')) $('#results').hidden = true;
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { $('#lightbox').hidden = true; $('#results').hidden = true; document.body.classList.remove('nav-open'); }
+  if (e.key === '/' && document.activeElement !== $('#q')) { e.preventDefault(); $('#q').focus(); }
+});
+$('#menuBtn').addEventListener('click', () => {
+  const open = document.body.classList.toggle('nav-open');
+  $('#menuBtn').setAttribute('aria-expanded', String(open));
+});
+$('#scrim').addEventListener('click', () => document.body.classList.remove('nav-open'));
+
+let tocObserver = null;
+function watchToc() {
+  if (tocObserver) tocObserver.disconnect();
+  const links = [...document.querySelectorAll('.toc a')];
+  if (!links.length || !('IntersectionObserver' in window)) return;
+  const heads = links.map(a => document.getElementById(a.dataset.anchor)).filter(Boolean);
+  tocObserver = new IntersectionObserver(entries => {
+    for (const en of entries) if (en.isIntersecting) {
+      links.forEach(a => a.classList.toggle('on', a.dataset.anchor === en.target.id));
+    }
+  }, {rootMargin: '-70px 0px -70% 0px'});
+  heads.forEach(h => tocObserver.observe(h));
+}
+
+/* search (accent-insensitive, so "subtitulo" finds "subtítulo") */
+const fold = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+let sel = -1;
+function search(q) {
+  const box = $('#results');
+  q = q.trim().toLowerCase();
+  if (q.length < 2) { box.hidden = true; return; }
+  const words = fold(q).split(/\s+/);
+  const hits = [];
+  for (const it of index) {
+    const low = it.flow || (it.flow = fold(it.low)), tlow = it.ftlow || (it.ftlow = fold(it.tlow));
+    if (!words.every(w => low.includes(w))) continue;
+    let score = 0;
+    for (const w of words) { if (tlow.includes(w)) score += 10; if (fold(it.page.toLowerCase()).includes(w)) score += 4; score += Math.min(5, low.split(w).length - 1); }
+    hits.push([score, it]);
+  }
+  hits.sort((a, b) => b[0] - a[0]);
+  sel = -1;
+  if (!hits.length) { box.innerHTML = `<div class="empty">${esc(L.ui.noResults)} “${esc(q)}”.</div>`; box.hidden = false; return; }
+  const mark = s => {
+    const f = fold(s), out = [];
+    const ranges = [];
+    for (const w of words) { let i = 0, k; while (w && (k = f.toLowerCase().indexOf(w, i)) !== -1) { ranges.push([k, k + w.length]); i = k + w.length; } }
+    ranges.sort((a, b) => a[0] - b[0]);
+    let pos = 0;
+    for (const [a, b] of ranges) { if (a < pos) continue; out.push(esc(s.slice(pos, a)), '<mark>', esc(s.slice(a, b)), '</mark>'); pos = b; }
+    out.push(esc(s.slice(pos)));
+    return out.join('');
+  };
+  box.innerHTML = hits.slice(0, 10).map(([, it]) => {
+    const pos = fold(it.text.toLowerCase()).indexOf(words[0]);
+    const start = Math.max(0, pos - 50);
+    const snip = (start > 0 ? '…' : '') + it.text.slice(start, start + 140) + '…';
+    return `<a href="#${it.slug}" data-anchor="${it.id}"><div class="r-path">${it.num ? it.num + '. ' : esc(L.ui.guide) + ' · '}${esc(it.page)}</div><div class="r-title">${mark(it.title)}</div><div class="r-snip">${mark(snip)}</div></a>`;
+  }).join('');
+  box.hidden = false;
+}
+$('#q').addEventListener('input', e => search(e.target.value));
+$('#q').addEventListener('keydown', e => {
+  const items = [...document.querySelectorAll('#results a')];
+  if (!items.length) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    sel = (sel + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+    items.forEach((a, i) => a.classList.toggle('active', i === sel));
+    items[sel].scrollIntoView({block: 'nearest'});
+  } else if (e.key === 'Enter') {
+    const a = items[Math.max(sel, 0)];
+    $('#results').hidden = true; $('#q').blur();
+    goTo(a.getAttribute('href').slice(1), a.dataset.anchor);
+  }
+});
+$('#results').addEventListener('click', () => { $('#results').hidden = true; });
+
+buildLangSwitch();
+setLang(pickLang(), false);
+window.addEventListener('hashchange', route);
+route();
+</script>
+
+</body></html>
