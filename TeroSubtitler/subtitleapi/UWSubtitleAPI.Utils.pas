@@ -772,6 +772,30 @@ end;
 
 // -----------------------------------------------------------------------------
 
+// Archivos guardados por versiones viejas de Tero (hasta 1.0.2.1, ver el
+// CreateTextNode(TSTagsToXML(...)) comentado en ITunesTimedText) y por otras
+// herramientas que hacen lo mismo: los <br/> y los <span style="italic">
+// quedaron como TEXTO escapado (&lt;br/&gt;&lt;span style="italic"&gt;) y no
+// como elementos. El lector de antes (XMLExtractTextContent) volvía a armar
+// el XML como texto y los convertía; el de ahora recorre el DOM, así que ese
+// texto llegaba tal cual a la lista y al video, con los CPS/CPL contándolo.
+// Solo se tocan los tags que esos escritores producían; un '<' suelto queda
+
+function LegacyEscapedTTMLTagsToTS(const S: String): String;
+begin
+  Result := S;
+  if (Pos('<', Result) = 0) or
+    not ExecRegExpr('(?i)<(br\s*/?|/?span(\s[^>]*)?)>', Result) then Exit;
+
+  // primero los <span> (pueden cubrir varias líneas) y después los <br/>
+  Result := XMLTagsToTS(Result);
+  Result := ReplaceRegExpr('(?i)<br\s*/?>', Result, LineEnding, False);
+  // </span> sin pareja (el regex de XMLTagsToTS solo quita los completos)
+  Result := ReplaceRegExpr('(?i)</?span(\s[^>]*)?>', Result, '', False);
+end;
+
+// -----------------------------------------------------------------------------
+
 function ExtractStyledTTMLText(const ANode: TDOMNode): String;
 var
   Child: TDOMNode;
@@ -840,7 +864,7 @@ begin
       // Saltos de línea de formato en los bordes del nodo de texto: no son
       // contenido (ver StripFormattingLineBreaks). CDATA se deja intacto.
       if Child.NodeType = TEXT_NODE then
-        Result := Result + StripFormattingLineBreaks(Child.NodeValue)
+        Result := Result + LegacyEscapedTTMLTagsToTS(StripFormattingLineBreaks(Child.NodeValue))
       else
         Result := Result + Child.NodeValue;
     end;
