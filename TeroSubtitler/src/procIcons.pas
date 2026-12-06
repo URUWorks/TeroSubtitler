@@ -45,6 +45,9 @@ procedure SetToolBarIconSize(const AOwner: TComponent; const ALight, ADark: TIma
 { the image list for AToolbar: the sized copy of AImageList (only for the
   toolbars of the owner given above), it also sets the button size }
 function ToolBarImages(const AToolbar: TToolBar; const AImageList: TImageList): TImageList;
+{ the image list for the menus: 16x16 at 96 dpi scaled to the dpi of the
+  screen, so the icons of the menus are not too small on high dpi }
+function MenuImages(const AImageList: TImageList): TImageList;
 { the current size, 0 = the size of always }
 function ToolBarIconSize: Integer;
 { index of ToolBarIconSizes for a size, or 0 }
@@ -92,6 +95,9 @@ var
   FSrcDark    : TImageList = NIL;
   FSizedLight : TImageList = NIL;
   FSizedDark  : TImageList = NIL;
+  FSVGFolder  : String = '';
+  FMenuLight  : TImageList = NIL;
+  FMenuDark   : TImageList = NIL;
 
 // -----------------------------------------------------------------------------
 
@@ -278,6 +284,7 @@ begin
   FSrcLight := ALight;
   FSrcDark  := ADark;
   FSize     := ASize;
+  FSVGFolder := ASVGFolder;
 
   if (ASize > 0) and (AOwner <> NIL) then
   begin
@@ -322,6 +329,40 @@ begin
     AToolbar.SetButtonSize(AToolbar.Scale96ToFont(FSize + 7), AToolbar.Scale96ToFont(FSize + 6))
   else if (AToolbar <> NIL) and (FOwner <> NIL) and (AToolbar.Owner = FOwner) then
     AToolbar.SetButtonSize(-1, -1);
+end;
+
+// -----------------------------------------------------------------------------
+
+function MenuImages(const AImageList: TImageList): TImageList;
+var
+  Size, FormSize: Integer;
+begin
+  Result := AImageList;
+  if (AImageList = NIL) or (FOwner = NIL) or (FSVGFolder = '') then Exit;
+
+  // the menus always use 16x16 icons at 96 dpi: the size of the screen's dpi
+  // and the one of the form (the screen's can still be the unscaled 96), the
+  // biggest of both (the sized copies also render the svg, so they stay sharp)
+  Size := Round(16 * Screen.PixelsPerInch / 96);
+  if FOwner is TControl then
+  begin
+    FormSize := TControl(FOwner).Scale96ToFont(16);
+    if FormSize > Size then Size := FormSize;
+  end;
+  if Size <= 16 then Exit;
+
+  if AImageList = FSrcLight then
+  begin
+    if FMenuLight = NIL then
+      FMenuLight := CreateSizedList(FOwner, AImageList, Size, False, FSVGFolder);
+    Result := FMenuLight;
+  end
+  else if AImageList = FSrcDark then
+  begin
+    if FMenuDark = NIL then
+      FMenuDark := CreateSizedList(FOwner, AImageList, Size, True, FSVGFolder);
+    Result := FMenuDark;
+  end;
 end;
 
 // -----------------------------------------------------------------------------

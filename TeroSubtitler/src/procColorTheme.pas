@@ -467,7 +467,7 @@ begin
   AForm.Font.Color := Colors.Text;
 
   if AForm.Menu <> NIL then
-    AForm.Menu.Images := AImageList;
+    AForm.Menu.Images := MenuImages(AImageList);
 
   for i := 0 to AForm.ComponentCount-1 do
     if AForm.Components[i] is TPopupMenu then
@@ -478,7 +478,10 @@ begin
       ApplyToControl(AForm.Controls[i], ColorMode, AImageList);
 
   {$IFDEF WINDOWS}
-  MenuThemingInstance.Apply(AForm, ColorMode = cmDark);
+  // the menu theming in both modes: it draws the frame behind the icon of a
+  // checked item, which is what shows the state of the options with an icon
+  // (the native light-mode menu draws nothing there, #506)
+  MenuThemingInstance.Apply(AForm, True, GetMenuTheme(ColorMode = cmDark));
   with TUWDarkMode.Create(AForm, ColorMode = cmDark) do Free;
   {$ENDIF}
 
@@ -864,7 +867,7 @@ end;
 
 procedure TColorTheme.Apply(const AMenu: TPopupMenu; const AColorMode: TColorMode; const AImageList: TImageList = NIL);
 begin
-  AMenu.Images := AImageList;
+  AMenu.Images := MenuImages(AImageList);
 end;
 
 // -----------------------------------------------------------------------------
@@ -879,10 +882,10 @@ begin
   {$IFDEF WINDOWS}
   AToolbar.Color  := Colors.Form;
 
-  if AColorMode = cmDark then
-    AToolbar.OnPaintButton := @ToolBarDoPaintButton
-  else
-    AToolbar.OnPaintButton := NIL;
+  // the frame of the checked/pressed button is drawn by us in both color
+  // modes: the native one comes from the theme and is not always visible
+  // (it turns black in light mode, and it is hardly seen with large icons)
+  AToolbar.OnPaintButton := @ToolBarDoPaintButton;
 
   for i := 0 to AToolbar.ControlCount-1 do
   begin
@@ -950,25 +953,66 @@ procedure TColorTheme.ToolBarDoPaintButton(Sender: TToolButton; State: Integer);
 var
   Bitmap : TBGRABitmap;
   Res    : TScaledImageListResolution;
+  Dark   : Boolean;
+  FillC, BorderC: TColor;
+  FrameW: Integer;
 begin
   Bitmap := NIL;
+  Dark   := GetRealColorMode = cmDark;
   if Sender.Style in [tbsButton, tbsDropDown, tbsButtonDrop, tbsCheck] then
   begin
     if Sender.Enabled then
     begin
       if (State = 3) or Sender.Down then
       begin
-        // Down
+        // the frame of the checked/pressed button: it is drawn here in both
+        // color modes, because the native one (from the theme) is drawn black
+        // in light mode, and it is hardly seen with large icons
+        if Dark then
+        begin
+          FillC   := Colors.Form;
+          BorderC := Colors.BtnChecked;
+        end
+        else
+        begin
+          FillC   := RGBToColor(204, 232, 255); // as the native "checked"
+          BorderC := RGBToColor(0, 120, 215);   // the accent blue
+        end;
+
+        FrameW := 1;
+        if ToolBarIconSize >= 32 then
+        begin
+          // with large icons a one pixel border is not enough
+          FrameW := 2;
+          if Dark then BorderC := Colors.Highlight;
+        end;
+
         Bitmap := TBGRABitmap.Create(Sender.Width, Sender.Height);
-        Bitmap.RoundRect(0, 1, Sender.Width, Sender.Height - 1, 2, 2, Colors.Form, Colors.BtnChecked, dmSet);
+        if FrameW = 1 then
+          Bitmap.RoundRect(0, 1, Sender.Width, Sender.Height - 1, 2, 2, FillC, BorderC, dmSet)
+        else
+        begin
+          Bitmap.RoundRect(0, 1, Sender.Width, Sender.Height - 1, 2, 2, BorderC, BorderC, dmSet);
+          Bitmap.RoundRect(FrameW, 1 + FrameW, Sender.Width - FrameW, Sender.Height - 1 - FrameW, 2, 2, FillC, FillC, dmSet);
+        end;
       end
       else
       begin
         if State = 2 then
         begin
           // Highlighted
+          if Dark then
+          begin
+            FillC   := Colors.Window;
+            BorderC := Colors.BtnHighlight;
+          end
+          else
+          begin
+            FillC   := RGBToColor(229, 243, 255); // as the native "hot"
+            BorderC := RGBToColor(191, 226, 255);
+          end;
           Bitmap := TBGRABitmap.Create(Sender.Width, Sender.Height - 1);
-          Bitmap.RoundRect(0, 1, Sender.Width, Sender.Height - 1, 2, 2, Colors.Window, Colors.BtnHighlight, dmSet);
+          Bitmap.RoundRect(0, 1, Sender.Width, Sender.Height - 1, 2, 2, FillC, BorderC, dmSet);
         end
         else
         begin
@@ -1014,7 +1058,11 @@ begin
   end
   else if Sender.Style in [tbsSeparator, tbsDivider] then
   begin
-    Sender.Canvas.Brush.Color := Colors.Window;
+    // the line is drawn with the pen (the brush set before had no effect)
+    if Dark then
+      Sender.Canvas.Pen.Color := RGBToColor(70, 70, 70)
+    else
+      Sender.Canvas.Pen.Color := RGBToColor(200, 200, 200);
     Sender.Canvas.Line(Sender.Width div 2, 1, Sender.Width div 2, Sender.Height-1);
   end;
 end;
