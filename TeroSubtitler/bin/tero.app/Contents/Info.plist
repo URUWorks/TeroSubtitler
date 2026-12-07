@@ -84,6 +84,8 @@
       <true/>
     </dict>
   </array>
+  <key>LSMinimumSystemVersion</key>
+  <string>10.11.6</string>
   <key>NSHighResolutionCapable</key>
   <true/>
   <key>NSHumanReadableCopyright</key>

@@ -765,6 +765,57 @@ jobs:
           path: binaries
           merge-multiple: true
 
+      # Developer ID signing and notarization (Gatekeeper opens the app without warnings).
+      # Off until the APPLE_TEAM_ID variable exists (Settings > Secrets and variables >
+      # Actions); without it the bundles are signed ad-hoc, as before. Secrets:
+      #   MACOS_CERTS_P12       base64 of a .p12 with the "Developer ID Application" and
+      #                         "Developer ID Installer" certificates and their private keys
+      #   MACOS_CERTS_PASSWORD  password of that .p12
+      #   NOTARY_API_KEY        contents of the App Store Connect API key (AuthKey_XXXX.p8)
+      #   NOTARY_API_KEY_ID     its key id
+      #   NOTARY_API_ISSUER     its issuer id
+      - name: Import signing certificates
+        if: vars.APPLE_TEAM_ID != ''
+        shell: bash
+        env:
+          TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+          CERTS_P12: ${{ secrets.MACOS_CERTS_P12 }}
+          CERTS_PASSWORD: ${{ secrets.MACOS_CERTS_PASSWORD }}
+          NOTARY_API_KEY: ${{ secrets.NOTARY_API_KEY }}
+          NOTARY_API_KEY_ID: ${{ secrets.NOTARY_API_KEY_ID }}
+          NOTARY_API_ISSUER: ${{ secrets.NOTARY_API_ISSUER }}
+        run: |
+          set -euo pipefail
+          for n in CERTS_P12 CERTS_PASSWORD NOTARY_API_KEY NOTARY_API_KEY_ID NOTARY_API_ISSUER; do
+            [[ -n "${!n}" ]] || { echo "secret for $n missing"; exit 1; }
+          done
+          kc="$RUNNER_TEMP/signing.keychain-db"
+          kcpass="$(uuidgen)"
+          security create-keychain -p "$kcpass" "$kc"
+          security set-keychain-settings -lut 21600 "$kc"
+          security unlock-keychain -p "$kcpass" "$kc"
+          echo "$CERTS_P12" | base64 --decode > "$RUNNER_TEMP/certs.p12"
+          security import "$RUNNER_TEMP/certs.p12" -k "$kc" -P "$CERTS_PASSWORD" -f pkcs12 \
+            -T /usr/bin/codesign -T /usr/bin/productbuild -T /usr/bin/productsign -T /usr/bin/pkgbuild
+          rm -f "$RUNNER_TEMP/certs.p12"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$kcpass" "$kc" > /dev/null
+          security list-keychains -d user -s "$kc" $(security list-keychains -d user | tr -d '"')
+          security find-identity -v "$kc"
+          ident() { security find-identity -v "$kc" | grep "$1" | grep "($TEAM_ID)" | head -1 | sed -E 's/.*"(.*)".*/\1/'; }
+          app_id="$(ident 'Developer ID Application')"
+          pkg_id="$(ident 'Developer ID Installer')"
+          [[ -n "$app_id" ]] || { echo "no Developer ID Application certificate of team $TEAM_ID in the .p12"; exit 1; }
+          [[ -n "$pkg_id" ]] || { echo "no Developer ID Installer certificate of team $TEAM_ID in the .p12"; exit 1; }
+          printf '%s' "$NOTARY_API_KEY" > "$RUNNER_TEMP/notary.p8"
+          {
+            echo "MACOS_KEYCHAIN=$kc"
+            echo "MACOS_SIGN_ID=$app_id"
+            echo "MACOS_INSTALLER_ID=$pkg_id"
+            echo "NOTARY_KEY=$RUNNER_TEMP/notary.p8"
+            echo "NOTARY_KEY_ID=$NOTARY_API_KEY_ID"
+            echo "NOTARY_ISSUER=$NOTARY_API_ISSUER"
+          } >> "$GITHUB_ENV"
+
       # Same steps as ts1app.command (universal) and ts1legacy.command (Intel only)
       - name: Build app bundles
         shell: bash
@@ -798,6 +849,12 @@ jobs:
               plutil -replace CFBundleName -string "Tero Subtitler $CHANNEL" "$app/Contents/Info.plist"
               plutil -replace CFBundleIdentifier -string "$MACOS_PKGID" "$app/Contents/Info.plist"
             fi
+            # version of this build (the template keeps an old one): x.y.z shown, x.y.z.w as build
+            version="${{ needs.check.outputs.version }}"
+            plutil -replace CFBundleShortVersionString -string "$(echo "$version" | cut -d. -f1-3)" "$app/Contents/Info.plist"
+            plutil -replace CFBundleVersion -string "$version" "$app/Contents/Info.plist"
+            # Finder says which macOS it needs instead of failing to open it
+            plutil -replace LSMinimumSystemVersion -string 10.11.6 "$app/Contents/Info.plist"
             mkdir -p "$app/Contents/MacOS"
             rm -f "$app/Contents/MacOS/tero"
             cp "$1" "$app/Contents/MacOS/tero"
@@ -814,7 +871,9 @@ jobs:
             done
             find "$app" -name '.DS_Store' -delete
             xattr -cr "$app"
-            codesign --force --deep --sign - "$app"
+            # Developer ID with hardened runtime and notarized when the secrets exist, ad-hoc otherwise
+            TeroSubtitler/macos/sign.sh app "$app"
+            TeroSubtitler/macos/sign.sh notarize-app "$app"
             ditto -c -k --keepParent "$app" "dist/$base-$3.zip"
           }
 
@@ -834,7 +893,8 @@ jobs:
             rm -rf "$root"; mkdir -p "$root"
             ditto "$RUNNER_TEMP/macos-$v/$MACOS_APP" "$root/$MACOS_APP"
             rm -rf "$root/$MACOS_APP/Contents/Resources/Dictionaries"
-            codesign --force --deep --sign - "$root/$MACOS_APP"
+            # without Dictionaries the seal changes: signed again (the .pkg notarization covers it)
+            TeroSubtitler/macos/sign.sh app "$root/$MACOS_APP"
             pkgbuild --analyze --root "$root" "$pkgs/$v.plist"
             # always /Applications, not wherever another copy of the bundle is
             plutil -replace 0.BundleIsRelocatable -bool NO "$pkgs/$v.plist"
@@ -897,7 +957,14 @@ jobs:
           </installer-gui-script>
           EOF
           xmllint --noout "$pkgs/distribution.xml"
-          productbuild --distribution "$pkgs/distribution.xml" --package-path "$pkgs" "dist/$base-macos.pkg"
+          pkgsign=()
+          [[ -n "${MACOS_INSTALLER_ID:-}" ]] && pkgsign=(--sign "$MACOS_INSTALLER_ID" --keychain "$MACOS_KEYCHAIN" --timestamp)
+          productbuild --distribution "$pkgs/distribution.xml" --package-path "$pkgs" ${pkgsign[@]+"${pkgsign[@]}"} "dist/$base-macos.pkg"
+          TeroSubtitler/macos/sign.sh notarize "dist/$base-macos.pkg"
+          if [[ -n "${MACOS_INSTALLER_ID:-}" ]]; then
+            pkgutil --check-signature "dist/$base-macos.pkg"
+            spctl --assess --type install --verbose=2 "dist/$base-macos.pkg"
+          fi
 
           # the .pkg must install the universal bundle here (macOS 14 or later), and en_US
           sudo installer -pkg "dist/$base-macos.pkg" -target /
@@ -910,7 +977,17 @@ jobs:
           done
           ls -l "/Library/Application Support/Tero Subtitler/Dictionaries"
           [[ -f "/Library/Application Support/Tero Subtitler/Dictionaries/en_US.dic" ]] || { echo "en_US dictionary missing"; exit 1; }
-          codesign --verify --deep "$app"
+          codesign --verify --strict --deep --verbose=2 "$app"
+          if [[ -n "${MACOS_SIGN_ID:-}" ]]; then
+            spctl --assess --type execute --verbose=2 "$app"
+          fi
+
+      - name: Remove signing keychain
+        if: always() && vars.APPLE_TEAM_ID != ''
+        shell: bash
+        run: |
+          security delete-keychain "$RUNNER_TEMP/signing.keychain-db" 2>/dev/null || true
+          rm -f "$RUNNER_TEMP/notary.p8"
 
       - name: Upload artifact
         uses: actions/upload-artifact@v7
