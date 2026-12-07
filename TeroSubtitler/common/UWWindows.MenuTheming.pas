@@ -79,6 +79,10 @@ type
      procedure Apply(const AForm: TForm; const AValue: Boolean; const ATheme: TUWCustomMenuTheme); overload;
    end;
 
+// the colors of the menus: the dark one (the default of the instance) and
+// the light one, of the light mode of the app
+function GetMenuTheme(const ADark: Boolean): TUWCustomMenuTheme;
+
 var
   MenuThemingInstance: TUWMenuTheming = NIL;
 
@@ -145,20 +149,15 @@ end;
 
 // -----------------------------------------------------------------------------
 
-constructor TUWMenuTheming.Create;
+// the colors of the menus. The light one keeps the look of the menus drawn
+// by Windows (the background and the highlight are the ones of its theme),
+// and draws the frame behind the icon of a checked item with a blue border:
+// without it, the checked items with an icon have no visible state (the
+// check background of the system theme is transparent, #506)
+function GetMenuTheme(const ADark: Boolean): TUWCustomMenuTheme;
 begin
-  with Theme do
+  with Result do
   begin
-    ColorBk                    := RGBToColor(40, 40, 40);
-    ColorBkSelected            := RGBToColor(83, 83, 83); //RGBToColor(20, 115, 230);
-    ColorBkSelectedDisabled    := clNone;
-    ColorSelBorder             := clNone;
-    ColorFont                  := RGBToColor(240, 240, 240);
-    ColorFontSelected          := clNone;
-    ColorFontDisabled          := clMedGray;
-    ColorFontShortcut          := clNone;
-    ColorCheckedIconBk         := RGBToColor(45, 75, 110);
-    ColorCheckedIconBorder     := RGBToColor(95, 145, 205);
     CharCheckmark              := #$2713;
     CharRadiomark              := #$25CF;
     CharSubmenu                := #$2BC8;
@@ -169,7 +168,41 @@ begin
     IndentIconPercents         := 40;
     IndentRightPercents        := 250;
     IndentSubmenuArrowPercents := 150;
+
+    if ADark then
+    begin
+      ColorBk                 := RGBToColor(40, 40, 40);
+      ColorBkSelected         := RGBToColor(83, 83, 83); //RGBToColor(20, 115, 230);
+      ColorFont               := RGBToColor(240, 240, 240);
+      ColorFontSelected       := clNone;
+      ColorFontDisabled       := clMedGray;
+      ColorCheckedIconBk      := RGBToColor(45, 75, 110);
+      ColorCheckedIconBorder  := RGBToColor(95, 145, 205);
+    end
+    else
+    begin
+      // the popup menu (249,249,249) and the hot item (the accent blue of
+      // Windows at 40%) of the system theme, in opaque colors
+      ColorBk                 := RGBToColor(249, 249, 249);
+      ColorBkSelected         := RGBToColor(153, 209, 255);
+      ColorFont               := RGBToColor(0, 0, 0);
+      ColorFontSelected       := clNone; // black text, like the native menu
+      ColorFontDisabled       := RGBToColor(128, 128, 128);
+      ColorCheckedIconBk      := RGBToColor(220, 232, 250);
+      ColorCheckedIconBorder  := RGBToColor(0, 120, 215);
+    end;
+
+    ColorBkSelectedDisabled    := clNone;
+    ColorSelBorder             := clNone;
+    ColorFontShortcut          := clNone;
   end;
+end;
+
+// -----------------------------------------------------------------------------
+
+constructor TUWMenuTheming.Create;
+begin
+  Theme := GetMenuTheme(True);
 
   with TRegistry.Create do
   try
@@ -417,8 +450,12 @@ begin
   if Assigned(Images) then
     IconW:= Max(IconW, Images.Width);
 
+  // the caption right after the icon: the fixed percent (550% of the width
+  // of a digit) left a too big gap between the icon and the text, so the
+  // gutter is now the width of the icon of the menu plus a margin (the same
+  // for all the items of a menu, they are aligned)
   if IconW > 0 then
-    dxBig:= Max(dxBig, IconW + dxCell * Theme.IndentIconPercents * 2 div 100);
+    dxBig := IconW + dxCell * Theme.IndentIconPercents * 2 div 100;
 
   if mi.IsLine then
   begin
