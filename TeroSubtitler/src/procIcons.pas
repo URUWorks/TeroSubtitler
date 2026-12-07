@@ -46,7 +46,8 @@ procedure SetToolBarIconSize(const AOwner: TComponent; const ALight, ADark: TIma
   toolbars of the owner given above), it also sets the button size }
 function ToolBarImages(const AToolbar: TToolBar; const AImageList: TImageList): TImageList;
 { the image list for the menus: 16x16 at 96 dpi scaled to the dpi of the
-  screen, so the icons of the menus are not too small on high dpi }
+  screen, so the icons of the menus are not too small on high dpi (only
+  on Windows, elsewhere AImageList as it is) }
 function MenuImages(const AImageList: TImageList): TImageList;
 { the current size, 0 = the size of always }
 function ToolBarIconSize: Integer;
@@ -98,6 +99,7 @@ var
   FSVGFolder  : String = '';
   FMenuLight  : TImageList = NIL;
   FMenuDark   : TImageList = NIL;
+  FMenuSize   : Integer = 0;
 
 // -----------------------------------------------------------------------------
 
@@ -334,10 +336,16 @@ end;
 // -----------------------------------------------------------------------------
 
 function MenuImages(const AImageList: TImageList): TImageList;
+{$IFDEF WINDOWS}
 var
   Size, FormSize: Integer;
+{$ENDIF}
 begin
   Result := AImageList;
+  {$IFDEF WINDOWS}
+  // only for the menus drawn by us (UWWindows.MenuTheming), which draw the
+  // icons at Images.Width; the native menus of the LCL (Linux, macOS) scale
+  // the list to the dpi themselves, a sized copy would be scaled twice
   if (AImageList = NIL) or (FOwner = NIL) or (FSVGFolder = '') then Exit;
 
   // the menus always use 16x16 icons at 96 dpi: the size of the screen's dpi
@@ -351,6 +359,16 @@ begin
   end;
   if Size <= 16 then Exit;
 
+  // another dpi (another scale of the screen): the copies are made again; the
+  // menus with the old ones get NIL (free notification) until the theme is
+  // applied again, which gives them the new ones
+  if Size <> FMenuSize then
+  begin
+    FreeAndNil(FMenuLight);
+    FreeAndNil(FMenuDark);
+    FMenuSize := Size;
+  end;
+
   if AImageList = FSrcLight then
   begin
     if FMenuLight = NIL then
@@ -363,6 +381,7 @@ begin
       FMenuDark := CreateSizedList(FOwner, AImageList, Size, True, FSVGFolder);
     Result := FMenuDark;
   end;
+  {$ENDIF}
 end;
 
 // -----------------------------------------------------------------------------
