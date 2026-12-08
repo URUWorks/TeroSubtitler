@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Tero Subtitler - IT - 04.12.2026\n"
+"Project-Id-Version: Tero Subtitler - IT - 08.12.2026\n"
 "POT-Creation-Date: \n"
 "PO-Revision-Date: \n"
 "Last-Translator: bovirus <bovirus@gmail.com>\n"
@@ -468,7 +468,7 @@ msgstr "Dizionari Hunspell"
 #: proclocalize.lngdontshowagain
 msgctxt "proclocalize.lngdontshowagain"
 msgid "Don't show this again"
-msgstr ""
+msgstr "Non visualizzare più"
 
 #. Where: formDolbyVision.pas (TfrmDolbyVision.ApplyChanges) - window "Dolby Vision metadata"
 #. What: message or text set by the code, group "Dolby Vision metadata"
@@ -800,25 +800,25 @@ msgstr ""
 #: proclocalize.lngfpsmismatch
 #, object-pascal-format
 msgid "The subtitle(s) are at %0:s FPS, and the video is %1:s FPS, so the timings will drift. Convert the timings to %1:s FPS? It can be undone."
-msgstr ""
+msgstr "I sottotitoli sono a %0:s FPS e il video è a %1:s FPS, quindi i tempi varieranno. Vuoi convertire i tempi in %1:s FPS? Può essere annullato."
 
 #. Where: procFiles.pas (CheckFPSMismatchOnLoad)
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngfpsmismatchconvert
 msgid "Convert"
-msgstr ""
+msgstr "Converti"
 
 #. Where: procFiles.pas (CheckFPSMismatchOnLoad)
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngfpsmismatchignore
 msgid "Ignore"
-msgstr ""
+msgstr "Ignora"
 
 #. Where: procFiles.pas (CheckFPSMismatchOnLoad)
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngfpsmismatchtitle
 msgid "The frame rates of the subtitle and the video don't match"
-msgstr ""
+msgstr "La frequenza fotogrammi sottotitolo e video non corrispondono"
 
 #. Where: formFixSubtitles.pas (TfrmFixSubtitles.FormCreate) - window "Fix subtitles"
 #. What: message or text set by the code, group "FixSubtitlesStrings"
@@ -2452,7 +2452,7 @@ msgstr "URL"
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngurlerrormoreinfo
 msgid "More information"
-msgstr ""
+msgstr "Altre informazioni"
 
 #. Where: formVideoDubbing.pas (TfrmVideoDubbing.btnGenerateClick) - window "Video dubbing"
 #. What: message or text set by the code, group "VideoDubbingStrings"
@@ -2632,13 +2632,13 @@ msgstr "Scrittura %d/%d"
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngytdlpbrowsernotsupported
 msgid "not supported"
-msgstr ""
+msgstr "non supportato"
 
 #. Where: procConfig.pas (YTDLPCookiesErrorHint)
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngytdlpcookieschoosehint
 msgid "Choose one of them in Settings > Tools > \"Browser cookies\" and try again."
-msgstr ""
+msgstr "Scegline uno in Impostazioni > Strumenti > 'Cookie browser' e riprova."
 
 #. Where: procConfig.pas (YTDLPCookiesErrorHint)
 #. What: message or text set by the code, group "CommonStrings"
@@ -2646,7 +2646,7 @@ msgstr ""
 #: proclocalize.lngytdlpcookieschromiumwindows
 #, object-pascal-format
 msgid "On Windows, %s encrypts its cookies and locks them while it's open, so yt-dlp often can't read them. Close the browser completely (also from the notification area) and try again, or use Firefox."
-msgstr ""
+msgstr "In Windows, %s crittografa i cookie e li blocca mentre è aperto, quindi yt-dlp spesso non riesce a leggerli. Chiudi completamente il browser (anche dall'area notifiche) e riprova, o usa Firefox."
 
 #. Where: procConfig.pas (YTDLPCookiesErrorHint)
 #. What: message or text set by the code, group "CommonStrings"
@@ -2654,7 +2654,7 @@ msgstr ""
 #: proclocalize.lngytdlpcookiesfailed
 #, object-pascal-format
 msgid "yt-dlp couldn't read the cookies of %s. Check that the browser is installed and that you have signed in to the site, or choose another browser in Settings > Tools > \"Browser cookies\"."
-msgstr ""
+msgstr "yt-dlp non è riuscito a leggere i cookie di %s. Verifica che il browser sia installato e di aver effettuato l'accesso al sito, o scegli un altro browser in Impostazioni > Strumenti > 'Cookie browser'."
 
 #. Where: procConfig.pas (YTDLPCookiesErrorHint)
 #. What: message or text set by the code, group "CommonStrings"
@@ -2666,7 +2666,7 @@ msgstr "Se è necessario accedere alla sessione per il video, scegli il browser 
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngytdlpcookiessafari
 msgid "To read the Safari cookies, Tero Subtitler needs Full Disk Access: System Settings > Privacy & Security > Full Disk Access, add Tero Subtitler and try again."
-msgstr ""
+msgstr "Per leggere i cookie di Safari, Tero Subtitler necessita dell'accesso completo al disco: Impostazioni di sistema > Privacy e sicurezza > Accesso completo al disco, aggiungi Tero Subtitler e riprova."
 
 #. Where: procConfig.pas (YTDLPCookiesErrorHint)
 #. What: message or text set by the code, group "CommonStrings"
@@ -2674,7 +2674,7 @@ msgstr ""
 #: proclocalize.lngytdlpcookiessignin
 #, object-pascal-format
 msgid "The cookies of %s were used but the site still asks for a signed in session. Sign in to the site in that browser and try again."
-msgstr ""
+msgstr "Sono stati usati i cookie di %s ma il sito richiede ancora una sessione di accesso. Accedi al sito in quel browser e riprova."
 
 #. Where: formSettings.pas (TfrmSettings.FormCreate) - window "Settings"
 #. What: message or text set by the code, group "CommonStrings"
@@ -2699,7 +2699,7 @@ msgstr "yt-dlp segnala:"
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngytdlpsystembrowser
 msgid "System default browser"
-msgstr ""
+msgstr "Browser predefinito del sistema"
 
 #. Where: procConfig.pas (SystemBrowserCookiesWarning)
 #. What: message or text set by the code, group "CommonStrings"
@@ -2707,7 +2707,7 @@ msgstr ""
 #: proclocalize.lngytdlpsystembrowsernotfound
 #, object-pascal-format
 msgid "Your default browser couldn't be found, its cookies won't be used. yt-dlp can take them from: %s."
-msgstr ""
+msgstr "Impossibile trovare il browser predefinito, i relativi cookie non verranno usati. yt-dlp può prenderli da: %s."
 
 #. Where: procConfig.pas (SystemBrowserCookiesWarning)
 #. What: message or text set by the code, group "CommonStrings"
@@ -2715,7 +2715,7 @@ msgstr ""
 #: proclocalize.lngytdlpsystembrowsernotsupported
 #, object-pascal-format
 msgid "Your default browser (%s) can't be used for the cookies, they won't be used. yt-dlp can take them from: %s."
-msgstr ""
+msgstr "I cookie non possono essere usati con il browser predefinito (%s), quindi non verranno usati. yt-dlp può prenderli da: %s."
 
 #. Where: window "About"
 #. What: button
@@ -3574,7 +3574,7 @@ msgstr "Sì"
 #: tfrmcustomquestiondlg.chkdontshowagain.caption
 msgctxt "tfrmcustomquestiondlg.chkdontshowagain.caption"
 msgid "Don't show this again"
-msgstr ""
+msgstr "Non visualizzarlo più"
 
 #. Where: window "Custom Question Dlg"
 #. What: label
@@ -5967,7 +5967,7 @@ msgstr "Sottotitolo successivo"
 #. What: command (category Help)
 #: tfrmmain.actopencrashlog.caption
 msgid "Open error log"
-msgstr ""
+msgstr "Apri registro errori"
 
 #. Where: Main window, menu Media > Aspect ratio > Pan-and-scan
 #. What: command (category Video)
@@ -7917,7 +7917,7 @@ msgstr "Usa finestra di dialogo Tero"
 #. What: checkbox
 #: tfrmsettings.chkwarnfpsmismatch.caption
 msgid "Warn if subtitle and video FPS don't match"
-msgstr ""
+msgstr "Avvisa se i FPS sottotitoli e video non corrispondono"
 
 #. Where: window "Settings", page "General"
 #. What: checkbox
