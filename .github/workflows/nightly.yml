@@ -867,8 +867,8 @@ jobs:
             find "$app" -name '.DS_Store' -delete
             xattr -cr "$app"
             # Developer ID with hardened runtime and notarized when the secrets exist, ad-hoc otherwise
-            TeroSubtitler/macos/sign.sh app "$app"
-            TeroSubtitler/macos/sign.sh notarize-app "$app"
+            bash TeroSubtitler/macos/sign.sh app "$app"
+            bash TeroSubtitler/macos/sign.sh notarize-app "$app"
             ditto -c -k --keepParent "$app" "dist/$base-$3.zip"
           }
 
@@ -889,7 +889,7 @@ jobs:
             ditto "$RUNNER_TEMP/macos-$v/$MACOS_APP" "$root/$MACOS_APP"
             rm -rf "$root/$MACOS_APP/Contents/Resources/Dictionaries"
             # without Dictionaries the seal changes: signed again (the .pkg notarization covers it)
-            TeroSubtitler/macos/sign.sh app "$root/$MACOS_APP"
+            bash TeroSubtitler/macos/sign.sh app "$root/$MACOS_APP"
             pkgbuild --analyze --root "$root" "$pkgs/$v.plist"
             # always /Applications, not wherever another copy of the bundle is
             plutil -replace 0.BundleIsRelocatable -bool NO "$pkgs/$v.plist"
@@ -955,7 +955,7 @@ jobs:
           pkgsign=()
           [[ -n "${MACOS_INSTALLER_ID:-}" ]] && pkgsign=(--sign "$MACOS_INSTALLER_ID" --keychain "$MACOS_KEYCHAIN" --timestamp)
           productbuild --distribution "$pkgs/distribution.xml" --package-path "$pkgs" ${pkgsign[@]+"${pkgsign[@]}"} "dist/$base-macos.pkg"
-          TeroSubtitler/macos/sign.sh notarize "dist/$base-macos.pkg"
+          bash TeroSubtitler/macos/sign.sh notarize "dist/$base-macos.pkg"
           if [[ -n "${MACOS_INSTALLER_ID:-}" ]]; then
             pkgutil --check-signature "dist/$base-macos.pkg"
             spctl --assess --type install --verbose=2 "dist/$base-macos.pkg"
