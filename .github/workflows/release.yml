@@ -743,6 +743,15 @@ jobs:
           mkdir -p dist
           cp TeroSubtitler/bin/tero "dist/${{ matrix.bin }}"
           strip -x "dist/${{ matrix.bin }}" || true
+          # FPC links x86_64 with an old SDK version in LC_VERSION_MIN_MACOSX, and notarization
+          # refuses binaries built with an SDK older than 10.9: the real SDK version is written
+          # there, with 10.11 as the minimum (10.11.6 in Info.plist)
+          if [[ "$(lipo -archs "dist/${{ matrix.bin }}")" == x86_64 ]]; then
+            vtool -show-build "dist/${{ matrix.bin }}" || true
+            vtool -set-version-min macos 10.11 "$(xcrun --show-sdk-version)" -replace \
+              -output "dist/${{ matrix.bin }}" "dist/${{ matrix.bin }}"
+            vtool -show-build "dist/${{ matrix.bin }}"
+          fi
           lipo -archs "dist/${{ matrix.bin }}"
 
       - name: Upload binary
