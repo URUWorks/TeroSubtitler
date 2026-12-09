@@ -847,8 +847,9 @@ begin
       begin
         OpenKey(Name);
         SetBounds(GetValue('X', Left), GetValue('Y', Top), GetValue('W', Width), GetValue('H', Height));
-        LayoutVideo.Width := Scale96ToForm(GetValue('VW', LayoutVideo.Width));
-        LayoutWaveform.Height := Scale96ToForm(GetValue('WF', LayoutWaveform.Height));
+        // the defaults at 96 DPI too, they were scaled twice without a saved value
+        LayoutVideo.Width := Scale96ToForm(GetValue('VW', ScaleFormTo96(LayoutVideo.Width)));
+        LayoutWaveform.Height := Scale96ToForm(GetValue('WF', ScaleFormTo96(LayoutWaveform.Height)));
         VST.Font.Size := GetValue('VSTFontSize', VST.Font.Size);
         VST.Header.Font.Size := VST.Font.Size;
         mmoText.Font.Size := GetValue('TextBoxFontSize', mmoText.Font.Size);
@@ -1550,6 +1551,7 @@ end;
 function LoadFormSettings(const AForm: TForm): String;
 var
   ws: TWindowState;
+  x, y, w, h: Integer;
 begin
   if not FileExists(SettingsFileName) then Exit;
 
@@ -1561,7 +1563,27 @@ begin
       OpenKey(Name);
       ws := TWindowState(GetValue('State', Integer(WindowState)));
       if ws = wsNormal then
-        SetBounds(GetValue('X', Left), GetValue('Y', Top), GetValue('W', Width), GetValue('H', Height))
+      begin
+        x := GetValue('X', Left);
+        y := GetValue('Y', Top);
+        w := GetValue('W', Width);
+        h := GetValue('H', Height);
+        // a window that can't be resized keeps the size of its design (already
+        // scaled to the DPI): the saved one could be of another scaling or of
+        // an older layout, and cut the controls without a way to fix it (#536)
+        if BorderStyle in [bsNone, bsSingle, bsDialog, bsToolWindow] then
+        begin
+          w := Width;
+          h := Height;
+        end;
+        // the position of a monitor that is no longer there: the default one
+        if Screen.MonitorFromRect(Rect(x, y, x + w, y + h), mdNull) = NIL then
+        begin
+          x := Left;
+          y := Top;
+        end;
+        SetBounds(x, y, w, h);
+      end
       else
         AForm.WindowState := ws;
 

@@ -59,7 +59,7 @@ function ToolBarIconSizeIndex(const ASize: Integer): Integer;
 implementation
 
 uses
-  Forms, BGRABitmap, BGRABitmapTypes, BGRASVG;
+  Forms, Math, BGRABitmap, BGRABitmapTypes, BGRASVG;
 
 const
   // name of the icon of each index of ImageList_Default/Dark, as the files
@@ -100,6 +100,8 @@ var
   FMenuLight  : TImageList = NIL;
   FMenuDark   : TImageList = NIL;
   FMenuSize   : Integer = 0;
+  FSVGChecked : String = #0; // the folder of the last HasSVGFiles
+  FSVGFound   : Boolean = False;
 
 // -----------------------------------------------------------------------------
 
@@ -335,6 +337,21 @@ end;
 
 // -----------------------------------------------------------------------------
 
+{ the svg files of the icons exist (Icons/svg) }
+function HasSVGFiles: Boolean;
+begin
+  if FSVGFolder <> FSVGChecked then
+  begin
+    FSVGChecked := FSVGFolder;
+    FSVGFound   := (FSVGFolder <> '') and (
+      FileExists(IncludeTrailingPathDelimiter(FSVGFolder) + 'list.svg') or
+      FileExists(IncludeTrailingPathDelimiter(FSVGFolder) + 'default' + PathDelim + 'list.svg'));
+  end;
+  Result := FSVGFound;
+end;
+
+// -----------------------------------------------------------------------------
+
 function MenuImages(const AImageList: TImageList): TImageList;
 {$IFDEF WINDOWS}
 var
@@ -357,6 +374,13 @@ begin
     FormSize := TControl(FOwner).Scale96ToFont(16);
     if FormSize > Size then Size := FormSize;
   end;
+
+  // without the svg files (they are not in the installers) the copy is the
+  // 16x16 png scaled by the LCL: at 125%/150%/175% it is blurry (the icons
+  // of the menus looked bad on Windows 10 at 125%), so only a whole multiple
+  // of 16: 16 below 200% (as the menus were before), 32 from 200%
+  if not HasSVGFiles then
+    Size := 16 * Max(1, Size div 16);
   if Size <= 16 then Exit;
 
   // another dpi (another scale of the screen): the copies are made again; the

@@ -402,7 +402,7 @@ var
   mi: TMenuItem;
   Images: TCustomImageList;
   IconW: Integer;
-  dx, dxCell, dxMin, dxBig, Y: Integer;
+  dx, dxCell, dxMin, dxBig, dxIcon, Y: Integer;
   ExtCell, ExtTall, Ext2: Types.TSize;
   NDrawFlags: UINT;
   bSel, bDisabled, bInBar, bHasSubmenu: Boolean;
@@ -450,12 +450,19 @@ begin
   if Assigned(Images) then
     IconW:= Max(IconW, Images.Width);
 
+  // the margin of the icon: from the left edge to the icon, and (a bit
+  // more) from the icon to the caption. It was the same 0.8 of a digit for
+  // both sides with the icon centred, a few pixels: on Windows 10 (no inner
+  // padding in the popup, as Windows 11 has) the frame of a checked item
+  // touched the border of the menu and the caption the icon
+  dxIcon := Max(4, dxCell * Theme.IndentIconPercents * 2 div 100);
+
   // the caption right after the icon: the fixed percent (550% of the width
   // of a digit) left a too big gap between the icon and the text, so the
-  // gutter is now the width of the icon of the menu plus a margin (the same
-  // for all the items of a menu, they are aligned)
+  // gutter is now the width of the icon of the menu plus the margins (the
+  // same for all the items of a menu, they are aligned)
   if IconW > 0 then
-    dxBig := IconW + dxCell * Theme.IndentIconPercents * 2 div 100;
+    dxBig := dxIcon + IconW + dxIcon * 3 div 2;
 
   if mi.IsLine then
   begin
@@ -505,14 +512,14 @@ begin
   begin
     if Assigned(mi.Bitmap) and (mi.Bitmap.Width > 0) then
     begin
-      R.Left   := ARect.Left + (Theme.IndentIconPercents div 10);
+      R.Left   := ARect.Left + dxIcon;
       R.Top    := (ARect.Top+ARect.Bottom-mi.Bitmap.Height) div 2;
       R.Right  := R.Left + mi.Bitmap.Width;
       R.Bottom := R.Top + mi.Bitmap.Height;
     end
     else
     begin
-      R.Left   := ARect.Left + (dx-Images.Width) div 2;
+      R.Left   := ARect.Left + dxIcon;
       R.Top    := (ARect.Top+ARect.Bottom-Images.Height) div 2;
       R.Right  := R.Left + Images.Width;
       R.Bottom := R.Top + Images.Height;
@@ -525,14 +532,14 @@ begin
 
   if (not bInBar) and Assigned(mi.Bitmap) and (mi.Bitmap.Width > 0) then
   begin
-    ACanvas.Draw(ARect.Left + (Theme.IndentIconPercents div 10){(dx-mi.Bitmap.Width) div 2},
+    ACanvas.Draw(ARect.Left + dxIcon,
                 (ARect.Top+ARect.Bottom-mi.Bitmap.Height) div 2,
                  mi.Bitmap);
   end
   else if (not bInBar) and Assigned(Images) and (mi.ImageIndex>=0) then
   begin
     Images.Draw(ACanvas,
-                ARect.Left + (dx-Images.Width) div 2,
+                ARect.Left + dxIcon,
                (ARect.Top+ARect.Bottom-Images.Height) div 2,
                 mi.ImageIndex, not bDisabled);
   end
