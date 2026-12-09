@@ -206,6 +206,20 @@ begin
   {$ENDIF}
   {$ENDIF};
 
+  {$IFDEF DARWIN}
+  // yt-dlp needs macOS 10.15 or newer: on older systems (the legacy Intel
+  // build) it can't work, so it isn't offered for download (#519)
+  if not IsMacOSAtLeast(10, 15) then
+  begin
+    lblYTDLP.Visible         := False;
+    lblYTDLPStatus.Visible   := False;
+    lblYTDLP_Hint.Visible    := False;
+    btnDownloadYTDLP.Visible := False;
+    // FFmpeg goes up, below libmpv
+    lblFFMPEG.AnchorSideTop.Control := lbllibMPV_Hint;
+  end;
+  {$ENDIF}
+
   CheckState_libMPV;
   CheckState_ytdlp;
   CheckState_ffmpeg;
