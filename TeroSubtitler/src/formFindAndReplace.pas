@@ -138,7 +138,6 @@ var
   AParamArray: TStringArray;
 begin
   CheckColorTheme(Self);
-  Height := 440;
 
   //I did not understand why these do not get their values from the IDE
   pnlLocation.Color := Color;

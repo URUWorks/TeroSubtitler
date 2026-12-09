@@ -92,14 +92,15 @@ var
 begin
   chkShowOnStartup.Checked := AppOptions.ShowWelcomeAtStartup;
 
-  h := lblRecentFiles.Top + lblRecentFiles.Height + 16;
+  // the spacing and the size of the items at 96 DPI, scaled to the screen
+  h := lblRecentFiles.Top + lblRecentFiles.Height + Scale96ToForm(16);
   if MRU.Items.Count > 0 then
   for i := 0 to MRU.Items.Count-1 do
   begin
     lbl            := TLabel.Create(Self);
     lbl.Parent     := Self;
     lbl.ShowAccelChar := False;
-    lbl.SetBounds(lblRecentFiles.Left, h + (i*(lblRecentFiles.Height+8)), 400, 15);
+    lbl.SetBounds(lblRecentFiles.Left, h + (i*(lblRecentFiles.Height+Scale96ToForm(8))), Scale96ToForm(400), Scale96ToForm(15));
     lbl.Name       := 'lMRUItem' + i.ToString;
     lbl.Caption    := ExtractFileName(MRU.Items[i]);
     lbl.Hint       := ExtractFilePath(MRU.Items[i]);

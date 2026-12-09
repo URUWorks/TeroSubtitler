@@ -411,8 +411,9 @@ begin
     if (C is TUWLayout) then
       if TUWLayout(C) = APage then
       begin
-        TUWLayout(C).Left := 130;
-        TUWLayout(C).Top  := 64;
+        // at 96 DPI, the pages were placed over other controls with more scaling
+        TUWLayout(C).Left := Scale96ToForm(130);
+        TUWLayout(C).Top  := Scale96ToForm(64);
         TUWLayout(C).Show;
       end
       else

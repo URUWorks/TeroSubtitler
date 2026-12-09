@@ -78,6 +78,7 @@ uses
 procedure TfrmAbout.FormCreate(Sender: TObject);
 var
   FileVerInfo: TFileVersionInfo;
+  dy: Integer;
 begin
   FileVerInfo := TFileVersionInfo.Create(NIL);
   try
@@ -98,11 +99,13 @@ begin
   else
   begin
     // local build: without the commit line, as before
-    lblDonate.Top   := lblDonate.Top - 20;
-    lblUW.Top       := lblUW.Top - 20;
-    btnCopy.Top     := btnCopy.Top - 20;
-    btnClose.Top    := btnClose.Top - 20;
-    ClientHeight    := ClientHeight - 20;
+    // the line at 96 DPI, scaled as the rest of the window
+    dy := Scale96ToForm(20);
+    lblDonate.Top   := lblDonate.Top - dy;
+    lblUW.Top       := lblUW.Top - dy;
+    btnCopy.Top     := btnCopy.Top - dy;
+    btnClose.Top    := btnClose.Top - dy;
+    ClientHeight    := ClientHeight - dy;
   end;
 end;
 
