@@ -157,7 +157,7 @@ begin
 
         LayoutWaveform.Parent    := frmMain;
         LayoutWaveform.Align     := alBottom;
-        LayoutWaveform.Constraints.MaxHeight := 300;
+        LayoutWaveform.Constraints.MaxHeight := Scale96ToForm(300);
         LayoutWaveform.Visible   := actTimeline.Checked;
         SplitterWaveform.Visible := actTimeline.Checked;
         SplitterWaveform.Top     := 0;

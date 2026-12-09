@@ -1667,9 +1667,9 @@ begin
       for i := 1 to StatusBar.Panels.Count - 1 do
       begin
         if StatusBar.Panels[i].Text <> '' then
-          LPanelWidth := StatusBar.Canvas.TextWidth(StatusBar.Panels[i].Text) + 40
+          LPanelWidth := StatusBar.Canvas.TextWidth(StatusBar.Panels[i].Text) + Scale96ToForm(40)
         else
-          LPanelWidth := 40;
+          LPanelWidth := Scale96ToForm(40);
 
         StatusBar.Panels[i].Width := LPanelWidth;
         LTotalFixed := LTotalFixed + LPanelWidth;
