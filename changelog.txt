@@ -1,4 +1,8 @@
 1.0.2.4 (2026 shl 16) or (12 shl 8) or 24;
+- fixed: [Windows] Menu icons were blurry at 125-175% scaling and the text was too close to the icon
+- fixed: Windows and controls with fixed sizes didn't scale with high DPI #536
+- fixed: Fixed-size windows restored a saved size from another scaling and were cut off
+- fixed: [macOS] The Setup Wizard no longer offers to download yt-dlp on macOS 10.11-10.14 #519
 - fixed: [SubtitleAPI] iTunes Timed Text/TTML saved by old versions showed <br/> and <span> as text
 - fixed: List/timeline: Enter goes to the entry, Enter again edits its text, Esc goes back #513
 - fixed: Find and replace can stay open while editing #524
