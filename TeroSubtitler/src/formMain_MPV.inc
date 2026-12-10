@@ -26,6 +26,7 @@ end;
 
 procedure TfrmMain.MPVEndFile(ASender: TObject; AReason, AError: Integer);
 begin
+  MediaOpeningFile := ''; // see LoadVideo
   StopURLLoadTimer;
   MPVUpdateMediaTitle(True);
   MPVOptions.EndTime := 0;
@@ -269,6 +270,7 @@ procedure TfrmMain.MPVFileLoaded(Sender: TObject);
 var
   MRUInfoObject: TMRUInfoObject;
 begin
+  MediaOpeningFile := ''; // see LoadVideo
   StopURLLoadTimer;
   SetStatusBarText('');
   EnableActionsByTag([TAG_ACTION_VIDEO], True);
