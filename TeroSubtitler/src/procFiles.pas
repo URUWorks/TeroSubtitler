@@ -86,6 +86,9 @@ var
   // the project (.tero1) open or saved last, '' if none: File > Save and
   // Save project update it. Closing/opening another subtitle forgets it
   CurrentProjectFile: String = '';
+  // the media that LoadVideo asked mpv to open and that is still opening
+  // (until MPVFileLoaded or MPVEndFile), '' if none
+  MediaOpeningFile: String = '';
 
 { Transcription files }
 
@@ -1555,6 +1558,21 @@ begin
     begin
       Result := True;
 
+      // the same media again while it's opening or already open (e.g. opened
+      // several times in a row, quickly): it isn't closed and started again.
+      // Closing mpv while it's still opening the file (the render context and
+      // the core are destroyed and created again every time) could leave the
+      // app hung. Open: back to the position asked, as a reload did. Not for
+      // a project: its player state is applied when the file is loaded
+      if not MPVOptions.KeepVideoOpen and not LoadingProject and MPV.Core.Initialized and
+        SameFileName(MPV.Core.FileName, FileName) and
+        (SameFileName(MediaOpeningFile, FileName) or MPV.Core.IsMediaLoaded) then
+      begin
+        if MPV.Core.IsMediaLoaded then
+          MPV.Core.SeekInMs(Pos);
+        Exit;
+      end;
+
       if not MPVOptions.KeepVideoOpen then
         actCloseMediaExecute(NIL)
       else
@@ -1563,6 +1581,7 @@ begin
       if not actVideoPreview.Checked then
         actVideoPreview.Execute;
 
+      MediaOpeningFile := FileName;
       MPV.Core.Play(FileName, Pos);
       actMediaChangePlayRateExecute(NIL);
     end;
