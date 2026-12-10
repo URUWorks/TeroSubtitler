@@ -658,6 +658,47 @@ end;
 //------------------------------------------------------------------------------
 
 procedure TUWWaveformDisplayer.DrawSelection(const ABitmap: {$IFDEF USEBGRABITMAP}TBGRABitmap{$ELSE}TBitmap{$ENDIF});
+
+  // a selection made by dragging (not an entry): the part of the entries
+  // inside it is highlighted too, in the subtitles row. Before, only the wave
+  // was shaded and the entries covered by the selection looked the same
+  procedure DrawEntriesInSelection;
+  var
+    i, StartIdx,
+    it, ft,
+    sx1, sx2,
+    ViewEndTime : Integer;
+    P : PUWSubtitleItem;
+  begin
+    if not Assigned(FSubtitles) or (FSubtitles.Count = 0) then Exit;
+
+    ViewEndTime := FPositionMS + FPageSizeMS;
+    StartIdx := FSubtitles.FindInsertPos(Max(FDynamicSelection.InitialTime, FPositionMS), -1);
+    // an entry that starts before can still end inside the selection
+    if StartIdx > 0 then Dec(StartIdx);
+    if StartIdx < 0 then StartIdx := 0;
+
+    for i := StartIdx to FSubtitles.Count-1 do
+    begin
+      P := FSubtitles.ItemPointer[i];
+      if (P^.InitialTime > ViewEndTime) or (P^.InitialTime >= FDynamicSelection.FinalTime) then Break;
+      if (P^.FinalTime < FPositionMS) or (P^.FinalTime <= FDynamicSelection.InitialTime) then Continue;
+
+      it := Max(Max(P^.InitialTime, FDynamicSelection.InitialTime), FPositionMS);
+      ft := Min(Min(P^.FinalTime, FDynamicSelection.FinalTime), ViewEndTime);
+      sx1 := TimeToPixel(it - FPositionMS);
+      sx2 := TimeToPixel(ft - FPositionMS);
+      Constrain(sx1, 0, Width);
+      Constrain(sx2, 0, Width);
+      if (sx2 > sx1) then
+        {$IFDEF USEBGRABITMAP}
+        ABitmap.FillRect(sx1, GetSubCanvasY, sx2, GetSubCanvasY+GetSubCanvasHeight, CustomColors.ItemSelected, dmDrawWithTransparency, 3070);
+        {$ELSE}
+        DrawAlphaRect(ABitmap, sx1, sx2, GetSubCanvasY, GetSubCanvasY+GetSubCanvasHeight, CustomColors.ItemSelected);
+        {$ENDIF}
+    end;
+  end;
+
 var
   x1, x2 : Integer;
 begin
@@ -691,11 +732,14 @@ begin
         if (x1 <> x2) then
         begin
           if FSelectedSubtitle = NIL then
+          begin
             {$IFDEF USEBGRABITMAP}
-            ABitmap.FillRect(x1, GetWAVECanvasY, x2, GetWAVECanvasY+GetWAVECanvasHeight, CustomColors.ItemSelected, dmDrawWithTransparency, 3070)
+            ABitmap.FillRect(x1, GetWAVECanvasY, x2, GetWAVECanvasY+GetWAVECanvasHeight, CustomColors.ItemSelected, dmDrawWithTransparency, 3070);
             {$ELSE}
-            DrawAlphaRect(ABitmap, x1, x2, GetWAVECanvasY, GetWAVECanvasY+GetWAVECanvasHeight, CustomColors.ItemSelected)
+            DrawAlphaRect(ABitmap, x1, x2, GetWAVECanvasY, GetWAVECanvasY+GetWAVECanvasHeight, CustomColors.ItemSelected);
             {$ENDIF}
+            DrawEntriesInSelection;
+          end
           else
             {$IFDEF USEBGRABITMAP}
             ABitmap.FillRect(x1, GetSubCanvasY, x2, GetSubCanvasY+GetSubCanvasHeight, CustomColors.ItemSelected, dmDrawWithTransparency, 3070);
