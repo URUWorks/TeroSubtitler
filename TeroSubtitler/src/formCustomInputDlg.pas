@@ -134,7 +134,9 @@ end;
 
 function TfrmCustomInputDlg.Execute(const ACaption, APrompt: String; const ADefault: String = ''; const AHeight: Integer = 93; const AOnlyNumbers: Boolean = False): String;
 begin
-  Height               := AHeight;
+  // AHeight is of 96 dpi, as the lfm: with more (150%) the form is already
+  // scaled and the box was left without height (#541)
+  Height               := Scale96ToForm(AHeight);
   Caption              := ACaption;
   lblMessage.Caption   := APrompt;
   mmoInput.Text        := ADefault;

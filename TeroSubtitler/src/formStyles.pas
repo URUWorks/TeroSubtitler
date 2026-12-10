@@ -23,7 +23,7 @@ interface
 
 uses
   Classes, SysUtils, Forms, Controls, Graphics, StdCtrls, ExtCtrls, Spin,
-  Dialogs, LCLTranslator, UWSubtitleAPI.Styles;
+  Dialogs, LCLTranslator, UWRadioButton, UWSubtitleAPI.Styles;
 
 type
 
@@ -47,6 +47,7 @@ type
     chkStrikeOut: TCheckBox;
     chkUnderline: TCheckBox;
     edtName: TEdit;
+    gbAlignment: TGroupBox;
     lblAlignment: TLabel;
     lblAngle: TLabel;
     lblBack: TLabel;
@@ -66,7 +67,15 @@ type
     lblSpacing: TLabel;
     lstStyles: TListBox;
     pbPreview: TPaintBox;
-    rgAlignment: TRadioGroup;
+    rbnAlign1: TUWRadioButton;
+    rbnAlign2: TUWRadioButton;
+    rbnAlign3: TUWRadioButton;
+    rbnAlign4: TUWRadioButton;
+    rbnAlign5: TUWRadioButton;
+    rbnAlign6: TUWRadioButton;
+    rbnAlign7: TUWRadioButton;
+    rbnAlign8: TUWRadioButton;
+    rbnAlign9: TUWRadioButton;
     spnAngle: TFloatSpinEdit;
     spnMarginL: TSpinEdit;
     spnMarginR: TSpinEdit;
@@ -83,6 +92,7 @@ type
     procedure btnDeleteClick(Sender: TObject);
     procedure btnNewClick(Sender: TObject);
     procedure btnOKClick(Sender: TObject);
+    procedure AlignChange(Sender: TObject);
     procedure ControlChange(Sender: TObject);
     procedure FormClose(Sender: TObject; var CloseAction: TCloseAction);
     procedure FormCreate(Sender: TObject);
@@ -95,6 +105,9 @@ type
     FLoading   : Boolean;
     FChanged   : Boolean;
     FPlayResY  : Integer; // of the file, for the size of the preview
+    FAlign     : array[0..8] of TUWRadioButton; // as AlignOfItem
+    function AlignIndex: Integer;
+    procedure SetAlignIndex(const AIndex: Integer);
     procedure FillList;
     procedure LoadStyle(const AIndex: Integer);
     procedure SaveStyle(const AIndex: Integer);
@@ -125,7 +138,7 @@ uses
 // entries have the name of their style (Item.Style, "" = Default).
 
 const
-  // rgAlignment (rows from the top, as the numpad) -> ASS alignment
+  // FAlign (rows from the top, as the numpad) -> ASS alignment
   AlignOfItem: array[0..8] of Integer = (7, 8, 9, 4, 5, 6, 1, 2, 3);
 
 // -----------------------------------------------------------------------------
@@ -141,6 +154,13 @@ var
 begin
   FLoading := True;
   FChanged := False;
+  // as AlignOfItem
+  FAlign[0] := rbnAlign7; FAlign[1] := rbnAlign8; FAlign[2] := rbnAlign9;
+  FAlign[3] := rbnAlign4; FAlign[4] := rbnAlign5; FAlign[5] := rbnAlign6;
+  FAlign[6] := rbnAlign1; FAlign[7] := rbnAlign2; FAlign[8] := rbnAlign3;
+  {$IFNDEF WINDOWS}
+  PrepareCustomControls(Self);
+  {$ENDIF}
   cboFont.Items.Assign(Screen.Fonts);
 
   // the font sizes are lines of PlayResY (288 without it, as libass)
@@ -172,6 +192,7 @@ begin
   FLoading := False;
   if lstStyles.Count > 0 then
     lstStyles.ItemIndex := 0;
+
   LoadStyle(lstStyles.ItemIndex);
 end;
 
@@ -188,6 +209,44 @@ end;
 procedure TfrmStyles.FormShow(Sender: TObject);
 begin
   CheckColorTheme(Self);
+end;
+
+// -----------------------------------------------------------------------------
+
+// the alignment was a TRadioGroup: on Windows in dark mode its buttons kept
+// the light theme and their text black (#541), these have their own label
+
+function TfrmStyles.AlignIndex: Integer;
+var
+  i: Integer;
+begin
+  Result := -1;
+  for i := 0 to High(FAlign) do
+    if FAlign[i].Checked then
+      Exit(i);
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure TfrmStyles.SetAlignIndex(const AIndex: Integer);
+var
+  i: Integer;
+begin
+  for i := 0 to High(FAlign) do
+    if i <> AIndex then
+      FAlign[i].Checked := False;
+
+  if (AIndex >= 0) and (AIndex <= High(FAlign)) then
+    FAlign[AIndex].Checked := True;
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure TfrmStyles.AlignChange(Sender: TObject);
+begin
+  // OnChange also comes from the button that is unchecked
+  if (Sender is TUWRadioButton) and TUWRadioButton(Sender).Checked then
+    ControlChange(Sender);
 end;
 
 // -----------------------------------------------------------------------------
@@ -211,7 +270,7 @@ end;
 
 procedure TfrmStyles.LoadStyle(const AIndex: Integer);
 var
-  i: Integer;
+  i, ai: Integer;
 begin
   if (AIndex < 0) or (AIndex > High(FStyles)) then Exit;
 
@@ -233,10 +292,11 @@ begin
       spnOutline.Value         := Outline;
       spnShadow.Value          := Shadow;
       chkOpaqueBox.Checked     := BorderStyle = 3;
-      rgAlignment.ItemIndex    := 7;
+      ai := 7;
       for i := 0 to High(AlignOfItem) do
         if AlignOfItem[i] = Alignment then
-          rgAlignment.ItemIndex := i;
+          ai := i;
+      SetAlignIndex(ai);
       spnMarginL.Value         := MarginL;
       spnMarginR.Value         := MarginR;
       spnMarginV.Value         := MarginV;
@@ -278,8 +338,8 @@ begin
       BorderStyle := 3
     else if BorderStyle = 3 then
       BorderStyle := 1; // other values of the file are kept
-    if rgAlignment.ItemIndex >= 0 then
-      Alignment := AlignOfItem[rgAlignment.ItemIndex];
+    if AlignIndex >= 0 then
+      Alignment := AlignOfItem[AlignIndex];
     MarginL   := spnMarginL.Value;
     MarginR   := spnMarginR.Value;
     MarginV   := spnMarginV.Value;
@@ -526,7 +586,7 @@ begin
 
   w := c.TextWidth(Sample);
   h := c.TextHeight(Sample);
-  case AlignOfItem[Max(0, rgAlignment.ItemIndex)] mod 3 of
+  case AlignOfItem[Max(0, AlignIndex)] mod 3 of
     1: x := 8;                               // left
     0: x := pbPreview.Width - w - 8;         // right
   else

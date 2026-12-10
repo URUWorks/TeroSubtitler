@@ -272,35 +272,113 @@ object frmStyles: TfrmStyles
     Caption = 'Alignment'
     ParentColor = False
   end
-  object rgAlignment: TRadioGroup
+  object gbAlignment: TGroupBox
     Left = 406
     Height = 112
     Top = 238
     Width = 188
-    AutoFill = True
-    ChildSizing.LeftRightSpacing = 6
-    ChildSizing.EnlargeHorizontal = crsHomogenousChildResize
-    ChildSizing.EnlargeVertical = crsHomogenousChildResize
-    ChildSizing.ShrinkHorizontal = crsScaleChilds
-    ChildSizing.ShrinkVertical = crsScaleChilds
-    ChildSizing.Layout = cclLeftToRightThenTopToBottom
-    ChildSizing.ControlsPerLine = 3
     ClientHeight = 87
     ClientWidth = 184
-    Columns = 3
-    Items.Strings = (
-      '7'
-      '8'
-      '9'
-      '4'
-      '5'
-      '6'
-      '1'
-      '2'
-      '3'
-    )
     TabOrder = 14
-    OnClick = ControlChange
+    object rbnAlign7: TUWRadioButton
+      Left = 12
+      Height = 24
+      Top = 0
+      Width = 22
+      AutoSize = False
+      Caption = '7'
+      TabOrder = 0
+      TabStop = False
+      OnChange = AlignChange
+    end
+    object rbnAlign8: TUWRadioButton
+      Left = 72
+      Height = 24
+      Top = 0
+      Width = 22
+      AutoSize = False
+      Caption = '8'
+      TabOrder = 1
+      TabStop = False
+      OnChange = AlignChange
+    end
+    object rbnAlign9: TUWRadioButton
+      Left = 132
+      Height = 24
+      Top = 0
+      Width = 22
+      AutoSize = False
+      Caption = '9'
+      TabOrder = 2
+      TabStop = False
+      OnChange = AlignChange
+    end
+    object rbnAlign4: TUWRadioButton
+      Left = 12
+      Height = 24
+      Top = 30
+      Width = 22
+      AutoSize = False
+      Caption = '4'
+      TabOrder = 3
+      TabStop = False
+      OnChange = AlignChange
+    end
+    object rbnAlign5: TUWRadioButton
+      Left = 72
+      Height = 24
+      Top = 30
+      Width = 22
+      AutoSize = False
+      Caption = '5'
+      TabOrder = 4
+      TabStop = False
+      OnChange = AlignChange
+    end
+    object rbnAlign6: TUWRadioButton
+      Left = 132
+      Height = 24
+      Top = 30
+      Width = 22
+      AutoSize = False
+      Caption = '6'
+      TabOrder = 5
+      TabStop = False
+      OnChange = AlignChange
+    end
+    object rbnAlign1: TUWRadioButton
+      Left = 12
+      Height = 24
+      Top = 60
+      Width = 22
+      AutoSize = False
+      Caption = '1'
+      TabOrder = 6
+      TabStop = False
+      OnChange = AlignChange
+    end
+    object rbnAlign2: TUWRadioButton
+      Left = 72
+      Height = 24
+      Top = 60
+      Width = 22
+      AutoSize = False
+      Caption = '2'
+      TabOrder = 7
+      TabStop = False
+      OnChange = AlignChange
+    end
+    object rbnAlign3: TUWRadioButton
+      Left = 132
+      Height = 24
+      Top = 60
+      Width = 22
+      AutoSize = False
+      Caption = '3'
+      TabOrder = 8
+      TabStop = False
+      OnChange = AlignChange
+    end
   end
   object lblMarginL: TLabel
     Left = 604

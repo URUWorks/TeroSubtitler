@@ -246,29 +246,33 @@ object frmFindAndReplace: TfrmFindAndReplace
     ClientHeight = 72
     ClientWidth = 94
     TabOrder = 14
-    object rbnText: TRadioButton
+    object rbnText: TUWRadioButton
       Left = 0
       Height = 24
       Top = 0
-      Width = 49
+      Width = 22
+      AutoSize = False
       Caption = 'Text'
       Checked = True
       TabOrder = 0
       TabStop = True
+      State = cbChecked
     end
-    object rbnTranslation: TRadioButton
+    object rbnTranslation: TUWRadioButton
       Left = 0
       Height = 24
       Top = 24
-      Width = 94
+      Width = 22
+      AutoSize = False
       Caption = 'Translation'
       TabOrder = 1
     end
-    object rbnSearchBoth: TRadioButton
+    object rbnSearchBoth: TUWRadioButton
       Left = 0
       Height = 24
       Top = 48
-      Width = 52
+      Width = 22
+      AutoSize = False
       Caption = 'Both'
       TabOrder = 2
     end

@@ -975,8 +975,10 @@ begin
         end
         else
         begin
-          FillC   := RGBToColor(204, 232, 255); // as the native "checked"
-          BorderC := RGBToColor(0, 120, 215);   // the accent blue
+          // the same tones as the menu (UWWindows.MenuTheming, light mode):
+          // the background of a checked item and the selection color
+          FillC   := RGBToColor(220, 232, 250); // ColorCheckedIconBk
+          BorderC := RGBToColor(153, 209, 255); // ColorBkSelected
         end;
 
         FrameW := 1;

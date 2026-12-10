@@ -49,11 +49,11 @@ type
     mmoReplaceWith: TMemo;
     pnlLocation: TPanel;
     pnlScope: TPanel;
-    rbnText: TRadioButton;
+    rbnText: TUWRadioButton;
     rbnAllTheSubtitles: TUWRadioButton;
     rbnFromTheSelectedSubtitle: TUWRadioButton;
-    rbnTranslation: TRadioButton;
-    rbnSearchBoth: TRadioButton;
+    rbnTranslation: TUWRadioButton;
+    rbnSearchBoth: TUWRadioButton;
     procedure btnCloseClick(Sender: TObject);
     procedure btnFindClick(Sender: TObject);
     procedure btnFindNextClick(Sender: TObject);
