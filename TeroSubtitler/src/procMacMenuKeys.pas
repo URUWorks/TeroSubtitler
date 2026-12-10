@@ -53,10 +53,26 @@ implementation
 // (Select all, Cmd+A) is found first and the key does nothing. So the
 // standard edit shortcuts are removed from the main menu items while a modal
 // is shown and restored after.
+//
+// The Help key (#513). The Macs have no Insert key: at its place there is Help,
+// and the Insert of a PC keyboard (Kanex, Logitech...) is Help too. AppKit
+// takes that key for itself before the window and LCL see it: on 10.11 it
+// enters the context help mode (the "?" cursor) and on newer versions it beeps.
+// The shortcuts with Ins (Insert entry, Shift+Ins Insert entry before) never
+// ran. LCL lets the app see every event before Cocoa does
+// (CocoaConfigApplication.events.highestHandler, called when the event is
+// taken from the queue): the Help key is run as Insert in the active form
+// (its shortcuts and actions, as a key down of Insert) and AppKit never gets
+// it. Only for the windows of Tero: in a native panel (open/save) the key is
+// left to Cocoa.
 
 {$IFDEF DARWIN}
 uses
-  Classes, Controls, LCLType, Menus, CocoaAll, procShortCut;
+  Classes, Controls, LCLType, LMessages, Menus, CocoaAll, CocoaConfig,
+  procShortCut;
+
+const
+  kVK_Help = $72; // the Help key (Insert of a PC keyboard)
 
 type
 
@@ -68,6 +84,7 @@ type
     procedure KeyDownBefore(Sender: TObject; var Key: Word; Shift: TShiftState);
     procedure ModalBegin(Sender: TObject);
     procedure ModalEnd(Sender: TObject);
+    function HighestHandler(event: NSEvent): Boolean;
   end;
 
   TSavedKeyEquivalent = record
@@ -78,6 +95,7 @@ type
 var
   FMenuKeys: TMacMenuKeys = NIL;
   FSavedKeys: array of TSavedKeyEquivalent;
+  FLastHelpKey: NSEvent = NIL;
 
 // -----------------------------------------------------------------------------
 
@@ -116,6 +134,47 @@ begin
 
   if MacMenuPerformKeyEquivalent then
     Key := VK_UNKNOWN;
+end;
+
+// -----------------------------------------------------------------------------
+
+// see "The Help key" above. True: the event is handled, Cocoa doesn't get it
+function TMacMenuKeys.HighestHandler(event: NSEvent): Boolean;
+var
+  F   : TCustomForm;
+  Msg : TLMKey;
+  Win : NSWindow;
+begin
+  Result := False;
+  if (event = NIL) then Exit;
+  if (event.type_ <> NSKeyDown) and (event.type_ <> NSKeyUp) then Exit;
+  if event.keyCode <> kVK_Help then Exit;
+
+  // only in a form of Tero that is the key window (not in a native panel)
+  F := Screen.ActiveCustomForm;
+  if (F = NIL) or not F.HandleAllocated or (NSApp = NIL) then Exit;
+  Win := NSView(F.Handle).window;
+  if (Win = NIL) or (Win <> NSApp.keyWindow) then Exit;
+
+  Result := True;
+  // the key up: nothing else to do
+  if (event.type_ = NSKeyUp) then Exit;
+
+  // the same event can be seen twice: when Cocoa looks at the queue (peek)
+  // and when it takes it. Run the shortcut only once
+  if event = FLastHelpKey then Exit;
+  if Assigned(FLastHelpKey) then FLastHelpKey.release;
+  FLastHelpKey := event;
+  FLastHelpKey.retain;
+
+  // as a key down of Insert: Shift and Ctrl are read from the keyboard state
+  // (GetKeyState), Option from the key data
+  FillChar(Msg, SizeOf(Msg), 0);
+  Msg.Msg := LM_KEYDOWN;
+  Msg.CharCode := VK_INSERT;
+  if (event.modifierFlags and NSAlternateKeyMask) <> 0 then
+    Msg.KeyData := KF_ALTDOWN shl 16;
+  F.IsShortcut(Msg);
 end;
 
 // -----------------------------------------------------------------------------
@@ -204,6 +263,8 @@ begin
   Application.AddOnKeyDownBeforeHandler(@FMenuKeys.KeyDownBefore);
   Application.AddOnModalBeginHandler(@FMenuKeys.ModalBegin);
   Application.AddOnModalEndHandler(@FMenuKeys.ModalEnd);
+  // the Help key as Insert, before Cocoa takes it
+  CocoaConfigApplication.events.highestHandler := @FMenuKeys.HighestHandler;
 end;
 {$ELSE}
 // -----------------------------------------------------------------------------

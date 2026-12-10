@@ -685,6 +685,67 @@ end;
 
 // -----------------------------------------------------------------------------
 
+{ Captions taken from an action }
+
+// The menu items, buttons... with an action show its caption, but they aren't
+// in the .po (their caption isn't saved in the .lfm). Translating the forms
+// already open (SetDefaultLang, at startup too: the main form is created
+// before), UpdateTranslation walks them anyway; TPOFile.Translate doesn't find
+// their identifier and looks the text up by the english one, taking the
+// translation of the first entry with that text, even of another window: the
+// caption stops following its action (#540, Edit > Cut showed the translation
+// of the "Cut" checkbox of Generate video). The ones that showed the caption
+// of their action are saved before and get it again after.
+
+function GetActionOf(const AComponent: TComponent): TCustomAction;
+var
+  Obj: TObject;
+begin
+  Result := NIL;
+  if not IsPublishedProp(AComponent, 'Action') or
+    not IsPublishedProp(AComponent, 'Caption') then Exit;
+  Obj := GetObjectProp(AComponent, 'Action');
+  if Obj is TCustomAction then
+    Result := TCustomAction(Obj);
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure SaveActionCaptions(const AList: TFPList);
+var
+  f, i: Integer;
+  C: TComponent;
+  A: TCustomAction;
+begin
+  for f := 0 to Screen.CustomFormCount-1 do
+    for i := 0 to Screen.CustomForms[f].ComponentCount-1 do
+    begin
+      C := Screen.CustomForms[f].Components[i];
+      A := GetActionOf(C);
+      if (A <> NIL) and (GetStrProp(C, 'Caption') = A.Caption) then
+        AList.Add(C);
+    end;
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure RestoreActionCaptions(const AList: TFPList);
+var
+  i: Integer;
+  C: TComponent;
+  A: TCustomAction;
+begin
+  for i := 0 to AList.Count-1 do
+  begin
+    C := TComponent(AList[i]);
+    A := GetActionOf(C);
+    if (A <> NIL) and (GetStrProp(C, 'Caption') <> A.Caption) then
+      SetStrProp(C, 'Caption', A.Caption);
+  end;
+end;
+
+// -----------------------------------------------------------------------------
+
 //Returns the app name + a dot
 function AppNameD: String;
 begin
@@ -821,6 +882,7 @@ end;
 procedure SetGUILanguage;
 var
   i: Integer;
+  ActionCaptions: TFPList;
 begin
   for i := 0 to frmMain.ActionList.ActionCount-1 do
     with TAction(frmMain.ActionList.Actions[i]) do
@@ -838,7 +900,14 @@ begin
   end;
   ResetResourceTables;
 
-  SetDefaultLang(AppOptions.GUILanguage, LanguageFolder);
+  ActionCaptions := TFPList.Create;
+  try
+    SaveActionCaptions(ActionCaptions);
+    SetDefaultLang(AppOptions.GUILanguage, LanguageFolder);
+    RestoreActionCaptions(ActionCaptions);
+  finally
+    ActionCaptions.Free;
+  end;
   {$IFDEF DARWIN}
   SetMacAppleLanguages(AppOptions.GUILanguage);
   {$ENDIF}

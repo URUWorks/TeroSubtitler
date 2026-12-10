@@ -165,6 +165,24 @@ begin
     Result := IntToStr(AMs);
 end;
 
+// imported times: as SMPTE if the file had them (edl, a csv with timecodes),
+// as the list shows them otherwise. LineToMs reads both back
+function ImportedTimeCode(const ASMPTE: Boolean): Integer;
+begin
+  if ASMPTE then
+    Result := tcHHMMSSFF
+  else
+    Result := ListTimeCode;
+end;
+
+function ImportedTimeToStr(const AMs: Integer; const ASMPTE: Boolean): String;
+begin
+  if ASMPTE then
+    Result := MSToHHMMSSFFTime(AMs, GetFPS)
+  else
+    Result := MsToListTime(AMs);
+end;
+
 // -----------------------------------------------------------------------------
 
 // slugs, stills, black, etc.: events without a real clip timecode.
@@ -356,7 +374,7 @@ end;
 // are the sum). Without a known header, the first column. Timecodes that
 // start at 01:00:00:00 (or another hour) are counted from that hour. With a
 // track column, only the video tracks
-function ParseShotChangesCSV(const ALines: TStrings; const ATimes: TStrings): Boolean;
+function ParseShotChangesCSV(const ALines: TStrings; const ATimes: TStrings; out ASMPTE: Boolean): Boolean;
 const
   StartNames: array[0..14] of String = ('record in', 'rec in', 'timeline in',
     'start timecode', 'start time', 'start tc', 'timecode in', 'tc in', 'in',
@@ -392,6 +410,7 @@ var
 
 begin
   Result := False;
+  ASMPTE := False;
   Times := NIL;
   Head := NIL;
   if ALines.Count = 0 then Exit;
@@ -518,6 +537,7 @@ begin
     if (x > 0) and ((i = 0) or (Times[i] <> Times[i-1])) then
       ATimes.Add(x.ToString);
   end;
+  ASMPTE := AnySMPTE;
   Result := ATimes.Count > 0;
 end;
 
@@ -800,7 +820,7 @@ var
   Tracks, TrackNames: TStringList;
   Selected, s: String;
   c, x, h, Base: Integer;
-  UseSource: Boolean;
+  UseSource, IsSMPTE: Boolean;
   Times: TIntegerDynArray;
 
   procedure AddTime(const AValue: Integer);
@@ -938,12 +958,14 @@ begin
                 // skip the start of the video and repeated cuts (same cut in
                 // several events/tracks)
                 if (Times[i] > 0) and ((i = 0) or (Times[i] <> Times[i-1])) then
-                  mmoTimes.Lines.Add(Times[i].ToString);
+                  mmoTimes.Lines.Add(ImportedTimeToStr(Times[i], True));
             end;
           finally
             mmoTimes.Lines.EndUpdate;
           end;
-          cboTimeCodeImport.ItemIndex := tcMilliseconds;
+          // the edl times are SMPTE: shown as they are in the file
+          cboTimeCodeImport.ItemIndex := ImportedTimeCode(True);
+          FFromWave := False;
         finally
           // the edl times are already real times (SMPTEStringToMS uses the
           // real fps), they don't need the 1.001 correction when applying
@@ -959,10 +981,14 @@ begin
         TrackNames := TStringList.Create;
         try
           Tracks.LoadFromFile(FileName);
-          if ParseShotChangesCSV(Tracks, TrackNames) then
+          if ParseShotChangesCSV(Tracks, TrackNames, IsSMPTE) then
           begin
+            // in ms: shown as SMPTE if the csv had timecodes (or in frame
+            // mode), as ms otherwise
+            for i := 0 to TrackNames.Count-1 do
+              TrackNames[i] := ImportedTimeToStr(StrToIntDef(TrackNames[i], 0), IsSMPTE);
             mmoTimes.Lines.Assign(TrackNames);
-            cboTimeCodeImport.ItemIndex := tcMilliseconds;
+            cboTimeCodeImport.ItemIndex := ImportedTimeCode(IsSMPTE);
             FFromWave := False;
             // already real times, as the edl ones
             FSMPTE := False;

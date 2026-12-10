@@ -194,6 +194,37 @@ const
   OneHour   = OneMinute * 60;
   MaxTime   = 86399999; // 23:59:59.999
 
+{$IFDEF DARWIN}
+type
+
+  { TUWTimeEditFieldMenu }
+
+  // see MacPrepareContextMenu: the field editor asks its delegate (the text
+  // field that it edits) for the menu to show
+  TUWTimeEditFieldMenu = objccategory(NSTextField)
+    function uwTextView_menu_forEvent_atIndex(view: NSTextView; menu: NSMenu;
+      event: NSEvent; charIndex: NSUInteger): NSMenu;
+      message 'textView:menu:forEvent:atIndex:';
+  end;
+
+var
+  // the text fields of the time boxes that were given our menu
+  FMacMenuFields: TFPList = NIL;
+
+// -----------------------------------------------------------------------------
+
+function TUWTimeEditFieldMenu.uwTextView_menu_forEvent_atIndex(view: NSTextView;
+  menu: NSMenu; event: NSEvent; charIndex: NSUInteger): NSMenu;
+begin
+  // a time box: its menu (Tero's). Any other text field: the one of Cocoa
+  if Assigned(FMacMenuFields) and (FMacMenuFields.IndexOf(Pointer(Self)) >= 0) and
+    Assigned(Self.menu) then
+    Result := Self.menu
+  else
+    Result := menu;
+end;
+{$ENDIF}
+
 // -----------------------------------------------------------------------------
 
 { TUWTimeEdit }
@@ -353,6 +384,11 @@ end;
 // The text field is given our menu (Cocoa menu of the TPopupMenu): the field
 // editor and the text field show it instead of theirs. LCL sends the mouse
 // down before Cocoa handles it, so it's ready before Cocoa shows it.
+// On macOS 10.11 the field editor shows the menu of the text field, but on
+// newer versions (15) it builds its own one (Cut/Copy/Paste, Spelling,
+// Services...). Before showing it, it asks its delegate, the text field
+// (textView:menu:forEvent:atIndex:, TUWTimeEditFieldMenu): the time boxes
+// answer with their menu.
 procedure TUWTimeEdit.MacPrepareContextMenu;
 var
   Menu: TPopupMenu;
@@ -364,7 +400,14 @@ begin
   Menu.PopupComponent := Self;
   v := NSObject(Handle);
   if Assigned(v) and v.isKindOfClass(NSView) then
+  begin
     NSView(v).setMenu(NSMenu(Menu.Handle));
+    if v.isKindOfClass(NSTextField) then
+    begin
+      if FMacMenuFields = NIL then FMacMenuFields := TFPList.Create;
+      if FMacMenuFields.IndexOf(Pointer(v)) < 0 then FMacMenuFields.Add(Pointer(v));
+    end;
+  end;
 end;
 
 // -----------------------------------------------------------------------------
@@ -1053,5 +1096,9 @@ end;
 
 // -----------------------------------------------------------------------------
 
-end.
+{$IFDEF DARWIN}
+finalization
+  FreeAndNil(FMacMenuFields);
+{$ENDIF}
 
+end.
