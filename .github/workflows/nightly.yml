@@ -743,7 +743,11 @@ jobs:
           # there, with 10.11 as the minimum (10.11.6 in Info.plist)
           if [[ "$(lipo -archs "dist/${{ matrix.bin }}")" == x86_64 ]]; then
             vtool -show-build "dist/${{ matrix.bin }}" || true
-            vtool -set-version-min macos 10.11 "$(xcrun --show-sdk-version)" -replace \
+            # SDK 10.11, not the real one: AppKit takes the SDK version as "linked on" and
+            # with a recent one it turns on the behaviours of that SDK (layer-backed views,
+            # clipsToBounds NO since 14...); the LCL windows of Tero were left empty on
+            # macOS 15 (Intel). 10.11 keeps the old behaviour and notarization accepts it (>= 10.9)
+            vtool -set-version-min macos 10.11 10.11 -replace \
               -output "dist/${{ matrix.bin }}" "dist/${{ matrix.bin }}"
             vtool -show-build "dist/${{ matrix.bin }}"
           fi
@@ -902,6 +906,10 @@ jobs:
             pkgbuild --analyze --root "$root" "$pkgs/$v.plist"
             # always /Applications, not wherever another copy of the bundle is
             plutil -replace 0.BundleIsRelocatable -bool NO "$pkgs/$v.plist"
+            # every nightly has the same version (1.0.2.4, from tero.lpi): with the
+            # version check of Installer (on by default) a nightly installed over
+            # another one of the same version left the old app, without a word
+            plutil -replace 0.BundleIsVersionChecked -bool NO "$pkgs/$v.plist"
             pkgbuild --root "$root" --component-plist "$pkgs/$v.plist" \
               --identifier "$MACOS_PKGID.$v" --version "$version" \
               --install-location /Applications "$pkgs/$v.pkg"
