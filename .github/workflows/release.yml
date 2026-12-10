@@ -748,7 +748,11 @@ jobs:
           # there, with 10.11 as the minimum (10.11.6 in Info.plist)
           if [[ "$(lipo -archs "dist/${{ matrix.bin }}")" == x86_64 ]]; then
             vtool -show-build "dist/${{ matrix.bin }}" || true
-            vtool -set-version-min macos 10.11 "$(xcrun --show-sdk-version)" -replace \
+            # SDK 10.11, not the real one: AppKit takes the SDK version as "linked on" and
+            # with a recent one it turns on the behaviours of that SDK (layer-backed views,
+            # clipsToBounds NO since 14...); the LCL windows of Tero were left empty on
+            # macOS 15 (Intel). 10.11 keeps the old behaviour and notarization accepts it (>= 10.9)
+            vtool -set-version-min macos 10.11 10.11 -replace \
               -output "dist/${{ matrix.bin }}" "dist/${{ matrix.bin }}"
             vtool -show-build "dist/${{ matrix.bin }}"
           fi
