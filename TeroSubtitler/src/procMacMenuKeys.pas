@@ -65,11 +65,22 @@ implementation
 // (its shortcuts and actions, as a key down of Insert) and AppKit never gets
 // it. Only for the windows of Tero: in a native panel (open/save) the key is
 // left to Cocoa.
+//
+// Hide Tero Subtitler (Cmd+H), Hide Others and Show All. These items of the
+// application menu are created by the LCL. While a modal dialog is shown
+// (Waveform extraction, Settings...) the LCL disables every item of the main
+// menu, these too, and their target (the item itself) doesn't say that it
+// works when modal: Tero couldn't be hidden while a dialog was open (10.11
+// beeps, 15 does nothing). Their target is changed to an object that works
+// when modal, the application menu gets a delegate that enables them again
+// every time it's opened or searched for a key (the original delegate of the
+// LCL is still called), and Cmd+H / Option+Cmd+H are run directly while a
+// modal is shown.
 
 {$IFDEF DARWIN}
 uses
   Classes, Controls, LCLType, LMessages, Menus, CocoaAll, CocoaConfig,
-  procShortCut;
+  cocoa_extra, procShortCut;
 
 const
   kVK_Help = $72; // the Help key (Insert of a PC keyboard)
@@ -87,6 +98,19 @@ type
     function HighestHandler(event: NSEvent): Boolean;
   end;
 
+  { TTeroAppMenuHelper }
+
+  TTeroAppMenuHelper = objcclass(NSObject, NSMenuDelegateProtocol)
+  public
+    OrigDelegate: NSObject; // the delegate of the LCL (not retained, like NSMenu does)
+    procedure menuNeedsUpdate(AMenu: NSMenu); message 'menuNeedsUpdate:';
+    procedure menuDidClose(AMenu: NSMenu); message 'menuDidClose:';
+    procedure teroHideApp(sender: id); message 'teroHideApp:';
+    procedure teroHideOthers(sender: id); message 'teroHideOthers:';
+    procedure teroShowAll(sender: id); message 'teroShowAll:';
+    function worksWhenModal: LCLObjCBoolean; message 'worksWhenModal';
+  end;
+
   TSavedKeyEquivalent = record
     Item : TMenuItem;
     Key  : NSString;
@@ -96,6 +120,8 @@ var
   FMenuKeys: TMacMenuKeys = NIL;
   FSavedKeys: array of TSavedKeyEquivalent;
   FLastHelpKey: NSEvent = NIL;
+  FLastHideKey: NSEvent = NIL;
+  FAppMenuHelper: TTeroAppMenuHelper = NIL;
 
 // -----------------------------------------------------------------------------
 
@@ -116,6 +142,171 @@ begin
   if Menu = NIL then Exit;
 
   Result := Menu.performKeyEquivalent(Event);
+end;
+
+// -----------------------------------------------------------------------------
+
+{ Hide/Hide Others/Show All of the application menu }
+
+// -----------------------------------------------------------------------------
+
+function AppSubMenu: NSMenu;
+var
+  Menu: NSMenu;
+begin
+  Result := NIL;
+  if NSApp = NIL then Exit;
+  Menu := NSApp.mainMenu;
+  if (Menu = NIL) or (Menu.numberOfItems = 0) then Exit;
+  if Menu.itemAtIndex(0).hasSubmenu then
+    Result := Menu.itemAtIndex(0).submenu;
+end;
+
+// -----------------------------------------------------------------------------
+
+function IsItemOfClass(const AItem: NSMenuItem; const AClassName: String): Boolean;
+var
+  C: pobjc_class;
+begin
+  C := NSClassFromString(NSSTR(AClassName));
+  Result := (C <> NIL) and AItem.isKindOfClass(C);
+end;
+
+// -----------------------------------------------------------------------------
+
+// the target, action and enabled state of the hide items. The LCL disables
+// them again at every modal, so it's done each time the menu is used
+procedure UpdateHideItems(const AMenu: NSMenu);
+var
+  i  : Integer;
+  it : NSMenuItem;
+  sel: SEL;
+begin
+  if (AMenu = NIL) or (FAppMenuHelper = NIL) then Exit;
+  for i := 0 to AMenu.numberOfItems-1 do
+  begin
+    it := AMenu.itemAtIndex(i);
+    if it = NIL then Continue;
+    if IsItemOfClass(it, 'TCocoaMenuItem_HideApp') then
+      sel := objcselector('teroHideApp:')
+    else if IsItemOfClass(it, 'TCocoaMenuItem_HideOthers') then
+      sel := objcselector('teroHideOthers:')
+    else if IsItemOfClass(it, 'TCocoaMenuItem_ShowAllApp') then
+      sel := objcselector('teroShowAll:')
+    else
+      Continue;
+
+    if Pointer(it.target) <> Pointer(FAppMenuHelper) then
+    begin
+      it.setTarget(FAppMenuHelper);
+      it.setAction(sel);
+    end;
+    it.setEnabled(True);
+  end;
+end;
+
+// -----------------------------------------------------------------------------
+
+// installed on each modal: the main menu (and its application menu) can be
+// created again by the LCL, then it's done again on the new one
+procedure AppMenuInstall;
+var
+  Menu: NSMenu;
+begin
+  Menu := AppSubMenu;
+  if Menu = NIL then Exit;
+
+  if FAppMenuHelper = NIL then
+    FAppMenuHelper := TTeroAppMenuHelper.alloc.init;
+
+  if Pointer(Menu.delegate) <> Pointer(FAppMenuHelper) then
+  begin
+    FAppMenuHelper.OrigDelegate := NSObject(Menu.delegate);
+    Menu.setDelegate(FAppMenuHelper);
+  end;
+  UpdateHideItems(Menu);
+end;
+
+// -----------------------------------------------------------------------------
+
+{ TTeroAppMenuHelper }
+
+// -----------------------------------------------------------------------------
+
+procedure TTeroAppMenuHelper.menuNeedsUpdate(AMenu: NSMenu);
+begin
+  if Assigned(OrigDelegate) and OrigDelegate.respondsToSelector(objcselector('menuNeedsUpdate:')) then
+    OrigDelegate.performSelector_withObject(objcselector('menuNeedsUpdate:'), AMenu);
+  UpdateHideItems(AMenu);
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure TTeroAppMenuHelper.menuDidClose(AMenu: NSMenu);
+begin
+  if Assigned(OrigDelegate) and OrigDelegate.respondsToSelector(objcselector('menuDidClose:')) then
+    OrigDelegate.performSelector_withObject(objcselector('menuDidClose:'), AMenu);
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure TTeroAppMenuHelper.teroHideApp(sender: id);
+begin
+  // like the item of the LCL: Application.Minimize hides the app (NSApp.hide)
+  Application.Minimize;
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure TTeroAppMenuHelper.teroHideOthers(sender: id);
+begin
+  NSApp.hideOtherApplications(sender);
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure TTeroAppMenuHelper.teroShowAll(sender: id);
+begin
+  NSApp.unhideAllApplications(sender);
+end;
+
+// -----------------------------------------------------------------------------
+
+function TTeroAppMenuHelper.worksWhenModal: LCLObjCBoolean;
+begin
+  Result := True;
+end;
+
+// -----------------------------------------------------------------------------
+
+// Cmd+H and Option+Cmd+H while a modal is shown. True: the event is handled
+function HandleHideKey(event: NSEvent): Boolean;
+var
+  Mods : NSUInteger;
+  Keys : NSString;
+begin
+  Result := False;
+  if (Application = NIL) or (Application.ModalLevel = 0) then Exit;
+  if event.type_ <> NSKeyDown then Exit;
+
+  Keys := event.charactersIgnoringModifiers;
+  if (Keys = NIL) or (Keys.length <> 1) then Exit;
+  if LowerCase(Keys.UTF8String) <> 'h' then Exit;
+
+  Mods := event.modifierFlags and (NSCommandKeyMask or NSAlternateKeyMask or NSControlKeyMask or NSShiftKeyMask);
+  if (Mods <> NSCommandKeyMask) and (Mods <> (NSCommandKeyMask or NSAlternateKeyMask)) then Exit;
+
+  Result := True;
+  // the same event can be seen twice (peek and take): run it only once
+  if event = FLastHideKey then Exit;
+  if Assigned(FLastHideKey) then FLastHideKey.release;
+  FLastHideKey := event;
+  FLastHideKey.retain;
+
+  if Mods = NSCommandKeyMask then
+    Application.Minimize
+  else
+    NSApp.hideOtherApplications(NIL);
 end;
 
 // -----------------------------------------------------------------------------
@@ -148,6 +339,8 @@ begin
   Result := False;
   if (event = NIL) then Exit;
   if (event.type_ <> NSKeyDown) and (event.type_ <> NSKeyUp) then Exit;
+  // Hide Tero Subtitler while a dialog is shown
+  if HandleHideKey(event) then Exit(True);
   if event.keyCode <> kVK_Help then Exit;
 
   // only in a form of Tero that is the key window (not in a native panel)
@@ -223,6 +416,9 @@ procedure TMacMenuKeys.ModalBegin(Sender: TObject);
   end;
 
 begin
+  // Hide/Hide Others/Show All must keep working while the dialog is shown
+  AppMenuInstall;
+
   if (Length(FSavedKeys) > 0) or (Form = NIL) or (Form.Menu = NIL) then Exit;
   Scan(Form.Menu.Items);
 end;
