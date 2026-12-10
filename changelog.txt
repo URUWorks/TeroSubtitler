@@ -1,4 +1,6 @@
 1.0.2.4 (2026 shl 16) or (12 shl 8) or 24;
+- fixed: Some UI issues #541
+- fixed: Translation text issues #540
 - fixed: [Windows] Menu icons were blurry at 125-175% scaling and the text was too close to the icon
 - fixed: Windows and controls with fixed sizes didn't scale with high DPI #536
 - fixed: Fixed-size windows restored a saved size from another scaling and were cut off
