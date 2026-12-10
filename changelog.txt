@@ -1,4 +1,5 @@
 1.0.2.4 (2026 shl 16) or (12 shl 8) or 24;
+- fixed: Opening the same media several times in a row, quickly, could hang the app
 - fixed: [macOS] Hide Tero Subtitler (Cmd+H) didn't work while a dialog was open
 - fixed: Drag-selection on the timeline didn't highlight the entries it covers
 - fixed: Up/Down after a click or double-click on the timeline went to the next/previous entry of the list instead of the neighbouring one on the timeline
