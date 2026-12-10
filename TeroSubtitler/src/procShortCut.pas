@@ -39,6 +39,46 @@ uses
 
 // -----------------------------------------------------------------------------
 
+{$IFDEF DARWIN}
+// The macOS presets use Cmd+Enter and Shift+Cmd+Enter to insert an entry
+// after/before the current one, because the Macs have no Insert key. With
+// the Insert of a PC keyboard (Help on a Mac, see procMacMenuKeys) the user
+// expects it to insert an entry as on Windows and Linux (#513): Ins and
+// Shift+Ins are added as second shortcuts of those actions. Not saved to the
+// file (SaveShortCutsToFile only writes ShortCut), and left out if the user
+// gave that key to another action.
+procedure MacAddInsertKeys(const AActionList: TActionList);
+
+  procedure AddKey(const AName, AText: String; const AKey: TShortCut);
+  var
+    A : TContainedAction;
+    L : TShortCutList;
+    i : Integer;
+  begin
+    A := AActionList.ActionByName(AName);
+    if not (A is TCustomAction) then Exit;
+    L := TCustomAction(A).SecondaryShortCuts;
+    // from an earlier load (the preset can be changed in Settings)
+    i := L.IndexOfShortCut(AKey);
+    if i >= 0 then L.Delete(i);
+
+    for i := 0 to AActionList.ActionCount-1 do
+      if (AActionList.Actions[i] is TCustomAction) and
+        (TCustomAction(AActionList.Actions[i]).ShortCut = AKey) then
+        Exit;
+
+    i := L.Add(AText);
+    L.Objects[i] := TObject(PtrUInt(AKey)); // the key, whatever the text
+  end;
+
+begin
+  AddKey('actInsertEntry', 'Ins', VK_INSERT);
+  AddKey('actInsertEntryBefore', 'Shift+Ins', scShift or VK_INSERT);
+end;
+{$ENDIF}
+
+// -----------------------------------------------------------------------------
+
 procedure LoadShortCutsFromFile(const AFileName: String; const AActionList: TActionList);
 var
   FileStream : TFileStream;
@@ -90,6 +130,10 @@ begin
           Comp.ShortCut := TextToShortCutRaw(s);
         end;
       end;
+
+      {$IFDEF DARWIN}
+      MacAddInsertKeys(AActionList);
+      {$ENDIF}
     finally
       ZeroArray.Free;
       FreeAndNil(Parser);
