@@ -527,8 +527,8 @@ msgstr "Tutti i tagli corrispondono alle modifiche del video."
 #. Placeholders: %d %s are replaced at runtime, keep them (their order can change if they are numbered)
 #: proclocalize.lngdoviinfo
 #, object-pascal-format
-msgid "%d shots at %s fps, from %s to %s (record timecode)."
-msgstr "%d inquadrature a %s fps, da %s a %s (timecode registrazione)."
+msgid "%d shots at %s FPS, from %s to %s (record timecode)."
+msgstr "%d inquadrature a %s FPS, da %s a %s (timecode registrazione)."
 
 #. Where: formDolbyVision.pas (TfrmDolbyVision.btnMoveCutClick) - window "Dolby Vision metadata"
 #. What: message or text set by the code, group "Dolby Vision metadata"
@@ -1486,8 +1486,8 @@ msgstr ""
 #. Description: Question shown after opening a file with timings in milliseconds that do not fall on video frames. %1:s is the frame rate (fps), %0:d the number of entries affected.
 #: proclocalize.lngroundtimesonload
 #, object-pascal-format
-msgid "The file is in milliseconds, and some timings are not on a frame at %1:s fps (entries: %0:d). Round them to the nearest frame? It can be undone."
-msgstr "Il file è in millisecondi e alcuni tempi non sono su un fotogramma a %1:s fps (voci: %0:d). Vuoi arrotondare al fotogramma più vicino? L'operazione può essere annullata."
+msgid "The file is in milliseconds, and some timings are not on a frame at %1:s FPS (entries: %0:d). Round them to the nearest frame? It can be undone."
+msgstr "Il file è in millisecondi e alcuni tempi non sono su un fotogramma a %1:s FPS (voci: %0:d). Vuoi arrotondare al fotogramma più vicino? L'operazione può essere annullata."
 
 #. Where: procFiles.pas (CheckRoundTimesOnLoad)
 #. What: message or text set by the code, group "CommonStrings"
@@ -9601,7 +9601,7 @@ msgstr "yt-dlp:"
 #. Where: window "Getting started wizard", page "Page1"
 #. What: label
 #: tfrmwizard.lblytdlp_hint.caption
-msgid "Optional, used for dowloading from YouTube."
+msgid "Optional, used for downloading from YouTube."
 msgstr "Opzionale: usata per scaricare filmati da YouTube."
 
 #. Where: window "Getting started wizard", page "Page2"

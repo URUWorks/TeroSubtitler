@@ -524,8 +524,8 @@ msgstr "All the cuts match the shot changes of the video."
 #. Placeholders: %d %s are replaced at runtime, keep them (their order can change if they are numbered)
 #: proclocalize.lngdoviinfo
 #, object-pascal-format
-msgid "%d shots at %s fps, from %s to %s (record timecode)."
-msgstr "%d shots at %s fps, from %s to %s (record timecode)."
+msgid "%d shots at %s FPS, from %s to %s (record timecode)."
+msgstr "%d shots at %s FPS, from %s to %s (record timecode)."
 
 #. Where: formDolbyVision.pas (TfrmDolbyVision.btnMoveCutClick) - window "Dolby Vision metadata"
 #. What: message or text set by the code, group "Dolby Vision metadata"
@@ -1474,8 +1474,8 @@ msgstr "Tero Subtitler will close and the next time it will start as the first t
 #. Description: Question shown after opening a file with timings in milliseconds that do not fall on video frames. %1:s is the frame rate (fps), %0:d the number of entries affected.
 #: proclocalize.lngroundtimesonload
 #, object-pascal-format
-msgid "The file is in milliseconds, and some timings are not on a frame at %1:s fps (entries: %0:d). Round them to the nearest frame? It can be undone."
-msgstr "The file is in milliseconds, and some timings are not on a frame at %1:s fps (entries: %0:d). Round them to the nearest frame? It can be undone."
+msgid "The file is in milliseconds, and some timings are not on a frame at %1:s FPS (entries: %0:d). Round them to the nearest frame? It can be undone."
+msgstr "The file is in milliseconds, and some timings are not on a frame at %1:s FPS (entries: %0:d). Round them to the nearest frame? It can be undone."
 
 #. Where: procFiles.pas (CheckRoundTimesOnLoad)
 #. What: message or text set by the code, group "CommonStrings"
@@ -9576,8 +9576,8 @@ msgstr "yt-dlp:"
 #. What: label
 #: tfrmwizard.lblytdlp_hint.caption
 msgctxt "tfrmwizard.lblytdlp_hint.caption"
-msgid "Optional, used for dowloading from YouTube."
-msgstr "Optional, used for dowloading from YouTube."
+msgid "Optional, used for downloading from YouTube."
+msgstr "Optional, used for downloading from YouTube."
 
 #. Where: window "Getting started wizard", page "Page2"
 #. What: option button

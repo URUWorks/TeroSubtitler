@@ -525,7 +525,7 @@ msgstr "所有的剪辑都与视频的镜头切换匹配。"
 #. Placeholders: %d %s are replaced at runtime, keep them (their order can change if they are numbered)
 #: proclocalize.lngdoviinfo
 #, object-pascal-format
-msgid "%d shots at %s fps, from %s to %s (record timecode)."
+msgid "%d shots at %s FPS, from %s to %s (record timecode)."
 msgstr "%d 个镜头，%s 帧，从 %s 到 %s（记录时间码）。"
 
 #. Where: formDolbyVision.pas (TfrmDolbyVision.btnMoveCutClick) - window "Dolby Vision metadata"
@@ -783,7 +783,7 @@ msgstr "未定义"
 #. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
 #: proclocalize.lngfpsguessed
 #, object-pascal-format, fuzzy
-#| msgid "The times of this subtitle match %s fps. Use this frame rate?"
+#| msgid "The times of this subtitle match %s FPS. Use this frame rate?"
 msgid "The timings of this subtitle file match %s FPS. Use this video rate?"
 msgstr "这个字幕的时间与 %s 帧每秒匹配。要使用这个帧率吗？"
 
@@ -1476,7 +1476,7 @@ msgstr ""
 #. Description: Question shown after opening a file with timings in milliseconds that do not fall on video frames. %1:s is the frame rate (fps), %0:d the number of entries affected.
 #: proclocalize.lngroundtimesonload
 #, object-pascal-format
-msgid "The file is in milliseconds, and some timings are not on a frame at %1:s fps (entries: %0:d). Round them to the nearest frame? It can be undone."
+msgid "The file is in milliseconds, and some timings are not on a frame at %1:s FPS (entries: %0:d). Round them to the nearest frame? It can be undone."
 msgstr ""
 
 #. Where: procFiles.pas (CheckRoundTimesOnLoad)
@@ -9578,7 +9578,7 @@ msgstr ""
 #. What: label
 #: tfrmwizard.lblytdlp_hint.caption
 msgctxt "tfrmwizard.lblytdlp_hint.caption"
-msgid "Optional, used for dowloading from YouTube."
+msgid "Optional, used for downloading from YouTube."
 msgstr "可选项，用于从 YouTube 下载。"
 
 #. Where: window "Getting started wizard", page "Page2"

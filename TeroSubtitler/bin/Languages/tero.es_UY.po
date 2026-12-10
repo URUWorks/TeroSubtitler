@@ -524,8 +524,8 @@ msgstr "Todos los cortes coinciden con los cambios de plano del vídeo."
 #. Placeholders: %d %s are replaced at runtime, keep them (their order can change if they are numbered)
 #: proclocalize.lngdoviinfo
 #, object-pascal-format
-msgid "%d shots at %s fps, from %s to %s (record timecode)."
-msgstr "%d tomas a %s fps, de %s a %s (código de tiempo de grabación)."
+msgid "%d shots at %s FPS, from %s to %s (record timecode)."
+msgstr "%d tomas a %s FPS, de %s a %s (código de tiempo de grabación)."
 
 #. Where: formDolbyVision.pas (TfrmDolbyVision.btnMoveCutClick) - window "Dolby Vision metadata"
 #. What: message or text set by the code, group "Dolby Vision metadata"
@@ -783,7 +783,7 @@ msgstr "Indefinido"
 #: proclocalize.lngfpsguessed
 #, object-pascal-format
 msgid "The timings of this subtitle file match %s FPS. Use this video rate?"
-msgstr "Los tiempos de este subtítulo corresponden a %s fps. ¿Deseas usar esta frecuencia de fotogramas?"
+msgstr "Los tiempos de este subtítulo corresponden a %s FPS. ¿Deseas usar esta frecuencia de fotogramas?"
 
 #. Where: procFiles.pas (CheckFPSMismatchOnLoad)
 #. What: message or text set by the code, group "CommonStrings"
@@ -1474,8 +1474,8 @@ msgstr "Tero Subtitler se cerrará y la próxima vez se iniciará como la primer
 #. Description: Question shown after opening a file with timings in milliseconds that do not fall on video frames. %1:s is the frame rate (fps), %0:d the number of entries affected.
 #: proclocalize.lngroundtimesonload
 #, object-pascal-format
-msgid "The file is in milliseconds, and some timings are not on a frame at %1:s fps (entries: %0:d). Round them to the nearest frame? It can be undone."
-msgstr "El archivo está en milisegundos y algunos tiempos no caen en un frame a %1:s fps (entradas: %0:d). ¿Redondearlos al frame más cercano? Se puede deshacer."
+msgid "The file is in milliseconds, and some timings are not on a frame at %1:s FPS (entries: %0:d). Round them to the nearest frame? It can be undone."
+msgstr "El archivo está en milisegundos y algunos tiempos no caen en un frame a %1:s FPS (entradas: %0:d). ¿Redondearlos al frame más cercano? Se puede deshacer."
 
 #. Where: procFiles.pas (CheckRoundTimesOnLoad)
 #. What: message or text set by the code, group "CommonStrings"
@@ -9578,7 +9578,7 @@ msgstr "yt-dlp:"
 #. What: label
 #: tfrmwizard.lblytdlp_hint.caption
 msgctxt "tfrmwizard.lblytdlp_hint.caption"
-msgid "Optional, used for dowloading from YouTube."
+msgid "Optional, used for downloading from YouTube."
 msgstr "Opcional, utilizado para descargar desde YouTube."
 
 #. Where: window "Getting started wizard", page "Page2"
