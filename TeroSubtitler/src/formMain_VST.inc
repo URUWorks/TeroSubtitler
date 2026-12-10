@@ -714,7 +714,7 @@ begin
     WAVE.SelectSubtitle(idx, True, True);
 
   it := Subtitles.ItemPointer[idx]^.InitialTime;
-  MPV.SetMediaPosInMs(EntryToVideoMS(it));
+  MPV.Core.SetMediaPosInMs(EntryToVideoMS(it));
 
   FocusMemo;
 end;

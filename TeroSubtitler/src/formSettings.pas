@@ -424,7 +424,7 @@ begin
   begin
     chkAutoPlay.Checked            := AutoStartPlaying;
     chkSubtitleHandleByMPV.Checked := SubtitleHandleByMPV;
-    chkUseHWDec.Checked            := frmMain.MPV.UseHWDec;
+    chkUseHWDec.Checked            := frmMain.MPV.Core.UseHWDec;
     chkPreviewFrameOnDrag.Checked  := PreviewFrameOnDrag;
     chkAutoExtractWaveform.Checked := AutoExtractWaveform;
     spnSeekTime.Value              := SeekTime;
@@ -573,7 +573,7 @@ begin
   begin
     AutoStartPlaying       := chkAutoPlay.Checked;
     SubtitleHandleByMPV    := chkSubtitleHandleByMPV.Checked;
-    frmMain.MPV.UseHWDec   := chkUseHWDec.Checked;
+    frmMain.MPV.Core.UseHWDec   := chkUseHWDec.Checked;
     PreviewFrameOnDrag     := chkPreviewFrameOnDrag.Checked;
     AutoExtractWaveform    := chkAutoExtractWaveform.Checked;
     SeekTime               := spnSeekTime.Value;

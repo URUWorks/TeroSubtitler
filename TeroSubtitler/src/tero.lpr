@@ -2,7 +2,11 @@ program tero;
 
 {$mode objfpc}{$H+}
 
-{$IFOPT D+}
+// the console (DebugLn, heaptrc) only in the Debug build mode, which defines
+// TERO_CONSOLE. Before it was {$IFOPT D+}, debug information: the nightly
+// builds have it (Release_LineInfo, for the line numbers of the crash log),
+// so the Windows nightlies opened with a console window
+{$IFDEF TERO_CONSOLE}
   {$IFDEF WINDOWS}
     {$APPTYPE CONSOLE}
   {$ENDIF}

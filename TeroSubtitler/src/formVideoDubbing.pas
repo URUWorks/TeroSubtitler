@@ -150,7 +150,7 @@ begin
   chkBackgroundMusicChange(NIL);
 
   VST.RootNodeCount := Subtitles.Count;
-  btnGenerate.Enabled := (TTS.api_key <> '') and frmMain.MPV.HasVideoTrack;
+  btnGenerate.Enabled := (TTS.api_key <> '') and frmMain.MPV.Core.HasVideoTrack;
 
   {$IFNDEF WINDOWS}
   PrepareCustomControls(Self);
@@ -332,13 +332,13 @@ begin
   try
     SD.Title   := lngSaveFile;
     SD.Options := [ofOverwritePrompt, ofEnableSizing];
-    SD.Filter  := lngAllSupportedFiles + '|' + '*' + ExtractFileExt(frmMain.MPV.FileName);
-    SD.FileName := SaveDialogFileName('dubbing_' + ExtractFileName(frmMain.MPV.FileName), ExtractFileExt(frmMain.MPV.FileName));
+    SD.Filter  := lngAllSupportedFiles + '|' + '*' + ExtractFileExt(frmMain.MPV.Core.FileName);
+    SD.FileName := SaveDialogFileName('dubbing_' + ExtractFileName(frmMain.MPV.Core.FileName), ExtractFileExt(frmMain.MPV.Core.FileName));
 
     if SD.Execute then
       // macOS: the dialog doesn't always add the extension (#3), and ffmpeg
       // needs it to know the container of the output
-      OutputFileName := EnsureSaveFileExt(SD.FileName, ExtractFileExt(frmMain.MPV.FileName), SD.Filter)
+      OutputFileName := EnsureSaveFileExt(SD.FileName, ExtractFileExt(frmMain.MPV.Core.FileName), SD.Filter)
     else
       Exit;
     if OutputFileName.IsEmpty then Exit;
@@ -561,7 +561,7 @@ begin
   Subs := TUWSubtitles.Create;
   try
     Subs.Assign(Subtitles);
-    Subs.Add(frmMain.MPV.GetMediaLenInMs-1, frmMain.MPV.GetMediaLenInMs, ' ', ' ');
+    Subs.Add(frmMain.MPV.Core.GetMediaLenInMs-1, frmMain.MPV.Core.GetMediaLenInMs, ' ', ' ');
     FPSInfo.FPS := 1;
     FPSInfo.Mode := tcNDF;
     Result := Subs.SaveToFile(AFileName, FPSInfo, TEncoding.UTF8, sfSubRip, Mode);
@@ -582,7 +582,7 @@ begin
 
   AParamArray := FFMPEG_Karaoke.Split(' ');
   for i := 0 to High(AParamArray) do
-    AParamArray[i] := StringsReplace(AParamArray[i], ['%input', '%output'], [frmMain.MPV.FileName, MusicFileName], []);
+    AParamArray[i] := StringsReplace(AParamArray[i], ['%input', '%output'], [frmMain.MPV.Core.FileName, MusicFileName], []);
 
   Result := ExecuteApp(GetExtractAppFile, AParamArray, True, True, @ProcessCB);
 end;
@@ -629,9 +629,9 @@ begin
     sl.Add('-an');
     sl.Add('-i');
     {$IFDEF WINDOWS}
-    sl.Add('"'+frmMain.MPV.FileName+'"');
+    sl.Add('"'+frmMain.MPV.Core.FileName+'"');
     {$ELSE}
-    sl.Add(frmMain.MPV.FileName);
+    sl.Add(frmMain.MPV.Core.FileName);
     {$ENDIF}
 
     tracks := '';

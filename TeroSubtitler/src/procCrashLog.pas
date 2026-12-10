@@ -55,7 +55,7 @@ implementation
 uses
   {$IFDEF UNIX}dl,{$ENDIF} {$IFDEF DARWIN}CocoaAll,{$ENDIF}
   Controls, InterfaceBase, LCLPlatformDef, LCLVersion, fileinfo,
-  winpeimagereader, elfreader, machoreader, MPVPlayer, formMain, procTypes,
+  winpeimagereader, elfreader, machoreader, MPVPlayer, MPVPlayer.Core, formMain, procTypes,
   procConfig;
 
 const
@@ -159,7 +159,7 @@ begin
   Result += '  LCL ' + lcl_version + '  FPC ' + {$I %FPCVERSION%};
   try
     if Assigned(frmMain) and Assigned(frmMain.MPV) then
-      Result += '  ' + frmMain.MPV.GetVersionString;
+      Result += '  ' + frmMain.MPV.Core.GetVersionString;
   except
   end;
   {$IFDEF DARWIN}
@@ -381,14 +381,14 @@ begin
 
       // the player, to compare with the steps
       try
-        if Assigned(frmMain) and Assigned(frmMain.MPV) and frmMain.MPV.IsMediaLoaded then
-          with frmMain.MPV do
+        if Assigned(frmMain) and Assigned(frmMain.MPV) and frmMain.MPV.Core.IsMediaLoaded then
+          with frmMain.MPV.Core do
           begin
             SL.Add(Format('Media: %s  (%dx%d, %s)',
               [FileName, GetVideoWidth, GetVideoHeight, MSToStr(GetMediaPosInMs)]));
             // only when the Auto-crop is on: 0,0,0,0 said nothing
-            if IsVideoCropped then
-              with GetVideoCrop do
+            if not VideoCrop.IsEmpty then
+              with VideoCrop do
                 SL.Add(Format('Crop: %d,%d,%d,%d', [Left, Top, Right, Bottom]));
           end;
       except

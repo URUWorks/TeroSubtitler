@@ -139,6 +139,9 @@
               </Win32>
             </Options>
           </Linking>
+          <Other>
+            <CustomOptions Value="-dTERO_CONSOLE"/>
+          </Other>
         </CompilerOptions>
       </Item>
       <Item Name="Release">
@@ -191,7 +194,6 @@
           <Linking>
             <Debugging>
               <DebugInfoType Value="dsDwarf3"/>
-              <UseLineInfoUnit Value="True"/>
             </Debugging>
             <LinkSmart Value="True"/>
             <Options>

@@ -59,7 +59,7 @@ implementation
 
 uses
   procTypes, procWorkspace, procConfig, procDialogs, UWSystem.Process,
-  UWSystem.TimeUtils, StrUtils, formMain, MPVPlayer;
+  UWSystem.TimeUtils, StrUtils, formMain, MPVPlayer, MPVPlayer.Core;
 
 {$R *.lfm}
 
@@ -220,10 +220,10 @@ begin
         end;
       end;
 
-      AInput := frmMain.MPV.FileName;
+      AInput := frmMain.MPV.Core.FileName;
       ATrack := cboTrack.ItemIndex;
-      p := frmMain.MPV.IsPlaying;
-      if p then frmMain.MPV.Pause;
+      p := frmMain.MPV.Core.IsPlaying;
+      if p then frmMain.MPV.Core.Pause;
 
       Downloaded := '';
       if IsOnlineMedia(AInput) then
@@ -236,7 +236,7 @@ begin
         Downloaded := DownloadOnlineAudio(AInput, WaveformsFolder + OnlineMediaFileName(AInput, '.audio'));
         if CancelExtraction then
         begin
-          if p then frmMain.MPV.Resume;
+          if p then frmMain.MPV.Core.Resume;
           Exit;
         end;
         if Downloaded <> '' then
@@ -247,11 +247,11 @@ begin
         else
         begin
           // without yt-dlp or if it failed, as before: the url of the stream
-          AInput := ResolveOnlineAudio(frmMain.MPV.FileName);
+          AInput := ResolveOnlineAudio(frmMain.MPV.Core.FileName);
           if AInput <> '' then
             ATrack := 0
           else
-            AInput := frmMain.MPV.FileName;
+            AInput := frmMain.MPV.Core.FileName;
         end;
         lblStatus.Caption := lngExtracting;
       end
@@ -283,7 +283,7 @@ begin
         DeleteFile(s);
       end;
 
-      if p then frmMain.MPV.Resume;
+      if p then frmMain.MPV.Core.Resume;
     finally
       lblWait.Visible        := False;
       lblStatus.Visible      := False;

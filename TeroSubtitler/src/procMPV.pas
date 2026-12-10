@@ -23,7 +23,7 @@ interface
 
 uses
   Classes, SysUtils, Graphics, Dialogs, ActnList, procTypes, formMain,
-  UWSubtitleAPI, UWSubtitleAPI.Formats, MPVPlayer, UWSystem.TimeUtils;
+  UWSubtitleAPI, UWSubtitleAPI.Formats, MPVPlayer, MPVPlayer.Core, UWSystem.TimeUtils;
 
 procedure PrepareMPV;
 procedure MPVUpdateMediaTitle(const AClear: Boolean = False);
@@ -86,7 +86,7 @@ function IsURLNameNotTitle(const ATitle: String): Boolean;
 var
   s: String;
 begin
-  s := frmMain.MPV.FileName;
+  s := frmMain.MPV.Core.FileName;
   Result := ATitle.IsEmpty or (ATitle = s) or (ATitle = ExtractFileName(s)) or
     ATitle.StartsWith('http://') or ATitle.StartsWith('https://');
 end;
@@ -137,9 +137,9 @@ end;
 procedure MPVUpdateMediaTitle(const AClear: Boolean = False);
 begin
   MediaTitle := '';
-  if not AClear and frmMain.MPV.FileName.StartsWith('http') then
+  if not AClear and frmMain.MPV.Core.FileName.StartsWith('http') then
   begin
-    MediaTitle := Trim(frmMain.MPV.mpv_get_property_string_('media-title'));
+    MediaTitle := Trim(frmMain.MPV.Core.mpv_get_property_string_('media-title'));
     if IsURLNameNotTitle(MediaTitle) then MediaTitle := '';
   end;
 end;
@@ -151,12 +151,12 @@ end;
 // no title
 function GetURLMediaTitle: String;
 begin
-  if (MediaTitle = '') and frmMain.MPV.FileName.StartsWith('http') and
-    frmMain.MPV.IsMediaLoaded then
+  if (MediaTitle = '') and frmMain.MPV.Core.FileName.StartsWith('http') and
+    frmMain.MPV.Core.IsMediaLoaded then
   begin
-    MediaTitle := Trim(frmMain.MPV.mpv_get_property_string_('media-title'));
+    MediaTitle := Trim(frmMain.MPV.Core.mpv_get_property_string_('media-title'));
     if IsURLNameNotTitle(MediaTitle) then
-      MediaTitle := GetURLTitleFromYTDLP(frmMain.MPV.FileName);
+      MediaTitle := GetURLTitleFromYTDLP(frmMain.MPV.Core.FileName);
   end;
   Result := MediaTitle;
 end;
@@ -169,7 +169,7 @@ begin
   if MediaTitle <> '' then
     Result := MediaTitle
   else
-    Result := ExtractFileName(frmMain.MPV.FileName);
+    Result := ExtractFileName(frmMain.MPV.Core.FileName);
 end;
 
 // -----------------------------------------------------------------------------
@@ -181,11 +181,11 @@ begin
   // to suggest file names (subtitle, screenshots...)
   if GetURLMediaTitle <> '' then
     Result := MediaTitle
-  else if frmMain.MPV.FileName.StartsWith('http') then
+  else if frmMain.MPV.Core.FileName.StartsWith('http') then
     // without a title: the name of the url ("watch?v=xyz"), valid as a file name
-    Result := ExtractFileName(frmMain.MPV.FileName)
+    Result := ExtractFileName(frmMain.MPV.Core.FileName)
   else
-    Result := ChangeFileExt(ExtractFileName(frmMain.MPV.FileName), '');
+    Result := ChangeFileExt(ExtractFileName(frmMain.MPV.Core.FileName), '');
   for c in '\/:*?"<>|' do
     Result := StringReplace(Result, c, '_', [rfReplaceAll]);
   Result := Trim(Result);
@@ -197,7 +197,7 @@ procedure SetMPVStartOptions;
 var
   i: Integer;
 begin
-  with frmMain.MPV do
+  with frmMain.MPV.Core do
   begin
     with MPVOptions do
     begin
@@ -255,9 +255,9 @@ procedure PrepareMPV;
 begin
   with frmMain.MPV do
   begin
-    YTDLPFileName := procConfig.YTDLPFileName;
-    LogLevel := llNo;
-    AutoStartPlayback := False;
+    Core.YTDLPFileName := procConfig.YTDLPFileName;
+    Core.LogLevel := llNo;
+    Core.AutoStartPlayback := False;
     FontSize := MPVOptions.TextSize;
     //SMPTEMode := Workspace.SMPTE;
   end;
@@ -274,7 +274,7 @@ begin
   // load), they were filled once at startup so changes made in Settings
   // (e.g. additional options) needed a restart. Rebuild them here, removing
   // the previous ones first (optional and user ones may have been removed).
-  with frmMain.MPV do
+  with frmMain.MPV.Core do
   begin
     for i := 0 to High(AOldAdditionalOptions) do
       RemoveOption(AOldAdditionalOptions[i]);
@@ -302,34 +302,34 @@ begin
     MPV.FontSize := TextSize;
     // the font: the overlay text uses osd-font, the subtitle track sub-font
     // ('sans-serif' is the default of mpv, to undo a font set before)
-    MPV.mpv_set_option_string_('osd-font=' + iff(TextFont <> '', TextFont, 'sans-serif'));
-    MPV.mpv_set_option_string_('sub-font=' + iff(TextFont <> '', TextFont, 'sans-serif'));
-    MPV.mpv_set_option_string_('osd-color=' + TextColor);
-    MPV.mpv_set_option_string_('sub-color=' + TextColor);
-    MPV.mpv_set_option_string_('osd-border-color=' + TextBorderColor);
-    MPV.mpv_set_option_string_('sub-border-color=' + TextBorderColor);
+    MPV.Core.mpv_set_option_string_('osd-font=' + iff(TextFont <> '', TextFont, 'sans-serif'));
+    MPV.Core.mpv_set_option_string_('sub-font=' + iff(TextFont <> '', TextFont, 'sans-serif'));
+    MPV.Core.mpv_set_option_string_('osd-color=' + TextColor);
+    MPV.Core.mpv_set_option_string_('sub-color=' + TextColor);
+    MPV.Core.mpv_set_option_string_('osd-border-color=' + TextBorderColor);
+    MPV.Core.mpv_set_option_string_('sub-border-color=' + TextBorderColor);
 
     if UseTextShadowColor then
     begin
-      MPV.mpv_set_option_string_('osd-shadow-color=' + TextShadowColor);
-      MPV.mpv_set_option_string_('sub-shadow-color=' + TextShadowColor);
-      MPV.mpv_set_option_string_('osd-shadow-offset=' + IntToStr(TextShadowOffset));
-      MPV.mpv_set_option_string_('sub-shadow-offset=' + IntToStr(TextShadowOffset));
+      MPV.Core.mpv_set_option_string_('osd-shadow-color=' + TextShadowColor);
+      MPV.Core.mpv_set_option_string_('sub-shadow-color=' + TextShadowColor);
+      MPV.Core.mpv_set_option_string_('osd-shadow-offset=' + IntToStr(TextShadowOffset));
+      MPV.Core.mpv_set_option_string_('sub-shadow-offset=' + IntToStr(TextShadowOffset));
     end;
 
     if UseTextBackgroundColor then
     begin
-      MPV.mpv_set_option_string_('osd-back-color=' + TextBackgroundColor);
-      MPV.mpv_set_option_string_('sub-back-color=' + TextBackgroundColor);
+      MPV.Core.mpv_set_option_string_('osd-back-color=' + TextBackgroundColor);
+      MPV.Core.mpv_set_option_string_('sub-back-color=' + TextBackgroundColor);
     end
     else
     begin
-      MPV.mpv_set_option_string_('osd-back-color=#00000000');
-      MPV.mpv_set_option_string_('sub-back-color=#00000000');
+      MPV.Core.mpv_set_option_string_('osd-back-color=#00000000');
+      MPV.Core.mpv_set_option_string_('sub-back-color=#00000000');
     end;
     // the subtitle overlay is only sent when its text changes: send it again
     // with the new style (also when paused, the playback timer keeps running)
-    MPV.InvalidateOverlayText;
+    MPV.Core.InvalidateOverlayText;
   end;
 end;
 
@@ -341,7 +341,7 @@ begin
     if WAVE.IsTimeLineEnabled and (not WAVE.SelectionIsEmpty) then
     begin
       SelectionLoopEnd := EntryToVideoMS(WAVE.Selection.FinalTime);
-      MPV.Loop(EntryToVideoMS(WAVE.Selection.InitialTime), SelectionLoopEnd, WAVEOptions.LoopCount - 1);
+      MPV.Core.Loop(EntryToVideoMS(WAVE.Selection.InitialTime), SelectionLoopEnd, WAVEOptions.LoopCount - 1);
     end;
 end;
 
@@ -356,9 +356,9 @@ function MPVRemainingABLoops: String;
 begin
   with frmMain do
   begin
-    Result := MPV.mpv_get_property_string_('remaining-ab-loops');
+    Result := MPV.Core.mpv_get_property_string_('remaining-ab-loops');
     if Result = '' then
-      Result := MPV.mpv_get_property_string_('ab-loop-count');
+      Result := MPV.Core.mpv_get_property_string_('ab-loop-count');
   end;
 end;
 
@@ -377,8 +377,8 @@ begin
     else if (ACurrentPos >= SelectionLoopEnd-1) and
       (MPVRemainingABLoops = '0') then
     begin
-      MPV.Pause;
-      MPV.SetMediaPosInMs(SelectionLoopEnd);
+      MPV.Core.Pause;
+      MPV.Core.SetMediaPosInMs(SelectionLoopEnd);
       SelectionLoopEnd := 0;
     end;
 end;
@@ -409,7 +409,7 @@ begin
       mpmBeforeSelection : MPVPlayFromSelection(-500);
       mpmAfterSelection  : MPVPlayFromSelection(+500, False);
     else
-      MPV.Resume;
+      MPV.Core.Resume;
     end;
   end;
 end;
@@ -422,8 +422,8 @@ var
 begin
   with frmMain do
   begin
-    ct := MPV.GetMediaPosInMs;
-    tt := MPV.GetMediaLenInMs;
+    ct := MPV.Core.GetMediaPosInMs;
+    tt := MPV.Core.GetMediaLenInMs;
 
     if AForward then
       mt := ct + MSecsToSeek
@@ -458,7 +458,7 @@ end;
 
 function MPVGetEntryPosInMs: Integer;
 begin
-  Result := VideoToEntryMS(frmMain.MPV.GetMediaPosInMs);
+  Result := VideoToEntryMS(frmMain.MPV.Core.GetMediaPosInMs);
 end;
 
 // -----------------------------------------------------------------------------
@@ -468,15 +468,15 @@ procedure MPVSeekToEntryTime(const AEntryMS: Integer; const AEndEntryMS: Integer
 begin
   with frmMain do
   begin
-    MPV.SetMediaPosInMs(EntryToVideoMS(AEntryMS));
+    MPV.Core.SetMediaPosInMs(EntryToVideoMS(AEntryMS));
     // EndTime is compared with the player position: video time
     if AEndEntryMS > 0 then
       MPVOptions.EndTime := EntryToVideoMS(AEndEntryMS)
     else
       MPVOptions.EndTime := 0;
 
-    if APlay and not MPV.IsPlaying then
-      MPV.Resume(True);
+    if APlay and not MPV.Core.IsPlaying then
+      MPV.Core.Resume(True);
   end;
 end;
 
@@ -490,8 +490,8 @@ begin
   fs := DefaultFormatSettings;
   fs.DecimalSeparator := '.';
   with frmMain do
-    if MPV.Initialized then
-      MPV.mpv_set_option_string_('sub-delay=' + FormatFloat('0.000', -Workspace.VideoOffset / 1000, fs));
+    if MPV.Core.Initialized then
+      MPV.Core.mpv_set_option_string_('sub-delay=' + FormatFloat('0.000', -Workspace.VideoOffset / 1000, fs));
 end;
 
 // -----------------------------------------------------------------------------
@@ -506,7 +506,7 @@ begin
   begin
     // the timeline is in entry time: its scene changes are moved too
     WAVE.OffsetMs := AValue;
-    if MPV.Initialized then
+    if MPV.Core.Initialized then
     begin
       lblMediaTime.Caption := GetTimeStr(MPVGetEntryPosInMs);
       if WAVE.IsTimeLineEnabled then
@@ -523,8 +523,8 @@ begin
   with frmMain do
   begin
     MPVOptions.EndTime := 0;
-    MPV.SetMediaPosInMs(Value);
-    if Play then MPV.Resume(True);
+    MPV.Core.SetMediaPosInMs(Value);
+    if Play then MPV.Core.Resume(True);
   end;
 end;
 
@@ -534,16 +534,16 @@ procedure MPVAlterPlayRate(const Value: Boolean);
 begin
   with frmMain do
     if Value then
-      MPV.SetPlaybackRate(AppOptions.DefChangePlayRate)
+      MPV.Core.SetPlaybackRate(AppOptions.DefChangePlayRate)
     else
-      MPV.SetPlaybackRate(100);
+      MPV.Core.SetPlaybackRate(100);
 end;
 
 // -----------------------------------------------------------------------------
 
 procedure MPVLoadSubtitleTempTrack;
 begin
-  frmMain.MPV.LoadTrack(ttSubtitle, MPVTempSubFileName);
+  frmMain.MPV.Core.LoadTrack(ttSubtitle, MPVTempSubFileName);
   MPVApplySubtitleDelay;
 end;
 
@@ -552,14 +552,14 @@ end;
 procedure MPVReloadSubtitleTempTrack(const ASaveBefore: Boolean = False);
 begin
   if ASaveBefore then MPVSaveSubtitleTempTrack;
-  frmMain.MPV.ReloadTrack(ttSubtitle);
+  frmMain.MPV.Core.ReloadTrack(ttSubtitle);
 end;
 
 // -----------------------------------------------------------------------------
 
 procedure MPVRemoveSubtitleTempTrack;
 begin
-  frmMain.MPV.RemoveTrack(ttSubtitle);
+  frmMain.MPV.Core.RemoveTrack(ttSubtitle);
 end;
 
 // -----------------------------------------------------------------------------
@@ -644,7 +644,7 @@ begin
     if actVideoFilterVintage.Checked then Include(AVideoFilters, vfVintage);
     if actVideoFilterDeinterlace.Checked then Include(AVideoFilters, vfDeinterlace);
 
-    MPV.SetVideoFilters(AVideoFilters);
+    MPV.Core.SetVideoFilters(AVideoFilters);
   end;
 end;
 
@@ -662,7 +662,7 @@ begin
     if actAudioFilterSurround.Checked then Include(AAudioFilters, afSurround);
     if actAudioFilterSpeechNormalizer.Checked then Include(AAudioFilters, afSpeechNormalizer);
 
-    MPV.SetAudioFilters(AAudioFilters);
+    MPV.Core.SetAudioFilters(AAudioFilters);
   end;
 end;
 
@@ -735,7 +735,7 @@ begin
   with frmMain do
   begin
     actPanAndScan.Checked := AValue;
-    MPV.mpv_set_option_string_('panscan=' + IntToStr(iff(AValue, 1, 0)));
+    MPV.Core.mpv_set_option_string_('panscan=' + IntToStr(iff(AValue, 1, 0)));
   end;
 end;
 
@@ -753,14 +753,14 @@ var
 begin
   with frmMain do
   begin
-    if not MPV.IsMediaLoaded then Exit;
+    if not MPV.Core.IsMediaLoaded then Exit;
 
     if AValue then
     begin
-      case MPV.DetectVideoCrop(R) of
+      case MPV.Core.DetectVideoCrop(R) of
         cdOk:
           begin
-            MPV.SetVideoCrop(R);
+            MPV.Core.SetVideoCrop(R);
             SetStatusBarText(Format(lngAutoCropApplied, [R.Width, R.Height]));
           end;
         cdNoBars:
@@ -775,11 +775,11 @@ begin
     end
     else
     begin
-      MPV.SetVideoCrop(Rect(0, 0, 0, 0));
+      MPV.Core.SetVideoCrop(Rect(0, 0, 0, 0));
       SetStatusBarText('');
     end;
 
-    actVARAutoCrop.Checked := MPV.IsVideoCropped;
+    actVARAutoCrop.Checked := (not MPV.Core.VideoCrop.IsEmpty);
 
     // the Key of GenerateThumbnails includes the crop: it frees the loaded
     // ones and makes them again (from the cache if they were made before)
@@ -796,9 +796,9 @@ var
   i, tl, tas, tvs, tss: Integer;
 begin
   with frmMain do
-    if MPV.IsMediaLoaded then
+    if MPV.Core.IsMediaLoaded then
     begin
-      tl  := Length(MPV.TrackList);
+      tl  := Length(MPV.Core.TrackList);
       tas := 0;
       tvs := 0;
       tss := 0;
@@ -806,11 +806,11 @@ begin
       begin
         for i := 0 to tl-1 do
         begin
-          if MPV.TrackList[i].Kind = ttAudio then
+          if MPV.Core.TrackList[i].Kind = ttAudio then
             Inc(tas)
-          else if MPV.TrackList[i].Kind = ttVideo then
+          else if MPV.Core.TrackList[i].Kind = ttVideo then
             Inc(tvs)
-          else if MPV.TrackList[i].Kind = ttSubtitle then
+          else if MPV.Core.TrackList[i].Kind = ttSubtitle then
             Inc(tss);
         end;
       end;
@@ -829,9 +829,9 @@ begin
                lngviAudioTracks + LineEnding +
                lngviSubtitleTracks,
                [MPVMediaName,
-               GetTimeStr(MPV.GetMediaLenInMs), MPV.GetVideoTotalFrames,
-               SingleToStr(MPV.GetVideoFPS, FormatSettings),
-               MPV.GetVideoWidth, MPV.GetVideoHeight,
+               GetTimeStr(MPV.Core.GetMediaLenInMs), MPV.Core.GetVideoTotalFrames,
+               SingleToStr(MPV.Core.GetVideoFPS, FormatSettings),
+               MPV.Core.GetVideoWidth, MPV.Core.GetVideoHeight,
                tvs,
                tas,
                tss
@@ -856,12 +856,12 @@ begin
   Result := True;
   with frmMain do
   begin
-    if not MPV.IsMediaLoaded then Exit;
-    MPV.GetTracks;
-    if Length(MPV.TrackList) = 0 then Exit;
+    if not MPV.Core.IsMediaLoaded then Exit;
+    MPV.Core.GetTracks;
+    if Length(MPV.Core.TrackList) = 0 then Exit;
 
-    for i := 0 to Length(MPV.TrackList)-1 do
-      if MPV.TrackList[i].Kind = ttAudio then Exit;
+    for i := 0 to Length(MPV.Core.TrackList)-1 do
+      if MPV.Core.TrackList[i].Kind = ttAudio then Exit;
   end;
   Result := False;
 end;

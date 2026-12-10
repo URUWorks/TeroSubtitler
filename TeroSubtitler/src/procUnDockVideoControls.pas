@@ -48,11 +48,11 @@ begin
   else
   with MPVOptions.UnDockData, frmMain do
   begin
-    FileName        := MPV.FileName;
-    CurrentPosition := MPV.GetMediaPosInMs;
-    Paused          := MPV.IsPaused;
+    FileName        := MPV.Core.FileName;
+    CurrentPosition := MPV.Core.GetMediaPosInMs;
+    Paused          := MPV.Core.IsPaused;
 
-    MPV.Close;
+    MPV.Core.Close;
   end;
 end;
 
@@ -63,7 +63,7 @@ begin
   if not Assigned(frmVideo) then
     with frmMain do
     begin
-      if not MPV.FileName.IsEmpty then
+      if not MPV.Core.FileName.IsEmpty then
         PrepareUnDockData;
 
       actUnDockVideo.Checked := False;
@@ -81,7 +81,7 @@ begin
       with MPVOptions.UnDockData do
         if not FileName.IsEmpty then
         begin
-          MPV.Play(FileName, CurrentPosition);
+          MPV.Core.Play(FileName, CurrentPosition);
           frmVideo.Caption := ExtractFileName(FileName);
         end;
     end;
@@ -98,7 +98,7 @@ begin
     else
       with frmMain do
       begin
-        if not MPV.FileName.IsEmpty then
+        if not MPV.Core.FileName.IsEmpty then
           PrepareUnDockData;
 
         actUnDockVideo.Checked := True;
@@ -111,7 +111,7 @@ begin
         with MPVOptions.UnDockData do
           if not FileName.IsEmpty then
           begin
-            MPV.Play(FileName, CurrentPosition);
+            MPV.Core.Play(FileName, CurrentPosition);
             frmVideo.Caption := ExtractFileName(FileName);
           end;
       end;

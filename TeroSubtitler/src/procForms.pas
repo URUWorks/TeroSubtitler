@@ -434,14 +434,14 @@ begin
         VSTResize(NIL);
       end;
 
-    if frmMain.MPV.IsMediaLoaded then
+    if frmMain.MPV.Core.IsMediaLoaded then
     begin
       if (OldHandleByMPV <> MPVOptions.SubtitleHandleByMPV) then
       begin
         if MPVOptions.SubtitleHandleByMPV then
         begin
           // the text drawn by Tero is an osd-overlay, ShowText doesn't clear it
-          frmMain.MPV.ShowOverlayText('');
+          frmMain.MPV.Core.ShowOverlayText('');
           if MPVSaveSubtitleTempTrack then
             MPVLoadSubtitleTempTrack;
         end

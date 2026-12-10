@@ -198,7 +198,7 @@ end;
 function TfrmDolbyVision.CurrentVideoFrame: Integer;
 begin
   // the frame on screen, in record frames
-  if frmMain.MPV.IsMediaLoaded then
+  if frmMain.MPV.Core.IsMediaLoaded then
     Result := DoViRecordFrame(Subtitles, MPVGetEntryPosInMs)
   else
     Result := Subtitles.SourceOrigin;
@@ -275,7 +275,7 @@ end;
 procedure TfrmDolbyVision.GoToFrame(const AFrame: Integer; const AIndex: Integer = -1);
 begin
   // +1 ms: inside of the frame, never at the end of the previous one
-  if frmMain.MPV.IsMediaLoaded then
+  if frmMain.MPV.Core.IsMediaLoaded then
     MPVSeekTo(EntryToVideoMS(DoViRecordToMS(Subtitles, AFrame) + 1));
   if Subtitles.ValidIndex(AIndex) then
     VSTSelectNode(frmMain.VST, AIndex, True, True);

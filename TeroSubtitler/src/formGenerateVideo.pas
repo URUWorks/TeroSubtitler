@@ -178,8 +178,8 @@ begin
     popRes.Items.Add(m);
   end;
 
-  spnWidth.Value  := frmMain.MPV.GetVideoWidth;
-  spnHeight.Value := frmMain.MPV.GetVideoHeight;
+  spnWidth.Value  := frmMain.MPV.Core.GetVideoWidth;
+  spnHeight.Value := frmMain.MPV.Core.GetVideoHeight;
 
   FillComboWithFormats(cboFormat);
   FillComboWithAudioChannels(cboAudioChannels);
@@ -291,7 +291,7 @@ procedure TfrmGenerateVideo.tedCutFromTimeChange(Sender: TObject;
   const NewTime: Cardinal);
 begin
   if chkCut.Checked then
-    frmMain.MPV.SetMediaPosInMs(NewTime);
+    frmMain.MPV.Core.SetMediaPosInMs(NewTime);
 end;
 
 // -----------------------------------------------------------------------------
@@ -669,7 +669,7 @@ begin
     if chkBox.Checked then
       style += ',BorderStyle=4,BackColour=' + IntToHexStr(cbnBox.ButtonColor, True, '&H00');
 
-    if GenerateVideoWithSubtitle(frmMain.MPV.FileName, sub, FOutputFileName,
+    if GenerateVideoWithSubtitle(frmMain.MPV.Core.FileName, sub, FOutputFileName,
       spnWidth.Value, spnHeight.Value,
       GetVideoCodec, cboVideoSubtype.ItemIndex, extra,
       GetCutValue(tedCutFrom), GetCutValue(tedCutTo),

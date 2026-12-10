@@ -570,7 +570,7 @@ begin
   FDetector := NIL;
   FFillingMemo := False;
 
-  btnDetect.Enabled := frmMain.MPV.IsMediaLoaded;
+  btnDetect.Enabled := frmMain.MPV.Core.IsMediaLoaded;
 
   with frmMain.WAVE do
     if Length(GetSceneChangeList) > 0 then
@@ -768,9 +768,9 @@ begin
 
       // saved to load them again with the video (only a cache: an error here
       // must not stop applying them)
-      if frmMain.MPV.FileName <> '' then
+      if frmMain.MPV.Core.FileName <> '' then
       try
-        s := ShotChangesFileName(frmMain.MPV.FileName, '.shotchanges');
+        s := ShotChangesFileName(frmMain.MPV.Core.FileName, '.shotchanges');
         ForceDirectories(ExtractFileDir(s));
         Cache.SaveToFile(s);
       except
@@ -1000,8 +1000,8 @@ begin
         // last cut read as frames must be inside the video, if not they are
         // milliseconds (a list of cuts read as ms when they are frames ends
         // at 1/24 of the video). Without media, the selected one.
-        if (IsTimeCode(tcFrames) or IsTimeCode(tcMilliseconds)) and frmMain.MPV.IsMediaLoaded and
-          (frmMain.MPV.GetMediaLenInMs > 0) then
+        if (IsTimeCode(tcFrames) or IsTimeCode(tcMilliseconds)) and frmMain.MPV.Core.IsMediaLoaded and
+          (frmMain.MPV.Core.GetMediaLenInMs > 0) then
         begin
           x := 0;
           c := 0;
@@ -1018,7 +1018,7 @@ begin
 
           if (c = 0) and (x > 0) then
           begin
-            if FramesToTime(x, GetFPS) <= frmMain.MPV.GetMediaLenInMs + 2000 then
+            if FramesToTime(x, GetFPS) <= frmMain.MPV.Core.GetMediaLenInMs + 2000 then
               cboTimeCodeImport.ItemIndex := tcFrames
             else
               cboTimeCodeImport.ItemIndex := tcMilliseconds;
@@ -1059,7 +1059,7 @@ begin
 
         if FileName.ToLower.EndsWith('.edl') or FileName.ToLower.EndsWith('.xml') then
         begin
-          edl := TEDL.Create('', frmMain.MPV.FileName, GetFPS, FormatSettings);
+          edl := TEDL.Create('', frmMain.MPV.Core.FileName, GetFPS, FormatSettings);
           try
             x := 0;
             c := 0;
@@ -1163,7 +1163,7 @@ var
   sl: TStringList = NIL;
   outfile: String;
 begin
-  if frmMain.MPV.FileName.StartsWith('http') then
+  if frmMain.MPV.Core.FileName.StartsWith('http') then
   begin
     ShowErrorMessageDialog(lngFeatureNotAvailableFromURL);
     Exit;
@@ -1186,7 +1186,7 @@ begin
       else
         AParamArray := FFMPEG_SCParams.Split(' ');
       for i := 0 to High(AParamArray) do
-        AParamArray[i] := StringsReplace(AParamArray[i], ['%input', '%value'], [frmMain.MPV.FileName, StringReplace(FloatToStr(spnSensitivity.Value, FormatSettings), FormatSettings.DecimalSeparator, '.', [])], []);
+        AParamArray[i] := StringsReplace(AParamArray[i], ['%input', '%value'], [frmMain.MPV.Core.FileName, StringReplace(FloatToStr(spnSensitivity.Value, FormatSettings), FormatSettings.DecimalSeparator, '.', [])], []);
 
       if not FileExists(GetExtractAppFile) then
       begin
@@ -1225,7 +1225,7 @@ begin
       else
         AParamArray := SCENEDETECT_SCParams.Split(' ');
       for i := 0 to High(AParamArray) do
-        AParamArray[i] := StringsReplace(AParamArray[i], ['%input', '%output', '%value'], [frmMain.MPV.FileName, outfile, SceneDetectThreshold(spnSensitivity.Value)], []);
+        AParamArray[i] := StringsReplace(AParamArray[i], ['%input', '%output', '%value'], [frmMain.MPV.Core.FileName, outfile, SceneDetectThreshold(spnSensitivity.Value)], []);
 
       if not FileExists(GetExtractAppFile(False)) then
       begin
@@ -1329,15 +1329,15 @@ var
   ms, r, g: Double;
 begin
   FreeAndNil(FDetector);
-  FDetector := TMPVSceneDetector.Create(frmMain.MPV.MPVFileName);
+  FDetector := TMPVSceneDetector.Create(frmMain.MPV.Core.MPVFileName);
   SensitivityToParams(spnSensitivity.Value, ms, r, g);
   FDetector.MinScore        := ms;
   FDetector.Ratio           := r;
   FDetector.GradualMinScore := g;
-  if frmMain.MPV.IsVideoCropped then
-    FDetector.Crop := frmMain.MPV.GetVideoCrop;
+  if not frmMain.MPV.Core.VideoCrop.IsEmpty then
+    FDetector.Crop := frmMain.MPV.Core.VideoCrop;
 
-  if not FDetector.Start(frmMain.MPV.FileName) then
+  if not FDetector.Start(frmMain.MPV.Core.FileName) then
   begin
     FreeAndNil(FDetector);
     ShowErrorMessageDialog(Format(lngErrorExecuting, ['libmpv']));
@@ -1493,8 +1493,8 @@ begin
       if i = 0 then a := 0 else a := Cuts[i-1];
       if i < Length(Cuts) then
         b := Cuts[i]
-      else if frmMain.MPV.IsMediaLoaded and (frmMain.MPV.GetMediaLenInMs > a) then
-        b := frmMain.MPV.GetMediaLenInMs
+      else if frmMain.MPV.Core.IsMediaLoaded and (frmMain.MPV.Core.GetMediaLenInMs > a) then
+        b := frmMain.MPV.Core.GetMediaLenInMs
       else
         b := -1;
 

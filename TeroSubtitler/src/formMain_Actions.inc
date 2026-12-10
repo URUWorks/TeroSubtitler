@@ -594,14 +594,14 @@ end;
 
 procedure TfrmMain.actMediaPlayExecute(Sender: TObject);
 begin
-  MPV.Pause;
+  MPV.Core.Pause;
 end;
 
 // -----------------------------------------------------------------------------
 
 procedure TfrmMain.actMediaStopExecute(Sender: TObject);
 begin
-  MPV.Stop;
+  MPV.Core.Stop;
 end;
 
 // -----------------------------------------------------------------------------
@@ -636,14 +636,14 @@ end;
 
 procedure TfrmMain.actMediaPreviousFrameExecute(Sender: TObject);
 begin
-  MPV.PreviousFrame(MPVOptions.FrameStep);
+  MPV.Core.PreviousFrame(MPVOptions.FrameStep);
 end;
 
 // -----------------------------------------------------------------------------
 
 procedure TfrmMain.actMediaNextFrameExecute(Sender: TObject);
 begin
-  MPV.NextFrame(MPVOptions.FrameStep);
+  MPV.Core.NextFrame(MPVOptions.FrameStep);
 end;
 
 // -----------------------------------------------------------------------------
@@ -678,7 +678,7 @@ end;
 
 procedure TfrmMain.actMediaMoveSubtitleEntryExecute(Sender: TObject);
 begin
-  if (MPV.GetMediaLenInMs > 0) and actVideoPreview.Checked and (VST.SelectedCount > 0) then
+  if (MPV.Core.GetMediaLenInMs > 0) and actVideoPreview.Checked and (VST.SelectedCount > 0) then
     VSTMoveEntry(VST, True, True);
 end;
 
@@ -686,7 +686,7 @@ end;
 
 procedure TfrmMain.actMediaSetInitialTimeExecute(Sender: TObject);
 begin
-  if not (MPV.GetMediaLenInMs > 0) or (VSTFocusedNode(VST) < 0) then Exit;
+  if not (MPV.Core.GetMediaLenInMs > 0) or (VSTFocusedNode(VST) < 0) then Exit;
   VSTDoLoop(VST, @ApplySetTimeInitialFromMPV, dlSelected, True, True);
 end;
 
@@ -694,7 +694,7 @@ end;
 
 procedure TfrmMain.actMediaSetFinalTimeExecute(Sender: TObject);
 begin
-  if not (MPV.GetMediaLenInMs > 0) or (VSTFocusedNode(VST) < 0) then Exit;
+  if not (MPV.Core.GetMediaLenInMs > 0) or (VSTFocusedNode(VST) < 0) then Exit;
   VSTDoLoop(VST, @ApplySetTimeFinalFromMPV, dlSelected, True, True);
   SelectSubtitleAndFocusMemo(True, False);
 end;
@@ -703,7 +703,7 @@ end;
 
 procedure TfrmMain.actMediaStartSubtitleEntryExecute(Sender: TObject);
 begin
-  if not (MPV.GetMediaLenInMs > 0) then Exit;
+  if not (MPV.Core.GetMediaLenInMs > 0) then Exit;
   with SubtitleInfo.LastSubtitle do
   begin
     InitialTime := MPVGetEntryPosInMs;
@@ -717,7 +717,7 @@ procedure TfrmMain.actMediaEndSubtitleEntryExecute(Sender: TObject);
 var
   i, l: Integer;
 begin
-  if not (MPV.GetMediaLenInMs > 0) then Exit;
+  if not (MPV.Core.GetMediaLenInMs > 0) then Exit;
 
   with SubtitleInfo.LastSubtitle do
   begin
@@ -1003,7 +1003,7 @@ end;
 procedure TfrmMain.actLoadMediaExecute(Sender: TObject);
 begin
   if LoadVideoWithDialog
-    then MPV.Stop;
+    then MPV.Core.Stop;
 end;
 
 // -----------------------------------------------------------------------------
@@ -1011,7 +1011,7 @@ end;
 procedure TfrmMain.actCloseMediaExecute(Sender: TObject);
 begin
   MacMediaKeysClear;
-  MPV.Close;
+  MPV.Core.Close;
   // the timeline can still be used without video
   WAVE.EmptyText := lngasWaveformText;
   WAVE.Close;
@@ -1557,7 +1557,7 @@ begin
     if not actVideoPreview.Checked then
       actVideoPreview.Execute;
 
-    MPV.Play(s);
+    MPV.Core.Play(s);
     actMediaChangePlayRateExecute(NIL);
   end;
 end;
@@ -1703,7 +1703,7 @@ end;
 
 procedure TfrmMain.actInsertCurrentTimeExecute(Sender: TObject);
 begin
-  if (Workspace.ViewMode = vmTranscription) and (MPV.GetMediaLenInMs > 0) and
+  if (Workspace.ViewMode = vmTranscription) and (MPV.Core.GetMediaLenInMs > 0) and
     Assigned(Workspace.Transcription.Memo) then
   begin
     Workspace.Transcription.Memo.TextInsertAtCarets(' ('+GetTimeStr(MPVGetEntryPosInMs)+') ', False, False, False);
@@ -1728,7 +1728,7 @@ end;
 
 procedure TfrmMain.actGoToTimeExecute(Sender: TObject);
 begin
-  if MPV.GetMediaLenInMs > 0 then
+  if MPV.Core.GetMediaLenInMs > 0 then
     ShowGoToTime;
 end;
 
@@ -1894,10 +1894,10 @@ end;
 // and generate them again
 procedure TfrmMain.actRegenerateThumbnailsExecute(Sender: TObject);
 begin
-  if not MPV.IsMediaLoaded then Exit;
+  if not MPV.Core.IsMediaLoaded then Exit;
 
   FreeThumbnails;
-  DeleteDirectory(GetThumbnailsCacheDir(MPV.FileName), True);
+  DeleteDirectory(GetThumbnailsCacheDir(MPV.Core.FileName), True);
 
   if WAVE.DrawThumbnail then
     GenerateThumbnails
@@ -1976,7 +1976,7 @@ procedure TfrmMain.actMediaSubSizeIncExecute(Sender: TObject);
 begin
   MPVOptions.TextSize += 2;
   Constrain(MPVOptions.TextSize, 4, 100);
-  MPV.SetTextSize(MPVOptions.TextSize);
+  MPV.Core.SetTextSize(MPVOptions.TextSize);
 end;
 
 // -----------------------------------------------------------------------------
@@ -1985,7 +1985,7 @@ procedure TfrmMain.actMediaSubSizeDecExecute(Sender: TObject);
 begin
   MPVOptions.TextSize -= 2;
   Constrain(MPVOptions.TextSize, 4, 100);
-  MPV.SetTextSize(MPVOptions.TextSize);
+  MPV.Core.SetTextSize(MPVOptions.TextSize);
 end;
 
 // -----------------------------------------------------------------------------
@@ -1996,7 +1996,7 @@ begin
   if MPVOptions.Volume.Percent > 100 then
     MPVOptions.Volume.Percent := 100;
 
-  sbrVolume.Position := MPVOptions.Volume.Percent; //MPV.SetAudioVolume(MPVOptions.Volume.Percent);
+  sbrVolume.Position := MPVOptions.Volume.Percent; //MPV.Core.SetAudioVolume(MPVOptions.Volume.Percent);
 end;
 
 // -----------------------------------------------------------------------------
@@ -2006,7 +2006,7 @@ begin
   if MPVOptions.Volume.Percent >= 5 then
     Dec(MPVOptions.Volume.Percent, 5);
 
-  sbrVolume.Position := MPVOptions.Volume.Percent; //MPV.SetAudioVolume(MPVOptions.Volume.Percent);
+  sbrVolume.Position := MPVOptions.Volume.Percent; //MPV.Core.SetAudioVolume(MPVOptions.Volume.Percent);
 end;
 
 // -----------------------------------------------------------------------------
@@ -2015,7 +2015,7 @@ procedure TfrmMain.actMediaVolumeMuteExecute(Sender: TObject);
 begin
   MPVOptions.Volume.Mute := not MPVOptions.Volume.Mute;
   UpdateMuteIcon;
-  MPV.SetAudioMute(MPVOptions.Volume.Mute);
+  MPV.Core.SetAudioMute(MPVOptions.Volume.Mute);
 end;
 
 // -----------------------------------------------------------------------------
@@ -2270,10 +2270,10 @@ procedure TfrmMain.actScreenshotToFileExecute(Sender: TObject);
 var
   s : String;
 begin
-  if MPV.IsMediaLoaded then
+  if MPV.Core.IsMediaLoaded then
   begin
-    s := Format('%s%s%d.png', [ScreenshotsFolder, MPVMediaBaseName, MPV.GetMediaPosInMs]);
-    MPV.ScreenshotToFile(s);
+    s := Format('%s%s%d.png', [ScreenshotsFolder, MPVMediaBaseName, MPV.Core.GetMediaPosInMs]);
+    MPV.Core.ScreenshotToFile(s);
     SetStatusBarText(s);
   end;
 end;
@@ -2615,7 +2615,7 @@ end;
 procedure TfrmMain.actVARAutoCropExecute(Sender: TObject);
 begin
   // a toggle: on, detects the black bars of the current frame; off, removes the crop
-  MPVAutoCrop(not MPV.IsVideoCropped);
+  MPVAutoCrop(MPV.Core.VideoCrop.IsEmpty);
 end;
 
 // -----------------------------------------------------------------------------

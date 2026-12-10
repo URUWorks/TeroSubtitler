@@ -225,7 +225,7 @@ end;
 
 procedure CopyCurrentVideoPosToClipboard;
 begin
-  with frmMain.MPV do
+  with frmMain.MPV.Core do
     if IsMediaLoaded then
       Clipboard.AsText := GetTimeStr(VideoToEntryMS(GetMediaPosInMs));
 end;
@@ -1156,7 +1156,7 @@ begin
       else
         t := Subtitles[x].FinalTime;
 
-      MPV.SetMediaPosInMs(EntryToVideoMS(t));
+      MPV.Core.SetMediaPosInMs(EntryToVideoMS(t));
     end;
   end;
 end;

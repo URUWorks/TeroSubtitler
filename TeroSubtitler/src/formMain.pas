@@ -26,7 +26,7 @@ uses
   StdCtrls, ExtCtrls, Types, UWLayout, WAVDisplayer, UWTimeEdit, UWMemo,
   UWFlatButton, UWSeekBar, UWStatusBar, UWEditAction, UWSubtitleAPI, BGRABitmap,
   BGRABitmapTypes, UWSystem.TimeUtils, LCLIntf, LCLType, ActnList, Buttons,
-  laz.VirtualTrees, MPVPlayer, UWSubtitleAPI.Formats, procTypes, procUndo,
+  laz.VirtualTrees, MPVPlayer, MPVPlayer.Core, UWSubtitleAPI.Formats, procTypes, procUndo,
   LCLTranslator, UWSystem.Globalization, procLocalize, LMessages;
 
 type
@@ -1725,7 +1725,7 @@ begin
   // Actors
   SaveActors;
   // MPV
-  MPV.Close;
+  MPV.Core.Close;
   // VST
   VST.RootNodeCount := 0;
   if Assigned(VSTOptions.BackgroundBlock) then VSTOptions.BackgroundBlock.Free;
@@ -1822,6 +1822,14 @@ begin
   if IsTextControl(Screen.ActiveControl) and
     IsTextEditingKey(Message.CharCode, MsgKeyDataToShiftState(Message.KeyData)) then
     Exit(False);
+
+  {$IFDEF DARWIN}
+  // the Macs have no Insert key: at its place there is Help (and the Insert
+  // of a PC keyboard is Help too), that LCL gives as VK_HELP. The shortcuts
+  // with Ins (Insert entry, Shift+Ins Insert entry before) never worked (#513)
+  if Message.CharCode = VK_HELP then
+    Message.CharCode := VK_INSERT;
+  {$ENDIF}
 
   Result := inherited IsShortcut(Message);
 end;
@@ -2322,7 +2330,7 @@ end;
 procedure TfrmMain.DoAudioTrackSet(Sender: TObject);
 begin
   with Sender as TMenuItem do
-    MPV.SetTrack(ttAudio, (Sender as TMenuItem).Tag);
+    MPV.Core.SetTrack(ttAudio, (Sender as TMenuItem).Tag);
 end;
 
 // -----------------------------------------------------------------------------
@@ -2457,14 +2465,14 @@ procedure TfrmMain.DoVSTPopup(Sender: TObject);
 begin
   mnuNoteSeparator.Visible := (VST.SelectedCount = 1);
   mnuAddNote.Visible       := mnuNoteSeparator.Visible;
-  mnuVSTVideo.Visible      := (VST.SelectedCount = 1) and MPV.IsMediaLoaded;
+  mnuVSTVideo.Visible      := (VST.SelectedCount = 1) and MPV.Core.IsMediaLoaded;
 end;
 
 // -----------------------------------------------------------------------------
 
 procedure TfrmMain.DoTranscriptionPopup(Sender: TObject);
 begin
-  mnuTranscriptionInsertTime.Enabled := (MPV.GetMediaLenInMs > 0);
+  mnuTranscriptionInsertTime.Enabled := (MPV.Core.GetMediaLenInMs > 0);
 end;
 
 // -----------------------------------------------------------------------------
@@ -2524,9 +2532,9 @@ end;
 procedure TfrmMain.MemoClickLink(Sender: TObject; const ALink: String);
 begin
   if Workspace.WorkMode = wmFrames then
-    MPV.SeekInMs(EntryToVideoMS(StringToTime(ALink, False, Workspace.FPS.OutputFPS.FPS)))
+    MPV.Core.SeekInMs(EntryToVideoMS(StringToTime(ALink, False, Workspace.FPS.OutputFPS.FPS)))
   else
-    MPV.SeekInMs(EntryToVideoMS(StringToTime(ALink)));
+    MPV.Core.SeekInMs(EntryToVideoMS(StringToTime(ALink)));
 end;
 
 // -----------------------------------------------------------------------------

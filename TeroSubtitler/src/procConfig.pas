@@ -159,7 +159,7 @@ implementation
 
 uses
   Graphics, BGRABitmapTypes, FileUtil, RegExpr, formMain, UWSystem.Encoding, UWSystem.SysUtils, Dialogs,
-  procDialogs, UWSubtitleAPI.Formats, MPVPlayer, procWorkspace, procColorTheme,
+  procDialogs, UWSubtitleAPI.Formats, MPVPlayer, MPVPlayer.Core, procWorkspace, procColorTheme,
   LCLProc, UWSystem.Globalization, UWSystem.TimeUtils, libMPV.Client, procMPV,
   UWSpellcheck.Hunspell, procConventions, UWSystem.InetUtils, lazfileutils,
   fileinfo, winpeimagereader, elfreader, machoreader,LCLIntf, UWSystem.StrUtils, Math,
@@ -735,7 +735,7 @@ begin
       begin
         OpenKey('MPV');
         SubtitleHandleByMPV := GetValue('SubtitleHandleByMPV', SubtitleHandleByMPV);
-        MPV.UseHWDec := GetValue('UseHWDec', MPV.UseHWDec);
+        MPV.Core.UseHWDec := GetValue('UseHWDec', MPV.Core.UseHWDec);
         AutoStartPlaying := GetValue('AutoStartPlaying', AutoStartPlaying);
         PreviewFrameOnDrag := GetValue('PreviewFrameOnDrag', PreviewFrameOnDrag);
         AutoExtractWaveform := GetValue('AutoExtractWaveform', AutoExtractWaveform);
@@ -1264,7 +1264,7 @@ begin
       begin
         OpenKey('MPV');
         SetValue('SubtitleHandleByMPV', SubtitleHandleByMPV);
-        SetValue('UseHWDec', MPV.UseHWDec);
+        SetValue('UseHWDec', MPV.Core.UseHWDec);
         SetValue('AutoStartPlaying', AutoStartPlaying);
         SetValue('PreviewFrameOnDrag', PreviewFrameOnDrag);
         SetValue('AutoExtractWaveform', AutoExtractWaveform);

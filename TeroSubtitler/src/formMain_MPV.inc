@@ -44,7 +44,7 @@ end;
 
 procedure TfrmMain.DoAutoExtractWaveform(Data: PtrInt);
 begin
-  if WAVE.IsPeakDataLoaded or MPV.FileName.IsEmpty or
+  if WAVE.IsPeakDataLoaded or MPV.Core.FileName.IsEmpty or
     not FileExists(GetExtractAppFile) then Exit;
 
   // a video without audio has no waveform to extract
@@ -149,7 +149,7 @@ begin
     if CustomQuestionDialog(lngUnableToLoadURL, lngYTDLPNotInstalled, [dbYes, dbNo]) = mrYes then
     begin
       if UpdateYTDLP(YTDLPFileName, s) then
-        MPV.YTDLPFileName := YTDLPFileName
+        MPV.Core.YTDLPFileName := YTDLPFileName
       else if s <> '' then
         ShowErrorMessageDialog(s);
     end;
@@ -221,12 +221,12 @@ begin
   MPVOptions.EndTime := 0;
   MPVUpdateMediaTitle(True);
 
-  if MPV.FileName.StartsWith('http') then
-    FLoadingURL := MPV.FileName
+  if MPV.Core.FileName.StartsWith('http') then
+    FLoadingURL := MPV.Core.FileName
   else
     FLoadingURL := '';
 
-  if MPV.FileName.StartsWith('http') then
+  if MPV.Core.FileName.StartsWith('http') then
   begin
     // yt-dlp gives no progress, show the elapsed time so it doesn't look
     // stuck (it can take a while: JS challenges, format selection...)
@@ -277,14 +277,14 @@ begin
   // apply the text options at runtime too: the start options alone could
   // leave the overlay with mpv's default OSD size (seen on macOS)
   UpdateMPVOptions;
-  MPV.ShowOverlayText('');
+  MPV.Core.ShowOverlayText('');
   MPVSetFilters;
   MPVSetPanAndScan(actPanAndScan.Checked);
   // the crop is kept if the same file is reloaded, removed with another one
-  actVARAutoCrop.Checked := MPV.IsVideoCropped;
+  actVARAutoCrop.Checked := (not MPV.Core.VideoCrop.IsEmpty);
 
   SubtitleInfo.LastSubtitle.ShowIndex := 0;
-  sbrSeek.Max := MPV.GetMediaLenInMs;
+  sbrSeek.Max := MPV.Core.GetMediaLenInMs;
   sbrSeek.Enabled := True;
   // the timeline was used without video (length of the entries): now it's
   // the one of the video, and the waveform can be extracted
@@ -294,7 +294,7 @@ begin
     WAVE.Close;
   end;
   // the timeline must reach the end of the video, its audio can end before
-  WAVE.VideoLengthMS := MPV.GetMediaLenInMs;
+  WAVE.VideoLengthMS := MPV.Core.GetMediaLenInMs;
 
   if Assigned(frmVideo) then
     frmVideo.Caption := MPVMediaName;
@@ -308,14 +308,14 @@ begin
   if (MPVOptions.AutoStartPlaying and MPVOptions.UnDockData.FileName.IsEmpty) or
      (not MPVOptions.UnDockData.FileName.IsEmpty and not MPVOptions.UnDockData.Paused) then
   begin
-    if not MPV.IsPlaying then
+    if not MPV.Core.IsPlaying then
       actMediaPlay.Execute;
   end;
   //else if not MPVOptions.UnDockData.FileName.IsEmpty then
   PrepareUnDockData(True);
 
   if (not WAVE.IsPeakDataLoaded and Assigned(MRUInfoObject) and not MRUInfoObject.WaveformFile.IsEmpty) or (not MPVOptions.UnDockData.WAVELoaded) then
-    LoadAudio(GetMediaFileNameIfExists(MPV.FileName, TWaveformAudioExts));
+    LoadAudio(GetMediaFileNameIfExists(MPV.Core.FileName, TWaveformAudioExts));
 
   if not WAVE.IsPeakDataLoaded then
   begin
@@ -389,7 +389,7 @@ begin
   // the fps of the video can be known only now, not when the file was
   // loaded: the fps warning and the rounding of the timings waiting for it
   // (procFiles, they do nothing if they are not waiting)
-  if MPV.IsMediaLoaded and not Application.Terminated and not (csDestroying in ComponentState) then
+  if MPV.Core.IsMediaLoaded and not Application.Terminated and not (csDestroying in ComponentState) then
     Application.QueueAsyncCall(@DoCheckRoundTimesOnLoad, 0);
 end;
 
@@ -427,7 +427,7 @@ begin
   if ssCtrl in Shift then
     frmMain.actMediaVolumeDown.Execute
   else
-    MPV.PreviousFrame(MPVOptions.FrameStep);
+    MPV.Core.PreviousFrame(MPVOptions.FrameStep);
 end;
 
 // -----------------------------------------------------------------------------
@@ -439,7 +439,7 @@ begin
   if ssCtrl in Shift then
     frmMain.actMediaVolumeUp.Execute
   else
-    MPV.NextFrame(MPVOptions.FrameStep);
+    MPV.Core.NextFrame(MPVOptions.FrameStep);
 end;
 
 // -----------------------------------------------------------------------------
@@ -453,13 +453,13 @@ begin
 
   try
     // 1. OBTENER TIEMPO
-    CurrentPos := MPV.GetMediaPosInMs;
+    CurrentPos := MPV.Core.GetMediaPosInMs;
 
     // A. LÓGICA DE CONTROL (Loop / Auto-Pause)
     if (MPVOptions.EndTime > 0) and (CurrentPos >= MPVOptions.EndTime-1) then
     begin
-      MPV.Pause;
-      MPV.SetMediaPosInMs(MPVOptions.EndTime);
+      MPV.Core.Pause;
+      MPV.Core.SetMediaPosInMs(MPVOptions.EndTime);
       // (the position before clearing EndTime: it was 0, the play cursor
       // jumped to the start for a moment)
       CurrentPos := MPVOptions.EndTime;
@@ -480,10 +480,10 @@ begin
     else
     begin
       CurrentText := GetSubtitleTextAtTime(CurrentPos + Workspace.VideoOffset);
-      //MPV.ShowText(CurrentText, 3600000, '');
+      //MPV.Core.ShowText(CurrentText, 3600000, '');
       // the size comes from osd-font-size (MPV.FontSize, scaled to the video
       // area), the same one mpv uses for its own subtitles
-      MPV.ShowOverlayText(CurrentText, '');
+      MPV.Core.ShowOverlayText(CurrentText, '');
     end;
 
     // D. ACTUALIZAR GRID (VST)
@@ -520,7 +520,7 @@ const
 
 procedure TfrmMain.sbrSeekDragPreview(const APos: Integer; const AForce: Boolean = False);
 begin
-  if not MPV.IsMediaLoaded then Exit;
+  if not MPV.Core.IsMediaLoaded then Exit;
 
   FSeekDragPending := APos;
   sbrSeekDragFlush(AForce);
@@ -549,7 +549,7 @@ var
   APos: Integer;
 begin
   APos := FSeekDragPending;
-  if (APos < 0) or not MPV.IsMediaLoaded then Exit;
+  if (APos < 0) or not MPV.Core.IsMediaLoaded then Exit;
   if APos = FSeekDragPos then
   begin
     FSeekDragPending := -1;
@@ -562,7 +562,7 @@ begin
     if (t - FSeekDragTick < SEEKDRAG_INTERVAL) then Exit;
     // the previous seek is still running (not for ever)
     if (t - FSeekDragTick < SEEKDRAG_MAXWAIT) and
-      (MPV.mpv_get_property_string_('seeking') = 'yes') then Exit;
+      (MPV.Core.mpv_get_property_string_('seeking') = 'yes') then Exit;
   end;
 
   if (FSeekDragPos >= 0) and (Abs(APos - FSeekDragPos) <= SEEKDRAG_EXACT) then
@@ -575,12 +575,12 @@ begin
   FSeekDragPending := -1;
 
   s := APos / 1000.0;
-  if MPV.SMPTEMode then
-    s := s * 1.001; // like TMPVPlayer.SetMediaPosInMs
+  if MPV.Core.SMPTEMode then
+    s := s * 1.001; // like MPV.Core.SetMediaPosInMs
 
   fs := DefaultFormatSettings;
   fs.DecimalSeparator := '.';
-  MPV.mpv_command_(['seek', FloatToStr(s, fs), m]);
+  MPV.Core.mpv_command_(['seek', FloatToStr(s, fs), m]);
 end;
 
 // -----------------------------------------------------------------------------
@@ -600,7 +600,7 @@ end;
 procedure TfrmMain.sbrSeekMouseDown(Sender: TObject; Button: TMouseButton;
   Shift: TShiftState; X, Y: Integer);
 begin
-  MPV.ShowOverlayText('');
+  MPV.Core.ShowOverlayText('');
 
   if sbrSeek.MouseIsDown then
   begin
@@ -626,7 +626,7 @@ procedure TfrmMain.sbrSeekMouseMove(Sender: TObject; Shift: TShiftState; X, Y: I
 var
   p: Integer;
 begin
-  if MPV.IsMediaLoaded then
+  if MPV.Core.IsMediaLoaded then
     with sbrSeek do
       if MouseIsDown then
       begin
@@ -637,10 +637,10 @@ begin
       else
       begin
         p := Range((X * Max) div Width, 0, sbrSeek.Max);
-        //MPV.ShowText(GetTimeStr(p));
+        //MPV.Core.ShowText(GetTimeStr(p));
         ShowCustomHint(GetTimeStr(VideoToEntryMS(p)));
 
-        if MPV.IsPaused and (ssCtrl in Shift) then
+        if MPV.Core.IsPaused and (ssCtrl in Shift) then
         begin
           sbrSeek.Tag := TAG_CONTROL_UPDATE;
           MPVSeekTo(p);
@@ -658,7 +658,7 @@ begin
     MPVSeekTo(sbrSeek.Position);
   end;
 
-  //MPV.ShowText('');
+  //MPV.Core.ShowText('');
   ShowCustomHint('');
 end;
 
@@ -667,7 +667,7 @@ end;
 procedure TfrmMain.sbrVolumeChange(Sender: TObject);
 begin
   MPVOptions.Volume.Percent := Byte(sbrVolume.Position);
-  MPV.SetAudioVolume(MPVOptions.Volume.Percent);
+  MPV.Core.SetAudioVolume(MPVOptions.Volume.Percent);
   sbrVolume.Hint := IntToStr(MPVOptions.Volume.Percent) + '%';
 end;
 

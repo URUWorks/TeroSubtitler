@@ -112,7 +112,7 @@ begin
   tedOffset.FPS      := GetFPS;
   tedOffset.TimeMode := GetTimeEditMode;
 
-  if frmMain.MPV.IsMediaLoaded then
+  if frmMain.MPV.Core.IsMediaLoaded then
     rbnRelative.Checked := True
   else
   begin

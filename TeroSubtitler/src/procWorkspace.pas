@@ -133,7 +133,7 @@ uses
   procVST, procConfig, procDialogs, formMain, procIcons, formVideo, formWaveform,
   procSubtitle, procUnDockVideoControls, UWSystem.Globalization, FileUtil,
   UWSystem.SysUtils, UWSystem.StrUtils, UWSystem.Encoding,
-  UWSubtitleAPI.Formats, MPVPlayer, character, LazUTF8, formTranslationMemory,
+  UWSubtitleAPI.Formats, MPVPlayer, MPVPlayer.Core, character, LazUTF8, formTranslationMemory,
   UWSubtitleAPI.Tags, UWTranslateAPI.Google, procTranscription,
   formCustomQuestionDlg, formTBX, procVST_Loops, procMPV, procFiles
   {$IFNDEF WINDOWS}, UWCheckBox, UWRadioButton, UWLayout{$ENDIF}
@@ -662,25 +662,25 @@ begin
 
   (AParent as TMenuItem).Clear;
 
-  tl := Length(frmMain.MPV.TrackList);
+  tl := Length(frmMain.MPV.Core.TrackList);
   if tl > 0 then
   begin
     for i := 0 to tl-1 do
     begin
-      if frmMain.MPV.TrackList[i].Kind = ttAudio then
+      if frmMain.MPV.Core.TrackList[i].Kind = ttAudio then
       begin
         Item := TMenuItem.Create(AParent);
 
-        s := IntToStr(frmMain.MPV.TrackList[i].ID) + ': ';
-        if frmMain.MPV.TrackList[i].Title <> '' then s := s + frmMain.MPV.TrackList[i].Title + ', ';
-        if frmMain.MPV.TrackList[i].Lang <> '' then s := s + frmMain.MPV.TrackList[i].Lang + ', ';
-        if frmMain.MPV.TrackList[i].Decoder <> '' then s := s + frmMain.MPV.TrackList[i].Decoder;
-        //if frmMain.MPV.TrackList[i].Codec <> '' then s := s + ' [' + frmMain.MPV.TrackList[i].Codec + ']';
-        if frmMain.MPV.TrackList[i].Channels <> '' then s := s + ' [' + frmMain.MPV.TrackList[i].Channels + ']';
+        s := IntToStr(frmMain.MPV.Core.TrackList[i].ID) + ': ';
+        if frmMain.MPV.Core.TrackList[i].Title <> '' then s := s + frmMain.MPV.Core.TrackList[i].Title + ', ';
+        if frmMain.MPV.Core.TrackList[i].Lang <> '' then s := s + frmMain.MPV.Core.TrackList[i].Lang + ', ';
+        if frmMain.MPV.Core.TrackList[i].Decoder <> '' then s := s + frmMain.MPV.Core.TrackList[i].Decoder;
+        //if frmMain.MPV.Core.TrackList[i].Codec <> '' then s := s + ' [' + frmMain.MPV.Core.TrackList[i].Codec + ']';
+        if frmMain.MPV.Core.TrackList[i].Channels <> '' then s := s + ' [' + frmMain.MPV.Core.TrackList[i].Channels + ']';
 
         Item.Caption := s;
-        Item.Tag := frmMain.MPV.TrackList[i].ID;
-        Item.Checked := frmMain.MPV.TrackList[i].Selected;
+        Item.Tag := frmMain.MPV.Core.TrackList[i].ID;
+        Item.Checked := frmMain.MPV.Core.TrackList[i].Selected;
         Item.OnClick := @frmMain.DoAudioTrackSet;
         if AParent is TPopupMenu then
           with AParent as TPopupMenu do
@@ -705,19 +705,19 @@ begin
     Items.BeginUpdate;
     Clear;
     // up to date: the cached list may not be filled yet right after loading
-    if frmMain.MPV.IsMediaLoaded then frmMain.MPV.GetTracks;
-    tl := Length(frmMain.MPV.TrackList);
+    if frmMain.MPV.Core.IsMediaLoaded then frmMain.MPV.Core.GetTracks;
+    tl := Length(frmMain.MPV.Core.TrackList);
     if tl > 0 then
     begin
       for i := 0 to tl-1 do
       begin
-        if frmMain.MPV.TrackList[i].Kind = ttAudio then
+        if frmMain.MPV.Core.TrackList[i].Kind = ttAudio then
         begin
-          s := IntToStr(frmMain.MPV.TrackList[i].ID) + ': ';
-          if frmMain.MPV.TrackList[i].Title <> '' then s := s + frmMain.MPV.TrackList[i].Title + ', ';
-          if frmMain.MPV.TrackList[i].Lang <> '' then s := s + frmMain.MPV.TrackList[i].Lang + ', ';
-          if frmMain.MPV.TrackList[i].Decoder <> '' then s := s + frmMain.MPV.TrackList[i].Decoder;
-          if frmMain.MPV.TrackList[i].Channels <> '' then s := s + ' [' + frmMain.MPV.TrackList[i].Channels + ']';
+          s := IntToStr(frmMain.MPV.Core.TrackList[i].ID) + ': ';
+          if frmMain.MPV.Core.TrackList[i].Title <> '' then s := s + frmMain.MPV.Core.TrackList[i].Title + ', ';
+          if frmMain.MPV.Core.TrackList[i].Lang <> '' then s := s + frmMain.MPV.Core.TrackList[i].Lang + ', ';
+          if frmMain.MPV.Core.TrackList[i].Decoder <> '' then s := s + frmMain.MPV.Core.TrackList[i].Decoder;
+          if frmMain.MPV.Core.TrackList[i].Channels <> '' then s := s + ' [' + frmMain.MPV.Core.TrackList[i].Channels + ']';
           Items.Add(s);
         end;
       end;
@@ -806,7 +806,7 @@ begin
     // Volume can also be set before opening a file, with the slider; the
     // menu and its shortcuts only with media loaded (the submenus of the
     // Media menu were enabled without media, their items were not)
-    HasAudio := not MPV.Initialized or MPVHasAudioTrack;
+    HasAudio := not MPV.Core.Initialized or MPVHasAudioTrack;
     sbrVolume.Enabled := HasAudio;
     MediaAudioEnabled := actMediaPlay.Enabled and HasAudio;
     mnuVideoVolume.Enabled := MediaAudioEnabled;
@@ -825,7 +825,7 @@ begin
     actAudioFilterSpeechNormalizer.Enabled := MediaAudioEnabled;
     actAudioFilterSurround.Enabled := MediaAudioEnabled;
     // not for media opened from a URL: it needs a local file (#517)
-    actAudioToText.Enabled := MediaAudioEnabled and not MPV.FileName.ToLower.StartsWith('http');
+    actAudioToText.Enabled := MediaAudioEnabled and not MPV.Core.FileName.ToLower.StartsWith('http');
     actWaveExtract.Enabled := MediaAudioEnabled;
   end;
 end;
@@ -878,7 +878,7 @@ begin
 
            if AValue and MPVOptions.KeepVideoOpen then
            begin
-             if ((Tag and TAG_ACTION_VIDEO) = TAG_ACTION_VIDEO) and MPV.Initialized then
+             if ((Tag and TAG_ACTION_VIDEO) = TAG_ACTION_VIDEO) and MPV.Core.Initialized then
                Enabled := True;
 
              if ((Tag and TAG_ACTION_AUDIO) = TAG_ACTION_AUDIO) and WAVE.IsTimeLineEnabled then
@@ -890,7 +890,7 @@ begin
     // Actions
     actUndo.Enabled := False;
     actRedo.Enabled := False;
-    actCloseMedia.Enabled := MPV.GetMediaLenInMs > 0;
+    actCloseMedia.Enabled := MPV.Core.GetMediaLenInMs > 0;
 
     // Find
     if AValue then
@@ -1245,8 +1245,8 @@ begin
         actTimeMode.Checked   := False;
       end;
 
-      if MPV.IsMediaLoaded and MPV.IsPaused then
-        lblMediaTime.Caption := GetTimeStr(MPV.GetMediaPosInMs + Workspace.VideoOffset);
+      if MPV.Core.IsMediaLoaded and MPV.Core.IsPaused then
+        lblMediaTime.Caption := GetTimeStr(MPV.Core.GetMediaPosInMs + Workspace.VideoOffset);
 
       UpdateVideoLengthString;
 
@@ -1272,7 +1272,7 @@ begin
       // frames mode...) and each call moved all of them 0.1% more, seconds
       // at the end of a movie
       SMPTE := AValue;
-      //MPV.SMPTEMode := SMPTE;
+      //MPV.Core.SMPTEMode := SMPTE;
       if MPVOptions.SubtitleHandleByMPV then
       begin
         if SMPTE then
@@ -1280,7 +1280,7 @@ begin
         else
           Subtitles.TimeBase := stbMedia;
 
-        if MPV.Initialized then MPVSaveSubtitleTempTrack;
+        if MPV.Core.Initialized then MPVSaveSubtitleTempTrack;
       end;
       UpdateVideoLengthString;
     end;
@@ -1509,9 +1509,9 @@ var
   l: Integer;
 begin
   with frmMain, AppOptions do
-    if MPV.Initialized then
+    if MPV.Core.Initialized then
     begin
-      l := MPV.GetMediaLenInMs + Workspace.VideoOffset;
+      l := MPV.Core.GetMediaLenInMs + Workspace.VideoOffset;
 
       if l > 0 then
       begin
@@ -1520,7 +1520,7 @@ begin
         else
           s := lngasVideoLenSMPTE;
 
-        lblMediaLength.Caption := Format(s, [GetTimeStr(l), SingleToStr(MPV.GetVideoFPS, FormatSettings)]);
+        lblMediaLength.Caption := Format(s, [GetTimeStr(l), SingleToStr(MPV.Core.GetVideoFPS, FormatSettings)]);
       end
       else
         lblMediaLength.Caption := '';
@@ -1528,7 +1528,7 @@ begin
       {$IFDEF DARWIN}
       //lblMediaTime.AdjustSize;
       if lblMediaTime.Tag = TAG_CONTROL_NORMAL then
-        lblMediaTime.Caption := GetTimeStr(MPV.GetMediaPosInMs + Workspace.VideoOffset);
+        lblMediaTime.Caption := GetTimeStr(MPV.Core.GetMediaPosInMs + Workspace.VideoOffset);
 
       lblMediaTime.AutoSize := True;
       lblMediaTime.AutoSize := False;
@@ -1617,7 +1617,7 @@ begin
 
     s := s + ' - ' + ProgramTitle;
   end
-  else if not frmMain.MPV.FileName.IsEmpty then
+  else if not frmMain.MPV.Core.FileName.IsEmpty then
     s := MPVMediaName + ' - ' + ProgramTitle
   else
     s := ProgramTitle;
@@ -1632,8 +1632,8 @@ begin
       s := CurrentProjectFile
     else if FileExists(SubtitleInfo.Text.FileName) then
       s := SubtitleInfo.Text.FileName
-    else if FileExists(frmMain.MPV.FileName) then
-      s := frmMain.MPV.FileName
+    else if FileExists(frmMain.MPV.Core.FileName) then
+      s := frmMain.MPV.Core.FileName
     else
       s := '';
     NSView(frmMain.Handle).window.setRepresentedFilename(NSString.stringWithUTF8String(PChar(s)));
@@ -2085,10 +2085,11 @@ procedure PrepareCustomControls(const AForm: TForm);
     i: Integer;
   begin
     for i := 0 to C.ComponentCount-1 do
+      // the child, not the layout (it raised EInvalidCast)
       if (C.Components[i] is TUWCheckBox) then
-        (C as TUWCheckBox).AutoSize := True
+        TUWCheckBox(C.Components[i]).AutoSize := True
       else if (C.Components[i] is TUWRadioButton) then
-        (C as TUWRadioButton).AutoSize := True
+        TUWRadioButton(C.Components[i]).AutoSize := True
       else if (C.Components[i] is TUWLayout) then
         CheckControl(C.Components[i]);
   end;

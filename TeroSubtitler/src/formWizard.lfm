@@ -318,7 +318,7 @@ object frmWizard: TfrmWizard
       Top = 158
       Width = 303
       BorderSpacing.Left = 10
-      Caption = 'Optional, used for dowloading from YouTube.'
+      Caption = 'Optional, used for downloading from YouTube.'
       Constraints.MaxWidth = 520
       ParentColor = False
       ParentFont = False

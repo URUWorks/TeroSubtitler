@@ -95,6 +95,25 @@ end;
 
 // -----------------------------------------------------------------------------
 
+// A time of a cell: hh:mm:ss:ff (or ;ff) in frames, the ones we save, but
+// also hh:mm:ss,zzz and hh:mm:ss.zzz in milliseconds (other programs, or a
+// SubRip pasted in a spreadsheet). Before, the last field was always read as
+// frames: ",500" was 500 frames, 20 seconds at 25 FPS
+function CSVCellToTime(const ACell: String; const FPS: Double): Integer;
+var
+  s: String;
+  i: Integer;
+begin
+  s := Trim(ACell);
+  i := LastDelimiter(':;,.', s);
+  if (i > 0) and (s[i] in [',', '.']) then
+    Result := StringToTime(s, False, 0)
+  else
+    Result := StringToTime(s, False, FPS);
+end;
+
+// -----------------------------------------------------------------------------
+
 function TUWCSV.LoadSubtitle(const SubtitleFile: TUWStringList; const FPS: Double; var Subtitles: TUWSubtitles): Boolean;
 var
   CSVDoc : TCSVDocument;
@@ -128,11 +147,11 @@ begin
           if StrToIntDef(CSVDoc.Cells[x, y], -1) > -1 then
           begin
           end
-          else if (StringToTime(CSVDoc.Cells[x, y], False, FPS) > 0) and (iIT = -1) and (iFT = -1) then
+          else if (CSVCellToTime(CSVDoc.Cells[x, y], FPS) > 0) and (iIT = -1) and (iFT = -1) then
           begin
             iIT := x;
           end
-          else if (StringToTime(CSVDoc.Cells[x, y], False, FPS) > 0) and (iFT = -1) and (iIT > -1) then
+          else if (CSVCellToTime(CSVDoc.Cells[x, y], FPS) > 0) and (iFT = -1) and (iIT > -1) then
           begin
             iFT := x;
           end
@@ -156,8 +175,8 @@ begin
         FinalTime   := -1;
         Text        := '';
 
-        InitialTime := StringToTime(CSVDoc.Cells[iIT, y], False, FPS);
-        FinalTime := StringToTime(CSVDoc.Cells[iFT, y], False, FPS);
+        InitialTime := CSVCellToTime(CSVDoc.Cells[iIT, y], FPS);
+        FinalTime := CSVCellToTime(CSVDoc.Cells[iFT, y], FPS);
         Text := HTMLTagsToTS(CSVDoc.Cells[iT, y]);
 
         if (y < CSVDoc.RowCount-1) and CSVDoc.Cells[iIT, y+1].IsEmpty and CSVDoc.Cells[iFT, y+1].IsEmpty and not CSVDoc.Cells[iT, y+1].IsEmpty then

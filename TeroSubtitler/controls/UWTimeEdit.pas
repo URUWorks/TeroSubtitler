@@ -20,6 +20,9 @@ unit UWTimeEdit;
 //------------------------------------------------------------------------------
 
 {$mode ObjFPC}{$H+}
+{$IFDEF DARWIN}
+{$modeswitch objectivec1}
+{$ENDIF}
 {.$DEFINE INSIDECONTROL} // TUpDown inside or next to
 
 interface
@@ -56,6 +59,10 @@ type
     procedure ClearNegative;
     procedure PopupCopyClick(Sender: TObject);
     procedure PopupPasteClick(Sender: TObject);
+    function GetContextMenu: TPopupMenu;
+    {$IFDEF DARWIN}
+    procedure MacPrepareContextMenu;
+    {$ENDIF}
     function IsSecondClick(const Button: TMouseButton): Boolean;
     function ValueToClipboardText: String;
     procedure SetFPS(const AFPS: Double);
@@ -83,6 +90,9 @@ type
     procedure DoContextPopup(MousePos: TPoint; var Handled: Boolean); override;
     {$IFDEF UNIX}
     procedure MouseUp(Button: TMouseButton; Shift: TShiftState; X, Y: Integer); override;
+    {$IFDEF DARWIN}
+    procedure MouseDown(Button: TMouseButton; Shift: TShiftState; X, Y: Integer); override;
+    {$ENDIF}
     {$ELSE}
     procedure MouseDown(Button: TMouseButton; Shift: TShiftState; X, Y: Integer); override;
     {$ENDIF}
@@ -175,7 +185,8 @@ procedure Register;
 implementation
 
 uses
-  UWSystem.SysUtils, Math, Clipbrd, LCLIntf, LCLStrConsts;
+  UWSystem.SysUtils, Math, Clipbrd, LCLIntf, LCLStrConsts
+  {$IFDEF DARWIN}, CocoaAll{$ENDIF};
 
 const
   OneSecond = 1000;
@@ -289,7 +300,7 @@ end;
 
 procedure TUWTimeEdit.DoContextPopup(MousePos: TPoint; var Handled: Boolean);
 var
-  Item: TMenuItem;
+  Menu: TPopupMenu;
 begin
   Handled := True; // our own popup instead of the default one
   if not Enabled then Exit;
@@ -297,13 +308,20 @@ begin
   // focus first, the actions of a custom popup act on the focused control
   if CanSetFocus and not Focused then SetFocus;
 
+  Menu := GetContextMenu;
+  Menu.PopupComponent := Self;
+  Menu.PopUp;
+end;
+
+// -----------------------------------------------------------------------------
+
+// the popup of the app (PopupMenu) or our own Copy/Paste one
+function TUWTimeEdit.GetContextMenu: TPopupMenu;
+var
+  Item: TMenuItem;
+begin
   // a custom popup assigned by the app wins
-  if Assigned(PopupMenu) then
-  begin
-    PopupMenu.PopupComponent := Self;
-    PopupMenu.PopUp;
-    Exit;
-  end;
+  if Assigned(PopupMenu) then Exit(PopupMenu);
 
   if FPopup = NIL then
   begin
@@ -319,10 +337,47 @@ begin
   end;
 
   FPopup.Items[1].Enabled := not ReadOnly and Clipboard.HasFormat(PredefinedClipboardFormat(pcfText));
-  FPopup.PopUp;
+  Result := FPopup;
 end;
 
 // -----------------------------------------------------------------------------
+
+{$IFDEF DARWIN}
+// macOS: LCL shows the popup of a control on the mouse up of the right click
+// (DoContextPopup). But once the time box has the focus (always after the
+// first click) the click goes to the field editor of the window (the text
+// view that edits the NSTextField), and its rightMouseDown shows the menu of
+// Cocoa (Cut/Copy/Paste, Spelling...) on the mouse down and keeps the mouse
+// up: the popup of Tero never appeared, and the Paste of Cocoa wrote the text
+// without the checks of the time box. The same with Control+click.
+// The text field is given our menu (Cocoa menu of the TPopupMenu): the field
+// editor and the text field show it instead of theirs. LCL sends the mouse
+// down before Cocoa handles it, so it's ready before Cocoa shows it.
+procedure TUWTimeEdit.MacPrepareContextMenu;
+var
+  Menu: TPopupMenu;
+  v: NSObject;
+begin
+  if not HandleAllocated then Exit;
+  Menu := GetContextMenu;
+  // the actions of the popup of the app act on PopupComponent
+  Menu.PopupComponent := Self;
+  v := NSObject(Handle);
+  if Assigned(v) and v.isKindOfClass(NSView) then
+    NSView(v).setMenu(NSMenu(Menu.Handle));
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure TUWTimeEdit.MouseDown(Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+begin
+  inherited MouseDown(Button, Shift, X, Y);
+  if Enabled and ((Button = mbRight) or ((Button = mbLeft) and (ssCtrl in Shift))) then
+    MacPrepareContextMenu;
+end;
+
+// -----------------------------------------------------------------------------
+{$ENDIF}
 
 procedure TUWTimeEdit.PopupCopyClick(Sender: TObject);
 begin

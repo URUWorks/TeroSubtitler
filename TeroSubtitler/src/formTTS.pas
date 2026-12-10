@@ -123,8 +123,8 @@ begin
   {MPV := TMPVPlayer.Create(Self);
   MPV.Parent := Self;
   MPV.Top := Height + 50;
-  MPV.LogLevel := llNo;
-  MPV.AutoStartPlayback := True;}
+  MPV.Core.LogLevel := llNo;
+  MPV.Core.AutoStartPlayback := True;}
 
   {$IFNDEF WINDOWS}
   PrepareCustomControls(Self);
@@ -190,8 +190,8 @@ begin
     s := ChangeFileExt(GetTempFileName, '.mp3');
 {    if TTS.Make('You are using Tero Subtitler!', s, TTS.Voices[cboVoice.ItemIndex]^.ID, spnSimilarityBoost.Value, spnStability.Value) then
     begin
-      if MPV.IsMediaLoaded then MPV.Close;
-      MPV.Play(s);
+      if MPV.Core.IsMediaLoaded then MPV.Core.Close;
+      MPV.Core.Play(s);
     end;}
   end
   else

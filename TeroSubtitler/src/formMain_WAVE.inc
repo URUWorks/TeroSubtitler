@@ -349,10 +349,10 @@ const
 begin
   if WAVE.IsTimeLineEnabled then Exit;
 
-  if (MPV.GetMediaLenInMs > 0) then
+  if (MPV.Core.GetMediaLenInMs > 0) then
   begin
     FTimelineWithoutMedia := False;
-    WAVE.GenerateDummyPeakTab(MPV.GetMediaLenInMs);
+    WAVE.GenerateDummyPeakTab(MPV.Core.GetMediaLenInMs);
     EnableActionsByTag([TAG_ACTION_AUDIO], True);
   end
   else
@@ -376,8 +376,8 @@ end;
 
 procedure TfrmMain.WAVETimeLineClick(Sender: TObject; const Time: Integer);
 begin
-  if MPV.Initialized then
-    MPV.SeekInMs(EntryToVideoMS(Time));
+  if MPV.Core.Initialized then
+    MPV.Core.SeekInMs(EntryToVideoMS(Time));
 end;
 
 // -----------------------------------------------------------------------------
@@ -409,14 +409,14 @@ begin
       if APrevious then
       begin
         x := GetPreviousSceneChange(CursorPosMS-1);
-        if MPV.IsMediaLoaded then
+        if MPV.Core.IsMediaLoaded then
           while (x >= 0) and (CursorPosMS - x < FrameMS) do
             x := GetPreviousSceneChange(x-1);
       end
       else
       begin
         x := GetNextSceneChange(CursorPosMS+1);
-        if MPV.IsMediaLoaded then
+        if MPV.Core.IsMediaLoaded then
           while (x >= 0) and (x - CursorPosMS < FrameMS) do
             x := GetNextSceneChange(x+1);
       end;
@@ -425,11 +425,11 @@ begin
       // when there is none)
       if x >= 0 then
       begin
-        if MPV.IsMediaLoaded then
+        if MPV.Core.IsMediaLoaded then
         begin
-          if MPV.IsPlaying then MPV.Pause;
+          if MPV.Core.IsPlaying then MPV.Core.Pause;
           SetCursorMS(x);
-          MPV.SetMediaPosInMs(EntryToVideoMS(x));
+          MPV.Core.SetMediaPosInMs(EntryToVideoMS(x));
         end
         else
           WAVE.SetPlayCursorMS(x, True);
@@ -483,7 +483,7 @@ var
   Key          : String;
   R            : TRect;
 begin
-  if not WAVE.DrawThumbnail or not MPV.IsMediaLoaded then Exit;
+  if not WAVE.DrawThumbnail or not MPV.Core.IsMediaLoaded then Exit;
 
   // the loaded thumbnails are reused by time only for the same video and
   // crop: opening another video (without closing the first) mixed them, and
@@ -492,8 +492,8 @@ begin
   // offset moves them), so after changing the offset a moved scene change
   // that fell on the time of another one reused the thumbnail of the other
   // shot. They are loaded again from the cache (named by video time)
-  R   := MPV.GetVideoCrop;
-  Key := MPV.FileName + Format('|%d,%d,%d,%d|%d', [R.Left, R.Top, R.Right, R.Bottom, WAVE.OffsetMs]);
+  R   := MPV.Core.VideoCrop;
+  Key := MPV.Core.FileName + Format('|%d,%d,%d,%d|%d', [R.Left, R.Top, R.Right, R.Bottom, WAVE.OffsetMs]);
   if Key <> FThumbnailsKey then
     FreeThumbnails;
   FThumbnailsKey := Key;
@@ -555,7 +555,7 @@ begin
 
   WAVE.SetThumbnails(WAVEOptions.ThumbnailTimes, WAVEOptions.Thumbnails);
 
-  FThumbnailThread := TGenerateThumbnails.Create(MPV.FileName,
+  FThumbnailThread := TGenerateThumbnails.Create(MPV.Core.FileName,
     WAVEOptions.ThumbnailTimes, Workspace.FPS.OutputFPS.FPS, @DoThumbnailReady,
     @DoThumbnailsDone, WAVE.OffsetMs);
   TGenerateThumbnails(FThumbnailThread).Crop := R;
@@ -639,11 +639,11 @@ begin
   // resizing an entry (dragging one of its edges) in the timeline: show that frame
   // in the video. Only when paused, not to interrupt the playback. mpv drops
   // the pending seeks when a new one arrives, so there is no need to throttle.
-  if not MPVOptions.PreviewFrameOnDrag or not MPV.IsMediaLoaded or not MPV.IsPaused then Exit;
+  if not MPVOptions.PreviewFrameOnDrag or not MPV.Core.IsMediaLoaded or not MPV.Core.IsPaused then Exit;
 
   t := Time - Workspace.VideoOffset;
   if t < 0 then t := 0;
-  if t <> MPV.GetMediaPosInMs then
+  if t <> MPV.Core.GetMediaPosInMs then
     MPVSeekTo(t);
 end;
 
@@ -744,7 +744,7 @@ begin
   if Mods = [] then
     case Key of
       VK_SPACE:
-        if MPV.IsMediaLoaded and actMediaPlay.Enabled then
+        if MPV.Core.IsMediaLoaded and actMediaPlay.Enabled then
         begin
           actMediaPlay.Execute;
           Result := True;
@@ -767,12 +767,12 @@ begin
       VK_RETURN:
         if Subtitles.ValidIndex(Idx) then
         begin
-          if MPV.IsMediaLoaded and (FEnterSeekIdx <> Idx) then
+          if MPV.Core.IsMediaLoaded and (FEnterSeekIdx <> Idx) then
           begin
             // like a double click on the entry, but the focus stays here
             if WAVE.IsPeakDataLoaded or WAVE.IsTimeLineEnabled then
               WAVE.SelectSubtitle(Idx, True, True);
-            MPV.SetMediaPosInMs(EntryToVideoMS(Subtitles.ItemPointer[Idx]^.InitialTime));
+            MPV.Core.SetMediaPosInMs(EntryToVideoMS(Subtitles.ItemPointer[Idx]^.InitialTime));
             FEnterSeekIdx := Idx;
           end
           else if (Workspace.ViewMode = vmList) and LayoutVST.Visible then
@@ -789,13 +789,13 @@ begin
         end;
 
       VK_LEFT, VK_RIGHT:
-        if AFromTimeline and MPV.IsMediaLoaded then
+        if AFromTimeline and MPV.Core.IsMediaLoaded then
         begin
           // previous/next frame, like the mouse wheel on the video
           if Key = VK_LEFT then
-            MPV.PreviousFrame(MPVOptions.FrameStep)
+            MPV.Core.PreviousFrame(MPVOptions.FrameStep)
           else
-            MPV.NextFrame(MPVOptions.FrameStep);
+            MPV.Core.NextFrame(MPVOptions.FrameStep);
           Result := True;
         end;
 
@@ -828,7 +828,7 @@ begin
   else if Mods = [ssShift] then
     case Key of
       VK_LEFT, VK_RIGHT:
-        if MPV.IsMediaLoaded then
+        if MPV.Core.IsMediaLoaded then
         begin
           MPVSeekTo(Key = VK_RIGHT, MPVOptions.SeekTime);
           Result := True;
@@ -854,7 +854,7 @@ begin
   else if (Mods = [ssCtrl]) {$IFDEF DARWIN}or (Mods = [ssMeta]){$ENDIF} then
     case Key of
       VK_HOME, VK_END:
-        if MPV.IsMediaLoaded then
+        if MPV.Core.IsMediaLoaded then
         begin
           // the end: the last frame, mpv at the very end stops (eof)
           if Key = VK_HOME then
@@ -865,8 +865,8 @@ begin
               FrameMS := Round(1000 / Workspace.FPS.OutputFPS.FPS)
             else
               FrameMS := 40;
-            if MPV.GetMediaLenInMs > FrameMS then
-              MPVSeekTo(MPV.GetMediaLenInMs - FrameMS)
+            if MPV.Core.GetMediaLenInMs > FrameMS then
+              MPVSeekTo(MPV.Core.GetMediaLenInMs - FrameMS)
             else
               MPVSeekTo(0);
           end;
@@ -881,7 +881,7 @@ procedure TfrmMain.WAVESceneChangeListChange(Sender: TObject);
 begin
   // scene changes imported/detected/added/deleted: only the new ones are
   // generated, the rest are reused
-  if WAVE.DrawThumbnail and MPV.IsMediaLoaded then
+  if WAVE.DrawThumbnail and MPV.Core.IsMediaLoaded then
     GenerateThumbnails
   else if WAVE.GetSceneChangeCount = 0 then
     FreeThumbnails;

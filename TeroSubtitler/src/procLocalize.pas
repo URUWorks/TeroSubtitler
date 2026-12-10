@@ -91,7 +91,7 @@ resourcestring
   lngSpecHAlignCentered = 'Left or right alignment: only centered text is allowed. They will be exported centered.';
   lngSpecBold = 'Bold: not allowed. It will be removed.';
   lngRoundTimesOnLoadTitle = 'Round the timings to frames?';
-  lngRoundTimesOnLoad = 'The file is in milliseconds, and some timings are not on a frame at %1:s fps (entries: %0:d). Round them to the nearest frame? It can be undone.';
+  lngRoundTimesOnLoad = 'The file is in milliseconds, and some timings are not on a frame at %1:s FPS (entries: %0:d). Round them to the nearest frame? It can be undone.';
   lngFPSMismatchTitle = 'The frame rates of the subtitle and the video don''t match';
   lngFPSMismatch = 'The subtitle(s) are at %0:s FPS, and the video is %1:s FPS, so the timings will drift. Convert the timings to %1:s FPS? It can be undone.';
   lngFPSMismatchConvert = 'Convert';
@@ -226,7 +226,7 @@ resourcestring
 
   //Dolby Vision metadata
   lngDoViNotLoaded = 'Open a Dolby Vision XML to use this tool.';
-  lngDoViInfo = '%d shots at %s fps, from %s to %s (record timecode).';
+  lngDoViInfo = '%d shots at %s FPS, from %s to %s (record timecode).';
   lngDoViBadTimecode = 'Invalid timecode or frame number.';
   lngDoViPosInShot = '%s is the frame %d of %d of “%s”.';
   lngDoViPosAtCut = '%s is the first frame of “%s” (a cut).';

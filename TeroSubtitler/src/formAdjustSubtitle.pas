@@ -266,7 +266,7 @@ end;
 procedure TfrmAdjustSubtitle.tedFirstTimeChange(Sender: TObject;
   const NewTime: Cardinal);
 begin
-  frmMain.MPV.SetMediaPosInMs(EntryToVideoMS(TUWTimeEdit(Sender).Value));
+  frmMain.MPV.Core.SetMediaPosInMs(EntryToVideoMS(TUWTimeEdit(Sender).Value));
 end;
 
 // -----------------------------------------------------------------------------

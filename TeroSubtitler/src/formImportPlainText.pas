@@ -97,7 +97,7 @@ begin
 
   chkReplace.Enabled := Subtitles.Count > 0;
   chkReplace.Checked := False;
-  chkSyncWithAudio.Enabled := frmMain.MPV.IsMediaLoaded;
+  chkSyncWithAudio.Enabled := frmMain.MPV.Core.IsMediaLoaded;
   chkSyncWithAudio.Checked := chkSyncWithAudio.Enabled;
 
   {$IFNDEF WINDOWS}

@@ -405,20 +405,20 @@ object frmMain: TfrmMain
         NoAudioDisplay = False
         RendererMode = rmEmbedding
         RenderFailAction = rfNone
-        AutoStartPlayback = True
-        AutoLoadSubtitle = False
-        UseHWDec = False
-        LogLevel = llStatus
-        SMPTEMode = False
-        OnStartFile = MPVStartFile
-        OnEndFile = MPVEndFile
-        OnFileLoaded = MPVFileLoaded
-        OnAudioReconfig = MPVTracksReconfigured
-        OnVideoReconfig = MPVTracksReconfigured
-        OnPlay = MPVPlay
-        OnStop = MPVStop
-        OnPause = MPVPause
-        OnTimeChanged = MPVTimeChanged
+        Core.AutoStartPlayback = True
+        Core.AutoLoadSubtitle = False
+        Core.UseHWDec = False
+        Core.LogLevel = llStatus
+        Core.SMPTEMode = False
+        Core.OnStartFile = MPVStartFile
+        Core.OnEndFile = MPVEndFile
+        Core.OnFileLoaded = MPVFileLoaded
+        Core.OnAudioReconfig = MPVTracksReconfigured
+        Core.OnVideoReconfig = MPVTracksReconfigured
+        Core.OnPlay = MPVPlay
+        Core.OnStop = MPVStop
+        Core.OnPause = MPVPause
+        Core.OnTimeChanged = MPVTimeChanged
       end
     end
     object CoolBarVideo: TCoolBar

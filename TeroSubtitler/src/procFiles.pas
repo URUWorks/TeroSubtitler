@@ -128,7 +128,7 @@ uses
   RegExpr,
   UWSubtitleAPI.Tags, UWTranslateAPI.Google, formCustomSelectDlgWithPreview,
   FileUtil, Math, URIParser, formCustomQuestionDlg, DolbyVision, ITunesTimedText, procThumbnails,
-  LazUTF8, MPVPlayer, ActnList, procConventions
+  LazUTF8, MPVPlayer, MPVPlayer.Core, ActnList, procConventions
   {$IFDEF DARWIN}
   , formWelcome
   {$ENDIF};
@@ -197,7 +197,7 @@ end;
 function GetSuggestedFileNameForSave: String;
 begin
   Result := ChangeFileExt(ExtractFileName(SubtitleInfo.Text.FileName), '');
-  if Result.IsEmpty and not frmMain.MPV.FileName.IsEmpty then
+  if Result.IsEmpty and not frmMain.MPV.Core.FileName.IsEmpty then
     Result := MPVMediaBaseName;
 end;
 
@@ -273,7 +273,7 @@ begin
     end;
 
     with frmMain do
-      MRU.Update(SubtitleInfo.Text.FileName, MPV.FileName, WAVE.FileName, VSTFocusedNode(VST), MPV.GetMediaPosInMs, WAVE.GetPlayCursorMS, MPV.IsPlaying);
+      MRU.Update(SubtitleInfo.Text.FileName, MPV.Core.FileName, WAVE.FileName, VSTFocusedNode(VST), MPV.Core.GetMediaPosInMs, WAVE.GetPlayCursorMS, MPV.Core.IsPlaying);
 
     // a project open: its state (position, audio track, crop, thumbnails...)
     // is kept when it's closed, like the recent files keep the position of a
@@ -631,13 +631,13 @@ begin
   end;
 end;
 
-// The fps of the video, 0 if it's not known yet. Not MPV.GetVideoFPS: it
+// The fps of the video, 0 if it's not known yet. Not MPV.Core.GetVideoFPS: it
 // gives 23.976 when mpv doesn't have it, and a 23.976 subtitle was then the
 // same as any video (e.g. right after the file is loaded, before the video
 // output is ready; it's known on the video reconfig, see MPVTracksReconfigured)
 function GetLoadedVideoFPS: Double;
 begin
-  with frmMain.MPV do
+  with frmMain.MPV.Core do
   begin
     Result := mpv_get_property_double('container-fps');
     if Result < 0.1 then
@@ -657,14 +657,14 @@ begin
   if not RoundTimesOnLoadPending then Exit;
   // the fps of the video is not known yet: after the fps check (it can
   // change the fps of the subtitle), on the video reconfig
-  if FPSMismatchPending and frmMain.MPV.IsMediaLoaded and (GetLoadedVideoFPS = 0) then Exit;
+  if FPSMismatchPending and frmMain.MPV.Core.IsMediaLoaded and (GetLoadedVideoFPS = 0) then Exit;
   RoundTimesOnLoadPending := False;
 
   if (Workspace.WorkMode <> wmFrames) or (Subtitles.Count = 0) then Exit;
   FPS := Workspace.FPS.OutputFPS.FPS;
   if FPS <= 0 then Exit;
 
-  if frmMain.MPV.IsMediaLoaded then
+  if frmMain.MPV.Core.IsMediaLoaded then
   begin
     VideoFPS := GetLoadedVideoFPS;
     if (VideoFPS > 0) and (Abs(VideoFPS - FPS) > 0.01) then Exit;
@@ -722,7 +722,7 @@ var
   DontShow: Boolean;
 begin
   if not FPSMismatchPending then Exit;
-  if (Subtitles.Count = 0) or not frmMain.MPV.IsMediaLoaded then Exit; // waits for the video
+  if (Subtitles.Count = 0) or not frmMain.MPV.Core.IsMediaLoaded then Exit; // waits for the video
   if not AppOptions.WarnFPSMismatch or (FPSMismatchFileFPS <= 0) then
   begin
     FPSMismatchPending := False;
@@ -1003,7 +1003,7 @@ begin
 
     if AddToMRU then
       with frmMain do
-        MRU.Add(FileName, MPV.FileName, WAVE.FileName, VSTFocusedNode(VST), MPV.GetMediaPosInMs, WAVE.GetPlayCursorMS, MPVOptions.AutoStartPlaying);
+        MRU.Add(FileName, MPV.Core.FileName, WAVE.FileName, VSTFocusedNode(VST), MPV.Core.GetMediaPosInMs, WAVE.GetPlayCursorMS, MPVOptions.AutoStartPlaying);
 
     if frmMain.WindowState = wsMinimized then
       frmMain.WindowState := wsNormal;
@@ -1363,7 +1363,7 @@ begin
     RefreshAppTitle;
 
     with frmMain do
-      MRU.Add(S, MPV.FileName, WAVE.FileName, VSTFocusedNode(VST), MPV.GetMediaPosInMs, WAVE.GetPlayCursorMS, MPV.IsPlaying);
+      MRU.Add(S, MPV.Core.FileName, WAVE.FileName, VSTFocusedNode(VST), MPV.Core.GetMediaPosInMs, WAVE.GetPlayCursorMS, MPV.Core.IsPlaying);
     // keep the format of what was written, so Save doesn't write another
     // format into this file (it happened after a "Save as" in another format)
     if SubtitleMode = smText then
@@ -1485,7 +1485,7 @@ begin
       if Subs.SaveToFile(FileName, _FPS, _Encoding, Format, SubtitleMode) then
       begin
         with frmMain do
-          MRU.Add(FileName, MPV.FileName, WAVE.FileName, VSTFocusedNode(VST), MPV.GetMediaPosInMs, WAVE.GetPlayCursorMS, MPV.IsPlaying);
+          MRU.Add(FileName, MPV.Core.FileName, WAVE.FileName, VSTFocusedNode(VST), MPV.Core.GetMediaPosInMs, WAVE.GetPlayCursorMS, MPV.Core.IsPlaying);
       end
       else
         ShowErrorMessageDialog(lngSaveSubtitleError);
@@ -1563,7 +1563,7 @@ begin
       if not actVideoPreview.Checked then
         actVideoPreview.Execute;
 
-      MPV.Play(FileName, Pos);
+      MPV.Core.Play(FileName, Pos);
       actMediaChangePlayRateExecute(NIL);
     end;
 end;
@@ -1707,8 +1707,8 @@ var
   s  : String;
   sl : TStringList;
 begin
-  if (frmMain.MPV.FileName = '') or not FileExists(frmMain.MPV.FileName) then Exit;
-  s := ShotChangesFileName(frmMain.MPV.FileName, '.shotchanges');
+  if (frmMain.MPV.Core.FileName = '') or not FileExists(frmMain.MPV.Core.FileName) then Exit;
+  s := ShotChangesFileName(frmMain.MPV.Core.FileName, '.shotchanges');
   sl := TStringList.Create;
   try
     try
@@ -1927,7 +1927,7 @@ end;
 function ProjectWouldLoseVideo(const AProjectFile: String): Boolean;
 begin
   Result := False;
-  if frmMain.MPV.IsMediaLoaded or not FileExists(AProjectFile) then Exit;
+  if frmMain.MPV.Core.IsMediaLoaded or not FileExists(AProjectFile) then Exit;
   try
     with TProjectFile.Create(AProjectFile) do
     try
@@ -2430,16 +2430,16 @@ begin
     AState.Values['InputFPSMode'] := Ord(Workspace.FPS.InputFPS.Mode).ToString;
     GetProjectConventions(AState);
 
-    if MPV.IsMediaLoaded then
+    if MPV.Core.IsMediaLoaded then
     begin
       // Auto-crop (0,0,0,0 = none)
-      R := MPV.GetVideoCrop;
+      R := MPV.Core.VideoCrop;
       AState.Values['VideoCrop'] := Format('%d,%d,%d,%d', [R.Left, R.Top, R.Right, R.Bottom]);
       AState.Values['AspectRatio'] := Integer(MPV.AspectRatio).ToString;
       AState.Values['PanAndScan']  := SysUtils.BoolToStr(actPanAndScan.Checked, '1', '0');
       AState.Values['Volume']      := MPVOptions.Volume.Percent.ToString;
 
-      tl := MPV.TrackList;
+      tl := MPV.Core.TrackList;
       for i := 0 to High(tl) do
         if (tl[i].Kind = ttAudio) and tl[i].Selected then
         begin
@@ -2478,7 +2478,7 @@ var
 begin
   if not Assigned(PendingProjectState) then Exit;
   // the video of the project (the recent files can open another one first)
-  if not SameFileName(frmMain.MPV.FileName, PendingProjectVideo) then Exit;
+  if not SameFileName(frmMain.MPV.Core.FileName, PendingProjectVideo) then Exit;
 
   st := PendingProjectState;
   PendingProjectState := NIL;
@@ -2506,12 +2506,12 @@ begin
           R := Rect(StrToIntDef(sl[0], 0), StrToIntDef(sl[1], 0), StrToIntDef(sl[2], 0), StrToIntDef(sl[3], 0));
           if (R.Width <= 0) or (R.Height <= 0) then
             R := Rect(0, 0, 0, 0);
-          if R <> MPV.GetVideoCrop then
+          if R <> MPV.Core.VideoCrop then
           begin
-            MPV.SetVideoCrop(R);
+            MPV.Core.SetVideoCrop(R);
             CropChanged := True;
           end;
-          actVARAutoCrop.Checked := MPV.IsVideoCropped;
+          actVARAutoCrop.Checked := (not MPV.Core.VideoCrop.IsEmpty);
         end;
       end;
 
@@ -2546,12 +2546,12 @@ begin
         x := StrToIntDef(st.Values['AudioTrack'], -1);
         // the list of the player is read on its video/audio reconfig, after
         // this (file loaded): it was empty, or the one of the previous video
-        MPV.GetTracks;
-        tl := MPV.TrackList;
+        MPV.Core.GetTracks;
+        tl := MPV.Core.TrackList;
         for i := 0 to High(tl) do
           if (tl[i].Kind = ttAudio) and (tl[i].ID = x) then
           begin
-            MPV.SetTrack(ttAudio, x);
+            MPV.Core.SetTrack(ttAudio, x);
             Break;
           end;
       end;
@@ -2677,14 +2677,14 @@ begin
           FreeAndNil(PendingProjectState);
 
         with frmMain do
-          MRU.Add(FileName, '', '', VSTFocusedNode(VST), MPV.GetMediaPosInMs, WAVE.GetPlayCursorMS, MPVOptions.AutoStartPlaying);
+          MRU.Add(FileName, '', '', VSTFocusedNode(VST), MPV.Core.GetMediaPosInMs, WAVE.GetPlayCursorMS, MPVOptions.AutoStartPlaying);
       finally
         LoadingProject := False;
         ProjectInputFPS := -1;
       end;
 
       // the video may already be loaded (dialogs while the subtitle loaded)
-      if Assigned(PendingProjectState) and frmMain.MPV.IsMediaLoaded then
+      if Assigned(PendingProjectState) and frmMain.MPV.Core.IsMediaLoaded then
         ApplyProjectPlayerState;
     end
     else
@@ -2712,17 +2712,17 @@ begin
 
     // the video (it wasn't saved), its thumbnails, waveform and shot changes
     with frmMain do
-      if MPV.IsMediaLoaded and IsMediaURL(MPV.FileName) then
+      if MPV.Core.IsMediaLoaded and IsMediaURL(MPV.Core.FileName) then
       begin
         // media opened from a URL: only the URL and the position (the
         // waveform extracted from it is in its cache, found by the URL)
-        Movie         := MPV.FileName;
-        MoviePos      := MPV.GetMediaPosInMs;
+        Movie         := MPV.Core.FileName;
+        MoviePos      := MPV.Core.GetMediaPosInMs;
       end
-      else if MPV.IsMediaLoaded and FileExists(MPV.FileName) then
+      else if MPV.Core.IsMediaLoaded and FileExists(MPV.Core.FileName) then
       begin
-        Movie         := MPV.FileName;
-        MoviePos      := MPV.GetMediaPosInMs;
+        Movie         := MPV.Core.FileName;
+        MoviePos      := MPV.Core.GetMediaPosInMs;
         // optional, they make the project bigger (they are made again when it's opened)
         if AppOptions.ProjectThumbnails then
           ThumbnailsDir := GetThumbnailsCacheDir(Movie);
@@ -2749,7 +2749,7 @@ begin
     RefreshAppTitle;
 
     with frmMain do
-      MRU.Add(PrjFileName, '', '', VSTFocusedNode(VST), MPV.GetMediaPosInMs, WAVE.GetPlayCursorMS, MPVOptions.AutoStartPlaying);
+      MRU.Add(PrjFileName, '', '', VSTFocusedNode(VST), MPV.Core.GetMediaPosInMs, WAVE.GetPlayCursorMS, MPVOptions.AutoStartPlaying);
   finally
     Free;
   end;
@@ -2963,9 +2963,9 @@ var
   VideoSupport : Boolean;
   OldTimeBase  : TSubtitleTimeBase;
 begin
-  if (Subtitles.Count > 0) and frmMain.MPV.IsMediaLoaded then
+  if (Subtitles.Count > 0) and frmMain.MPV.Core.IsMediaLoaded then
   begin
-    VideoExt := ExtractFileExt(frmMain.MPV.FileName.ToLower);
+    VideoExt := ExtractFileExt(frmMain.MPV.Core.FileName.ToLower);
     VideoSupport := False;
     for i := 0 to High(TVideoWebExts) do
       if VideoExt = TVideoWebExts[i] then
@@ -2997,7 +2997,7 @@ begin
       Delete(VideoExt, 1, 1);
       // a proper file:/// URL (percent-encoded) escaped for an HTML attribute,
       // so paths with spaces, # or quotes work, also on Windows
-      ts.Text := ts.Text.Replace('[VIDEO]', FilenameToURI(frmMain.MPV.FileName, True)
+      ts.Text := ts.Text.Replace('[VIDEO]', FilenameToURI(frmMain.MPV.Core.FileName, True)
         .Replace('&', '&amp;').Replace('"', '&quot;').Replace('<', '&lt;').Replace('>', '&gt;'));
       ts.Text := ts.Text.Replace('[EXT]', VideoExt);
       ts.Text := ts.Text.Replace('[BASE64]', SubText);
@@ -3227,9 +3227,9 @@ begin
   begin
     // libMPV
     with frmMain do
-      if not MPV.IsLibMPVAvailable then
+      if not MPV.Core.IsLibMPVAvailable then
       begin
-        if MPV.Error = -20 then
+        if MPV.Core.Error = -20 then
           ShowErrorMessageDialog(lnglibMPVError) // dll not found
         else
           ShowErrorMessageDialog(lnglibMPVVersionError);

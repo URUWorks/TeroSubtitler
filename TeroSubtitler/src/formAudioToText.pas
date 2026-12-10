@@ -475,7 +475,7 @@ var
   jsonfile: String;
   Speakers: TSpeakerTimes;
 begin
-  if frmMain.MPV.FileName.StartsWith('http') then
+  if frmMain.MPV.Core.FileName.StartsWith('http') then
     ShowErrorMessageDialog(lngFeatureNotAvailableFromURL)
   else if not FileExists(GetExtractAppFile) then
     ShowErrorMessageDialog(Format(lngExtractAppError, [FFMPEG_EXE]))
@@ -498,9 +498,9 @@ begin
     TimerSub := frmMain.TimerPlayback.Enabled;
     frmMain.TimerPlayback.Enabled := False;
 
-    isPlaying := frmMain.MPV.IsPlaying;
+    isPlaying := frmMain.MPV.Core.IsPlaying;
     if isPlaying then
-      frmMain.MPV.Pause;
+      frmMain.MPV.Core.Pause;
 
     Application.ProcessMessages;
     try
@@ -510,7 +510,7 @@ begin
       s := ChangeFileExt(GetTempFileName, '.wav');
       AParamArray := WHISPER_ffParams.Split(' ');
       for i := 0 to High(AParamArray) do
-        AParamArray[i] := StringsReplace(AParamArray[i], ['%input', '%output', '%trackid'], [frmMain.MPV.FileName, s, cboTrack.ItemIndex.ToString], []);
+        AParamArray[i] := StringsReplace(AParamArray[i], ['%input', '%output', '%trackid'], [frmMain.MPV.Core.FileName, s, cboTrack.ItemIndex.ToString], []);
 
       if ExecuteApp(GetExtractAppFile, AParamArray, True, True, @ProcessCB) then
       begin
@@ -623,13 +623,13 @@ begin
 
           if Tools.WhisperEngine = TWhisperEngine.WhisperCPP then
           begin
-            ss := ConcatPaths([WhisperTranscriptionsFolder, ChangeFileExt(ExtractFileName(frmMain.MPV.FileName), '_' + cn)]);
+            ss := ConcatPaths([WhisperTranscriptionsFolder, ChangeFileExt(ExtractFileName(frmMain.MPV.Core.FileName), '_' + cn)]);
             srtfile := ss + '.srt';
           end
           else
           begin
             ss := ExcludeTrailingPathDelimiter(WhisperTranscriptionsFolder);
-            srtfile := ConcatPaths([WhisperTranscriptionsFolder, ChangeFileExt(ExtractFileName(frmMain.MPV.FileName), '_' + cn)]) + '.srt';
+            srtfile := ConcatPaths([WhisperTranscriptionsFolder, ChangeFileExt(ExtractFileName(frmMain.MPV.Core.FileName), '_' + cn)]) + '.srt';
           end;
 
           lblStatus.Caption := lngTranscribing;
@@ -655,7 +655,7 @@ begin
 
               with frmMain, AppOptions do
               begin
-                i := cboInputFPS.Items.IndexOf( SingleToStr( MPV.GetVideoFPS, FormatSettings) );
+                i := cboInputFPS.Items.IndexOf( SingleToStr( MPV.Core.GetVideoFPS, FormatSettings) );
                 if i >= 0 then
                 begin
                   cboFPS.ItemIndex      := i;
@@ -671,14 +671,14 @@ begin
                     EnableActionsByTag([TAG_ACTION_AUDIO], True);
                 end;
                 TimerPlayback.Enabled := TimerSub;
-                if isPlaying then MPV.Resume;
+                if isPlaying then MPV.Core.Resume;
               end;
             end
             else
             begin
               DeleteFile(s);
               frmMain.TimerPlayback.Enabled := TimerSub;
-              if isPlaying then frmMain.MPV.Resume;
+              if isPlaying then frmMain.MPV.Core.Resume;
               // the app that failed is the transcription one, not ffmpeg
               ShowErrorMessageDialog(Format(lngErrorExecuting, [ExtractFileName(GetAudioToTextAppFile)]));
             end;
@@ -719,7 +719,7 @@ begin
                   if wfallback <> '' then DeleteFile(wfallback);
                 end;
                 // without words the files are kept, to see what the engine wrote
-                if isPlaying then frmMain.MPV.Resume;
+                if isPlaying then frmMain.MPV.Core.Resume;
                 Exit;
               end;
 

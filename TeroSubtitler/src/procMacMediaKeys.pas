@@ -104,7 +104,7 @@ var
 
 function MediaLoaded: Boolean;
 begin
-  Result := Assigned(frmMain) and frmMain.MPV.IsMediaLoaded;
+  Result := Assigned(frmMain) and frmMain.MPV.Core.IsMediaLoaded;
 end;
 
 // -----------------------------------------------------------------------------
@@ -134,7 +134,7 @@ end;
 
 function TTeroMediaKeysHandler.onPlay(event: NSObject): NSInteger;
 begin
-  if MediaLoaded and frmMain.MPV.IsPlaying then
+  if MediaLoaded and frmMain.MPV.Core.IsPlaying then
     Result := MPRemoteCommandHandlerStatusSuccess
   else
     Result := ExecuteAction(frmMain.actMediaPlay);
@@ -144,7 +144,7 @@ end;
 
 function TTeroMediaKeysHandler.onPause(event: NSObject): NSInteger;
 begin
-  if MediaLoaded and not frmMain.MPV.IsPlaying then
+  if MediaLoaded and not frmMain.MPV.Core.IsPlaying then
     Result := MPRemoteCommandHandlerStatusSuccess
   else
     Result := ExecuteAction(frmMain.actMediaPlay);
@@ -162,7 +162,7 @@ end;
 function TTeroMediaKeysHandler.onForward(event: NSObject): NSInteger;
 begin
   Result := ExecuteAction(frmMain.actMediaForward);
-  MacMediaKeysUpdate(MediaLoaded and frmMain.MPV.IsPlaying);
+  MacMediaKeysUpdate(MediaLoaded and frmMain.MPV.Core.IsPlaying);
 end;
 
 // -----------------------------------------------------------------------------
@@ -170,7 +170,7 @@ end;
 function TTeroMediaKeysHandler.onRewind(event: NSObject): NSInteger;
 begin
   Result := ExecuteAction(frmMain.actMediaRewind);
-  MacMediaKeysUpdate(MediaLoaded and frmMain.MPV.IsPlaying);
+  MacMediaKeysUpdate(MediaLoaded and frmMain.MPV.Core.IsPlaying);
 end;
 
 // -----------------------------------------------------------------------------
@@ -181,7 +181,7 @@ begin
   if MediaLoaded and Assigned(event) and event.respondsToSelector(objcselector('positionTime')) then
   begin
     MPVSeekTo(Round(event.mpPositionTime * 1000));
-    MacMediaKeysUpdate(frmMain.MPV.IsPlaying);
+    MacMediaKeysUpdate(frmMain.MPV.Core.IsPlaying);
     Result := MPRemoteCommandHandlerStatusSuccess;
   end;
 end;
@@ -258,8 +258,8 @@ begin
   Info := NSMutableDictionary.alloc.init;
   try
     Info.setObject_forKey(NSString.stringWithUTF8String(PChar(Title)), NSString.stringWithUTF8String('title'));
-    Info.setObject_forKey(NSNumber.numberWithDouble(frmMain.MPV.GetMediaLenInMs / 1000), NSString.stringWithUTF8String('playbackDuration'));
-    Info.setObject_forKey(NSNumber.numberWithDouble(frmMain.MPV.GetMediaPosInMs / 1000), NSString.stringWithUTF8String('MPNowPlayingInfoPropertyElapsedPlaybackTime'));
+    Info.setObject_forKey(NSNumber.numberWithDouble(frmMain.MPV.Core.GetMediaLenInMs / 1000), NSString.stringWithUTF8String('playbackDuration'));
+    Info.setObject_forKey(NSNumber.numberWithDouble(frmMain.MPV.Core.GetMediaPosInMs / 1000), NSString.stringWithUTF8String('MPNowPlayingInfoPropertyElapsedPlaybackTime'));
     if APlaying then
       Info.setObject_forKey(NSNumber.numberWithDouble(1.0), NSString.stringWithUTF8String('MPNowPlayingInfoPropertyPlaybackRate'))
     else

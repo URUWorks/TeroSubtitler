@@ -76,6 +76,12 @@ procedure TfrmCustomQuestionDlg.FormCreate(Sender: TObject);
 begin
   lblTitle.Caption    := '';
   lblQuestion.Caption := '';
+  {$IFNDEF WINDOWS}
+  // the check box ("Don't show this again") sized to its text: in the form it
+  // is only as wide as the box, and on macOS and Linux its text is drawn by
+  // the check box itself, so it was cut and only the empty box was seen
+  PrepareCustomControls(Self);
+  {$ENDIF}
 end;
 
 // -----------------------------------------------------------------------------
