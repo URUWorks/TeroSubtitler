@@ -718,6 +718,31 @@ end;
 
 // -----------------------------------------------------------------------------
 
+// the entry after (the first that starts after the time) or before (the last
+// that ends before or at the time) a time of the timeline. If there is none,
+// the last/first entry
+function TimelineNeighbourEntry(const ATimeMS: Integer; const ANext: Boolean): Integer;
+var
+  i: Integer;
+begin
+  if ANext then
+  begin
+    for i := 0 to Subtitles.Count-1 do
+      if Subtitles.ItemPointer[i]^.InitialTime > ATimeMS then
+        Exit(i);
+    Result := Subtitles.Count-1;
+  end
+  else
+  begin
+    for i := Subtitles.Count-1 downto 0 do
+      if Subtitles.ItemPointer[i]^.FinalTime <= ATimeMS then
+        Exit(i);
+    Result := 0;
+  end;
+end;
+
+// -----------------------------------------------------------------------------
+
 // keys of the timeline and the list (only the ones without a shortcut):
 //   Space                  play/pause
 //   Del, Backspace         delete the selected entries (with undo)
@@ -807,6 +832,11 @@ begin
             Idx := 0
           else if Key = VK_END then
             Idx := Subtitles.Count - 1
+          else if WAVE.SelectedItem = NIL then
+            // a click (or double click) on an empty place of the timeline:
+            // the entry before/after the cursor there, not the one next to
+            // the entry focused in the list (it can be far from that place)
+            Idx := TimelineNeighbourEntry(WAVE.CursorPosMS, Key = VK_DOWN)
           else if Idx < 0 then
             Idx := 0
           else if (Key = VK_UP) and (Idx > 0) then
