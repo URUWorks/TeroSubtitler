@@ -200,10 +200,13 @@ type
   { TUWTimeEditFieldMenu }
 
   // see MacPrepareContextMenu: the field editor asks its delegate (the text
-  // field that it edits) for the menu to show
+  // field that it edits) for the menu to show.
+  // The parameters start with A: "menu" is a method of NSResponder and, in
+  // mode ObjFPC, a parameter with the name of a member of the class is a
+  // duplicate identifier (the package didn't compile on macOS)
   TUWTimeEditFieldMenu = objccategory(NSTextField)
-    function uwTextView_menu_forEvent_atIndex(view: NSTextView; menu: NSMenu;
-      event: NSEvent; charIndex: NSUInteger): NSMenu;
+    function uwTextView_menu_forEvent_atIndex(AView: NSTextView; AMenu: NSMenu;
+      AEvent: NSEvent; ACharIndex: NSUInteger): NSMenu;
       message 'textView:menu:forEvent:atIndex:';
   end;
 
@@ -213,15 +216,15 @@ var
 
 // -----------------------------------------------------------------------------
 
-function TUWTimeEditFieldMenu.uwTextView_menu_forEvent_atIndex(view: NSTextView;
-  menu: NSMenu; event: NSEvent; charIndex: NSUInteger): NSMenu;
+function TUWTimeEditFieldMenu.uwTextView_menu_forEvent_atIndex(AView: NSTextView;
+  AMenu: NSMenu; AEvent: NSEvent; ACharIndex: NSUInteger): NSMenu;
 begin
   // a time box: its menu (Tero's). Any other text field: the one of Cocoa
   if Assigned(FMacMenuFields) and (FMacMenuFields.IndexOf(Pointer(Self)) >= 0) and
     Assigned(Self.menu) then
     Result := Self.menu
   else
-    Result := menu;
+    Result := AMenu;
 end;
 {$ENDIF}
 
