@@ -50,6 +50,8 @@ function CalcNewSubtitleFinalTime(const Index: Integer; const AInitialTime: Inte
 procedure SubtitleChanged(const AText, ATranslation: Boolean);
 procedure SubtitleChangedReset(const ASubtitleMode: TSubtitleMode); overload;
 procedure SubtitleChangedReset; overload;
+function SnapTimeToFrame(const ATime: Integer): Integer;
+procedure SnapSubtitleTimesToFrames(const AFrom, ATo: Integer);
 procedure SetSubtitleTimes(const Index: Integer; const AInitialTime, AFinalTime: Integer; const AUpdate: Boolean = True; const AutoIncrementUndo: Boolean = True);
 procedure SetSubtitleTime(const Index: Integer; const Time: Integer; const Tag: Integer; const AUpdate: Boolean = True; const AutoIncrementUndo: Boolean = True);
 function SetSubtitleTimePushingNeighbour(const Index: Integer; const Time: Integer; const Tag: Integer): Integer;
@@ -257,7 +259,11 @@ begin
   else
     Result := Subtitles.Add(Item, ExtraInfo);
 
-  UndoInstance.AddUndo(utInsertLine, Result, Item, AutoIncrementUndo);
+  // on frames in frames mode (a selection or the cursor of the timeline, a
+  // split at the cursor...), as the overload with the times does
+  SnapSubtitleTimesToFrames(Result, Result);
+
+  UndoInstance.AddUndo(utInsertLine, Result, Subtitles[Result], AutoIncrementUndo);
 
   frmMain.VST.RootNodeCount := Subtitles.Count;
   SubtitleChanged(True, True);
@@ -673,18 +679,76 @@ end;
 
 // -----------------------------------------------------------------------------
 
+// In frames mode the times of an entry are always on a frame: the list, the
+// time edits and the saved file (iTT, any hh:mm:ss:ff) show and write the
+// frame they round to, but the duration, the CPS, the gaps and the checks
+// (e.g. minimum duration) were calculated with the ms as they came: a time
+// taken from the video while playing, from the cursor of the timeline, a
+// shot change or "ms - 1" (split) can be anywhere between two frames. So an
+// entry of 20 frames could be 819 ms (9.77 CPS and "too short" with 833 ms)
+// until the file was saved and opened again (then 834 ms, 9.58 CPS).
+// RoundTimeWithFrames is the same rounding the list and the files use.
+function SnapTimeToFrame(const ATime: Integer): Integer;
+begin
+  if (Workspace.WorkMode = wmFrames) and (Workspace.FPS.OutputFPS.FPS > 0) and (ATime > 0) then
+    Result := RoundTimeWithFrames(ATime, Workspace.FPS.OutputFPS.FPS)
+  else
+    Result := ATime;
+end;
+
+// The start and end of an entry, on frames. An entry of some ms that would be
+// left without duration keeps one frame.
+procedure SnapItemTimes(var AInitialTime, AFinalTime: Integer);
+var
+  it, ft: Integer;
+begin
+  it := SnapTimeToFrame(AInitialTime);
+  ft := SnapTimeToFrame(AFinalTime);
+  if (AFinalTime > AInitialTime) and (ft <= it) and (Workspace.WorkMode = wmFrames) and (Workspace.FPS.OutputFPS.FPS > 0) then
+    ft := RoundTimeWithFrames(it, Workspace.FPS.OutputFPS.FPS, 1);
+  AInitialTime := it;
+  AFinalTime   := ft;
+end;
+
+// The entries AFrom..ATo, on frames, as they are (without undo: after an
+// edit that has its own undo, e.g. a drag in the timeline). Nothing changes
+// in time mode or when they are already on frames.
+procedure SnapSubtitleTimesToFrames(const AFrom, ATo: Integer);
+var
+  i, it, ft: Integer;
+begin
+  if Workspace.WorkMode <> wmFrames then Exit;
+  for i := AFrom to ATo do
+    if Subtitles.ValidIndex(i) then
+      with Subtitles.ItemPointer[i]^ do
+      begin
+        it := InitialTime;
+        ft := FinalTime;
+        SnapItemTimes(it, ft);
+        InitialTime := it;
+        FinalTime   := ft;
+      end;
+end;
+
+// -----------------------------------------------------------------------------
+
 procedure SetSubtitleTimes(const Index: Integer; const AInitialTime, AFinalTime: Integer; const AUpdate: Boolean = True; const AutoIncrementUndo: Boolean = True);
+var
+  it, ft: Integer;
 begin
   if not Subtitles.ValidIndex(Index) then Exit;
+  it := AInitialTime;
+  ft := AFinalTime;
+  SnapItemTimes(it, ft);
   // compare raw stored values: the InitialTime[]/FinalTime[] getters apply the
   // SMPTE conversion while the setters store the value as given
-  if (Subtitles.ItemPointer[Index]^.InitialTime = AInitialTime) and (Subtitles.ItemPointer[Index]^.FinalTime = AFinalTime) then
+  if (Subtitles.ItemPointer[Index]^.InitialTime = it) and (Subtitles.ItemPointer[Index]^.FinalTime = ft) then
     Exit;
 
   UndoInstance.AddUndo(utSubtitleChange, Index, Subtitles[Index], AutoIncrementUndo);
 
-  Subtitles.InitialTime[Index] := AInitialTime;
-  Subtitles.FinalTime[Index]   := AFinalTime;
+  Subtitles.InitialTime[Index] := it;
+  Subtitles.FinalTime[Index]   := ft;
   SubtitleChanged(True, True);
 
   if AUpdate then
@@ -702,10 +766,16 @@ begin
   UndoInstance.AddUndo(utSubtitleChange, Index, Subtitles[Index], AutoIncrementUndo);
 
   case Tag of
-    TAG_CONTROL_INITIALTIME : Subtitles.InitialTime[Index] := Time;
-    TAG_CONTROL_FINALTIME   : Subtitles.FinalTime[Index]   := Time;
-    TAG_CONTROL_DURATION    : Subtitles.Duration[Index]    := Time;
-    TAG_CONTROL_PAUSE       : Subtitles.Pause[Index]       := Time;
+    TAG_CONTROL_INITIALTIME : Subtitles.InitialTime[Index] := SnapTimeToFrame(Time);
+    TAG_CONTROL_FINALTIME   : Subtitles.FinalTime[Index]   := SnapTimeToFrame(Time);
+    TAG_CONTROL_DURATION    : begin
+                                Subtitles.Duration[Index] := Time;
+                                SnapSubtitleTimesToFrames(Index, Index);
+                              end;
+    TAG_CONTROL_PAUSE       : begin
+                                Subtitles.Pause[Index] := Time;
+                                SnapSubtitleTimesToFrames(Index+1, Index+1);
+                              end;
   end;
 
   case Tag of
@@ -742,7 +812,8 @@ var
   Gap, MinLen, n, NewEdge : Integer;
   Neighbour : PUWSubtitleItem;
 begin
-  Result := Time;
+  // on a frame first: the neighbour is moved from the time that is set
+  Result := SnapTimeToFrame(Time);
   if not Subtitles.ValidIndex(Index) then Exit;
 
   Gap := GetDefPause;
@@ -793,9 +864,9 @@ begin
   begin
     UndoInstance.AddUndo(utSubtitleChange, n, Subtitles[n], False);
     if Tag = TAG_CONTROL_INITIALTIME then
-      Neighbour^.FinalTime := NewEdge
+      Neighbour^.FinalTime := SnapTimeToFrame(NewEdge)
     else
-      Neighbour^.InitialTime := NewEdge;
+      Neighbour^.InitialTime := SnapTimeToFrame(NewEdge);
   end;
 
   SetSubtitleTime(Index, Result, Tag);
@@ -866,18 +937,23 @@ end;
 // -----------------------------------------------------------------------------
 
 procedure SetSubtitleValues(const Index: Integer; const AInitialTime, AFinalTime: Integer; const Text: String; const AUpdate: Boolean = True; const AutoIncrementUndo: Boolean = True; const SubtitleMode: TSubtitleMode = smText);
+var
+  it, ft: Integer;
 begin
   if not Subtitles.ValidIndex(Index) then Exit;
-  if (Subtitles.ItemPointer[Index]^.InitialTime = AInitialTime) and
-     (Subtitles.ItemPointer[Index]^.FinalTime = AFinalTime) and
+  it := AInitialTime;
+  ft := AFinalTime;
+  SnapItemTimes(it, ft);
+  if (Subtitles.ItemPointer[Index]^.InitialTime = it) and
+     (Subtitles.ItemPointer[Index]^.FinalTime = ft) and
      (((SubtitleMode = smText) and (Subtitles.Text[Index] = Text)) or
       ((SubtitleMode = smTranslation) and (Subtitles.Translation[Index] = Text))) then
     Exit;
 
   UndoInstance.AddUndo(utSubtitleChange, Index, Subtitles[Index], AutoIncrementUndo);
 
-  Subtitles.InitialTime[Index] := AInitialTime;
-  Subtitles.FinalTime[Index]   := AFinalTime;
+  Subtitles.InitialTime[Index] := it;
+  Subtitles.FinalTime[Index]   := ft;
   if SubtitleMode = smTranslation then
     Subtitles.Translation[Index] := Text
   else
