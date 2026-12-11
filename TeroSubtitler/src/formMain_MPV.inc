@@ -331,6 +331,9 @@ begin
 
   TimerPlayback.Enabled := True;
 
+  // another video with a subtitle open: its fps is compared with the
+  // subtitle's too, not only when the subtitle is opened (procFiles)
+  CheckFPSMismatchOnVideoLoad;
   // the fps of the video is known now (not inside the mpv event, it's a modal form)
   if not Application.Terminated and not (csDestroying in ComponentState) then
     Application.QueueAsyncCall(@DoCheckRoundTimesOnLoad, 0);
