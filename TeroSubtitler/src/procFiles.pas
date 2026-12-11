@@ -39,6 +39,9 @@ procedure NewSubtitle(const InsertEmptySubtitle: Boolean = True);
 procedure LoadSubtitle(const FileName: String; const AFormat: TUWSubtitleFormats = sfInvalid; const AEncoding: TEncoding = NIL; const AFPS: Single = -1; const AKeepVideoOpen: Boolean = False; const AVideoFile: String = ''; const AddToMRU: Boolean = True);
 procedure CheckRoundTimesOnLoad;
 procedure CheckFPSMismatchOnLoad;
+// a video was loaded (called from MPVFileLoaded): its fps is compared again
+// with the one of the subtitle open, not only when the subtitle is opened
+procedure CheckFPSMismatchOnVideoLoad;
 procedure ImportSubtitle(const FileName: String; const AFormat: TUWSubtitleFormats = sfInvalid; const AEncoding: TEncoding = NIL; const AFPS: Single = -1);
 procedure SaveSubtitle(const FileName: String; const Format: TUWSubtitleFormats; const SubtitleMode: TSubtitleMode; const AEncoding: TEncoding = NIL; const AFPS: Single = -1);
 procedure SaveSubtitleAutoBackup;
@@ -162,6 +165,13 @@ var
   // the rates of the conversion (ApplyFPSMismatchConvert)
   FPSMismatchFrom: Double = 0;
   FPSMismatchTo: Double = 0;
+  // the input fps of the subtitle when its fps was last taken: if it changes
+  // (the conversion of the warning, the toolbar, an undo) the subtitle is at
+  // that rate now (see CheckFPSMismatchOnVideoLoad)
+  FPSMismatchInputFPS: Double = 0;
+  // the video already compared with the subtitle open: it's not warned again
+  // for it (a reload of the same file), only for another video
+  FPSMismatchCheckedVideo: String = '';
 
 function ProjectWouldLoseVideo(const AProjectFile: String): Boolean; forward;
 
@@ -313,6 +323,8 @@ begin
     Subtitles.Clear;
     // its fps is not compared with the next video
     FPSMismatchPending := False;
+    FPSMismatchFileFPS := 0;
+    FPSMismatchCheckedVideo := '';
     // the format of the closed subtitle is not the one of the next: a new
     // subtitle (or a video alone) is saved in the default format
     cboFormat.ItemIndex := Integer(Workspace.DefFormat)-1;
@@ -737,6 +749,7 @@ begin
   VideoFPS := GetLoadedVideoFPS;
   if VideoFPS < 1 then Exit;
   FPSMismatchPending := False;
+  FPSMismatchCheckedVideo := frmMain.MPV.Core.FileName;
   // a rate mpv doesn't know well (some streams, vfr)
   if VideoFPS > 240 then Exit;
   if SameFPS(FPSMismatchFileFPS, VideoFPS, FPSMismatchNominal) then Exit;
@@ -767,6 +780,10 @@ begin
     FPSMismatchFrom := FPSMismatchFileFPS;
     FPSMismatchTo   := DefFPSList[Index].FPS;
     VSTDoLoop(frmMain.VST, @ApplyFPSMismatchConvert, dlAll, True, True);
+    // the subtitle is at the rate of the video now (another video is
+    // compared with it)
+    FPSMismatchFileFPS := FPSMismatchTo;
+    FPSMismatchNominal := False;
 
     // now the subtitle is at the rate of the video
     with frmMain do
@@ -782,6 +799,29 @@ begin
 
   if DontShow then
     AppOptions.WarnFPSMismatch := False;
+  FPSMismatchInputFPS := Workspace.FPS.InputFPS.FPS;
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure CheckFPSMismatchOnVideoLoad;
+begin
+  // a subtitle without its own fps (SubRip, WebVTT...) or none open
+  if (FPSMismatchFileFPS <= 0) or not frmMain.VST.Enabled or (Subtitles.Count = 0) then Exit;
+  // the same video again (reloaded): already compared
+  if SameFileName(frmMain.MPV.Core.FileName, FPSMismatchCheckedVideo) then Exit;
+
+  // its rate was changed since it was opened or compared (converted with
+  // the warning, changed in the toolbar, undone): it's at that rate now
+  if Abs(Workspace.FPS.InputFPS.FPS - FPSMismatchInputFPS) > 0.0001 then
+  begin
+    FPSMismatchFileFPS  := Workspace.FPS.InputFPS.FPS;
+    FPSMismatchNominal  := False;
+    FPSMismatchInputFPS := Workspace.FPS.InputFPS.FPS;
+  end;
+
+  // compared once its fps is known (the caller queues the check)
+  FPSMismatchPending := True;
 end;
 
 // -----------------------------------------------------------------------------
@@ -962,6 +1002,8 @@ begin
       FPSMismatchNominal := False;
     end;
     FPSMismatchPending := FPSMismatchFileFPS > 0;
+    FPSMismatchInputFPS := Workspace.FPS.InputFPS.FPS;
+    FPSMismatchCheckedVideo := '';
 
     SubtitleInfo.Text.FileName := FileName;
     RefreshAppTitle;
