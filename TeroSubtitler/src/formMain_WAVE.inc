@@ -83,6 +83,11 @@ begin
   SetLength(Idxs, c);
   UndoInstance.IncrementUndoGroup;
 
+  // in frames mode, on frames (also the neighbours they pushed), see
+  // SnapTimeToFrame
+  for i := 0 to High(Idxs) do
+    SnapSubtitleTimesToFrames(Idxs[i]-1, Idxs[i]+1);
+
   // the list was sorted: select the moved entries where they are now
   FocusIdx := Subtitles.IndexOf(WAVE.SelectedItem);
   VSTSelectNodes(VST, Idxs, True);
@@ -113,6 +118,9 @@ begin
       UndoInstance.AddUndo(utSubtitleChange, Items[i].Index, Item, False);
     end;
   UndoInstance.IncrementUndoGroup;
+
+  for i := 0 to High(Items) do
+    SnapSubtitleTimesToFrames(Items[i].Index, Items[i].Index);
 
   DoAutoCheckErrors;
   UpdateValues(True);
@@ -293,6 +301,9 @@ begin
   Item.FinalTime   := OldFinalTime;
 
   UndoInstance.AddUndo(utSubtitleChange, Index, Item);
+  // in frames mode, on frames: a shot change it snapped to, the neighbour it
+  // pushed (+ gap in ms)... see SnapTimeToFrame
+  SnapSubtitleTimesToFrames(Index-1, Index+1);
   DoAutoCheckErrors;
   UpdateValues(True);
   SubtitleChanged(True, Workspace.TranslatorMode);
