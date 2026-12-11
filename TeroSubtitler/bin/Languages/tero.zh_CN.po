@@ -1,29 +1,15 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Tero Subtitler\n"
-"POT-Creation-Date: \n"
-"PO-Revision-Date: 2026-11-22 17:29+0800\n"
+"POT-Creation-Date: 2026-12-10 16:46+0800\n"
+"PO-Revision-Date: 2026-12-10 22:37+0800\n"
 "Last-Translator: Little-data\n"
 "Language-Team: Little-data\n"
 "Language: zh_CN\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Generator: Poedit 3.10\n"
-
-#. Where: formAbout.pas (TfrmAbout.FormCreate) - window "About"
-#. What: message or text set by the code, group "AboutStrings"
-#. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
-#: proclocalize.lngabcommit
-#, object-pascal-format
-msgid "Commit: %s"
-msgstr ""
-
-#. Where: formAbout.pas (TfrmAbout.btnCopyClick) - window "About"
-#. What: message or text set by the code, group "AboutStrings"
-#: proclocalize.lngabcopied
-msgid "Copied!"
-msgstr ""
+"X-Generator: PoTool 1.0.0\n"
 
 #. Where: formAbout.pas (TfrmAbout.FormCreate) - window "About"
 #. What: message or text set by the code, group "AboutStrings"
@@ -43,13 +29,6 @@ msgstr ""
 "编译于 %s 在 %s\n"
 "编译器版本： %s\n"
 "目标CPU平台： %s"
-
-#. Where: procConfig.pas (AddDictionaryWithDialog); procWorkspace.pas (FillWithDictionaries)
-#. What: message or text set by the code, group "CommonStrings"
-#: proclocalize.lngadddictionary
-msgctxt "proclocalize.lngadddictionary"
-msgid "Add dictionary..."
-msgstr ""
 
 #. Where: formSettings.pas (TfrmSettings.btnPlusClick) - window "Settings"
 #. What: message or text set by the code, group "CommonStrings"
@@ -87,12 +66,6 @@ msgstr "非法值"
 msgid "Line(s) too long"
 msgstr "行数过长"
 
-#. Where: formMain_MPV.inc (TfrmMain.ShowURLLoadError) - Main window
-#. What: message or text set by the code, group "AppStrings"
-#: proclocalize.lngascheckingurl
-msgid "Checking the URL with yt-dlp..."
-msgstr ""
-
 #. Where: formFixSubtitles.pas (TfrmFixSubtitles.FormCreate) - window "Fix subtitles"; formQualityCheck.pas (TfrmQualityCheck.FormCreate) - window "Quality check"; formSettings.pas (TfrmSettings.FormCreate) - window "Settings"; +1 more
 #. What: message or text set by the code, group "AppStrings"
 #: proclocalize.lngascustom
@@ -129,23 +102,11 @@ msgstr "不可见"
 msgid "Download the libraries to use an NVIDIA graphics card (about 1.3 GB)?"
 msgstr "下载使用 NVIDIA 显卡的支持库（大约 1.3 GB）？"
 
-#. Where: procConfig.pas (InstallSceneDetect)
-#. What: message or text set by the code, group "CommonStrings"
-#: proclocalize.lngaskdownloadscenedetect
-msgid "Install PySceneDetect (about 200 MB)?"
-msgstr ""
-
 #. Where: formImportSUP.pas (TfrmImportSUP.btnOCRClick) - window "Import Blu-ray SUP"
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngaskdownloadtesseract
 msgid "Tesseract was not found. Download it now?"
 msgstr "未找到 Tesseract。现在下载吗？"
-
-#. Where: formMain_Actions.inc (TfrmMain.actResetSettingsExecute) - Main window
-#. What: message or text set by the code, group "CommonStrings"
-#: proclocalize.lngaskresetsettings
-msgid "Reset all settings to their default values?"
-msgstr ""
 
 #. Where: procDialogs.pas (MsgSaveSubtitle)
 #. What: message or text set by the code, group "CommonStrings"
@@ -177,12 +138,6 @@ msgstr "%d 行被选中 / %d"
 #, object-pascal-format
 msgid "Loading media from URL (yt-dlp)... %s"
 msgstr "正在从 URL 加载媒体（yt-dlp）... %s"
-
-#. Where: formMain_VST.inc (TfrmMain.VSTGetHint) - Main window
-#. What: message or text set by the code, group "AppStrings"
-#: proclocalize.lngasmaxcps
-msgid "Too many characters per second"
-msgstr "每秒字符过多"
 
 #. Where: formMain_VST.inc (TfrmMain.VSTGetHint) - Main window
 #. What: message or text set by the code, group "AppStrings"
@@ -333,7 +288,9 @@ msgstr "在当前帧中未检测到黑边。"
 #. Where: procMPV.pas (MPVAutoCrop)
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngautocropnoimage
-msgid "The black bars could not be detected. Go to a frame with image (the first ones are usually black) and try again."
+msgid ""
+"The black bars could not be detected. Go to a frame with image (the first "
+"ones are usually black) and try again."
 msgstr "无法检测到黑边。去有图像的帧看看（前几帧通常是黑的），然后再试一次。"
 
 #. Where: procFiles.pas (SaveSubtitleAutoBackup)
@@ -382,14 +339,6 @@ msgstr "取消"
 msgctxt "proclocalize.lngbtnclose"
 msgid "Close"
 msgstr "关闭"
-
-#. Where: formSettings.pas (TfrmSettings.UpdateToolButtons) - window "Settings"
-#. What: message or text set by the code, group "CommonControls"
-#: proclocalize.lngbtndownload
-#, fuzzy
-msgctxt "proclocalize.lngbtndownload"
-msgid "Download"
-msgstr "下载"
 
 #. Where: formCustomFileDlg.pas (TfrmCustomFileDlg.Execute) - window "Custom File Dlg"
 #. What: message or text set by the code, group "CommonControls"
@@ -448,25 +397,6 @@ msgstr "自动检测"
 #: proclocalize.lngdetectdialogsegmentswarning
 msgid "Attempting to detect dialogue segments deletes all entries from the list."
 msgstr "试图检测对话片段时，会删除列表中的所有条目。"
-
-#. Where: formMain_Actions.inc (TfrmMain.actCopyDiagnosticInfoExecute) - Main window
-#. What: message or text set by the code, group "CommonStrings"
-#: proclocalize.lngdiagnosticinfocopied
-msgid "The diagnostic information was copied to the clipboard. Paste it in your bug report, with the error log if there is one."
-msgstr ""
-
-#. Where: procConfig.pas (AddDictionaryWithDialog)
-#. What: message or text set by the code, group "CommonStrings"
-#: proclocalize.lngdictionaryfiles
-msgid "Hunspell dictionaries"
-msgstr ""
-
-#. Where: procFiles.pas (CheckFPSMismatchOnLoad)
-#. What: message or text set by the code, group "CommonStrings"
-#: proclocalize.lngdontshowagain
-msgctxt "proclocalize.lngdontshowagain"
-msgid "Don't show this again"
-msgstr ""
 
 #. Where: formDolbyVision.pas (TfrmDolbyVision.ApplyChanges) - window "Dolby Vision metadata"
 #. What: message or text set by the code, group "Dolby Vision metadata"
@@ -588,7 +518,10 @@ msgstr "只有在 Tero Subtitler 中打开的 Dolby Vision XML 才能以这种�
 #. Placeholders: %d are replaced at runtime, keep them (their order can change if they are numbered)
 #: proclocalize.lngdovisaveproblems
 #, object-pascal-format
-msgid "The shots are not contiguous: %d gaps, %d overlaps, %d without frames and %d new entries (written as copies of the previous shot). The first one is the entry %d."
+msgid ""
+"The shots are not contiguous: %d gaps, %d overlaps, %d without frames and "
+"%d new entries (written as copies of the previous shot). The first one is "
+"the entry %d."
 msgstr "镜头不连续：%d 个空隙，%d 个重叠，%d 个没有帧，%d 个新条目（写成前一个镜头的副本）。第一个是条目 %d。"
 
 #. Where: formDownload.pas (ShowDownloadDialog) - window "Downloading"
@@ -596,18 +529,6 @@ msgstr "镜头不连续：%d 个空隙，%d 个重叠，%d 个没有帧，%d 个
 #: proclocalize.lngdownloadcanceled
 msgid "Download canceled by user."
 msgstr "被用户取消下载。"
-
-#. Where: formAudioToTextModel.pas (TfrmAudioToTextModel.btnDownloadClick) - window "Audio to text model"
-#. What: message or text set by the code, group "CommonStrings"
-#: proclocalize.lngdownloadcompleted
-msgid "Model download completed."
-msgstr ""
-
-#. Where: formWaveExtractor.pas (DownloadOnlineAudio) - window "Waveform extractor"
-#. What: message or text set by the code, group "CommonStrings"
-#: proclocalize.lngdownloadingaudio
-msgid "Downloading the audio..."
-msgstr ""
 
 #. Where: procWorkspace.pas (FillComboWithFPS)
 #. What: message or text set by the code, group "CommonStrings"
@@ -777,41 +698,6 @@ msgstr "靠右"
 #: proclocalize.lngfoundefined
 msgid "Undefined"
 msgstr "未定义"
-
-#. Where: procFiles.pas (LoadSubtitle)
-#. What: message or text set by the code, group "CommonStrings"
-#. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
-#: proclocalize.lngfpsguessed
-#, object-pascal-format, fuzzy
-#| msgid "The times of this subtitle match %s FPS. Use this frame rate?"
-msgid "The timings of this subtitle file match %s FPS. Use this video rate?"
-msgstr "这个字幕的时间与 %s 帧每秒匹配。要使用这个帧率吗？"
-
-#. Where: procFiles.pas (CheckFPSMismatchOnLoad)
-#. What: message or text set by the code, group "CommonStrings"
-#. Placeholders: %0:s %1:s are replaced at runtime, keep them (their order can change if they are numbered)
-#: proclocalize.lngfpsmismatch
-#, object-pascal-format
-msgid "The subtitle(s) are at %0:s FPS, and the video is %1:s FPS, so the timings will drift. Convert the timings to %1:s FPS? It can be undone."
-msgstr ""
-
-#. Where: procFiles.pas (CheckFPSMismatchOnLoad)
-#. What: message or text set by the code, group "CommonStrings"
-#: proclocalize.lngfpsmismatchconvert
-msgid "Convert"
-msgstr ""
-
-#. Where: procFiles.pas (CheckFPSMismatchOnLoad)
-#. What: message or text set by the code, group "CommonStrings"
-#: proclocalize.lngfpsmismatchignore
-msgid "Ignore"
-msgstr ""
-
-#. Where: procFiles.pas (CheckFPSMismatchOnLoad)
-#. What: message or text set by the code, group "CommonStrings"
-#: proclocalize.lngfpsmismatchtitle
-msgid "The frame rates of the subtitle and the video don't match"
-msgstr ""
 
 #. Where: formFixSubtitles.pas (TfrmFixSubtitles.FormCreate) - window "Fix subtitles"
 #. What: message or text set by the code, group "FixSubtitlesStrings"
@@ -1043,7 +929,9 @@ msgstr "总错误： %d （已显示：%d）"
 #. Where: procConfig.pas (DownloadFasterWhisper)
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lnggpulibsoptional
-msgid "These libraries are needed with an NVIDIA card; without them, Faster-Whisper uses the processor."
+msgid ""
+"These libraries are needed with an NVIDIA card; without them, "
+"Faster-Whisper uses the processor."
 msgstr "使用 NVIDIA 显卡需要这些库；没有它们，Faster-Whisper 就会使用CPU。"
 
 #. Where: formMain_VST.inc (TfrmMain.VSTDrawInitialize) - Main window
@@ -1130,7 +1018,9 @@ msgstr ""
 #. Where: procFiles.pas (InitializeApp)
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lnglibmpverror
-msgid "Unable to find the required libraries to run the embedded mpv player. Please download them."
+msgid ""
+"Unable to find the required libraries to run the embedded mpv player. "
+"Please download them."
 msgstr "无法找到运行嵌入式 mpv 播放器所需的库。请下载。"
 
 #. Where: procFiles.pas (InitializeApp)
@@ -1196,21 +1086,18 @@ msgstr "检测到多条轨道"
 #. Where: formAutomaticDurations.pas (TfrmAutomaticDurations.FormCreate) - window "Automatic durations"
 #. What: message or text set by the code, group "AutomaticDurationsStrings"
 #: proclocalize.lngnewdurationall
-msgctxt "proclocalize.lngnewdurationall"
 msgid "New duration in all cases"
 msgstr "所有情况下的新持续时间"
 
 #. Where: formAutomaticDurations.pas (TfrmAutomaticDurations.FormCreate) - window "Automatic durations"
 #. What: message or text set by the code, group "AutomaticDurationsStrings"
 #: proclocalize.lngnewdurationgreater
-msgctxt "proclocalize.lngnewdurationgreater"
 msgid "New duration is greater than original"
 msgstr "新的持续时间长于原来的持续时间"
 
 #. Where: formAutomaticDurations.pas (TfrmAutomaticDurations.FormCreate) - window "Automatic durations"
 #. What: message or text set by the code, group "AutomaticDurationsStrings"
 #: proclocalize.lngnewdurationsmaller
-msgctxt "proclocalize.lngnewdurationsmaller"
 msgid "New duration is smaller than original"
 msgstr "新的持续时间短于原来的持续时间"
 
@@ -1239,24 +1126,12 @@ msgstr "新时间"
 msgid "A new version was found."
 msgstr "发现新版本。"
 
-#. Where: procConfig.pas (AddDictionaryWithDialog)
-#. What: message or text set by the code, group "CommonStrings"
-#: proclocalize.lngnodictionaryfound
-msgid "No dictionary was found in the file. A Hunspell dictionary is a .dic file with its .aff file next to it (or a LibreOffice .oxt extension)."
-msgstr ""
-
 #. Where: procFiles.pas (ExportMarkedSubtitleWithDialog)
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngnoentriesmarked
 msgctxt "proclocalize.lngnoentriesmarked"
 msgid "There are no marked entries."
 msgstr "没有标记的条目。"
-
-#. Where: formMain_Actions.inc (TfrmMain.actOpenCrashLogExecute) - Main window
-#. What: message or text set by the code, group "CommonStrings"
-#: proclocalize.lngnoerrorslogged
-msgid "No errors have been logged."
-msgstr ""
 
 #. Where: formTTS.pas (TfrmTTS.btnPreviewClick) - window "Text to speech"; formTTS.pas (TfrmTTS.btnGenerateClick) - window "Text to speech"; formTranslate.pas (TfrmTranslate.btnTranslateClick) - window "Translate"; +1 more
 #. What: message or text set by the code, group "CommonStrings"
@@ -1378,12 +1253,6 @@ msgctxt "proclocalize.lngplaintextfiles"
 msgid "Text files"
 msgstr "文本文件"
 
-#. Where: procFiles.pas (LoadProjectWithDialog); procFiles.pas (SaveProjectWithDialog)
-#. What: message or text set by the code, group "CommonStrings"
-#: proclocalize.lngprojectfile
-msgid "Tero Subtitler Project"
-msgstr "Tero Subtitler 项目"
-
 #. Where: procDialogs.pas (MsgDeleteFiles)
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngpromptfordeletelines
@@ -1464,26 +1333,11 @@ msgctxt "proclocalize.lngrbfilename"
 msgid "File name"
 msgstr "文件名"
 
-#. Where: formMain_Actions.inc (TfrmMain.actResetSettingsExecute) - Main window
-#. What: message or text set by the code, group "CommonStrings"
-#: proclocalize.lngresetsettingsinfo
-msgid "Tero Subtitler will close and the next time it will start as the first time. The current settings are kept in tero.cfg.bak; shortcut presets, profiles, styles and recent files are not changed."
-msgstr ""
-
-#. Where: procFiles.pas (CheckRoundTimesOnLoad)
-#. What: message or text set by the code, group "CommonStrings"
-#. Placeholders: %1:s %0:d are replaced at runtime, keep them (their order can change if they are numbered)
-#. Description: Question shown after opening a file with timings in milliseconds that do not fall on video frames. %1:s is the frame rate (fps), %0:d the number of entries affected.
-#: proclocalize.lngroundtimesonload
-#, object-pascal-format
-msgid "The file is in milliseconds, and some timings are not on a frame at %1:s FPS (entries: %0:d). Round them to the nearest frame? It can be undone."
-msgstr ""
-
 #. Where: procFiles.pas (CheckRoundTimesOnLoad)
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngroundtimesonloadtitle
 msgid "Round the timings to frames?"
-msgstr ""
+msgstr "要粗略调整到最近的帧吗？"
 
 #. Where: formCustomFileDlg.pas (TfrmCustomFileDlg.Execute) - window "Custom File Dlg"; formCustomFileDlg.pas (TfrmCustomFileDlg.btnOpenFileClick) - window "Custom File Dlg"; formCustomImageFormat.pas (TfrmCustomImageFormat.btnSaveClick) - window "Custom image format"; +11 more
 #. What: message or text set by the code, group "CommonStrings"
@@ -1529,12 +1383,6 @@ msgstr "音频滤镜"
 msgid "Tero (built-in)"
 msgstr "Tero (内置)"
 
-#. Where: formShotChanges.pas (TfrmShotChanges.FillDialogFilter) - window "Shot changes"
-#. What: message or text set by the code, group "ShotChangesStrings"
-#: proclocalize.lngsccsv
-msgid "CSV"
-msgstr ""
-
 #. Where: procLocalize.pas (LocalizeCategory)
 #. What: message or text set by the code, group "ShortCutCategoryStrings"
 #. Description: Name of a shortcut category in Settings > Shortcuts (the Edit menu commands).
@@ -1556,31 +1404,15 @@ msgstr "编辑器"
 msgid "Edit Decision Lists"
 msgstr "编辑判定列表"
 
-#. Where: procConfig.pas (UpdateSceneDetect); procConfig.pas (InstallSceneDetect)
-#. What: message or text set by the code, group "CommonStrings"
-#. Note: the text has line breaks, keep them where they make sense
-#: proclocalize.lngscenedetectinstallinfo
-msgid ""
-"PySceneDetect is a Python program and Tero Subtitler installs it with pipx, which was not found. Install pipx (macOS: brew install pipx; Linux: sudo apt install pipx) and try again, or install PySceneDetect from a terminal with:\n"
-"\n"
-"pipx install \"scenedetect[opencv]\"\n"
-"\n"
-"More information at scenedetect.com."
-msgstr ""
-
 #. Where: formShotChanges.pas (TfrmShotChanges.btnDetectClick) - window "Shot changes"
 #. What: message or text set by the code, group "CommonStrings"
 #. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
 #: proclocalize.lngscenedetectnoresults
 #, object-pascal-format
-msgid "“%s” did not return any results. Check that it is installed correctly, with a video backend such as OpenCV, and that it can open this video."
+msgid ""
+"“%s” did not return any results. Check that it is installed correctly, "
+"with a video backend such as OpenCV, and that it can open this video."
 msgstr "“%s” 没有返回任何结果。请检查它是否已正确安装，是否有像 OpenCV 这样的本地视频支持，并且能否打开这个视频。"
-
-#. Where: procConfig.pas (InstallSceneDetect)
-#. What: message or text set by the code, group "CommonStrings"
-#: proclocalize.lngscenedetectoptional
-msgid "It is optional: the built-in detector of Tero Subtitler and FFmpeg don't need it."
-msgstr ""
 
 #. Where: procLocalize.pas (LocalizeCategory)
 #. What: message or text set by the code, group "ShortCutCategoryStrings"
@@ -1610,12 +1442,6 @@ msgstr "查找"
 msgctxt "proclocalize.lngscframes"
 msgid "Frames"
 msgstr "帧"
-
-#. Where: formShotChanges.pas (TfrmShotChanges.FormCreate) - window "Shot changes"
-#. What: message or text set by the code, group "CommonStrings"
-#: proclocalize.lngscgetscenedetect
-msgid "PySceneDetect (install)..."
-msgstr ""
 
 #. Where: procLocalize.pas (LocalizeCategory)
 #. What: message or text set by the code, group "ShortCutCategoryStrings"
@@ -1816,7 +1642,9 @@ msgstr "当前在\"%s \"中使用的快捷键。"
 #. Where: procWorkspace.pas (SetViewMode)
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngsourcemodewarning
-msgid "Switching to source mode will change the format to “Tero Subtitler”, otherwise unsaved translations will be lost."
+msgid ""
+"Switching to source mode will change the format to “Tero Subtitler”, "
+"otherwise unsaved translations will be lost."
 msgstr "切换到源码模式后，格式将变为 \"Tero Subtitler\"，否则未保存的翻译将丢失。"
 
 #. Where: formSpellCheck.pas (TfrmSpellCheck.InitializeSpellAtLine) - window "Spell check"
@@ -1858,7 +1686,9 @@ msgstr "条目：%s"
 #. Where: procFiles.pas (AllowSaveFormat)
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngspechaligncentered
-msgid "Left or right alignment: only centered text is allowed. They will be exported centered."
+msgid ""
+"Left or right alignment: only centered text is allowed. They will be "
+"exported centered."
 msgstr "左对齐或右对齐：只允许居中文本。它们将以居中方式导出。"
 
 #. Where: procFiles.pas (AllowSaveFormat)
@@ -1866,32 +1696,26 @@ msgstr "左对齐或右对齐：只允许居中文本。它们将以居中方式
 #. Placeholders: %d are replaced at runtime, keep them (their order can change if they are numbered)
 #: proclocalize.lngspeclinelength
 #, object-pascal-format
-msgid "Lines longer than %d characters (the maximum per row in the format properties): they may be cut off when displayed."
+msgid ""
+"Lines longer than %d characters (the maximum per row in the format "
+"properties): they may be cut off when displayed."
 msgstr "超过 %d 个字符的行（格式属性中每行的最大长度）：在显示时可能会被截断。"
 
 #. Where: procFiles.pas (AllowSaveFormat)
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngspecmiddlekept
-msgid "Middle vertical alignment: only top and bottom are allowed. They will be exported in the middle anyway."
+msgid ""
+"Middle vertical alignment: only top and bottom are allowed. They will be "
+"exported in the middle anyway."
 msgstr "垂直居中对齐：只允许顶部和底部。无论如何，它们会被导出为居中。"
 
 #. Where: procFiles.pas (AllowSaveFormat)
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngspecmiddletobottom
-msgid "Middle vertical alignment: only top and bottom are allowed. They will be exported at the bottom."
+msgid ""
+"Middle vertical alignment: only top and bottom are allowed. They will be "
+"exported at the bottom."
 msgstr "中间垂直对齐：只允许顶部和底部。它们会导出到底部。"
-
-#. Where: procFiles.pas (AllowSaveFormat)
-#. What: message or text set by the code, group "CommonStrings"
-#: proclocalize.lngspecpartialbold
-msgid "Bold in part of the text: only bold in the whole entry is allowed. It will be removed (the text is kept)."
-msgstr ""
-
-#. Where: procFiles.pas (AllowSaveFormat)
-#. What: message or text set by the code, group "CommonStrings"
-#: proclocalize.lngspecpartialcolor
-msgid "Color in part of the text (or several colors): only one color for the whole entry is allowed. It will be removed (the text is kept)."
-msgstr ""
 
 #. Where: procFiles.pas (AllowSaveFormat)
 #. What: message or text set by the code, group "CommonStrings"
@@ -1910,7 +1734,9 @@ msgstr "下划线：不允许，会被移除。"
 #. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
 #: proclocalize.lngspecwillchange
 #, object-pascal-format
-msgid "The %s specification does not allow some of the formatting used, so these entries will be exported with changes:"
+msgid ""
+"The %s specification does not allow some of the formatting used, so these "
+"entries will be exported with changes:"
 msgstr "%s 规范不允许使用某些格式，因此这些条目将会以更改后的方式导出："
 
 #. Where: formSpellCheck.pas (TfrmSpellCheck.DoSpell) - window "Spell check"
@@ -1954,7 +1780,7 @@ msgstr "深色模式"
 #. What: message or text set by the code, group "StylesStrings"
 #: proclocalize.lngssdefaultfont
 msgid "(Default)"
-msgstr ""
+msgstr "（默认）"
 
 #. Where: formSettings.pas (TfrmSettings.FormCreate) - window "Settings"
 #. What: message or text set by the code, group "SettingsStrings"
@@ -1975,20 +1801,6 @@ msgstr "帧"
 msgctxt "proclocalize.lngssgeneral"
 msgid "General"
 msgstr "常规"
-
-#. Where: formSettings.pas (TfrmSettings.FormCreate) - window "Settings"
-#. What: message or text set by the code, group "SettingsStrings"
-#: proclocalize.lngssiconsizedefault
-msgid "Default (16 px)"
-msgstr ""
-
-#. Where: formSettings.pas (TfrmSettings.FormCreate) - window "Settings"
-#. What: message or text set by the code, group "SettingsStrings"
-#. Placeholders: %d are replaced at runtime, keep them (their order can change if they are numbered)
-#: proclocalize.lngssiconsizepx
-#, object-pascal-format
-msgid "%d px"
-msgstr ""
 
 #. Where: formSettings.pas (TfrmSettings.FormCreate) - window "Settings"
 #. What: message or text set by the code, group "SettingsStrings"
@@ -2014,13 +1826,6 @@ msgstr "毫秒"
 #: proclocalize.lngssmpv
 msgid "Media player"
 msgstr "视频播放器"
-
-#. Where: formSettings.pas (TfrmSettings.FormCreate) - window "Settings"
-#. What: message or text set by the code, group "StylesStrings"
-#: proclocalize.lngssshortcutnone
-msgctxt "proclocalize.lngssshortcutnone"
-msgid "None"
-msgstr "无"
 
 #. Where: formSettings.pas (TfrmSettings.FormCreate) - window "Settings"
 #. What: message or text set by the code, group "SettingsStrings"
@@ -2067,12 +1872,6 @@ msgstr "无文本的条目：%d"
 msgid "Gap average: %s"
 msgstr "平均间距：%s"
 
-#. Where: formStyles.pas (TfrmStyles.ValidNames) - window "Styles"
-#. What: message or text set by the code, group "StylesStrings"
-#: proclocalize.lngstinvalidstylename
-msgid "Each style needs a name, different from the others."
-msgstr ""
-
 #. Where: formStatistics.pas (TfrmStatistics.GetSubtitleStatics) - window "Statistics"
 #. What: message or text set by the code, group "Statistics"
 #. Placeholders: %.2f %d are replaced at runtime, keep them (their order can change if they are numbered)
@@ -2112,12 +1911,6 @@ msgstr "最长行：%d (#%d)"
 #, object-pascal-format
 msgid "Longest words per minute: %.2f (#%d)"
 msgstr "每分钟最长字数：%.2f (#%d)"
-
-#. Where: formStyles.pas (TfrmStyles.btnNewClick) - window "Styles"
-#. What: message or text set by the code, group "StylesStrings"
-#: proclocalize.lngstnewstyle
-msgid "New style"
-msgstr ""
 
 #. Where: formStatistics.pas (TfrmStatistics.GetSubtitleStatics) - window "Statistics"
 #. What: message or text set by the code, group "Statistics"
@@ -2183,12 +1976,6 @@ msgstr "最短行：%d (#%d)"
 msgid "Shortest words per minute: %.2f (#%d)"
 msgstr "每分钟最短字数：%.2f (#%d)"
 
-#. Where: formStyles.pas (TfrmStyles.FormCreate) - window "Styles"
-#. What: message or text set by the code, group "StylesStrings"
-#: proclocalize.lngstssav4
-msgid "SSA v4 styles: only the columns of the file are saved."
-msgstr ""
-
 #. Where: formStatistics.pas (TfrmStatistics.GetSubtitleStatics) - window "Statistics"
 #. What: message or text set by the code, group "Statistics"
 #. Placeholders: %.2f are replaced at runtime, keep them (their order can change if they are numbered)
@@ -2216,7 +2003,9 @@ msgstr "平均每分钟字数：%.2f"
 #. Where: procDialogs.pas (MsgSaveWithErrors)
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngsubtitlehaserrorstofix
-msgid "The current subtitle set contains errors that are recommended to be resolved, but it can be saved."
+msgid ""
+"The current subtitle set contains errors that are recommended to be "
+"resolved, but it can be saved."
 msgstr "当前字幕组合包含建议解决的错误，但可以保存。"
 
 #. Where: procFiles.pas (AllowSaveFormat)
@@ -2230,7 +2019,9 @@ msgstr "条目：%s（列表中已选择）。"
 #. Where: procFiles.pas (AllowSaveFormat)
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngsubtitlespecificationerror
-msgid "The current subtitles do not meet the specifications of the format to be saved."
+msgid ""
+"The current subtitles do not meet the specifications of the format to be "
+"saved."
 msgstr "当前字幕不符合要保存格式的标准。"
 
 #. Where: procFiles.pas (AllowSaveFormat)
@@ -2269,7 +2060,7 @@ msgstr "展开"
 #: proclocalize.lngtefinaltime
 msgctxt "proclocalize.lngtefinaltime"
 msgid "Final time"
-msgstr "最终时间"
+msgstr "结束时间"
 
 #. Where: formCompare.pas (TfrmCompare.FormCreate) - window "Compare"
 #. What: message or text set by the code, group "TimeExpanderStrings/CompareStrings"
@@ -2283,7 +2074,7 @@ msgstr "索引"
 #: proclocalize.lngteinitialtime
 msgctxt "proclocalize.lngteinitialtime"
 msgid "Initial time"
-msgstr "初始时间"
+msgstr "开始时间"
 
 #. Where: formTimeExpander.pas (TfrmTimeExpander.FormCreate) - window "Time expander/reducer"
 #. What: message or text set by the code, group "TimeExpanderStrings/CompareStrings"
@@ -2297,7 +2088,9 @@ msgstr "减少"
 #. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
 #: proclocalize.lngtesseractlangerror
 #, object-pascal-format
-msgid "Tesseract could not load the language “%s”. Download it again from the languages window."
+msgid ""
+"Tesseract could not load the language “%s”. Download it again from the "
+"languages window."
 msgstr "Tesseract 无法加载语言“%s”。请从语言窗口重新下载。"
 
 #. Where: formImportSUP.pas (TfrmImportSUP.btnOCRClick) - window "Import Blu-ray SUP"
@@ -2305,7 +2098,9 @@ msgstr "Tesseract 无法加载语言“%s”。请从语言窗口重新下载。
 #. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
 #: proclocalize.lngtesseractrunerror
 #, object-pascal-format
-msgid "Tesseract could not be run (%s). Check in Settings > Tools that the path is correct and that this version works on your system."
+msgid ""
+"Tesseract could not be run (%s). Check in Settings > Tools that the path "
+"is correct and that this version works on your system."
 msgstr "Tesseract 无法运行 (%s)。请在 设置 > 工具 中检查路径是否正确，以及此版本是否适用于你的系统。"
 
 #. Where: formCompare.pas (TfrmCompare.FormCreate) - window "Compare"
@@ -2346,7 +2141,9 @@ msgstr "已向翻译存储器中添加了 %d 条目。"
 #. Where: procForms.pas (OpenTranslationMemory)
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngtmnoentriesloaded
-msgid "No entries were loaded from the translation memory. Check that its languages match the selected ones."
+msgid ""
+"No entries were loaded from the translation memory. Check that its "
+"languages match the selected ones."
 msgstr "没有从翻译存储器中加载任何条目。检查一下它的语言是否与所选语言匹配。"
 
 #. Where: formAudioToText.pas (TfrmAudioToText.btnGenerateClick) - window "Audio to text"
@@ -2412,22 +2209,10 @@ msgstr "提示：使用<%s>锁定/解锁音频停靠窗口"
 msgid "Error loading file, unrecognized format."
 msgstr "载入文件错误，格式无法识别。"
 
-#. Where: formMain_MPV.inc (TfrmMain.ShowURLLoadError) - Main window
-#. What: message or text set by the code, group "CommonStrings"
-#: proclocalize.lngunabletoloadurl
-msgid "Unable to load the media from the URL."
-msgstr ""
-
 #. Where: formMain_Actions.inc (TfrmMain.actLoadMediaFromURLExecute) - Main window
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngurl
 msgid "URL"
-msgstr ""
-
-#. Where: formMain_MPV.inc (TfrmMain.ShowURLLoadError) - Main window
-#. What: message or text set by the code, group "CommonStrings"
-#: proclocalize.lngurlerrormoreinfo
-msgid "More information"
 msgstr ""
 
 #. Where: formVideoDubbing.pas (TfrmVideoDubbing.btnGenerateClick) - window "Video dubbing"
@@ -2564,12 +2349,14 @@ msgstr "输入帧率"
 #. Where: formMain.pas (TfrmMain.mnuViewPropertiesClick) - Main window
 #. What: message or text set by the code, group "ViewProperties"
 #: proclocalize.lngvpoutputfps
+msgctxt "proclocalize.lngvpoutputfps"
 msgid "Output FPS"
 msgstr "输出帧率"
 
 #. Where: formMain.pas (TfrmMain.mnuViewPropertiesClick) - Main window
 #. What: message or text set by the code, group "ViewProperties"
 #: proclocalize.lngvpproperties
+msgctxt "proclocalize.lngvpproperties"
 msgid "Subtitle properties"
 msgstr "字幕属性"
 
@@ -2600,96 +2387,6 @@ msgstr "写入被拒绝，请确保有写入文件夹的权限。"
 msgid "Writing %d/%d"
 msgstr "写入中 %d/%d"
 
-#. Where: formSettings.pas (TfrmSettings.FormCreate) - window "Settings"
-#. What: message or text set by the code, group "CommonStrings"
-#: proclocalize.lngytdlpbrowsernotsupported
-msgid "not supported"
-msgstr ""
-
-#. Where: procConfig.pas (YTDLPCookiesErrorHint)
-#. What: message or text set by the code, group "CommonStrings"
-#: proclocalize.lngytdlpcookieschoosehint
-msgid "Choose one of them in Settings > Tools > \"Browser cookies\" and try again."
-msgstr ""
-
-#. Where: procConfig.pas (YTDLPCookiesErrorHint)
-#. What: message or text set by the code, group "CommonStrings"
-#. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
-#: proclocalize.lngytdlpcookieschromiumwindows
-#, object-pascal-format
-msgid "On Windows, %s encrypts its cookies and locks them while it's open, so yt-dlp often can't read them. Close the browser completely (also from the notification area) and try again, or use Firefox."
-msgstr ""
-
-#. Where: procConfig.pas (YTDLPCookiesErrorHint)
-#. What: message or text set by the code, group "CommonStrings"
-#. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
-#: proclocalize.lngytdlpcookiesfailed
-#, object-pascal-format
-msgid "yt-dlp couldn't read the cookies of %s. Check that the browser is installed and that you have signed in to the site, or choose another browser in Settings > Tools > \"Browser cookies\"."
-msgstr ""
-
-#. Where: procConfig.pas (YTDLPCookiesErrorHint)
-#. What: message or text set by the code, group "CommonStrings"
-#: proclocalize.lngytdlpcookieshint
-msgid "If the video needs a signed in session, choose your browser in Settings > Tools > \"Browser cookies\" and try again."
-msgstr ""
-
-#. Where: procConfig.pas (YTDLPCookiesErrorHint)
-#. What: message or text set by the code, group "CommonStrings"
-#: proclocalize.lngytdlpcookiessafari
-msgid "To read the Safari cookies, Tero Subtitler needs Full Disk Access: System Settings > Privacy & Security > Full Disk Access, add Tero Subtitler and try again."
-msgstr ""
-
-#. Where: procConfig.pas (YTDLPCookiesErrorHint)
-#. What: message or text set by the code, group "CommonStrings"
-#. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
-#: proclocalize.lngytdlpcookiessignin
-#, object-pascal-format
-msgid "The cookies of %s were used but the site still asks for a signed in session. Sign in to the site in that browser and try again."
-msgstr ""
-
-#. Where: formSettings.pas (TfrmSettings.FormCreate) - window "Settings"
-#. What: message or text set by the code, group "CommonStrings"
-#: proclocalize.lngytdlpnocookies
-#, fuzzy
-msgctxt "proclocalize.lngytdlpnocookies"
-msgid "None"
-msgstr "无"
-
-#. Where: formMain_MPV.inc (TfrmMain.ShowURLLoadError) - Main window
-#. What: message or text set by the code, group "CommonStrings"
-#: proclocalize.lngytdlpnotinstalled
-msgid "yt-dlp, needed to open media from websites, is not installed. Download it now?"
-msgstr ""
-
-#. Where: formMain_MPV.inc (TfrmMain.ShowURLLoadError) - Main window
-#. What: message or text set by the code, group "CommonStrings"
-#: proclocalize.lngytdlpsays
-msgid "yt-dlp says:"
-msgstr ""
-
-#. Where: formSettings.pas (TfrmSettings.FormCreate) - window "Settings"
-#. What: message or text set by the code, group "CommonStrings"
-#: proclocalize.lngytdlpsystembrowser
-msgid "System default browser"
-msgstr ""
-
-#. Where: procConfig.pas (SystemBrowserCookiesWarning)
-#. What: message or text set by the code, group "CommonStrings"
-#. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
-#: proclocalize.lngytdlpsystembrowsernotfound
-#, object-pascal-format
-msgid "Your default browser couldn't be found, its cookies won't be used. yt-dlp can take them from: %s."
-msgstr ""
-
-#. Where: procConfig.pas (SystemBrowserCookiesWarning)
-#. What: message or text set by the code, group "CommonStrings"
-#. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
-#: proclocalize.lngytdlpsystembrowsernotsupported
-#, object-pascal-format
-msgid "Your default browser (%s) can't be used for the cookies, they won't be used. yt-dlp can take them from: %s."
-msgstr ""
-
 #. Where: window "About"
 #. What: button
 #: tfrmabout.btnclose.caption
@@ -2697,29 +2394,11 @@ msgctxt "tfrmabout.btnclose.caption"
 msgid "Close"
 msgstr "关闭"
 
-#. Where: window "About"
-#. What: button
-#: tfrmabout.btncopy.caption
-msgid "Copy info"
-msgstr ""
-
-#. Where: window "About"
-#. What: tooltip of the button "Copy info"
-#: tfrmabout.btncopy.hint
-msgid "Copy the version, commit and system information to paste in a bug report"
-msgstr ""
-
 #. Where: title of the window "About" (formAbout.lfm)
 #: tfrmabout.caption
 msgctxt "tfrmabout.caption"
 msgid "About"
 msgstr "关于"
-
-#. Where: window "About"
-#. What: tooltip of a label
-#: tfrmabout.lblcommit.hint
-msgid "Open this commit on GitHub"
-msgstr ""
 
 #. Where: window "About"
 #. What: label
@@ -3542,13 +3221,6 @@ msgid "Yes"
 msgstr "是"
 
 #. Where: window "Custom Question Dlg"
-#. What: checkbox
-#: tfrmcustomquestiondlg.chkdontshowagain.caption
-msgctxt "tfrmcustomquestiondlg.chkdontshowagain.caption"
-msgid "Don't show this again"
-msgstr ""
-
-#. Where: window "Custom Question Dlg"
 #. What: label
 #: tfrmcustomquestiondlg.lblquestion.caption
 msgid "Question"
@@ -3762,7 +3434,7 @@ msgstr "视频位置"
 #. Where: title of the window "Dolby Vision metadata" (formDolbyVision.lfm)
 #: tfrmdolbyvision.caption
 msgid "Dolby Vision metadata"
-msgstr "Dolby Vision元数据"
+msgstr "Dolby Vision 元数据"
 
 #. Where: window "Dolby Vision metadata"
 #. What: checkbox
@@ -4213,12 +3885,6 @@ msgstr "使用 X-TIMESTAMP-MAP 标头"
 
 #. Where: window "Format properties", page "Web VTT"
 #. What: checkbox
-#: tfrmformatproperties.chkvttvoicecolors.caption
-msgid "Color each voice (actor)"
-msgstr ""
-
-#. Where: window "Format properties", page "Web VTT"
-#. What: checkbox
 #: tfrmformatproperties.chkvttwritecueidentifiers.caption
 msgid "Write cue identifiers"
 msgstr "编写cue标识符"
@@ -4621,13 +4287,6 @@ msgstr ""
 msgid "Generate video"
 msgstr "生成视频"
 
-#. Where: window "Generate video", page "Subtitles"
-#. What: checkbox
-#: tfrmgeneratevideo.chkbox.caption
-msgctxt "tfrmgeneratevideo.chkbox.caption"
-msgid "Box"
-msgstr "区域"
-
 #. Where: window "Generate video", page "Others"
 #. What: checkbox
 #: tfrmgeneratevideo.chkcrop.caption
@@ -4639,7 +4298,7 @@ msgstr "裁剪"
 #: tfrmgeneratevideo.chkcut.caption
 msgctxt "tfrmgeneratevideo.chkcut.caption"
 msgid "Cut"
-msgstr "剪切"
+msgstr "时间范围"
 
 #. Where: window "Generate video", page "Others"
 #. What: checkbox
@@ -4677,7 +4336,7 @@ msgstr "频道"
 #: tfrmgeneratevideo.lblaudioencoding.caption
 msgctxt "tfrmgeneratevideo.lblaudioencoding.caption"
 msgid "Codec"
-msgstr "编解码器"
+msgstr "编码器"
 
 #. Where: window "Generate video", page "Audio"
 #. What: label
@@ -4750,7 +4409,7 @@ msgstr "大小"
 #: tfrmgeneratevideo.lblformat.caption
 msgctxt "tfrmgeneratevideo.lblformat.caption"
 msgid "Format"
-msgstr "样式"
+msgstr "格式"
 
 #. Where: window "Generate video", page "Audio"
 #. What: label
@@ -4763,7 +4422,7 @@ msgstr "采样率"
 #: tfrmgeneratevideo.lblvideocodec.caption
 msgctxt "tfrmgeneratevideo.lblvideocodec.caption"
 msgid "Codec"
-msgstr "编解码器"
+msgstr "编码器"
 
 #. Where: window "Generate video", page "Video"
 #. What: label
@@ -5161,12 +4820,6 @@ msgctxt "tfrmmain.actcopy.caption"
 msgid "Copy"
 msgstr "复制"
 
-#. Where: Main window, menu Help > Copy diagnostic information
-#. What: command (category Help)
-#: tfrmmain.actcopydiagnosticinfo.caption
-msgid "Copy diagnostic information"
-msgstr ""
-
 #. Where: Main window (formMain.lfm)
 #. What: command (category Edit)
 #: tfrmmain.actcopyvideopostoclipboard.caption
@@ -5234,7 +4887,7 @@ msgstr "分割条目"
 #. What: command (category Video)
 #: tfrmmain.actdolbyvision.caption
 msgid "Dolby Vision metadata..."
-msgstr "Dolby Vision元数据..."
+msgstr "Dolby Vision 元数据..."
 
 #. Where: Main window, menu Edit > Timings > Duration limits...
 #. What: command (category Timings, default shortcut Ctrl+L)
@@ -5290,14 +4943,14 @@ msgstr "仅文本..."
 #. Description: Moves the end of the selected entries forward to the next shot change (scene cut), following the cue settings. Disabled when there are no shot changes.
 #: tfrmmain.actextendendtoshotchange.caption
 msgid "Extend end to shot change"
-msgstr ""
+msgstr "将结束时间延长到下一镜头"
 
 #. Where: Main window, button; menu Edit > Timings > Extend length > Extend final time to next; context menu of the subtitle list; context menu of the waveform/timeline
 #. What: command (category Timings, default shortcut Shift+Ctrl+E)
 #. Description: Moves the end time of the selected entries forward until it touches the start of the next entry (minus the minimum gap).
 #: tfrmmain.actextendlengthtonext.caption
 msgid "Extend final time to next"
-msgstr "将最后时间延长至下一个"
+msgstr "将结束时间延长至下一个"
 
 #. Where: Main window, button; menu Edit > Timings > Extend length > Extend initial time to previous; context menu of the subtitle list; context menu of the waveform/timeline
 #. What: command (category Timings, default shortcut Shift+Alt+E)
@@ -5311,7 +4964,7 @@ msgstr "将开始时间延长至上一个"
 #. Description: Moves the start of the selected entries back to the previous shot change (scene cut), following the cue settings. Disabled when there are no shot changes.
 #: tfrmmain.actextendstarttoshotchange.caption
 msgid "Extend start to shot change"
-msgstr ""
+msgstr "将开始时间延长到上一镜头"
 
 #. Where: Main window, menu Find > Find...
 #. What: command (category Find, default shortcut Ctrl+F)
@@ -5349,7 +5002,7 @@ msgstr "修复字幕..."
 #. What: command (category Timings, default shortcut Shift+Ctrl+Alt+O)
 #: tfrmmain.actfocusfinaltime.caption
 msgid "Edit final time"
-msgstr "编辑最后时间"
+msgstr "编辑结束时间"
 
 #. Where: Main window (formMain.lfm)
 #. What: command (category Timings, default shortcut Shift+Ctrl+Alt+I)
@@ -5734,13 +5387,6 @@ msgstr "前进 1 分钟"
 msgid "Forward 1 second"
 msgstr "前进 1 秒"
 
-#. Where: Main window, menu Media > Subtitles > Move entry to playback position
-#. What: command (category Video, default shortcut Alt+M)
-#. Description: Moves the selected entries so that they start at the current position of the media.
-#: tfrmmain.actmediamovesubtitleentry.caption
-msgid "Move entry to playback position"
-msgstr "将条目移动到播放位置"
-
 #. Where: Main window, toolbar "Video Controls"; menu Media > Playback > Next frame
 #. What: command (category Video, default shortcut Num6)
 #: tfrmmain.actmedianextframe.caption
@@ -5809,7 +5455,7 @@ msgstr "向后"
 #: tfrmmain.actmediasetfinaltime.caption
 msgctxt "tfrmmain.actmediasetfinaltime.caption"
 msgid "Set final time"
-msgstr "设定最终时间"
+msgstr "设定结束时间"
 
 #. Where: Main window, toolbar "Video Entry"; menu Media > Subtitles > Set initial time
 #. What: command (category Video, default shortcut Alt+C)
@@ -5935,12 +5581,6 @@ msgctxt "tfrmmain.actnextsubtitle.caption"
 msgid "Next subtitle"
 msgstr "下个字幕"
 
-#. Where: Main window, menu Help > Open error log
-#. What: command (category Help)
-#: tfrmmain.actopencrashlog.caption
-msgid "Open error log"
-msgstr ""
-
 #. Where: Main window, menu Media > Aspect ratio > Pan-and-scan
 #. What: command (category Video)
 #. Description: On/off option: video zoom that fills the window, cropping the sides of the image.
@@ -5954,20 +5594,6 @@ msgstr "平移与扫描"
 msgctxt "tfrmmain.actpaste.caption"
 msgid "Paste"
 msgstr "粘贴"
-
-#. Where: Main window, menu Edit > Paste special > Paste text as translations; context menu of the subtitle list > Paste special > Paste text as translations
-#. What: command (category Edit, default shortcut Ctrl+Alt+V)
-#. Description: Pastes the texts (original column) copied from other entries into the translation column of the selected entries. Useful to bring a translation from another file.
-#: tfrmmain.actpasteastranslations.caption
-msgid "Paste text as translations"
-msgstr "文本粘贴到翻译栏"
-
-#. Where: Main window, menu Edit > Paste special > Paste text; context menu of the subtitle list > Paste special > Paste text
-#. What: command (category Edit)
-#. Description: Pastes only the texts copied from other entries into the selected entries, keeping their timings and translations.
-#: tfrmmain.actpastetexts.caption
-msgid "Paste text"
-msgstr "粘贴文本"
 
 #. Where: Main window, menu Edit > Paste special > Paste times; context menu of the subtitle list > Paste special > Paste times
 #. What: command (category Edit)
@@ -6101,12 +5727,6 @@ msgstr "移除 Unicode 控制字符"
 msgid "Replace..."
 msgstr "替换..."
 
-#. Where: Main window, menu Help > Reset settings...
-#. What: command (category Help)
-#: tfrmmain.actresetsettings.caption
-msgid "Reset settings..."
-msgstr ""
-
 #. Where: Main window, menu File > Restore backup...
 #. What: command (category File)
 #: tfrmmain.actrestorebackup.caption
@@ -6124,19 +5744,6 @@ msgstr "反转文字"
 #: tfrmmain.actroundtimes.caption
 msgid "Round times..."
 msgstr "简化时间..."
-
-#. Where: Main window, menu File > Save project
-#. What: command (category File)
-#. Description: Saves a project file that remembers the subtitle, translation, media and settings of this work.
-#: tfrmmain.actsaveproject.caption
-msgid "Save project"
-msgstr "保存项目"
-
-#. Where: Main window, menu File > Save project as...
-#. What: command (category File)
-#: tfrmmain.actsaveprojectas.caption
-msgid "Save project as..."
-msgstr "项目另存为..."
 
 #. Where: Main window, toolbar "Main File"; menu File > Save subtitle
 #. What: command (category File, default shortcut Ctrl+S)
@@ -6589,12 +6196,6 @@ msgstr "统计数据..."
 msgid "Stream extractor..."
 msgstr "流提取..."
 
-#. Where: Main window, menu Edit > Styles...
-#. What: command (category Edit)
-#: tfrmmain.actstyles.caption
-msgid "Styles..."
-msgstr ""
-
 #. Where: Main window, menu Edit > Text > Swap text
 #. What: command (category Text, default shortcut Shift+Ctrl+W)
 #. Description: Exchanges the text and the translation of the selected entries.
@@ -6682,21 +6283,21 @@ msgstr "将时间码格式设置为HH:MM:SS.ZZZ"
 #. Description: Copies the first suggestion of the translation memory into the translation. 'tm' = translation memory.
 #: tfrmmain.acttm1.caption
 msgid "Use text from position 1 (tm)"
-msgstr "使用位置 1 的文本 (tm)"
+msgstr "使用位置 1 的文本 (翻译存储器)"
 
 #. Where: Main window (formMain.lfm)
 #. What: command (category Tools, default shortcut Ctrl+2)
 #. Description: Copies the second suggestion of the translation memory into the translation. 'tm' = translation memory.
 #: tfrmmain.acttm2.caption
 msgid "Use text from position 2 (tm)"
-msgstr "使用位置 2 的文本 (tm)"
+msgstr "使用位置 2 的文本 (翻译存储器)"
 
 #. Where: Main window (formMain.lfm)
 #. What: command (category Tools, default shortcut Ctrl+3)
 #. Description: Copies the third suggestion of the translation memory into the translation. 'tm' = translation memory.
 #: tfrmmain.acttm3.caption
 msgid "Use text from position 3 (tm)"
-msgstr "使用位置 3 的文本 (tm)"
+msgstr "使用位置 3 的文本 (翻译存储器）"
 
 #. Where: Main window, toolbar "Main View"; menu View > Transcription mode
 #. What: command (category View)
@@ -7022,8 +6623,9 @@ msgstr "视频偏移..."
 #. Where: Main window, toolbar "Main View"; menu View > Media preview
 #. What: command (category View, default shortcut Ctrl+Q)
 #: tfrmmain.actvideopreview.caption
+msgctxt "tfrmmain.actvideopreview.caption"
 msgid "Media preview"
-msgstr "视频预览"
+msgstr "媒体预览"
 
 #. Where: Main window, toolbar "Waveform Shotchanges"; menu View > Shot changes
 #. What: command (category Waveform)
@@ -7082,7 +6684,7 @@ msgstr "字幕文件的目标帧率"
 #. What: tooltip of a drop-down list
 #: tfrmmain.cboinputfps.hint
 msgid "FPS of the movie the opened subtitle file was made for"
-msgstr "打开的字幕文件所对应电影的帧率"
+msgstr "打开的字幕文件所对应的帧率"
 
 #. Where: Main window
 #. What: tooltip of a uwedit action
@@ -7364,14 +6966,14 @@ msgstr "持续时间"
 #: tfrmmain.tedfinal.hint
 msgctxt "tfrmmain.tedfinal.hint"
 msgid "Final time"
-msgstr "最终时间"
+msgstr "结束时间"
 
 #. Where: Main window
 #. What: tooltip of a time box
 #: tfrmmain.tedinitial.hint
 msgctxt "tfrmmain.tedinitial.hint"
 msgid "Initial time"
-msgstr "初始时间"
+msgstr "开始时间"
 
 #. Where: Main window
 #. What: tooltip of a time box
@@ -7663,14 +7265,6 @@ msgstr ""
 
 #. Where: window "Settings", page "Tools"
 #. What: button
-#: tfrmsettings.btnfasterwhisperupdate.caption
-#, fuzzy
-msgctxt "tfrmsettings.btnfasterwhisperupdate.caption"
-msgid "Update"
-msgstr "更新"
-
-#. Where: window "Settings", page "Tools"
-#. What: button
 #: tfrmsettings.btnffmpeg.caption
 msgctxt "tfrmsettings.btnffmpeg.caption"
 msgid "..."
@@ -7704,14 +7298,6 @@ msgctxt "tfrmsettings.btnscenedetect.caption"
 msgid "..."
 msgstr ""
 
-#. Where: window "Settings", page "Tools"
-#. What: button
-#: tfrmsettings.btnscenedetectupdate.caption
-#, fuzzy
-msgctxt "tfrmsettings.btnscenedetectupdate.caption"
-msgid "Update"
-msgstr "更新"
-
 #. Where: window "Settings", page "Shortcuts"
 #. What: button
 #: tfrmsettings.btnshortcutapply.caption
@@ -7741,14 +7327,6 @@ msgstr ""
 
 #. Where: window "Settings", page "Tools"
 #. What: button
-#: tfrmsettings.btnwhispercppupdate.caption
-#, fuzzy
-msgctxt "tfrmsettings.btnwhispercppupdate.caption"
-msgid "Update"
-msgstr "更新"
-
-#. Where: window "Settings", page "Tools"
-#. What: button
 #: tfrmsettings.btnytdlp.caption
 msgctxt "tfrmsettings.btnytdlp.caption"
 msgid "..."
@@ -7765,12 +7343,6 @@ msgstr "更新"
 #: tfrmsettings.caption
 msgid "Settings"
 msgstr "设置"
-
-#. Where: window "Settings", page "General"
-#. What: checkbox
-#: tfrmsettings.chkallowmultipleinstances.caption
-msgid "Allow multiple instances"
-msgstr ""
 
 #. Where: window "Settings", page "Media player"
 #. What: checkbox
@@ -7820,12 +7392,6 @@ msgstr "圆括号 ( ) 标注不可见的文字"
 #: tfrmsettings.chkpreviewframeondrag.caption
 msgid "Show the frame when dragging an entry edge in the timeline"
 msgstr "在时间轴拖动条目边缘时显示框架"
-
-#. Where: window "Settings", page "General"
-#. What: checkbox
-#: tfrmsettings.chkprojectthumbnails.caption
-msgid "Save the timeline thumbnails in projects"
-msgstr ""
 
 #. Where: window "Settings", page "General"
 #. What: checkbox
@@ -7886,12 +7452,6 @@ msgstr "使用硬解视频解码"
 #: tfrmsettings.chkuseownfiledialog.caption
 msgid "Use Tero file dialog"
 msgstr "使用 Tero 文件对话框"
-
-#. Where: window "Settings", page "General"
-#. What: checkbox
-#: tfrmsettings.chkwarnfpsmismatch.caption
-msgid "Warn if subtitle and video FPS don't match"
-msgstr ""
 
 #. Where: window "Settings", page "General"
 #. What: checkbox
@@ -7986,12 +7546,6 @@ msgstr ""
 #: tfrmsettings.lblframestep.caption
 msgid "Frame step"
 msgstr "参考帧"
-
-#. Where: window "Settings", page "Appearance"
-#. What: label
-#: tfrmsettings.lbliconsize.caption
-msgid "Toolbar icon size"
-msgstr ""
 
 #. Where: window "Settings", page "General"
 #. What: label
@@ -8153,13 +7707,6 @@ msgstr "字体"
 
 #. Where: window "Settings", page "Appearance"
 #. What: label
-#: tfrmsettings.lblsubshadow.caption
-msgctxt "tfrmsettings.lblsubshadow.caption"
-msgid "Shadow"
-msgstr "阴影"
-
-#. Where: window "Settings", page "Appearance"
-#. What: label
 #: tfrmsettings.lblsubsize.caption
 msgctxt "tfrmsettings.lblsubsize.caption"
 msgid "Size"
@@ -8208,14 +7755,14 @@ msgstr "时间码模式"
 #: tfrmsettings.lblwavecolor.caption
 msgctxt "tfrmsettings.lblwavecolor.caption"
 msgid "Color"
-msgstr "颜色"
+msgstr "列表选中颜色"
 
 #. Where: window "Settings", page "Appearance"
 #. What: label
 #: tfrmsettings.lblwaveentry.caption
 msgctxt "tfrmsettings.lblwaveentry.caption"
 msgid "Entry"
-msgstr "条目"
+msgstr "波形条目颜色"
 
 #. Where: window "Settings", page "Appearance"
 #. What: label
@@ -8242,18 +7789,6 @@ msgstr ""
 msgctxt "tfrmsettings.lblwpm.caption"
 msgid "Words per minute"
 msgstr "每分钟字数"
-
-#. Where: window "Settings", page "Tools"
-#. What: label
-#: tfrmsettings.lblytdlp.caption
-msgid "yt-dlp"
-msgstr ""
-
-#. Where: window "Settings", page "Tools"
-#. What: label
-#: tfrmsettings.lblytdlpcookies.caption
-msgid "Browser cookies (yt-dlp)"
-msgstr ""
 
 #. Where: window "Settings", page "General"
 #. What: label
@@ -8428,13 +7963,6 @@ msgstr "添加"
 
 #. Where: window "Spell check"
 #. What: button
-#: tfrmspellcheck.btnadddictionary.caption
-msgctxt "tfrmspellcheck.btnadddictionary.caption"
-msgid "Add dictionary..."
-msgstr ""
-
-#. Where: window "Spell check"
-#. What: button
 #: tfrmspellcheck.btnchange.caption
 msgctxt "tfrmspellcheck.btnchange.caption"
 msgid "Change"
@@ -8563,194 +8091,6 @@ msgstr "文件"
 msgctxt "tfrmstreamextractor.lblfolder.caption"
 msgid "Output folder"
 msgstr "输出文件夹"
-
-#. Where: window "Styles"
-#. What: button
-#: tfrmstyles.btnapplytoselection.caption
-msgid "Apply to selected entries"
-msgstr ""
-
-#. Where: window "Styles"
-#. What: button
-#: tfrmstyles.btnclose.caption
-msgctxt "tfrmstyles.btnclose.caption"
-msgid "Close"
-msgstr "关闭"
-
-#. Where: window "Styles"
-#. What: button
-#: tfrmstyles.btncopy.caption
-msgctxt "tfrmstyles.btncopy.caption"
-msgid "Copy"
-msgstr "复制"
-
-#. Where: window "Styles"
-#. What: button
-#: tfrmstyles.btndelete.caption
-msgid "Delete"
-msgstr ""
-
-#. Where: window "Styles"
-#. What: button
-#: tfrmstyles.btnnew.caption
-msgid "New"
-msgstr ""
-
-#. Where: window "Styles"
-#. What: button
-#: tfrmstyles.btnok.caption
-msgctxt "tfrmstyles.btnok.caption"
-msgid "OK"
-msgstr ""
-
-#. Where: title of the window "Styles" (formStyles.lfm)
-#: tfrmstyles.caption
-msgid "Styles"
-msgstr ""
-
-#. Where: window "Styles"
-#. What: checkbox
-#: tfrmstyles.chkbold.caption
-msgctxt "tfrmstyles.chkbold.caption"
-msgid "Bold"
-msgstr "粗体"
-
-#. Where: window "Styles"
-#. What: checkbox
-#: tfrmstyles.chkitalic.caption
-msgctxt "tfrmstyles.chkitalic.caption"
-msgid "Italic"
-msgstr "斜体"
-
-#. Where: window "Styles"
-#. What: checkbox
-#: tfrmstyles.chkopaquebox.caption
-msgctxt "tfrmstyles.chkopaquebox.caption"
-msgid "Box"
-msgstr "区域"
-
-#. Where: window "Styles"
-#. What: checkbox
-#: tfrmstyles.chkstrikeout.caption
-msgctxt "tfrmstyles.chkstrikeout.caption"
-msgid "Strikeout"
-msgstr "删除线"
-
-#. Where: window "Styles"
-#. What: checkbox
-#: tfrmstyles.chkunderline.caption
-msgctxt "tfrmstyles.chkunderline.caption"
-msgid "Underline"
-msgstr "下划线"
-
-#. Where: window "Styles"
-#. What: label
-#: tfrmstyles.lblalignment.caption
-msgctxt "tfrmstyles.lblalignment.caption"
-msgid "Alignment"
-msgstr "对齐"
-
-#. Where: window "Styles"
-#. What: label
-#: tfrmstyles.lblangle.caption
-msgid "Angle"
-msgstr ""
-
-#. Where: window "Styles"
-#. What: label
-#: tfrmstyles.lblback.caption
-msgctxt "tfrmstyles.lblback.caption"
-msgid "Shadow"
-msgstr "阴影"
-
-#. Where: window "Styles"
-#. What: label
-#: tfrmstyles.lblcolors.caption
-msgid "Colors"
-msgstr ""
-
-#. Where: window "Styles"
-#. What: label
-#: tfrmstyles.lblfont.caption
-msgctxt "tfrmstyles.lblfont.caption"
-msgid "Font"
-msgstr "字体"
-
-#. Where: window "Styles"
-#. What: label
-#: tfrmstyles.lblmarginl.caption
-msgid "Left margin"
-msgstr ""
-
-#. Where: window "Styles"
-#. What: label
-#: tfrmstyles.lblmarginr.caption
-msgid "Right margin"
-msgstr ""
-
-#. Where: window "Styles"
-#. What: label
-#: tfrmstyles.lblmarginv.caption
-msgid "Vertical margin"
-msgstr ""
-
-#. Where: window "Styles"
-#. What: label
-#: tfrmstyles.lblname.caption
-msgctxt "tfrmstyles.lblname.caption"
-msgid "Name"
-msgstr "名称"
-
-#. Where: window "Styles"
-#. What: label
-#: tfrmstyles.lbloutline.caption
-msgctxt "tfrmstyles.lbloutline.caption"
-msgid "Outline"
-msgstr ""
-
-#. Where: window "Styles"
-#. What: label
-#: tfrmstyles.lbloutlinecolor.caption
-msgctxt "tfrmstyles.lbloutlinecolor.caption"
-msgid "Outline"
-msgstr ""
-
-#. Where: window "Styles"
-#. What: label
-#: tfrmstyles.lblprimary.caption
-msgid "Primary"
-msgstr ""
-
-#. Where: window "Styles"
-#. What: label
-#: tfrmstyles.lblscalex.caption
-msgid "Scale X %"
-msgstr ""
-
-#. Where: window "Styles"
-#. What: label
-#: tfrmstyles.lblscaley.caption
-msgid "Scale Y %"
-msgstr ""
-
-#. Where: window "Styles"
-#. What: label
-#: tfrmstyles.lblsecondary.caption
-msgid "Secondary"
-msgstr ""
-
-#. Where: window "Styles"
-#. What: label
-#: tfrmstyles.lblshadow.caption
-msgctxt "tfrmstyles.lblshadow.caption"
-msgid "Shadow"
-msgstr "阴影"
-
-#. Where: window "Styles"
-#. What: label
-#: tfrmstyles.lblspacing.caption
-msgid "Spacing"
-msgstr ""
 
 #. Where: window "Terminology"
 #. What: button
@@ -9498,7 +8838,9 @@ msgstr "选择工作区布局和时间编码模式："
 #. Where: window "Getting started wizard", page "Page0"
 #. What: label
 #: tfrmwizard.lblexperience.caption
-msgid "In just a few steps, you'll be setup and ready for the best subtitling experience."
+msgid ""
+"In just a few steps, you'll be setup and ready for the best subtitling "
+"experience."
 msgstr "只需几步，您就可以完成设置，获得最佳字幕制作体验。"
 
 #. Where: window "Getting started wizard", page "Page1"
@@ -9523,7 +8865,6 @@ msgstr ""
 #. Where: window "Getting started wizard", page "Page1"
 #. What: label
 #: tfrmwizard.lblffmpeg_hint.caption
-msgctxt "tfrmwizard.lblffmpeg_hint.caption"
 msgid "Optional, used to extract audio and generate video."
 msgstr "可选项，用于提取音频和生成视频。"
 
@@ -9536,14 +8877,16 @@ msgstr ""
 #. Where: window "Getting started wizard", page "Page1"
 #. What: label
 #: tfrmwizard.lbllibmpv_hint.caption
-msgctxt "tfrmwizard.lbllibmpv_hint.caption"
 msgid "Essential, used for playing video."
 msgstr "必不可少，用于播放视频。"
 
 #. Where: window "Getting started wizard", page "Page1"
 #. What: label
 #: tfrmwizard.lblrequiredfiles.caption
-msgid "For Tero Subtitler to function properly, the following libraries are necessary; if they are not found on your system, Tero Subtitler can download them for you."
+msgid ""
+"For Tero Subtitler to function properly, the following libraries are "
+"necessary; if they are not found on your system, Tero Subtitler can "
+"download them for you."
 msgstr ""
 "为使 Tero Subtitler 正常运行，需要使用以下库\n"
 "如果您的系统中没有这些库，Tero Subtitler 可以为您下载。"
@@ -9553,7 +8896,7 @@ msgstr ""
 #: tfrmwizard.lblwelcome.caption
 msgctxt "tfrmwizard.lblwelcome.caption"
 msgid "Welcome to"
-msgstr "欢迎来到"
+msgstr "欢迎使用"
 
 #. Where: window "Getting started wizard", page "Page1"
 #. What: label
@@ -9577,7 +8920,6 @@ msgstr ""
 #. Where: window "Getting started wizard", page "Page1"
 #. What: label
 #: tfrmwizard.lblytdlp_hint.caption
-msgctxt "tfrmwizard.lblytdlp_hint.caption"
 msgid "Optional, used for downloading from YouTube."
 msgstr "可选项，用于从 YouTube 下载。"
 
@@ -9602,3 +8944,745 @@ msgctxt "tfrmwizard.rdolayout2.caption"
 msgid "Vertical"
 msgstr "纵向"
 
+#. Where: formAbout.pas (TfrmAbout.FormCreate) - window "About"
+#. What: message or text set by the code, group "AboutStrings"
+#. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
+#: proclocalize.lngabcommit
+#, object-pascal-format
+msgid "Commit: %s"
+msgstr "提交：%s"
+
+#. Where: formAbout.pas (TfrmAbout.btnCopyClick) - window "About"
+#. What: message or text set by the code, group "AboutStrings"
+#: proclocalize.lngabcopied
+msgid "Copied!"
+msgstr "已复制！"
+
+#. Where: procConfig.pas (AddDictionaryWithDialog); procWorkspace.pas (FillWithDictionaries)
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngadddictionary
+msgctxt "proclocalize.lngadddictionary"
+msgid "Add dictionary..."
+msgstr "添加词典..."
+
+#. Where: formMain_MPV.inc (TfrmMain.ShowURLLoadError) - Main window
+#. What: message or text set by the code, group "AppStrings"
+#: proclocalize.lngascheckingurl
+msgid "Checking the URL with yt-dlp..."
+msgstr "使用 yt-dlp 检查链接中..."
+
+#. Where: procConfig.pas (InstallSceneDetect)
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngaskdownloadscenedetect
+msgid "Install PySceneDetect (about 200 MB)?"
+msgstr "安装 PySceneDetect（大约 200 MB）吗?"
+
+#. Where: formMain_Actions.inc (TfrmMain.actResetSettingsExecute) - Main window
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngaskresetsettings
+msgid "Reset all settings to their default values?"
+msgstr "重置所有设置为它们各自的默认值吗？"
+
+#. Where: formMain_VST.inc (TfrmMain.VSTGetHint) - Main window
+#. What: message or text set by the code, group "AppStrings"
+#: proclocalize.lngasmaxcps
+msgid "Too many characters per second"
+msgstr "每秒字符数过多"
+
+#. Where: formSettings.pas (TfrmSettings.UpdateToolButtons) - window "Settings"
+#. What: message or text set by the code, group "CommonControls"
+#: proclocalize.lngbtndownload
+msgctxt "proclocalize.lngbtndownload"
+msgid "Download"
+msgstr "下载"
+
+#. Where: formMain_Actions.inc (TfrmMain.actCopyDiagnosticInfoExecute) - Main window
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngdiagnosticinfocopied
+msgid ""
+"The diagnostic information was copied to the clipboard. Paste it in your "
+"bug report, with the error log if there is one."
+msgstr "诊断信息已复制到剪贴板。报告问题时请带上该信息以及错误日志文件。"
+
+#. Where: procConfig.pas (AddDictionaryWithDialog)
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngdictionaryfiles
+msgid "Hunspell dictionaries"
+msgstr "Hunspell 词典"
+
+#. Where: procFiles.pas (CheckFPSMismatchOnLoad)
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngdontshowagain
+msgctxt "proclocalize.lngdontshowagain"
+msgid "Don't show this again"
+msgstr "不再显示该信息"
+
+#. Where: formAudioToTextModel.pas (TfrmAudioToTextModel.btnDownloadClick) - window "Audio to text model"
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngdownloadcompleted
+msgid "Model download completed."
+msgstr "模型下载完成"
+
+#. Where: formWaveExtractor.pas (DownloadOnlineAudio) - window "Waveform extractor"
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngdownloadingaudio
+msgid "Downloading the audio..."
+msgstr "下载音频..."
+
+#. Where: procFiles.pas (LoadSubtitle)
+#. What: message or text set by the code, group "CommonStrings"
+#. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
+#: proclocalize.lngfpsguessed
+#, object-pascal-format
+msgid "The timings of this subtitle file match %s FPS. Use this video rate?"
+msgstr "字幕时间轴与 %s 帧率匹配。要使用这个视频帧率吗？"
+
+#. Where: procFiles.pas (CheckFPSMismatchOnLoad)
+#. What: message or text set by the code, group "CommonStrings"
+#. Placeholders: %0:s %1:s are replaced at runtime, keep them (their order can change if they are numbered)
+#: proclocalize.lngfpsmismatch
+#, object-pascal-format
+msgid ""
+"The subtitle(s) are at %0:s FPS, and the video is %1:s FPS, so the timings "
+"will drift. Convert the timings to %1:s FPS? It can be undone."
+msgstr "字幕为 %0:s 帧率，视频为 %1:s 帧率，所以时间会漂移。要把字幕时间转换为 %1:s 帧率吗？可以撤销。"
+
+#. Where: procFiles.pas (CheckFPSMismatchOnLoad)
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngfpsmismatchconvert
+msgid "Convert"
+msgstr "转换"
+
+#. Where: procFiles.pas (CheckFPSMismatchOnLoad)
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngfpsmismatchignore
+msgid "Ignore"
+msgstr "忽略"
+
+#. Where: procFiles.pas (CheckFPSMismatchOnLoad)
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngfpsmismatchtitle
+msgid "The frame rates of the subtitle and the video don't match"
+msgstr "字幕和视频的帧率不匹配"
+
+#. Where: procConfig.pas (AddDictionaryWithDialog)
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngnodictionaryfound
+msgid ""
+"No dictionary was found in the file. A Hunspell dictionary is a .dic file "
+"with its .aff file next to it (or a LibreOffice .oxt extension)."
+msgstr ""
+"在文件中没有找到字典。Hunspell 字典是一个 .dic 文件，并且其旁边有一个 .aff 文件（或一个 LibreOffice 的 .oxt "
+"扩展名）。"
+
+#. Where: formMain_Actions.inc (TfrmMain.actOpenCrashLogExecute) - Main window
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngnoerrorslogged
+msgid "No errors have been logged."
+msgstr "没有记录任何错误。"
+
+#. Where: procFiles.pas (LoadProjectWithDialog); procFiles.pas (SaveProjectWithDialog)
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngprojectfile
+msgid "Tero Subtitler Project"
+msgstr "Tero Subtitler 项目"
+
+#. Where: formMain_Actions.inc (TfrmMain.actResetSettingsExecute) - Main window
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngresetsettingsinfo
+msgid ""
+"Tero Subtitler will close and the next time it will start as the first "
+"time. The current settings are kept in tero.cfg.bak; shortcut presets, "
+"profiles, styles and recent files are not changed."
+msgstr ""
+"Tero Subtitler 会关闭，下次启动时会像第一次一样。当前的设置保存在 tero.cfg.bak "
+"中；快捷键预设、配置文件、样式和最近使用的文件不会改变。"
+
+#. Where: procFiles.pas (CheckRoundTimesOnLoad)
+#. What: message or text set by the code, group "CommonStrings"
+#. Placeholders: %1:s %0:d are replaced at runtime, keep them (their order can change if they are numbered)
+#. Description: Question shown after opening a file with timings in milliseconds that do not fall on video frames. %1:s is the frame rate (fps), %0:d the number of entries affected.
+#: proclocalize.lngroundtimesonload
+#, object-pascal-format
+msgid ""
+"The file is in milliseconds, and some timings are not on a frame at %1:s "
+"FPS (entries: %0:d). Round them to the nearest frame? It can be undone."
+msgstr "该文件以毫秒为单位，某些时间点在 %1:s 帧率下 (%0:d 条目) 并不在帧上。要将它们粗略更改到最接近的帧吗？可以撤销。"
+
+#. Where: formShotChanges.pas (TfrmShotChanges.FillDialogFilter) - window "Shot changes"
+#. What: message or text set by the code, group "ShotChangesStrings"
+#: proclocalize.lngsccsv
+msgid "CSV"
+msgstr ""
+
+#. Where: procConfig.pas (UpdateSceneDetect); procConfig.pas (InstallSceneDetect)
+#. What: message or text set by the code, group "CommonStrings"
+#. Note: the text has line breaks, keep them where they make sense
+#: proclocalize.lngscenedetectinstallinfo
+msgid ""
+"PySceneDetect is a Python program and Tero Subtitler installs it with "
+"pipx, which was not found. Install pipx (macOS: brew install pipx; "
+"Linux: sudo apt install pipx) and try again, or install PySceneDetect "
+"from a terminal with:\n"
+"\n"
+"pipx install \"scenedetect[opencv]\"\n"
+"\n"
+"More information at scenedetect.com."
+msgstr ""
+"PySceneDetect 是一个 Python 程序，而 Tero Subtitler 是通过 pipx 来安装它的，但系统没有找到 "
+"pipx。你可以先安装 pipx（macOS：brew install pipx；Linux：sudo apt install "
+"pipx）然后再试，或者直接在终端里安装 PySceneDetect：\r\n"
+"\r\n"
+"pipx install \"scenedetect[opencv]\"\r\n"
+"\r\n"
+"更多信息请访问 scenedetect.com。"
+
+#. Where: procConfig.pas (InstallSceneDetect)
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngscenedetectoptional
+msgid ""
+"It is optional: the built-in detector of Tero Subtitler and FFmpeg don't "
+"need it."
+msgstr "这是可选的：Tero Subtitler 和 FFmpeg 的内置检测器不需要它。"
+
+#. Where: formShotChanges.pas (TfrmShotChanges.FormCreate) - window "Shot changes"
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngscgetscenedetect
+msgid "PySceneDetect (install)..."
+msgstr "PySceneDetect (安装)..."
+
+#. Where: procFiles.pas (AllowSaveFormat)
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngspecpartialbold
+msgid ""
+"Bold in part of the text: only bold in the whole entry is allowed. It will "
+"be removed (the text is kept)."
+msgstr "文本中部分加粗：整个条目中只能加粗。它将被移除（文本保留）。"
+
+#. Where: procFiles.pas (AllowSaveFormat)
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngspecpartialcolor
+msgid ""
+"Color in part of the text (or several colors): only one color for the "
+"whole entry is allowed. It will be removed (the text is kept)."
+msgstr "给部分文本上色（或多种颜色）：整个条目只允许一种颜色。多余的颜色会被去掉（文本会保留）。"
+
+#. Where: formSettings.pas (TfrmSettings.FormCreate) - window "Settings"
+#. What: message or text set by the code, group "SettingsStrings"
+#: proclocalize.lngssiconsizedefault
+msgid "Default (16 px)"
+msgstr "默认（16 px）"
+
+#. Where: formSettings.pas (TfrmSettings.FormCreate) - window "Settings"
+#. What: message or text set by the code, group "SettingsStrings"
+#. Placeholders: %d are replaced at runtime, keep them (their order can change if they are numbered)
+#: proclocalize.lngssiconsizepx
+#, object-pascal-format
+msgid "%d px"
+msgstr ""
+
+#. Where: formSettings.pas (TfrmSettings.FormCreate) - window "Settings"
+#. What: message or text set by the code, group "StylesStrings"
+#: proclocalize.lngssshortcutnone
+msgctxt "proclocalize.lngssshortcutnone"
+msgid "None"
+msgstr "无"
+
+#. Where: formStyles.pas (TfrmStyles.ValidNames) - window "Styles"
+#. What: message or text set by the code, group "StylesStrings"
+#: proclocalize.lngstinvalidstylename
+msgid "Each style needs a name, different from the others."
+msgstr "每种风格都需要一个名字，要和其他的不一样。"
+
+#. Where: formStyles.pas (TfrmStyles.btnNewClick) - window "Styles"
+#. What: message or text set by the code, group "StylesStrings"
+#: proclocalize.lngstnewstyle
+msgid "New style"
+msgstr "新样式"
+
+#. Where: formStyles.pas (TfrmStyles.FormCreate) - window "Styles"
+#. What: message or text set by the code, group "StylesStrings"
+#: proclocalize.lngstssav4
+msgid "SSA v4 styles: only the columns of the file are saved."
+msgstr "SSA v4 样式：只保存文件的列。"
+
+#. Where: formMain_MPV.inc (TfrmMain.ShowURLLoadError) - Main window
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngunabletoloadurl
+msgid "Unable to load the media from the URL."
+msgstr "无法从网址加载媒体。"
+
+#. Where: formMain_MPV.inc (TfrmMain.ShowURLLoadError) - Main window
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngurlerrormoreinfo
+msgid "More information"
+msgstr "更多信息"
+
+#. Where: formSettings.pas (TfrmSettings.FormCreate) - window "Settings"
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngytdlpbrowsernotsupported
+msgid "not supported"
+msgstr "不支持"
+
+#. Where: procConfig.pas (YTDLPCookiesErrorHint)
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngytdlpcookieschoosehint
+msgid "Choose one of them in Settings > Tools > \"Browser cookies\" and try again."
+msgstr "在设置 > 工具 > “浏览器 Cookie”中选择其中一个，然后再试一次。"
+
+#. Where: procConfig.pas (YTDLPCookiesErrorHint)
+#. What: message or text set by the code, group "CommonStrings"
+#. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
+#: proclocalize.lngytdlpcookieschromiumwindows
+#, object-pascal-format
+msgid ""
+"On Windows, %s encrypts its cookies and locks them while it's open, so "
+"yt-dlp often can't read them. Close the browser completely (also from the "
+"notification area) and try again, or use Firefox."
+msgstr ""
+"在 Windows 上，%s 会加密它的 cookies 并在打开时锁住它们，所以 yt-dlp "
+"常常无法读取它们。完全关闭浏览器（包括通知区域的图标）后再试，或者使用 Firefox。"
+
+#. Where: procConfig.pas (YTDLPCookiesErrorHint)
+#. What: message or text set by the code, group "CommonStrings"
+#. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
+#: proclocalize.lngytdlpcookiesfailed
+#, object-pascal-format
+msgid ""
+"yt-dlp couldn't read the cookies of %s. Check that the browser is "
+"installed and that you have signed in to the site, or choose another "
+"browser in Settings > Tools > \"Browser cookies\"."
+msgstr ""
+"yt-dlp 无法读取 %s 的 cookies。请检查浏览器是否已安装并且你已登录该网站，或者在 设置 > 工具 > “浏览器 cookies” "
+"中选择另一个浏览器。"
+
+#. Where: procConfig.pas (YTDLPCookiesErrorHint)
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngytdlpcookieshint
+msgid ""
+"If the video needs a signed in session, choose your browser in Settings > "
+"Tools > \"Browser cookies\" and try again."
+msgstr "如果视频需要登录会话，请在“设置 > 工具 > 浏览器 Cookie”中选择你的浏览器，然后重试。"
+
+#. Where: procConfig.pas (YTDLPCookiesErrorHint)
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngytdlpcookiessafari
+msgid ""
+"To read the Safari cookies, Tero Subtitler needs Full Disk Access: System "
+"Settings > Privacy & Security > Full Disk Access, add Tero Subtitler and "
+"try again."
+msgstr ""
+"要读取 Safari 的 cookies，Tero Subtitler 需要完全磁盘访问权限：系统设置 > 隐私与安全性 > 完全磁盘访问，添加 "
+"Tero Subtitler 然后重试。"
+
+#. Where: procConfig.pas (YTDLPCookiesErrorHint)
+#. What: message or text set by the code, group "CommonStrings"
+#. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
+#: proclocalize.lngytdlpcookiessignin
+#, object-pascal-format
+msgid ""
+"The cookies of %s were used but the site still asks for a signed in "
+"session. Sign in to the site in that browser and try again."
+msgstr "%s 的 cookies 已被使用，但网站仍然要求登录会话。请在该浏览器中登录网站后再试一次。"
+
+#. Where: formSettings.pas (TfrmSettings.FormCreate) - window "Settings"
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngytdlpnocookies
+msgctxt "proclocalize.lngytdlpnocookies"
+msgid "None"
+msgstr "无"
+
+#. Where: formMain_MPV.inc (TfrmMain.ShowURLLoadError) - Main window
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngytdlpnotinstalled
+msgid ""
+"yt-dlp, needed to open media from websites, is not installed. Download it "
+"now?"
+msgstr "yt-dlp 要从网站打开媒体，但还没有安装。现在下载吗？"
+
+#. Where: formMain_MPV.inc (TfrmMain.ShowURLLoadError) - Main window
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngytdlpsays
+msgid "yt-dlp says:"
+msgstr "来自 yt-dlp 的信息:"
+
+#. Where: formSettings.pas (TfrmSettings.FormCreate) - window "Settings"
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngytdlpsystembrowser
+msgid "System default browser"
+msgstr "系统默认浏览器"
+
+#. Where: procConfig.pas (SystemBrowserCookiesWarning)
+#. What: message or text set by the code, group "CommonStrings"
+#. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
+#: proclocalize.lngytdlpsystembrowsernotfound
+#, object-pascal-format
+msgid ""
+"Your default browser couldn't be found, its cookies won't be used. yt-dlp "
+"can take them from: %s."
+msgstr "找不到你的默认浏览器，它的 Cookie 不会被使用。yt-dlp 可以从这里获取它们：%s。"
+
+#. Where: procConfig.pas (SystemBrowserCookiesWarning)
+#. What: message or text set by the code, group "CommonStrings"
+#. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
+#: proclocalize.lngytdlpsystembrowsernotsupported
+#, object-pascal-format
+msgid ""
+"Your default browser (%s) can't be used for the cookies, they won't be "
+"used. yt-dlp can take them from: %s."
+msgstr "你默认的浏览器 (%s) 不能用于 cookie，它们不会被使用。yt-dlp 可以从以下位置获取它们：%s。"
+
+#. Where: window "About"
+#. What: button
+#: tfrmabout.btncopy.caption
+msgid "Copy info"
+msgstr "复制信息"
+
+#. Where: window "About"
+#. What: tooltip of the button "Copy info"
+#: tfrmabout.btncopy.hint
+msgid "Copy the version, commit and system information to paste in a bug report"
+msgstr "复制版本、提交和系统信息，以便粘贴到错误报告中"
+
+#. Where: window "About"
+#. What: tooltip of a label
+#: tfrmabout.lblcommit.hint
+msgid "Open this commit on GitHub"
+msgstr "在 GitHub 上打开这个提交"
+
+#. Where: window "Custom Question Dlg"
+#. What: checkbox
+#: tfrmcustomquestiondlg.chkdontshowagain.caption
+msgctxt "tfrmcustomquestiondlg.chkdontshowagain.caption"
+msgid "Don't show this again"
+msgstr "不再显示"
+
+#. Where: window "Format properties", page "Web VTT"
+#. What: checkbox
+#: tfrmformatproperties.chkvttvoicecolors.caption
+msgid "Color each voice (actor)"
+msgstr "给每个配音（角色）上色"
+
+#. Where: window "Generate video", page "Subtitles"
+#. What: checkbox
+#: tfrmgeneratevideo.chkbox.caption
+msgctxt "tfrmgeneratevideo.chkbox.caption"
+msgid "Box"
+msgstr "背景色"
+
+#. Where: Main window, menu Help > Copy diagnostic information
+#. What: command (category Help)
+#: tfrmmain.actcopydiagnosticinfo.caption
+msgid "Copy diagnostic information"
+msgstr "复制诊断信息"
+
+#. Where: Main window, menu Media > Subtitles > Move entry to playback position
+#. What: command (category Video, default shortcut Alt+M)
+#. Description: Moves the selected entries so that they start at the current position of the media.
+#: tfrmmain.actmediamovesubtitleentry.caption
+msgid "Move entry to playback position"
+msgstr "将条目移动到播放位置"
+
+#. Where: Main window, menu Help > Open error log
+#. What: command (category Help)
+#: tfrmmain.actopencrashlog.caption
+msgid "Open error log"
+msgstr "打开错误日志"
+
+#. Where: Main window, menu Edit > Paste special > Paste text as translations; context menu of the subtitle list > Paste special > Paste text as translations
+#. What: command (category Edit, default shortcut Ctrl+Alt+V)
+#. Description: Pastes the texts (original column) copied from other entries into the translation column of the selected entries. Useful to bring a translation from another file.
+#: tfrmmain.actpasteastranslations.caption
+msgid "Paste text as translations"
+msgstr "原文粘贴到翻译栏"
+
+#. Where: Main window, menu Edit > Paste special > Paste text; context menu of the subtitle list > Paste special > Paste text
+#. What: command (category Edit)
+#. Description: Pastes only the texts copied from other entries into the selected entries, keeping their timings and translations.
+#: tfrmmain.actpastetexts.caption
+msgid "Paste text"
+msgstr "粘贴为文本"
+
+#. Where: Main window, menu Help > Reset settings...
+#. What: command (category Help)
+#: tfrmmain.actresetsettings.caption
+msgid "Reset settings..."
+msgstr "重置设置..."
+
+#. Where: Main window, menu File > Save project
+#. What: command (category File)
+#. Description: Saves a project file that remembers the subtitle, translation, media and settings of this work.
+#: tfrmmain.actsaveproject.caption
+msgid "Save project"
+msgstr "保存项目"
+
+#. Where: Main window, menu File > Save project as...
+#. What: command (category File)
+#: tfrmmain.actsaveprojectas.caption
+msgid "Save project as..."
+msgstr "另存为项目..."
+
+#. Where: Main window, menu Edit > Styles...
+#. What: command (category Edit)
+#: tfrmmain.actstyles.caption
+msgid "Styles..."
+msgstr "高级样式..."
+
+#. Where: window "Settings", page "Tools"
+#. What: button
+#: tfrmsettings.btnfasterwhisperupdate.caption
+msgctxt "tfrmsettings.btnfasterwhisperupdate.caption"
+msgid "Update"
+msgstr "更新"
+
+#. Where: window "Settings", page "Tools"
+#. What: button
+#: tfrmsettings.btnscenedetectupdate.caption
+msgctxt "tfrmsettings.btnscenedetectupdate.caption"
+msgid "Update"
+msgstr "更新"
+
+#. Where: window "Settings", page "Tools"
+#. What: button
+#: tfrmsettings.btnwhispercppupdate.caption
+msgctxt "tfrmsettings.btnwhispercppupdate.caption"
+msgid "Update"
+msgstr "更新"
+
+#. Where: window "Settings", page "General"
+#. What: checkbox
+#: tfrmsettings.chkallowmultipleinstances.caption
+msgid "Allow multiple instances"
+msgstr "允许开启多个本软件"
+
+#. Where: window "Settings", page "General"
+#. What: checkbox
+#: tfrmsettings.chkprojectthumbnails.caption
+msgid "Save the timeline thumbnails in projects"
+msgstr "在项目中保存时间轴缩略图"
+
+#. Where: window "Settings", page "General"
+#. What: checkbox
+#: tfrmsettings.chkwarnfpsmismatch.caption
+msgid "Warn if subtitle and video FPS don't match"
+msgstr "字幕和视频帧率不匹配时提示"
+
+#. Where: window "Settings", page "Appearance"
+#. What: label
+#: tfrmsettings.lbliconsize.caption
+msgid "Toolbar icon size"
+msgstr "工具栏图标大小"
+
+#. Where: window "Settings", page "Appearance"
+#. What: label
+#: tfrmsettings.lblsubshadow.caption
+msgctxt "tfrmsettings.lblsubshadow.caption"
+msgid "Shadow"
+msgstr "阴影"
+
+#. Where: window "Settings", page "Tools"
+#. What: label
+#: tfrmsettings.lblytdlp.caption
+msgid "yt-dlp"
+msgstr ""
+
+#. Where: window "Settings", page "Tools"
+#. What: label
+#: tfrmsettings.lblytdlpcookies.caption
+msgid "Browser cookies (yt-dlp)"
+msgstr "浏览器 cookies (yt-dlp)"
+
+#. Where: window "Spell check"
+#. What: button
+#: tfrmspellcheck.btnadddictionary.caption
+msgctxt "tfrmspellcheck.btnadddictionary.caption"
+msgid "Add dictionary..."
+msgstr "添加词典..."
+
+#. Where: window "Styles"
+#. What: button
+#: tfrmstyles.btnapplytoselection.caption
+msgid "Apply to selected entries"
+msgstr "应用到所选条目"
+
+#. Where: window "Styles"
+#. What: button
+#: tfrmstyles.btnclose.caption
+msgctxt "tfrmstyles.btnclose.caption"
+msgid "Close"
+msgstr "关闭"
+
+#. Where: window "Styles"
+#. What: button
+#: tfrmstyles.btncopy.caption
+msgctxt "tfrmstyles.btncopy.caption"
+msgid "Copy"
+msgstr "复制"
+
+#. Where: window "Styles"
+#. What: button
+#: tfrmstyles.btndelete.caption
+msgid "Delete"
+msgstr "删除"
+
+#. Where: window "Styles"
+#. What: button
+#: tfrmstyles.btnnew.caption
+msgid "New"
+msgstr "新建"
+
+#. Where: window "Styles"
+#. What: button
+#: tfrmstyles.btnok.caption
+msgctxt "tfrmstyles.btnok.caption"
+msgid "OK"
+msgstr ""
+
+#. Where: title of the window "Styles" (formStyles.lfm)
+#: tfrmstyles.caption
+msgid "Styles"
+msgstr "高级样式"
+
+#. Where: window "Styles"
+#. What: checkbox
+#: tfrmstyles.chkbold.caption
+msgctxt "tfrmstyles.chkbold.caption"
+msgid "Bold"
+msgstr "粗体"
+
+#. Where: window "Styles"
+#. What: checkbox
+#: tfrmstyles.chkitalic.caption
+msgctxt "tfrmstyles.chkitalic.caption"
+msgid "Italic"
+msgstr "斜体"
+
+#. Where: window "Styles"
+#. What: checkbox
+#: tfrmstyles.chkopaquebox.caption
+msgctxt "tfrmstyles.chkopaquebox.caption"
+msgid "Box"
+msgstr "背景色"
+
+#. Where: window "Styles"
+#. What: checkbox
+#: tfrmstyles.chkstrikeout.caption
+msgctxt "tfrmstyles.chkstrikeout.caption"
+msgid "Strikeout"
+msgstr "删除线"
+
+#. Where: window "Styles"
+#. What: checkbox
+#: tfrmstyles.chkunderline.caption
+msgctxt "tfrmstyles.chkunderline.caption"
+msgid "Underline"
+msgstr "下划线"
+
+#. Where: window "Styles"
+#. What: label
+#: tfrmstyles.lblalignment.caption
+msgctxt "tfrmstyles.lblalignment.caption"
+msgid "Alignment"
+msgstr "对齐"
+
+#. Where: window "Styles"
+#. What: label
+#: tfrmstyles.lblangle.caption
+msgid "Angle"
+msgstr "角度"
+
+#. Where: window "Styles"
+#. What: label
+#: tfrmstyles.lblback.caption
+msgctxt "tfrmstyles.lblback.caption"
+msgid "Shadow"
+msgstr "阴影颜色"
+
+#. Where: window "Styles"
+#. What: label
+#: tfrmstyles.lblcolors.caption
+msgid "Colors"
+msgstr "颜色"
+
+#. Where: window "Styles"
+#. What: label
+#: tfrmstyles.lblfont.caption
+msgctxt "tfrmstyles.lblfont.caption"
+msgid "Font"
+msgstr "字体"
+
+#. Where: window "Styles"
+#. What: label
+#: tfrmstyles.lblmarginl.caption
+msgid "Left margin"
+msgstr "左边距"
+
+#. Where: window "Styles"
+#. What: label
+#: tfrmstyles.lblmarginr.caption
+msgid "Right margin"
+msgstr "右边距"
+
+#. Where: window "Styles"
+#. What: label
+#: tfrmstyles.lblmarginv.caption
+msgid "Vertical margin"
+msgstr "垂直边距"
+
+#. Where: window "Styles"
+#. What: label
+#: tfrmstyles.lblname.caption
+msgctxt "tfrmstyles.lblname.caption"
+msgid "Name"
+msgstr "名称"
+
+#. Where: window "Styles"
+#. What: label
+#: tfrmstyles.lbloutline.caption
+msgctxt "tfrmstyles.lbloutline.caption"
+msgid "Outline"
+msgstr "边框"
+
+#. Where: window "Styles"
+#. What: label
+#: tfrmstyles.lbloutlinecolor.caption
+msgctxt "tfrmstyles.lbloutlinecolor.caption"
+msgid "Outline"
+msgstr "边框颜色"
+
+#. Where: window "Styles"
+#. What: label
+#: tfrmstyles.lblprimary.caption
+msgid "Primary"
+msgstr "主要颜色"
+
+#. Where: window "Styles"
+#. What: label
+#: tfrmstyles.lblscalex.caption
+msgid "Scale X %"
+msgstr "缩放 X %"
+
+#. Where: window "Styles"
+#. What: label
+#: tfrmstyles.lblscaley.caption
+msgid "Scale Y %"
+msgstr "缩放 Y %"
+
+#. Where: window "Styles"
+#. What: label
+#: tfrmstyles.lblsecondary.caption
+msgid "Secondary"
+msgstr "次要颜色"
+
+#. Where: window "Styles"
+#. What: label
+#: tfrmstyles.lblshadow.caption
+msgctxt "tfrmstyles.lblshadow.caption"
+msgid "Shadow"
+msgstr "阴影"
+
+#. Where: window "Styles"
+#. What: label
+#: tfrmstyles.lblspacing.caption
+msgid "Spacing"
+msgstr "间距"
