@@ -1215,7 +1215,12 @@ begin
     // only how they are shown, see TimecodeLabelToMS). Before, in drop frame
     // they were divided by 1.001 in frames mode (and multiplied again in time
     // mode), 3.6 s per hour earlier than the video and the shot changes
-    if (Workspace.FPS.OutputFPS.Mode = tcDF) and not IsInteger(GetFPS) then
+    // Same rule as the fps change (cboFPSSelect) and the load of a file in
+    // frames/SMPTE (iTT...): frames mode with 23.976, 29.97... is SMPTE, DF
+    // or NDF. Before, only in drop frame: a new project at 23.976 NDF stayed
+    // without SMPTE ("23.976 FPS") and the same file reopened had it
+    // ("23.976 FPS/SMPTE"), with other TimeBase to save and for mpv
+    if not IsInteger(GetFPS) then
       SetSMPTEMode(Mode = wmFrames);
 
     try
