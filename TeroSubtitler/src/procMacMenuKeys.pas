@@ -180,7 +180,7 @@ procedure UpdateHideItems(const AMenu: NSMenu);
 var
   i  : Integer;
   it : NSMenuItem;
-  sel: SEL;
+  ItemAction: SEL;
 begin
   if (AMenu = NIL) or (FAppMenuHelper = NIL) then Exit;
   for i := 0 to AMenu.numberOfItems-1 do
@@ -188,18 +188,18 @@ begin
     it := AMenu.itemAtIndex(i);
     if it = NIL then Continue;
     if IsItemOfClass(it, 'TCocoaMenuItem_HideApp') then
-      sel := objcselector('teroHideApp:')
+      ItemAction := objcselector('teroHideApp:')
     else if IsItemOfClass(it, 'TCocoaMenuItem_HideOthers') then
-      sel := objcselector('teroHideOthers:')
+      ItemAction := objcselector('teroHideOthers:')
     else if IsItemOfClass(it, 'TCocoaMenuItem_ShowAllApp') then
-      sel := objcselector('teroShowAll:')
+      ItemAction := objcselector('teroShowAll:')
     else
       Continue;
 
     if Pointer(it.target) <> Pointer(FAppMenuHelper) then
     begin
       it.setTarget(FAppMenuHelper);
-      it.setAction(sel);
+      it.setAction(ItemAction);
     end;
     it.setEnabled(True);
   end;
@@ -221,7 +221,7 @@ begin
 
   if Pointer(Menu.delegate) <> Pointer(FAppMenuHelper) then
   begin
-    FAppMenuHelper.OrigDelegate := NSObject(Menu.delegate);
+    FAppMenuHelper.OrigDelegate := NSObject(Pointer(Menu.delegate));
     Menu.setDelegate(FAppMenuHelper);
   end;
   UpdateHideItems(Menu);
