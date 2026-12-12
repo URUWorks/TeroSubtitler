@@ -326,7 +326,7 @@ jobs:
           for p in BGRABitmap FPSpreadsheet ATFlatControls EncConv ATSynEdit; do
             curl -fsSL --retry 8 --retry-all-errors --retry-delay 10 --speed-limit 10000 --speed-time 60 -C - -o "$RUNNER_TEMP/$p.zip" "https://packages.lazarus-ide.org/$p.zip"
             mkdir -p "$opm/$p"
-            unzip -q -o "$RUNNER_TEMP/$p.zip" -d "$opm/$p" -x "*/test_files/*"
+            /c/Windows/System32/tar.exe -xf "$RUNNER_TEMP/$p.zip" -C "$opm/$p" --exclude '*/test_files/*'
           done
           find "$opm" use TeroSubtitler/common TeroSubtitler/subtitleapi TeroSubtitler/controls \
             -name '*.lpk' | grep -Ev '(cocoa|gtk|qt|x11|_template)' | while read -r lpk; do
