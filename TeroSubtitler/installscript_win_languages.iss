@@ -19,6 +19,7 @@ Name: "italian";             MessagesFile: "compiler:Languages\Italian.isl"
 Name: "russian";             MessagesFile: "compiler:Languages\Russian.isl"
 Name: "slovenian";           MessagesFile: "compiler:Languages\Slovenian.isl"
 Name: "turkish";             MessagesFile: "compiler:Languages\Turkish.isl"
+Name: "chinesesimplified"; MessagesFile: "compiler:Languages\ChineseSimplified.isl"
 
 [CustomMessages]
 Dictionaries=Spell checking dictionaries
@@ -135,3 +136,15 @@ turkish.DownloadRetry=Dosya indiriliyor: %1 / %2 (deneme %3)
 turkish.TeroRunning=%1 açık. Kurulum devam etmek için onu kapatacak (kaydedilmemiş değişiklikler varsa %1 bunları kaydetmek isteyip istemediğinizi soracak).%n%nKapatmak için Tamam'a, açık bırakmak için İptal'e tıklayın.
 turkish.TeroStillRunning=%1 hâlâ açık. Değişiklikleri kaydetmenizi bekliyor olabilir.%n%nKapatın veya yeniden denemek için Tamam'a tıklayın.
 turkish.TeroNotClosed=%1 açık. Kapatıp yeniden deneyin.
+
+chinesesimplified.Dictionaries=拼写检查词典
+chinesesimplified.OtherTasks=其它任务：
+chinesesimplified.AssocSubtitles=将字幕文件与 %1 关联
+chinesesimplified.TypeCompact=精简安装
+chinesesimplified.TypeFull=完整安装
+chinesesimplified.TypeCustom=自定义安装
+chinesesimplified.DownloadingFile=正在下载文件 %1 / %2
+chinesesimplified.DownloadRetry=正在下载文件 %1 / %2 (尝试 %3)
+chinesesimplified.TeroRunning=%1 正在运行。继续安装将关闭它（如果存在未保存的更改， %1 会提示您保存）。%n%n点击“确定”以关闭它，或点击“取消”以保持打开。
+chinesesimplified.TeroStillRunning=%1 仍然在运行中。它可能在等待您保存更改。%n%n关闭它，或点击“确定”以再次尝试。
+chinesesimplified.TeroNotClosed=%1 仍然在运行中。请关闭它并重试。
