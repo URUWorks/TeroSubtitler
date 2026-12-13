@@ -45,7 +45,7 @@ env:
   # compiler reads it from this variable)
   TERO_COMMIT: ${{ github.sha }}
   # Inno Setup for the Windows installer (6.5 or later: ArchiveExtraction)
-  INNOSETUP_URL: https://github.com/jrsoftware/issrc/releases/download/is-6_5_4/innosetup-6.5.4.exe
+  INNOSETUP_URL: https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/innosetup-7.1.1-x64.exe
   # the stable app and its installer ids (no channel: see channel.inc)
   CHANNEL: ''
   MACOS_APP: Tero Subtitler.app
