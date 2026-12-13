@@ -25,7 +25,7 @@ env:
   # compiler reads it from this variable)
   TERO_COMMIT: ${{ github.sha }}
   # Inno Setup for the Windows installer (6.5 or later: ArchiveExtraction)
-  INNOSETUP_URL: https://github.com/jrsoftware/issrc/releases/download/is-6_5_4/innosetup-6.5.4.exe
+  INNOSETUP_URL: https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/innosetup-7.1.1-x64.exe
   # the nightly app and its installer ids, not the ones of the stable release (they
   # replaced it: same bundle in /Applications, same Windows AppId and folder)
   CHANNEL: Nightly
