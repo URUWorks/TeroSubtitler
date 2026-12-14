@@ -1296,11 +1296,198 @@ end;
 
 // -----------------------------------------------------------------------------
 
+// Actions greyed out when they can't do anything (tester list of 14/12).
+// The OnUpdate of an action is called before running it (also from a
+// shortcut), when its menu is opened and, for the toolbar buttons, when the
+// app is idle. As it sets Enabled, it must also respect what EnableWorkArea
+// and SetViewMode (by tag) decide: no subtitle open, transcription mode...
+
+function TfrmMain.ActionsByValEnabled(const AAction: TBasicAction): Boolean;
+begin
+  if Workspace.ViewMode = vmTranscription then
+    Result := (AAction.Tag and TAG_ACTION_TRANSCRIPTION) = TAG_ACTION_TRANSCRIPTION
+  else
+    Result := VST.Enabled;
+end;
+
+// -----------------------------------------------------------------------------
+
 procedure TfrmMain.actExtendToShotChangeUpdate(Sender: TObject);
 begin
   // greyed out without shot changes (or without entries selected)
-  (Sender as TAction).Enabled := (Subtitles.Count > 0) and (VST.SelectedCount > 0) and
+  (Sender as TAction).Enabled := ActionsByValEnabled(Sender as TAction) and
+    (Subtitles.Count > 0) and (VST.SelectedCount > 0) and
     (WAVE.GetSceneChangeCount > 0);
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure TfrmMain.actJumpToShotChangeUpdate(Sender: TObject);
+begin
+  // the timeline (tag TAG_ACTION_AUDIO) and a shot change to go to
+  (Sender as TAction).Enabled := WAVE.IsTimeLineEnabled and
+    (FindNextShotChange(Sender = actJumpToPrevShotChange) >= 0);
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure TfrmMain.actEntryStateUpdate(Sender: TObject);
+
+  function HasText(const AIndex: Integer): Boolean;
+  begin
+    Result := not Subtitles.Text[AIndex].IsEmpty or not Subtitles.Translation[AIndex].IsEmpty;
+  end;
+
+  // some entry with text (or translation)
+  function AnyText: Boolean;
+  var
+    i: Integer;
+  begin
+    Result := False;
+    for i := 0 to Subtitles.Count-1 do
+      if HasText(i) then Exit(True);
+  end;
+
+  // what the text actions work on: the selected entries
+  function SelectionHas(const AMultiLine, ASwap: Boolean): Boolean;
+  var
+    Node: PVirtualNode;
+    i: Integer;
+  begin
+    Result := False;
+    Node := VST.GetFirstSelected;
+    while Assigned(Node) do
+    begin
+      i := Node^.Index;
+      if Subtitles.ValidIndex(i) then
+      begin
+        if ASwap then
+          Result := Subtitles.Text[i] <> Subtitles.Translation[i]
+        else if AMultiLine then
+          Result := (Pos(#10, Subtitles.Text[i]) > 0) or (Pos(#10, Subtitles.Translation[i]) > 0)
+        else
+          Result := HasText(i);
+        if Result then Exit;
+      end;
+      Node := VST.GetNextSelected(Node);
+    end;
+  end;
+
+  // an entry marked/without text/with a note after (or before) the first
+  // selected one, as VSTJumpToNext*Entry looks for it
+  function CanJump(const AForward: Boolean; const AKind: Integer): Boolean;
+  var
+    i: Integer;
+  begin
+    Result := False;
+    if not Assigned(VST.GetFirstSelected) then Exit;
+    i := VST.GetFirstSelected^.Index;
+    repeat
+      if AForward then Inc(i) else Dec(i);
+      if not Subtitles.ValidIndex(i) then Exit;
+      case AKind of
+        0: Result := Subtitles[i].Text.IsEmpty;
+        1: Result := Subtitles[i].Marked;
+      else
+        Result := not Subtitles[i].Notes.IsEmpty;
+      end;
+    until Result;
+  end;
+
+var
+  A: TAction;
+  FocIdx: Integer;
+  b: Boolean;
+begin
+  A := Sender as TAction;
+  b := ActionsByValEnabled(A) and (Subtitles.Count > 0);
+
+  if b then
+  begin
+    FocIdx := VSTFocusedNode(VST);
+
+    if A = actCombineEntries then
+      b := VST.SelectedCount > 1
+    else if A = actMergeWithNext then
+      b := (VST.SelectedCount = 1) and (FocIdx >= 0) and (FocIdx < Subtitles.Count-1)
+    else if A = actMergeWithPrevious then
+      b := (VST.SelectedCount = 1) and (FocIdx > 0)
+    else if A = actJumpToNextEmpty then
+      b := CanJump(True, 0)
+    else if A = actJumpToPreviousEmpty then
+      b := CanJump(False, 0)
+    else if A = actJumpToNextMarked then
+      b := CanJump(True, 1)
+    else if A = actJumpToPreviousMarked then
+      b := CanJump(False, 1)
+    else if A = actJumpToNextNote then
+      b := CanJump(True, 2)
+    else if A = actJumpToPreviousNote then
+      b := CanJump(False, 2)
+    else if A = actSelectCurrentToBeginning then
+      b := FocIdx > 0
+    else if A = actSelectCurrentToEnd then
+      b := (FocIdx >= 0) and (FocIdx < Integer(VST.RootNodeCount)-1)
+    else if (A = actTranslate) or (A = actSpellCheck) or (A = actTTS) or
+      (A = actExportTextOnly) then
+      b := AnyText
+    else if A = actUnbreakEntry then
+      b := SelectionHas(True, False)
+    else if A = actSwapTexts then
+      b := SelectionHas(False, True)
+    // Lines and Words act on the focused entry (and its neighbour)
+    else if (A = actPushFirstLineToPreviousEntry) or (A = actPushWordToPreviousEntry) then
+      b := (VST.SelectedCount = 1) and (FocIdx > 0) and not Subtitles.Text[FocIdx].IsEmpty
+    else if (A = actPushLastLineToNextEntry) or (A = actPushWordToNextEntry) then
+      b := (VST.SelectedCount = 1) and (FocIdx >= 0) and (FocIdx < Subtitles.Count-1) and
+        not Subtitles.Text[FocIdx].IsEmpty
+    else if A = actPullLastLineFromPreviousEntry then
+      b := (VST.SelectedCount = 1) and (FocIdx > 0) and not Subtitles.Text[FocIdx-1].IsEmpty
+    else if A = actPullFirstLineFromNextEntry then
+      b := (VST.SelectedCount = 1) and (FocIdx >= 0) and (FocIdx < Subtitles.Count-1) and
+        not Subtitles.Text[FocIdx+1].IsEmpty
+    else if (A = actPushWordUp) or (A = actPushWordDown) then
+      // a word to move to another line of the same entry
+      b := (VST.SelectedCount = 1) and (FocIdx >= 0) and (Pos(#10, Subtitles.Text[FocIdx]) > 0)
+    else
+      // the rest of Edit > Text (Convert case, Autobreak, Clear text...):
+      // a selected entry with text
+      b := SelectionHas(False, False);
+  end;
+
+  A.Enabled := b;
+end;
+
+// -----------------------------------------------------------------------------
+
+// Edit > Text: "Remove leading hyphens" has no action, and the submenus
+// (Lines, Words, Right-to-left, Effects) are greyed out when none of their
+// items can be used. Called when the menu is opened (Windows, macOS and
+// Linux call OnClick of a menu item with a submenu before showing it)
+procedure TfrmMain.mnuEditTextsClick(Sender: TObject);
+
+  procedure UpdateSubMenu(const AItem: TMenuItem);
+  var
+    i: Integer;
+    b: Boolean;
+  begin
+    b := False;
+    for i := 0 to AItem.Count-1 do
+      if AItem[i].Visible and not AItem[i].IsLine then
+      begin
+        if Assigned(AItem[i].Action) then AItem[i].Action.Update;
+        if AItem[i].Enabled then b := True;
+      end;
+    AItem.Enabled := b;
+  end;
+
+begin
+  actClearText.Update;
+  MenuItem291.Enabled := actClearText.Enabled; // a selected entry with text
+  UpdateSubMenu(mnuTextLines);
+  UpdateSubMenu(mnuTextWords);
+  UpdateSubMenu(mnuEditRTL);
+  UpdateSubMenu(mnuTextEffects);
 end;
 
 // -----------------------------------------------------------------------------
