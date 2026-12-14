@@ -1486,6 +1486,8 @@ var
   Nodes : TNodeArray;
   I, c, n, t : Integer;
   Lines : array of Integer;
+  s : String;
+  Changed : Boolean;
 begin
   Nodes := NIL;
   if (AVST.SelectedCount > 0) and (Length(ALines) > 0) then
@@ -1509,6 +1511,9 @@ begin
           t := Lines[c]; Lines[c] := Lines[n]; Lines[n] := t;
         end;
 
+    if Length(Lines) = 0 then Exit;
+
+    Changed := False;
     AVST.BeginUpdate;
     try
       Nodes := AVST.GetSortedSelection(True);
@@ -1517,10 +1522,25 @@ begin
         for c := 0 to High(Lines) do
         begin
           if (c > 0) and (Lines[c] = Lines[c-1]) then Continue; // duplicated
-          SetSubtitleText(Nodes[I]^.Index, DeleteLineFromText(Nodes[I]^.Index, Lines[c]-1), smText, I=High(Nodes), I=High(Nodes), False);
+          s := DeleteLineFromText(Nodes[I]^.Index, Lines[c]-1);
+          if s <> Subtitles.Text[Nodes[I]^.Index] then
+          begin
+            SetSubtitleText(Nodes[I]^.Index, s, smText, False, False, False);
+            Changed := True;
+          end;
         end;
     finally
       AVST.EndUpdate;
+    end;
+
+    // the text box (and CPS, timeline...) showed the old text until another
+    // entry was selected: SetSubtitleText only updates the CPS, and only of
+    // the last selected entry (tester list of 14/12)
+    if Changed then
+    begin
+      UndoInstance.IncrementUndoGroup;
+      UpdateValues(True);
+      DoAutoCheckErrors;
     end;
   end;
 end;
@@ -1533,10 +1553,12 @@ var
   ITime   : Integer;
   FTime   : Integer;
   CurTime : Integer;
-  CharDur : Integer;
   Pos1    : Integer;
-  SumLen  : Integer;
-  VisLen  : Integer;
+  k, n    : Integer;
+  PrevT   : Integer;
+  Steps   : array of Integer;
+  InTag   : Boolean;
+  ch      : String;
   s       : String;
 begin
   x      := Index;
@@ -1547,42 +1569,74 @@ begin
   case Effect of
     fxFlash:
     begin
-      if (Param1 + Param2) <= 0 then Exit; // would never end
+      // Param1 ms shown, Param2 ms hidden, until the end of the entry. In
+      // frames mode the times are on frames (they weren't)
+      if (Param1 <= 0) or (Param2 < 0) then Exit; // would never end
       repeat
-        Inc(x);
-        CurTime := ITime + Param1;
+        CurTime := SnapTimeToFrame(ITime + Param1);
         if CurTime > FTime then CurTime := FTime;
+        if CurTime <= ITime then Break;
+        // the last flash, if it's much shorter than the others, is left out
+        // (it was added with a few ms, even with less than a frame)
+        if (Result > 0) and (CurTime - ITime < Param1 div 2) then Break;
+        Inc(x);
         Result := InsertSubtitle(x, ITime, CurTime, Text, Translation, False, False);
-        ITime := ITime + Param1 + Param2;
+        ITime := SnapTimeToFrame(CurTime + Param2);
       until ITime >= FTime;
     end;
 
     fxTypewriter:
     begin
-      VisLen := UTF8Length(RemoveTSTags(Text));
-      if VisLen = 0 then Exit; // only tags or empty: nothing to type
-      CharDur := Rnd((FTime - ITime) / VisLen);
-      SumLen  := UTF8Length(Text);
-
-      Pos1 := 0;
-      while (Pos1 < SumLen) do
+      // one step for each character that is seen (not the spaces, the line
+      // breaks and the tags). Before, the characters of the tags ({\i1}...)
+      // were steps too, so the steps went on after the end of the entry,
+      // and with text that isn't ASCII the line breaks and spaces were
+      // looked for at the wrong place
+      Steps := NIL;
+      n := UTF8Length(Text);
+      InTag := False;
+      for Pos1 := 1 to n do
       begin
-        Inc(Pos1);
-        if((UTF8CompareStr(UTF8Copy(Text, Pos1, 1), #13) <> 0) and
-           (UTF8CompareStr(Copy(Text, Pos1, 1), #10) <> 0) and
-           (UTF8CompareStr(Copy(Text, Pos1, 1), ' ') <> 0)
-           ) or (Pos1 = SumLen) then // and (not IsTagPart(Text, Pos1))) or (Pos1 = SumLen) then
+        ch := UTF8Copy(Text, Pos1, 1);
+        if InTag then
         begin
-          Inc(x);
-          s := FixTags(UTF8Copy(Text, 1, Pos1), tst_StartTag, tst_EndTag);
-          Result := InsertSubtitle(x, ITime, ITime+CharDur, s, Translation, False, False);
-
-          if s = Text then Break; //avoid creating repeated subtitles
-
-          ITime := ITime + CharDur;
+          if ch = '}' then InTag := False;
+          Continue;
+        end;
+        if (ch = '{') and (UTF8Copy(Text, Pos1+1, 1) = '\') then
+        begin
+          InTag := True;
+          Continue;
+        end;
+        if (ch <> #13) and (ch <> #10) and (ch <> ' ') and (ch <> #9) then
+        begin
+          SetLength(Steps, Length(Steps)+1);
+          Steps[High(Steps)] := Pos1;
         end;
       end;
-      SetSubtitleTime(Result, FinalTime, TAG_CONTROL_FINALTIME, False, False);
+      if Length(Steps) = 0 then Exit; // only tags or empty: nothing to type
+
+      // the same time for each character, on frames in frames mode. When
+      // there is less than a frame (or a ms) for a character, it appears
+      // together with the next one, instead of an entry without duration
+      PrevT := ITime;
+      for k := 0 to High(Steps) do
+      begin
+        if k = High(Steps) then
+          CurTime := FTime
+        else
+          CurTime := SnapTimeToFrame(ITime + Round((FTime - ITime) * (k+1) / Length(Steps)));
+        if CurTime <= PrevT then Continue;
+
+        if k = High(Steps) then
+          s := Text // all of it, also the tags after the last character
+        else
+          s := FixTags(UTF8Copy(Text, 1, Steps[k]), tst_StartTag, tst_EndTag);
+
+        Inc(x);
+        Result := InsertSubtitle(x, PrevT, CurTime, s, Translation, False, False);
+        PrevT := CurTime;
+      end;
     end;
   end;
 end;
@@ -1641,8 +1695,15 @@ begin
                AParam1,
                AParam2);
 
-        DeleteSubtitle(x, False, False);
-        FocNode += n - 1;
+        // nothing created (e.g. only tags, or no duration): the entry
+        // stays, it was deleted anyway
+        if n > 0 then
+        begin
+          DeleteSubtitle(x, False, False);
+          FocNode += n - 1;
+        end
+        else if OneSel then
+          FocNode := x;
       end;
     end;
     SetLength(NodeArray, 0);
