@@ -1491,8 +1491,7 @@ msgstr "Il file è in millisecondi e alcuni tempi non sono su un fotogramma a %1
 
 #. Where: procFiles.pas (ShowMediaNotFound)
 #. What: message or text set by the code, group "CommonStrings"
-#. Placeholders: %s is replaced at runtime, keep it
-#. Description: Shown in the status bar when the video or audio of the subtitle (recent files) or of the project cannot be found. %s is the file name.
+#. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
 #: proclocalize.lngmedianotfound
 #, object-pascal-format
 msgid "Media not found: %s"
@@ -1500,8 +1499,7 @@ msgstr "File multimediale non trovato: %s"
 
 #. Where: procLocalize.pas (SetGUILanguage)
 #. What: message or text set by the code, group "CommonStrings"
-#. Placeholders: %s is replaced at runtime, keep it
-#. Description: macOS only. Item of the application menu that opens the About window; %s is the name of the app (Tero Subtitler). Use the wording of the About item of other macOS apps in your language.
+#. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
 #: proclocalize.lngaboutapp
 #, object-pascal-format
 msgid "About %s"
