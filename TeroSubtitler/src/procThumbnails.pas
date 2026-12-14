@@ -48,12 +48,16 @@ type
     FYTDLPArgs : TStringArray; // for ffmpeg (read in the main thread)
     procedure SetCrop(const ARect: TRect);
     procedure DoReadySync;
+    procedure DoCancelledTerminate(Sender: TObject);
     procedure RunAndWait(const AProcess: TProcess);
     function GetInput: String;
   protected
     procedure Execute; override;
   public
     constructor Create(const AVideoFile: String; const ATimes: TIntegerDynArray; const AFPS: Single; AOnReady: TThumbnailReadyEvent; AOnTerminate: TNotifyEvent = NIL; const AVideoOffset: Integer = 0);
+    // cancels the thread (in the main thread): it doesn't call its events
+    // anymore. Use it instead of OnTerminate := NIL, see Cancel
+    procedure Cancel;
     property TempDir: String read FTempDir write FTempDir;
     // the black bars cropped in the player (Auto-crop, pixels of the decoded
     // video), set before Start: the thumbnails are made with the same crop
@@ -174,6 +178,33 @@ begin
   // TBitmap is not thread safe: it's loaded in the main thread
   if Assigned(FOnReady) then
     FOnReady(Self, FCurTime, FCurFile);
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure TGenerateThumbnails.DoCancelledTerminate(Sender: TObject);
+begin
+  // nothing: the thread was cancelled, its owner doesn't wait for it anymore
+end;
+
+// -----------------------------------------------------------------------------
+
+// OnTerminate must never be set to NIL while the thread is running: when the
+// thread ends, TThread.DoTerminate (in the thread) checks
+// Assigned(OnTerminate) and then waits in Synchronize for the main thread to
+// run CallOnTerminate, which calls FOnTerminate(Self) without checking it
+// again. If the main thread set OnTerminate := NIL in between (a shot change
+// added/removed, another video, Auto-crop... while the thread was ending),
+// CallOnTerminate called a NIL method: an access violation, re-raised in the
+// thread by Synchronize (TThread.Synchronize / AfterConstruction in the crash
+// log, with the focus in the timeline). Instead, the event is replaced by an
+// empty method of the thread itself, alive until after DoTerminate.
+// Main thread only (DoReadySync and CallOnTerminate run in it too)
+procedure TGenerateThumbnails.Cancel;
+begin
+  FOnReady    := NIL;
+  OnTerminate := @DoCancelledTerminate;
+  Terminate;
 end;
 
 // -----------------------------------------------------------------------------
