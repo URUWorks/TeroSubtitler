@@ -2008,6 +2008,7 @@ object frmMain: TfrmMain
       end
       object mnuEditTexts: TMenuItem
         Caption = 'Text'
+        OnClick = mnuEditTextsClick
         object MenuItem53: TMenuItem
           Action = actConvertCase
         end
@@ -3713,24 +3714,28 @@ object frmMain: TfrmMain
       Category = 'Text'
       Caption = 'Convert case...'
       OnExecute = actConvertCaseExecute
+      OnUpdate = actEntryStateUpdate
     end
     object actUnbreakEntry: TAction
       Tag = 1
       Category = 'Text'
       Caption = 'Unbreak entry'
       OnExecute = actUnbreakEntryExecute
+      OnUpdate = actEntryStateUpdate
     end
     object actReverseText: TAction
       Tag = 1
       Category = 'Text'
       Caption = 'Reverse text'
       OnExecute = actReverseTextExecute
+      OnUpdate = actEntryStateUpdate
     end
     object actFixRTLPunctuation: TAction
       Tag = 1
       Category = 'Text'
       Caption = 'Fix punctuation'
       OnExecute = actFixRTLPunctuationExecute
+      OnUpdate = actEntryStateUpdate
     end
     object actDivideEntry: TAction
       Tag = 1
@@ -3756,12 +3761,14 @@ object frmMain: TfrmMain
       Category = 'Entries'
       Caption = 'Jump to next marked'
       OnExecute = actJumpToNextMarkedExecute
+      OnUpdate = actEntryStateUpdate
     end
     object actJumpToPreviousMarked: TAction
       Tag = 1
       Category = 'Entries'
       Caption = 'Jump to previous marked'
       OnExecute = actJumpToPreviousMarkedExecute
+      OnUpdate = actEntryStateUpdate
     end
     object actMultipleReplace: TAction
       Tag = 1
@@ -3780,12 +3787,14 @@ object frmMain: TfrmMain
       Category = 'Select'
       Caption = 'Select current to beginning'
       OnExecute = actSelectCurrentToBeginningExecute
+      OnUpdate = actEntryStateUpdate
     end
     object actSelectCurrentToEnd: TAction
       Tag = 17
       Category = 'Select'
       Caption = 'Select current to end'
       OnExecute = actSelectCurrentToEndExecute
+      OnUpdate = actEntryStateUpdate
     end
     object actModifySelection: TAction
       Tag = 1
@@ -3828,6 +3837,7 @@ object frmMain: TfrmMain
       Category = 'Tools'
       Caption = 'Auto translate...'
       OnExecute = actTranslateExecute
+      OnUpdate = actEntryStateUpdate
     end
     object actFixSubtitles: TAction
       Tag = 1
@@ -3840,6 +3850,7 @@ object frmMain: TfrmMain
       Category = 'Tools'
       Caption = 'Spell check...'
       OnExecute = actSpellCheckExecute
+      OnUpdate = actEntryStateUpdate
     end
     object actFontColorDlg: TAction
       Tag = 1
@@ -3926,6 +3937,7 @@ object frmMain: TfrmMain
       Hint = 'Split a long line into two or more lines'
       ImageIndex = 64
       OnExecute = actAutoBreakEntryExecute
+      OnUpdate = actEntryStateUpdate
     end
     object actAddNote: TAction
       Tag = 1
@@ -3962,12 +3974,14 @@ object frmMain: TfrmMain
       Category = 'Text'
       Caption = 'Add quotation marks'
       OnExecute = actAddQuotationMarksExecute
+      OnUpdate = actEntryStateUpdate
     end
     object actSwapTexts: TAction
       Tag = 1
       Category = 'Text'
       Caption = 'Swap text'
       OnExecute = actSwapTextsExecute
+      OnUpdate = actEntryStateUpdate
     end
     object actReadTextsFromFile: TAction
       Tag = 1
@@ -4403,6 +4417,7 @@ object frmMain: TfrmMain
       Category = 'File'
       Caption = 'Text only...'
       OnExecute = actExportTextOnlyExecute
+      OnUpdate = actEntryStateUpdate
     end
     object actExportCustomTextFormat: TAction
       Tag = 1
@@ -4517,6 +4532,7 @@ object frmMain: TfrmMain
       Category = 'Text'
       Caption = 'Remove line from entry...'
       OnExecute = actRemoveLineFromEntryExecute
+      OnUpdate = actEntryStateUpdate
     end
     object actScreenshotToFile: TAction
       Tag = 4
@@ -4590,6 +4606,7 @@ object frmMain: TfrmMain
       Caption = 'Push the first line to the previous entry'
       ImageIndex = 84
       OnExecute = actPushFirstLineToPreviousEntryExecute
+      OnUpdate = actEntryStateUpdate
     end
     object actPushLastLineToNextEntry: TAction
       Tag = 1
@@ -4597,6 +4614,7 @@ object frmMain: TfrmMain
       Caption = 'Push the last line to the next entry'
       ImageIndex = 85
       OnExecute = actPushLastLineToNextEntryExecute
+      OnUpdate = actEntryStateUpdate
     end
     object actPullLastLineFromPreviousEntry: TAction
       Tag = 1
@@ -4604,6 +4622,7 @@ object frmMain: TfrmMain
       Caption = 'Pull the last line from the previous entry'
       ImageIndex = 86
       OnExecute = actPullLastLineFromPreviousEntryExecute
+      OnUpdate = actEntryStateUpdate
     end
     object actPullFirstLineFromNextEntry: TAction
       Tag = 1
@@ -4611,6 +4630,7 @@ object frmMain: TfrmMain
       Caption = 'Pull the first line from the next entry'
       ImageIndex = 87
       OnExecute = actPullFirstLineFromNextEntryExecute
+      OnUpdate = actEntryStateUpdate
     end
     object actRemoveUnicodeControlChars: TAction
       Tag = 1
@@ -4652,6 +4672,7 @@ object frmMain: TfrmMain
       Caption = 'Push the first word of the current line up'
       ImageIndex = 88
       OnExecute = actPushWordUpExecute
+      OnUpdate = actEntryStateUpdate
     end
     object actPushWordDown: TAction
       Tag = 1
@@ -4659,6 +4680,7 @@ object frmMain: TfrmMain
       Caption = 'Push the last word of the current line down'
       ImageIndex = 89
       OnExecute = actPushWordDownExecute
+      OnUpdate = actEntryStateUpdate
     end
     object actPushWordToPreviousEntry: TAction
       Tag = 1
@@ -4666,6 +4688,7 @@ object frmMain: TfrmMain
       Caption = 'Push the first word to the previous entry'
       ImageIndex = 90
       OnExecute = actPushWordToPreviousEntryExecute
+      OnUpdate = actEntryStateUpdate
     end
     object actPushWordToNextEntry: TAction
       Tag = 1
@@ -4673,18 +4696,21 @@ object frmMain: TfrmMain
       Caption = 'Push the last word to the next entry'
       ImageIndex = 91
       OnExecute = actPushWordToNextEntryExecute
+      OnUpdate = actEntryStateUpdate
     end
     object actJumpToNextEmpty: TAction
       Tag = 1
       Category = 'Entries'
       Caption = 'Jump to next without text'
       OnExecute = actJumpToNextEmptyExecute
+      OnUpdate = actEntryStateUpdate
     end
     object actJumpToPreviousEmpty: TAction
       Tag = 1
       Category = 'Entries'
       Caption = 'Jump to previous without text'
       OnExecute = actJumpToPreviousEmptyExecute
+      OnUpdate = actEntryStateUpdate
     end
     object actCharacterMap: TAction
       Tag = 1
@@ -4756,6 +4782,7 @@ object frmMain: TfrmMain
       Caption = 'Jump to next shot change'
       ImageIndex = 99
       OnExecute = actJumpToNextShotChangeExecute
+      OnUpdate = actJumpToShotChangeUpdate
     end
     object actJumpToPrevShotChange: TAction
       Tag = 8
@@ -4763,6 +4790,7 @@ object frmMain: TfrmMain
       Caption = 'Jump to previous shot change'
       ImageIndex = 100
       OnExecute = actJumpToPrevShotChangeExecute
+      OnUpdate = actJumpToShotChangeUpdate
     end
     object actViewShotChange: TAction
       Category = 'Waveform'
@@ -4799,18 +4827,21 @@ object frmMain: TfrmMain
       Caption = 'Clear text'
       ImageIndex = 95
       OnExecute = actClearTextExecute
+      OnUpdate = actEntryStateUpdate
     end
     object actJumpToNextNote: TAction
       Tag = 1
       Category = 'Entries'
       Caption = 'Jump to next note'
       OnExecute = actJumpToNextNoteExecute
+      OnUpdate = actEntryStateUpdate
     end
     object actJumpToPreviousNote: TAction
       Tag = 1
       Category = 'Entries'
       Caption = 'Jump to previous note'
       OnExecute = actJumpToPreviousNoteExecute
+      OnUpdate = actEntryStateUpdate
     end
     object actSort: TAction
       Tag = 1
@@ -4837,6 +4868,7 @@ object frmMain: TfrmMain
       Hint = 'Combines all the selected entries into one'
       ImageIndex = 63
       OnExecute = actCombineEntriesExecute
+      OnUpdate = actEntryStateUpdate
     end
     object actMergeWithNext: TAction
       Tag = 1
@@ -4844,6 +4876,7 @@ object frmMain: TfrmMain
       Caption = 'Merge with next'
       ImageIndex = 93
       OnExecute = actMergeWithNextExecute
+      OnUpdate = actEntryStateUpdate
     end
     object actMergeWithPrevious: TAction
       Tag = 1
@@ -4851,18 +4884,21 @@ object frmMain: TfrmMain
       Caption = 'Merge with previous'
       ImageIndex = 94
       OnExecute = actMergeWithPreviousExecute
+      OnUpdate = actEntryStateUpdate
     end
     object actTextEffectFlash: TAction
       Tag = 1
       Category = 'Text'
       Caption = 'Flash effect'
       OnExecute = actTextEffectFlashExecute
+      OnUpdate = actEntryStateUpdate
     end
     object actTextEffectTypewriter: TAction
       Tag = 1
       Category = 'Text'
       Caption = 'Typewriter effect'
       OnExecute = actTextEffectTypewriterExecute
+      OnUpdate = actEntryStateUpdate
     end
     object actGenerateBlankVideo: TAction
       Category = 'Video'
@@ -5211,6 +5247,7 @@ object frmMain: TfrmMain
       Category = 'Tools'
       Caption = 'Text to speech...'
       OnExecute = actTTSExecute
+      OnUpdate = actEntryStateUpdate
     end
     object actVideoDubbing: TAction
       Tag = 4

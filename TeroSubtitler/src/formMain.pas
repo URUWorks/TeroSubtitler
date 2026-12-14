@@ -1245,6 +1245,11 @@ type
     procedure actExtendStartToShotChangeExecute(Sender: TObject);
     procedure actExtendEndToShotChangeExecute(Sender: TObject);
     procedure actExtendToShotChangeUpdate(Sender: TObject);
+    procedure actJumpToShotChangeUpdate(Sender: TObject);
+    procedure actEntryStateUpdate(Sender: TObject);
+    procedure mnuEditTextsClick(Sender: TObject);
+    function ActionsByValEnabled(const AAction: TBasicAction): Boolean;
+    function FindNextShotChange(const APrevious: Boolean): Integer;
     procedure actSetAutomaticDurationExecute(Sender: TObject);
     procedure actSetDefaultGapExecute(Sender: TObject);
     procedure actSetGappingExecute(Sender: TObject);
@@ -1449,6 +1454,8 @@ type
     procedure CreateViewPropertiesMenu;
     function ViewPropertiesCombo(const AIndex: Integer): TComboBox;
   public
+    // the video of the subtitle/project wasn't found (procFiles, ShowMediaNotFound)
+    MediaNotFoundText: String;
     function IsShortcut(var Message: TLMKey): Boolean; override;
     // also queued by procWorkspace (UpdateToolBarIconSize)
     procedure DoFitCoolBars(Data: PtrInt);
@@ -1780,8 +1787,12 @@ end;
 procedure TfrmMain.FormShow(Sender: TObject);
 begin
   LoadFormSettings(Self);
-  // Show random tip
-  SetStatusBarText(GetRandomTipString, 0, False);
+  // Show random tip (or the media of the subtitle opened at startup that
+  // wasn't found, see ShowMediaNotFound)
+  if MediaNotFoundText <> '' then
+    SetStatusBarText(MediaNotFoundText, 0, False)
+  else
+    SetStatusBarText(GetRandomTipString, 0, False);
   // after the first layout, when the toolbars have their real width
   if not FCoolBarsFitted then
   begin
@@ -2524,7 +2535,8 @@ begin
   if FWAVESelInStatus then
     WAVESelectionChange(NIL)
   else
-    StatusBar.Panels[0].Text := '';
+    // the media that wasn't found stays said (see ShowMediaNotFound)
+    StatusBar.Panels[0].Text := MediaNotFoundText;
 end;
 
 // -----------------------------------------------------------------------------
