@@ -2,10 +2,18 @@ name: Handbook
 
 # Builds the handbook on every change under handbook/.
 # Pull requests: check and build only (secrets are never used).
-# Push to main or "Run workflow" on main: build and upload handbook/dist/ to the web server.
+# Push to main or "Run workflow" on main: build and publish handbook/dist/.
 #
-# Repository secrets:   FTP_SERVER, FTP_USERNAME, FTP_PASSWORD
+# Where the site is published (default: the existing web server):
+#   ftp            upload handbook/dist/ to the web server over FTPS (default)
+#   github-pages   publish it to GitHub Pages instead
+# Pick the target in "Run workflow" > publish, or set the repository variable
+# PUBLISH_TARGET to change the default for pushes to main.
+# For github-pages, repository Settings > Pages > Source must be "GitHub Actions".
+#
+# Repository secrets (needed only for ftp):   FTP_SERVER, FTP_USERNAME, FTP_PASSWORD
 # Repository variables (optional, Settings > Secrets and variables > Actions > Variables):
+#   PUBLISH_TARGET  ftp (default) or github-pages
 #   FTP_PROTOCOL     ftps (default), ftp or sftp
 #   FTP_SERVER_DIR   folder on the server for the handbook (default: the folder the account opens in)
 #   FTP_VERIFY_CERT  set to "no" only if the host's FTPS certificate does not match its name
@@ -20,6 +28,14 @@ on:
       - 'handbook/**'
       - '.github/workflows/handbook.yml'
   workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish to: ftp (existing web server) or github-pages'
+        type: choice
+        options:
+          - ftp
+          - github-pages
+        default: ftp
 
 permissions:
   contents: read
@@ -31,7 +47,19 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      publish: ${{ steps.target.outputs.publish }}
     steps:
+      - name: Choose the publish target
+        id: target
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          PUBLISH: ${{ inputs.publish || vars.PUBLISH_TARGET || 'ftp' }}
+        run: |
+          case "$PUBLISH" in
+            ftp|github-pages) echo "publish=$PUBLISH" >> "$GITHUB_OUTPUT" ;;
+            *) echo "::error::The publish target must be 'ftp' or 'github-pages', got '$PUBLISH'"; exit 1 ;;
+          esac
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
@@ -41,6 +69,11 @@ jobs:
         run: |
           python3 handbook/tools/build.py --check
           python3 handbook/tools/build.py
+      - name: Prepare the GitHub Pages artifact
+        if: steps.target.outputs.publish == 'github-pages'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: handbook/dist
       - uses: actions/upload-artifact@v4
         with:
           name: handbook-site
@@ -48,7 +81,7 @@ jobs:
 
   deploy:
     needs: build
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.build.outputs.publish == 'ftp'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -79,3 +112,18 @@ jobs:
           lftp -c "set net:max-retries 2; set net:timeout 30; $tls
             open --env-password -u \"$FTP_USERNAME\" $url
             mirror --reverse --verbose --parallel=4 site/ \"$FTP_SERVER_DIR\""
+
+  deploy-pages:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.build.outputs.publish == 'github-pages'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write      # deploy to Pages
+      id-token: write   # verify the deployment comes from this workflow
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
