@@ -61,7 +61,7 @@ type
 
 implementation
 
-uses UWSystem.StrUtils, RegExpr, jsonscanner;
+uses UWSystem.StrUtils, uregexpr, jsonscanner;
 
 // -----------------------------------------------------------------------------
 
@@ -176,8 +176,14 @@ begin
     begin
       if FOCRList[i]^.UseRE and (FOCRList[i]^.Method = rmNone) then
       begin
+        // uregexpr (UnicodeString), not RegExpr: RegExpr works on the bytes
+        // of the UTF-8 text, so a class with non-ASCII chars ([\x22»],
+        // [\wá-ú], [^“«»]...) matched a single byte of a char (é, «, “,
+        // ¿...) and the replacement left it cut: invalid UTF-8 in the text,
+        // and an exception drawing it in the timeline (BGRACocoaText)
         try
-          Result := ReplaceRegExpr(FOCRList[i]^.Find, Result, FOCRList[i]^.ReplaceBy, True);
+          Result := UTF8Encode(ReplaceRegExpr(UTF8Decode(FOCRList[i]^.Find),
+            UTF8Decode(Result), UTF8Decode(FOCRList[i]^.ReplaceBy), True));
         except
           Result := Text;
         end;
