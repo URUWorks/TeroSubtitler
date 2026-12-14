@@ -55,6 +55,9 @@ type
     FPopup        : TPopupMenu;
     FLastClick    : QWord; // csDoubleClicks is off, detect it ourselves
     FAllowNegative: Boolean; // SetValueOnly may show a negative value (e.g. an invalid duration)
+    {$IFDEF DARWIN}
+    FMacMenuCount : Integer; // see DoContextPopup
+    {$ENDIF}
     function ValueToText(const AValue: Integer): String;
     procedure ClearNegative;
     procedure PopupCopyClick(Sender: TObject);
@@ -62,6 +65,7 @@ type
     function GetContextMenu: TPopupMenu;
     {$IFDEF DARWIN}
     procedure MacPrepareContextMenu;
+    procedure MacSetMenuDelegate(const AMenu: TPopupMenu);
     {$ENDIF}
     function IsSecondClick(const Button: TMouseButton): Boolean;
     function ValueToClipboardText: String;
@@ -210,9 +214,77 @@ type
       message 'textView:menu:forEvent:atIndex:';
   end;
 
+  { TUWTimeEditMenuDelegate }
+
+  // the delegate of the Cocoa menu of the popup of the time boxes: macOS adds
+  // its own items (AutoFill, Services...) to the context menus of the text
+  // fields, also to ours, and they are removed before the menu is shown.
+  // It also counts the menus shown, see DoContextPopup
+  TUWTimeEditMenuDelegate = objcclass(NSObject, NSMenuDelegateProtocol)
+  public
+    Popup: TPopupMenu;
+    procedure menuNeedsUpdate(AMenu: NSMenu); message 'menuNeedsUpdate:';
+    procedure menuWillOpen(AMenu: NSMenu); message 'menuWillOpen:';
+    procedure uwRemoveSystemItems(AMenu: NSMenu); message 'uwRemoveSystemItems:';
+  end;
+
 var
   // the text fields of the time boxes that were given our menu
   FMacMenuFields: TFPList = NIL;
+  // the delegates (NSMenu doesn't retain its delegate)
+  FMacMenuDelegates: TFPList = NIL;
+  // menus of the time boxes shown by Cocoa or by the LCL
+  FMacMenuShownCount: Integer = 0;
+
+// -----------------------------------------------------------------------------
+
+procedure TUWTimeEditMenuDelegate.uwRemoveSystemItems(AMenu: NSMenu);
+var
+  i, j : Integer;
+  it   : NSMenuItem;
+  Own  : Boolean;
+begin
+  if (AMenu = NIL) or (Popup = NIL) then Exit;
+  // the items of the LCL: their handles, or (if Cocoa shows a copy of the
+  // menu) items with the action of the LCL. The separators are left and
+  // cleaned after
+  for i := AMenu.numberOfItems-1 downto 0 do
+  begin
+    it  := AMenu.itemAtIndex(i);
+    Own := it.isSeparatorItem or (it.action = objcselector('lclItemSelected:'));
+    if not Own then
+      for j := 0 to Popup.Items.Count-1 do
+        if Popup.Items[j].HandleAllocated and (NSMenuItem(Popup.Items[j].Handle) = it) then
+        begin
+          Own := True;
+          Break;
+        end;
+    if not Own then AMenu.removeItemAtIndex(i);
+  end;
+  // separators left over: at the start, at the end or repeated
+  for i := AMenu.numberOfItems-1 downto 0 do
+  begin
+    it := AMenu.itemAtIndex(i);
+    if it.isSeparatorItem and ((i = 0) or (i = AMenu.numberOfItems-1) or
+      AMenu.itemAtIndex(i-1).isSeparatorItem) then
+      AMenu.removeItemAtIndex(i);
+  end;
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure TUWTimeEditMenuDelegate.menuNeedsUpdate(AMenu: NSMenu);
+begin
+  uwRemoveSystemItems(AMenu);
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure TUWTimeEditMenuDelegate.menuWillOpen(AMenu: NSMenu);
+begin
+  Inc(FMacMenuShownCount);
+  uwRemoveSystemItems(AMenu);
+end;
 
 // -----------------------------------------------------------------------------
 
@@ -339,12 +411,29 @@ begin
   Handled := True; // our own popup instead of the default one
   if not Enabled then Exit;
 
+  {$IFDEF DARWIN}
+  // macOS: Cocoa already showed our menu on the mouse down of this click
+  // (see MacPrepareContextMenu), the LCL asks for it again on the mouse up:
+  // two menus, one after the other (tester list of 14/12)
+  if FMacMenuCount <> FMacMenuShownCount then
+  begin
+    FMacMenuCount := FMacMenuShownCount;
+    Exit;
+  end;
+  {$ENDIF}
+
   // focus first, the actions of a custom popup act on the focused control
   if CanSetFocus and not Focused then SetFocus;
 
   Menu := GetContextMenu;
   Menu.PopupComponent := Self;
+  {$IFDEF DARWIN}
+  MacSetMenuDelegate(Menu);
+  {$ENDIF}
   Menu.PopUp;
+  {$IFDEF DARWIN}
+  FMacMenuCount := FMacMenuShownCount;
+  {$ENDIF}
 end;
 
 // -----------------------------------------------------------------------------
@@ -377,6 +466,25 @@ end;
 // -----------------------------------------------------------------------------
 
 {$IFDEF DARWIN}
+procedure TUWTimeEdit.MacSetMenuDelegate(const AMenu: TPopupMenu);
+var
+  m: NSMenu;
+  d: TUWTimeEditMenuDelegate;
+begin
+  m := NSMenu(AMenu.Handle);
+  if (m = NIL) or (Assigned(m.delegate) and NSObject(m.delegate).isKindOfClass(TUWTimeEditMenuDelegate)) then Exit;
+  d := TUWTimeEditMenuDelegate.alloc.init;
+  d.Popup := AMenu;
+  if FMacMenuDelegates = NIL then FMacMenuDelegates := TFPList.Create;
+  FMacMenuDelegates.Add(d); // kept, NSMenu doesn't retain it
+  m.setDelegate(d);
+end;
+
+// -----------------------------------------------------------------------------
+
+{$ENDIF}
+
+{$IFDEF DARWIN}
 // macOS: LCL shows the popup of a control on the mouse up of the right click
 // (DoContextPopup). But once the time box has the focus (always after the
 // first click) the click goes to the field editor of the window (the text
@@ -401,6 +509,10 @@ begin
   Menu := GetContextMenu;
   // the actions of the popup of the app act on PopupComponent
   Menu.PopupComponent := Self;
+  // without the items that macOS adds, and counting it when it's shown
+  MacSetMenuDelegate(Menu);
+  // a menu shown from now on is the one of this click
+  FMacMenuCount := FMacMenuShownCount;
   v := NSObject(Handle);
   if Assigned(v) and v.isKindOfClass(NSView) then
   begin
@@ -1102,6 +1214,7 @@ end;
 {$IFDEF DARWIN}
 finalization
   FreeAndNil(FMacMenuFields);
+  FreeAndNil(FMacMenuDelegates); // the delegates themselves live as long as the app
 {$ENDIF}
 
 end.
