@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tero Subtitler\n"
 "POT-Creation-Date: 2026-12-10 16:46+0800\n"
-"PO-Revision-Date: 2026-12-10 22:37+0800\n"
+"PO-Revision-Date: 2026-12-14 22:37+0800\n"
 "Last-Translator: Little-data\n"
 "Language-Team: Little-data\n"
 "Language: zh_CN\n"
@@ -1224,7 +1224,7 @@ msgstr "所有文件"
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngplaintextautomatic
 msgid "Sentence (smart segmentation, using the conventions)"
-msgstr "句子（智能分段，使用惯例）"
+msgstr "句子（智能分段，使用转换）"
 
 #. Where: formImportPlainText.pas (TfrmImportPlainText.FormCreate) - window "Import plain text"
 #. What: message or text set by the code, group "CommonStrings"
@@ -2628,7 +2628,7 @@ msgstr "新条目（来自转录）"
 #: tfrmaudiototext.rbnsmartsegment.caption
 msgctxt "tfrmaudiototext.rbnsmartsegment.caption"
 msgid "Smart segmentation (using the conventions)"
-msgstr "智能分割（使用惯例）"
+msgstr "智能分割（使用转换）"
 
 #. Where: window "Audio to text"
 #. What: option button
@@ -8754,7 +8754,7 @@ msgstr "新建字幕工程"
 #. What: label
 #: tfrmwelcome.lblnewtranscription.caption
 msgid "New manual transcription"
-msgstr "新建翻译工程"
+msgstr "新建转录工程"
 
 #. Where: window "Welcome"
 #. What: label
