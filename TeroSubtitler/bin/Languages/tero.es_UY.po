@@ -1477,6 +1477,24 @@ msgstr "Tero Subtitler se cerrará y la próxima vez se iniciará como la primer
 msgid "The file is in milliseconds, and some timings are not on a frame at %1:s FPS (entries: %0:d). Round them to the nearest frame? It can be undone."
 msgstr "El archivo está en milisegundos y algunos tiempos no caen en un frame a %1:s FPS (entradas: %0:d). ¿Redondearlos al frame más cercano? Se puede deshacer."
 
+#. Where: procFiles.pas (ShowMediaNotFound)
+#. What: message or text set by the code, group "CommonStrings"
+#. Placeholders: %s is replaced at runtime, keep it
+#. Description: Shown in the status bar when the video or audio of the subtitle (recent files) or of the project cannot be found. %s is the file name.
+#: proclocalize.lngmedianotfound
+#, object-pascal-format
+msgid "Media not found: %s"
+msgstr "No se encontró el medio: %s"
+
+#. Where: procLocalize.pas (SetGUILanguage)
+#. What: message or text set by the code, group "CommonStrings"
+#. Placeholders: %s is replaced at runtime, keep it
+#. Description: macOS only. Item of the application menu that opens the About window; %s is the name of the app (Tero Subtitler). Use the wording of the About item of other macOS apps in your language.
+#: proclocalize.lngaboutapp
+#, object-pascal-format
+msgid "About %s"
+msgstr "Acerca de %s"
+
 #. Where: procFiles.pas (CheckRoundTimesOnLoad)
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngroundtimesonloadtitle
