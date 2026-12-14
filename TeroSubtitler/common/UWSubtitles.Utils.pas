@@ -556,7 +556,7 @@ begin
   while AnsiContainsText(Result, '  ') do Result := ReplaceString(Result, '  ', ' ');
   while AnsiContainsText(Result, v1) do Result := ReplaceString(Result, v1, BreakChar);
   while AnsiContainsText(Result, v2) do Result := ReplaceString(Result, v2, BreakChar);
-  if AnsiEndsText(BreakChar, Result) then Result := Copy(Result, 1, UTF8Length(Result) - BreakChar.Length);
+  if AnsiEndsText(BreakChar, Result) then SetLength(Result, Result.Length - BreakChar.Length); // bytes, not UTF8Length: it cut a char in two
   if AnsiStartsText(BreakChar, Result) then Delete(Result, 1, BreakChar.Length);
 end;
 
