@@ -1,4 +1,12 @@
 1.0.2.4 (2026 shl 16) or (12 shl 8) or 24;
+- fixed: Remove line from entry didn't update the text box
+- fixed: Typewriter effect: tags counted as characters (the entries went past the end), wrong steps with non-ASCII text, and entries without duration
+- fixed: Flash effect: a last flash of a few ms, and times not on frames in frames mode
+- fixed: Text effects deleted the entry when nothing could be created
+- fixed: [macOS] The right-click menu of the time boxes showed items of macOS, or appeared twice
+- fixed: A video of the recent files that no longer exists was taken as loaded: the one with the same name as the subtitle wasn't looked for
+- fixed: Crash when adding or removing a shot change while the thumbnails were being generated
+- fixed: Fix subtitles (OCR rules) broke non-ASCII characters, and the timeline then crashed with "Invalid UTF-8 text"
 - fixed: Opening the same media several times in a row, quickly, could hang the app
 - fixed: [macOS] Hide Tero Subtitler (Cmd+H) didn't work while a dialog was open
 - fixed: Drag-selection on the timeline didn't highlight the entries it covers
@@ -246,6 +254,10 @@
 - changed: Auto backup only saves when there are new changes, and keeps the 20 most recent of each subtitle (older than 30 days are deleted)
 - changed: The Setup Wizard can be cancelled when opened from the Help menu
 - changed: Media menu: Playback, Volume, Subtitles, Aspect ratio and Video filters disabled without media
+- improved: Menu items and buttons are greyed out when they can't be used
+- improved: [macOS] The application menu says "About Tero Subtitler"
+- improved: The timeline draws a border around each entry, so adjacent or overlapping entries can be told apart #543
+- improved: The status bar says when the video of the subtitle (recent files) or of the project can't be found
 - improved: [macOS] Now uses the standalone yt-dlp, which can update itself
 - improved: [SubtitleAPI] Cavena 890 & EBU (accents, special chars, tags, language/code page and alignment)
 - improved: [SubtitleAPI] Cheetah & Cheetah Caption (italics, accents, line breaks)
