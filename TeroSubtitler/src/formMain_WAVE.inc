@@ -401,12 +401,15 @@ end;
 
 // -----------------------------------------------------------------------------
 
-procedure TfrmMain.GoToNextShotChange(const APrevious: Boolean = False);
+// the shot change that Jump to next/previous shot change goes to, -1 if
+// there is none (also used to grey out those actions)
+function TfrmMain.FindNextShotChange(const APrevious: Boolean): Integer;
 var
-  x, FrameMS: Integer;
+  FrameMS: Integer;
 begin
+  Result := -1;
   with WAVE do
-    if IsTimeLineEnabled then
+    if IsTimeLineEnabled and (GetSceneChangeCount > 0) then
     begin
       if FPS > 0 then
         FrameMS := Round(1000 / FPS)
@@ -419,33 +422,41 @@ begin
       // previous one, and Next (#506) or Previous didn't move from there
       if APrevious then
       begin
-        x := GetPreviousSceneChange(CursorPosMS-1);
+        Result := GetPreviousSceneChange(CursorPosMS-1);
         if MPV.Core.IsMediaLoaded then
-          while (x >= 0) and (CursorPosMS - x < FrameMS) do
-            x := GetPreviousSceneChange(x-1);
+          while (Result >= 0) and (CursorPosMS - Result < FrameMS) do
+            Result := GetPreviousSceneChange(Result-1);
       end
       else
       begin
-        x := GetNextSceneChange(CursorPosMS+1);
+        Result := GetNextSceneChange(CursorPosMS+1);
         if MPV.Core.IsMediaLoaded then
-          while (x >= 0) and (x - CursorPosMS < FrameMS) do
-            x := GetNextSceneChange(x+1);
-      end;
-
-      // also a shot change at 0 (GetNext/GetPreviousSceneChange give -1
-      // when there is none)
-      if x >= 0 then
-      begin
-        if MPV.Core.IsMediaLoaded then
-        begin
-          if MPV.Core.IsPlaying then MPV.Core.Pause;
-          SetCursorMS(x);
-          MPV.Core.SetMediaPosInMs(EntryToVideoMS(x));
-        end
-        else
-          WAVE.SetPlayCursorMS(x, True);
+          while (Result >= 0) and (Result - CursorPosMS < FrameMS) do
+            Result := GetNextSceneChange(Result+1);
       end;
     end;
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure TfrmMain.GoToNextShotChange(const APrevious: Boolean = False);
+var
+  x: Integer;
+begin
+  // also a shot change at 0 (GetNext/GetPreviousSceneChange give -1
+  // when there is none)
+  x := FindNextShotChange(APrevious);
+  if x >= 0 then
+  begin
+    if MPV.Core.IsMediaLoaded then
+    begin
+      if MPV.Core.IsPlaying then MPV.Core.Pause;
+      WAVE.SetCursorMS(x);
+      MPV.Core.SetMediaPosInMs(EntryToVideoMS(x));
+    end
+    else
+      WAVE.SetPlayCursorMS(x, True);
+  end;
 end;
 
 // -----------------------------------------------------------------------------
@@ -525,8 +536,8 @@ begin
   // a thread already running was started for the old list
   if Assigned(FThumbnailThread) then
   begin
-    FThumbnailThread.OnTerminate := NIL;
-    FThumbnailThread.Terminate;
+    // not OnTerminate := NIL: see TGenerateThumbnails.Cancel
+    TGenerateThumbnails(FThumbnailThread).Cancel;
     FThumbnailThread := NIL;
   end;
 
@@ -581,8 +592,8 @@ var
 begin
   if Assigned(FThumbnailThread) then
   begin
-    FThumbnailThread.OnTerminate := NIL;
-    FThumbnailThread.Terminate;
+    // not OnTerminate := NIL: see TGenerateThumbnails.Cancel
+    TGenerateThumbnails(FThumbnailThread).Cancel;
     FThumbnailThread := NIL;
   end;
 
