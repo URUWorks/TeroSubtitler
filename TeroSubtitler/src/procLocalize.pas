@@ -90,6 +90,8 @@ resourcestring
   lngSpecMiddleKept = 'Middle vertical alignment: only top and bottom are allowed. They will be exported in the middle anyway.';
   lngSpecHAlignCentered = 'Left or right alignment: only centered text is allowed. They will be exported centered.';
   lngSpecBold = 'Bold: not allowed. It will be removed.';
+  lngAboutApp = 'About %s';
+  lngMediaNotFound = 'Media not found: %s';
   lngRoundTimesOnLoadTitle = 'Round the timings to frames?';
   lngRoundTimesOnLoad = 'The file is in milliseconds, and some timings are not on a frame at %1:s FPS (entries: %0:d). Round them to the nearest frame? It can be undone.';
   lngFPSMismatchTitle = 'The frame rates of the subtitle and the video don''t match';
@@ -912,6 +914,11 @@ begin
   SetMacAppleLanguages(AppOptions.GUILanguage);
   {$ENDIF}
   UpdateCommonActionString;
+  {$IFDEF DARWIN}
+  // the application menu of macOS says "About <app name>", as other apps
+  // (tester list of 14/12)
+  frmMain.actAbout.Caption := Format(lngAboutApp, [Application.Title]);
+  {$ENDIF}
 
   for i := 0 to frmMain.ActionList.ActionCount-1 do
     with TAction(frmMain.ActionList.Actions[i]) do
