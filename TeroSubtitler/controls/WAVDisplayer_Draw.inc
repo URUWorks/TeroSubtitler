@@ -405,8 +405,11 @@ var
   ViewEndTime : Integer;
   LineH, TextLines, c : Integer;
   s : String;
+  BorderColor : {$IFDEF USEBGRABITMAP}TBGRAPixel{$ELSE}TColor{$ENDIF};
 begin
   if FSubtitles.Count = 0 then Exit;
+
+  BorderColor := GetItemBorderColor;
 
   // height of a line of the item text (same font as _TextOut)
   with ABitmap.{$IFDEF USEBGRABITMAP}CanvasBGRA{$ELSE}Canvas{$ENDIF} do
@@ -492,6 +495,29 @@ begin
         ABitmap.Canvas.FillRect(x1, y1, x2, y2);
         {$ENDIF}
 
+        // a border around each entry: adjacent or overlapping entries looked
+        // like a single block, with gaps that seemed to come and go (#543).
+        // The sides of an entry that goes on outside the view aren't drawn
+        {$IFDEF USEBGRABITMAP}
+        ABitmap.DrawHorizLine(x1, y1, x2-1, BorderColor);
+        ABitmap.DrawHorizLine(x1, y2-1, x2-1, BorderColor);
+        if r.InitialTime >= FPositionMS then
+          ABitmap.DrawVertLine(x1, y1, y2-1, BorderColor);
+        if r.FinalTime <= ViewEndTime then
+          ABitmap.DrawVertLine(x2-1, y1, y2-1, BorderColor);
+        {$ELSE}
+        with ABitmap.Canvas do
+        begin
+          Pen.Color := BorderColor;
+          Line(x1, y1, x2, y1);
+          Line(x1, y2-1, x2, y2-1);
+          if r.InitialTime >= FPositionMS then
+            Line(x1, y1, x1, y2);
+          if r.FinalTime <= ViewEndTime then
+            Line(x2-1, y1, x2-1, y2);
+        end;
+        {$ENDIF}
+
         // Dibujar Texto (Solo si hay espacio suficiente)
         if ((x2 - x1) > 10) then
         begin
@@ -535,6 +561,45 @@ begin
       end;
     end;
   end;
+end;
+
+//------------------------------------------------------------------------------
+
+// the border of the entries (#543): the color of the entries, lighter on a
+// dark one and darker on a light one
+function TUWWaveformDisplayer.GetItemBorderColor: {$IFDEF USEBGRABITMAP}TBGRAPixel{$ELSE}TColor{$ENDIF};
+var
+  r, g, b, l : Integer;
+  Mix, Pct : Integer;
+begin
+  {$IFDEF USEBGRABITMAP}
+  r := CustomColors.Item.red;
+  g := CustomColors.Item.green;
+  b := CustomColors.Item.blue;
+  {$ELSE}
+  r := Red(CustomColors.Item);
+  g := Green(CustomColors.Item);
+  b := Blue(CustomColors.Item);
+  {$ENDIF}
+  l := (r*299 + g*587 + b*114) div 1000;
+  if l < 128 then
+  begin
+    Mix := 255;
+    Pct := 40;
+  end
+  else
+  begin
+    Mix := 0;
+    Pct := 30;
+  end;
+  r := r + (Mix - r) * Pct div 100;
+  g := g + (Mix - g) * Pct div 100;
+  b := b + (Mix - b) * Pct div 100;
+  {$IFDEF USEBGRABITMAP}
+  Result := BGRA(r, g, b);
+  {$ELSE}
+  Result := RGBToColor(r, g, b);
+  {$ENDIF}
 end;
 
 //------------------------------------------------------------------------------
@@ -1047,6 +1112,7 @@ var
   W, H : Integer;
   B    : TRect;
   Sz   : TSize;
+  Txt  : String;
 begin
   if S = '' then Exit;
 
@@ -1064,6 +1130,13 @@ begin
     Item := TWaveCachedText(FTextCache.Objects[Idx])
   else
   begin
+    // a text with invalid UTF-8 (a broken char, from a file or a fix) raised
+    // "Invalid UTF-8 text" in BGRACocoaText on every redraw of the timeline:
+    // the broken bytes are replaced (only for drawing, the text is not changed)
+    Txt := S;
+    if FindInvalidUTF8Codepoint(PChar(Txt), Length(Txt)) >= 0 then
+      UTF8FixBroken(Txt);
+
     if AIsRect then
     begin
       W := R.Width;
@@ -1071,7 +1144,7 @@ begin
     end
     else
     begin
-      Sz := ABitmap.CanvasBGRA.TextExtent(S);
+      Sz := ABitmap.CanvasBGRA.TextExtent(Txt);
       W  := Sz.cx + 2;
       H  := Sz.cy;
     end;
@@ -1088,9 +1161,9 @@ begin
       Tmp.CanvasBGRA.Font.Assign(ABitmap.CanvasBGRA.Font);
       Tmp.CanvasBGRA.Brush.Style := bsClear;
       if AIsRect then
-        Tmp.CanvasBGRA.TextRect(Rect(0, 0, W, H), X - R.Left, Y - R.Top, S, ATS)
+        Tmp.CanvasBGRA.TextRect(Rect(0, 0, W, H), X - R.Left, Y - R.Top, Txt, ATS)
       else
-        Tmp.CanvasBGRA.TextOut(0, 0, S);
+        Tmp.CanvasBGRA.TextOut(0, 0, Txt);
 
       // keep only the part with text
       B := Tmp.GetImageBounds(cAlpha);
