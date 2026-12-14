@@ -150,6 +150,34 @@ var
   // subtitle of the project is opened with it, without asking for it
   ProjectInputFPS: Integer = -1;
   PendingProjectVideo: String = '';
+  // the video of the project being opened, when it isn't found (see
+  // ShowMediaNotFound)
+  ProjectMissingVideo: String = '';
+
+// -----------------------------------------------------------------------------
+
+// The video of the subtitle (recent files) or of the project can't be found
+// (moved, renamed, an unplugged drive...). Before nothing was said, and the
+// waveform of that video could still be shown (tester list of 14/12). Not a
+// dialog, that would come up every time: a message in the status bar that
+// stays (DoStatusTimer shows it again after other timed messages) until a
+// media is loaded or another subtitle is opened
+
+procedure ShowMediaNotFound(const AFileName: String);
+begin
+  frmMain.MediaNotFoundText := Format(lngMediaNotFound, [ExtractFileName(AFileName)]);
+  SetStatusBarText(frmMain.MediaNotFoundText, 0, False);
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure ClearMediaNotFound;
+begin
+  if frmMain.MediaNotFoundText.IsEmpty then Exit;
+  if frmMain.StatusBar.Panels[0].Text = frmMain.MediaNotFoundText then
+    SetStatusBarText('', 0, False);
+  frmMain.MediaNotFoundText := '';
+end;
 
 var
   // a subtitle in milliseconds was opened in frames mode: once the video is
@@ -837,6 +865,7 @@ var
   i, _FPSIndex: Integer;
   _Format: TUWSubtitleFormats;
   _TimeBase: TSubtitleTimeBase;
+  MissingVideo: String;
 begin
   {$IFDEF DARWIN}
   if not frmMain.Visible then
@@ -848,6 +877,7 @@ begin
   if not CloseSubtitle(AKeepVideoOpen) then Exit;
 
   MPVOptions.KeepVideoOpen := AKeepVideoOpen;
+  ClearMediaNotFound;
 
   _FPS := Workspace.FPS.InputFPS;
   _FPS.FPS := AFPS;
@@ -1018,20 +1048,29 @@ begin
     EnableWorkArea;
 
     VFisLoaded := False;
+    MissingVideo := ProjectMissingVideo;
+    ProjectMissingVideo := '';
     MRUInfoObject := MRU.GetValues(FileName);
     if Assigned(MRUInfoObject) then
     begin
       VSTSelectNode(frmMain.VST, MRUInfoObject.SelectedLine, True, True);
       if not MRUInfoObject.VideoFile.IsEmpty and not AKeepVideoOpen then
       begin
-        VFisLoaded := True;
-        LoadVideo(MRUInfoObject.VideoFile, MRUInfoObject.MPVPosition);
+        // the result: a video that isn't there anymore was taken as loaded,
+        // and the one with the same name as the subtitle wasn't looked for
+        VFisLoaded := LoadVideo(MRUInfoObject.VideoFile, MRUInfoObject.MPVPosition);
+        if not VFisLoaded and not IsMediaURL(MRUInfoObject.VideoFile) then
+          MissingVideo := MRUInfoObject.VideoFile;
       end;
       if not MRUInfoObject.WaveformFile.IsEmpty then LoadAudio(MRUInfoObject.WaveformFile);
     end;
 
     if not AVideoFile.IsEmpty then
-      VFisLoaded := LoadVideo(AVideoFile) or VFisLoaded
+    begin
+      VFisLoaded := LoadVideo(AVideoFile) or VFisLoaded;
+      if not VFisLoaded and not IsMediaURL(AVideoFile) then
+        MissingVideo := AVideoFile;
+    end
     else if not AKeepVideoOpen and not VFisLoaded then
     begin
       if not LoadVideo(GetMediaFileNameIfExists(FileName, TVideoExts)) then
@@ -1039,6 +1078,11 @@ begin
       else
         VFisLoaded := True;
     end;
+
+    // no video, and the one it had can't be found (the one with the same
+    // name as the subtitle is optional: nothing is said if there is none)
+    if not VFisLoaded and not MissingVideo.IsEmpty then
+      ShowMediaNotFound(MissingVideo);
 
     // without a video to load the fps is already the final one (with one,
     // MPVFileLoaded asks once it's loaded). The fps of the subtitle is
@@ -1599,6 +1643,7 @@ begin
     if FileExists(FileName) or IsMediaURL(FileName) then
     begin
       Result := True;
+      ClearMediaNotFound;
 
       // the same media again while it's opening or already open (e.g. opened
       // several times in a row, quickly): it isn't closed and started again.
@@ -2701,7 +2746,10 @@ begin
           MRUInfoObject := MRU.GetValues(Original);
           if not Assigned(MRUInfoObject) or not SameFileName(MRUInfoObject.VideoFile, Movie) then
             AVideo := Movie;
-        end;
+        end
+        else if not Movie.IsEmpty and not IsMediaURL(Movie) then
+          // said by LoadSubtitle if no other video is loaded
+          ProjectMissingVideo := Movie;
 
         if ProjectInputFPS >= 0 then
           f := DefFPSList[ProjectInputFPS].FPS
