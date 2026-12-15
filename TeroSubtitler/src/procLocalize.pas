@@ -108,6 +108,7 @@ resourcestring
   lngSubtitleSpecificationEntries = 'Entries: %s (selected in the list).';
   lngTextFormatted = 'Export formatted text?';
   lngNoInternetConnection = 'No Internet connection available';
+  lngTranslationFailed = 'Subtitle entries left unchanged because translation failed: %d.';
   lngFailedToDownload = 'No content downloaded, missing file or no Internet connection.';
   lngDownloadCanceled = 'Download canceled by user.';
   lngDownloadCompleted = 'Model download completed.';

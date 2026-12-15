@@ -1,4 +1,5 @@
 1.0.2.4 (2026 shl 16) or (12 shl 8) or 24;
+- fixed: Automatic translation reports failed entries and preserves web URLs in subtitles
 - fixed: Remove line from entry didn't update the text box
 - fixed: Typewriter effect: tags counted as characters (the entries went past the end), wrong steps with non-ASCII text, and entries without duration
 - fixed: Flash effect: a last flash of a few ms, and times not on frames in frames mode
