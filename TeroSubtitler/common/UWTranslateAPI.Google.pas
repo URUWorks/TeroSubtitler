@@ -217,6 +217,100 @@ end;
 
 // -----------------------------------------------------------------------------
 
+function URLMarker(const Prefix: String; const Index: Integer): String;
+begin
+  Result := Prefix + IntToStr(Index) + '>>>';
+end;
+
+// -----------------------------------------------------------------------------
+
+function URLAfter(const S: String; Index: Integer): Integer;
+const
+  CaptionPunctuation = '。，、；！？：（）【】「」『』《》“”‘’…　';
+var
+  Depth, OpenParen: Integer;
+begin
+  Depth := 0;
+  OpenParen := 0;
+  while Index <= Length(S) do
+  begin
+    case S[Index] of
+      #0..' ', '<', '>', '"', '{', '}': Break;
+      '(':
+        begin
+          if Depth = 0 then OpenParen := Index;
+          Inc(Depth);
+        end;
+      ')':
+        begin
+          if Depth = 0 then Break;
+          Dec(Depth);
+        end;
+      // These punctuation marks are three UTF-8 bytes each. In captions,
+      // the next sentence can start right after one without a space.
+      #$E2, #$E3, #$EF:
+        if Pos(Copy(S, Index, 3), CaptionPunctuation) > 0 then Break;
+    end;
+    Inc(Index);
+  end;
+  if Depth = 0 then Result := Index else Result := OpenParen;
+end;
+
+// -----------------------------------------------------------------------------
+
+function ProtectURLs(const S: String; URLs: TStrings; out Prefix: String): String;
+var
+  r: TRegExpr;
+  Start, LinkStart, ContentStart, AfterLink: Integer;
+begin
+  Prefix := '<<<0';
+  while Pos(Prefix, S) > 0 do
+    Prefix := Prefix + '0';
+
+  Result := '';
+  Start := 1;
+  r := TRegExpr.Create;
+  try
+    r.Expression := 'https?://';
+    r.ModifierI := True;
+    if r.Exec(S) then
+    repeat
+      LinkStart := r.MatchPos[0];
+      if LinkStart < Start then Continue;
+      ContentStart := LinkStart + r.MatchLen[0];
+      AfterLink := URLAfter(S, ContentStart);
+      if AfterLink = ContentStart then Continue;
+      Result := Result + Copy(S, Start, LinkStart - Start) + URLMarker(Prefix, URLs.Count);
+      URLs.Add(Copy(S, LinkStart, AfterLink - LinkStart));
+      Start := AfterLink;
+    until not r.ExecNext;
+    Result := Result + Copy(S, Start, MaxInt);
+  finally
+    r.Free;
+  end;
+end;
+
+// -----------------------------------------------------------------------------
+
+function RestoreURLs(var S: String; const URLs: TStrings; const Prefix: String): Boolean;
+var
+  Index, Start: Integer;
+  Marker: String;
+begin
+  for Index := 0 to URLs.Count - 1 do
+  begin
+    Marker := URLMarker(Prefix, Index);
+    Start := Pos(Marker, S);
+    // An altered, dropped or repeated marker would corrupt the subtitle.
+    if (Start = 0) or (Pos(Marker, S, Start + Length(Marker)) > 0) then Exit(False);
+    Delete(S, Start, Length(Marker));
+    Insert(URLs[Index], S, Start);
+  end;
+  Result := True;
+end;
+
+// -----------------------------------------------------------------------------
+
 function CallGoogleTranslate(const AURL: String): TJSONStringType;
 var
   AString : String;
@@ -228,7 +322,7 @@ end;
 
 // -----------------------------------------------------------------------------
 
-function GoogleTranslateText(const AText, SourceLng, DestLng: String): String;
+function TranslateGoogleRequest(const AText, SourceLng, DestLng: String): String;
 var
   Index: Integer;
   s: String;
@@ -237,8 +331,6 @@ var
   jaTranslation, jaTranslationArray: TJSONArray;
 begin
   Result := '';
-  if (AText = '') or (SourceLng = '') or (DestLng = '') then Exit;
-
   s := WrapASSTags(ReplaceString(AText, LineEnding, '<<<BR>>>'));
   strResponse := CallGoogleTranslate(Format(GoogleTranslateURL,[HTTPEncode(s), SourceLng, DestLng]));
   // GetJSON raises on a non JSON answer (e.g. a quota HTML page): jdResponse
@@ -271,6 +363,28 @@ begin
     end;
   except
     Result := '';
+  end;
+end;
+
+// -----------------------------------------------------------------------------
+
+function GoogleTranslateText(const AText, SourceLng, DestLng: String): String;
+var
+  S, Prefix: String;
+  URLs: TStringList;
+begin
+  Result := '';
+  if (AText = '') or (SourceLng = '') or (DestLng = '') then Exit;
+
+  URLs := TStringList.Create;
+  try
+    S := ProtectURLs(AText, URLs, Prefix);
+    if (URLs.Count = 1) and (Trim(AText) = URLs[0]) then Exit(AText);
+
+    Result := TranslateGoogleRequest(S, SourceLng, DestLng);
+    if not RestoreURLs(Result, URLs, Prefix) then Result := '';
+  finally
+    URLs.Free;
   end;
 end;
 

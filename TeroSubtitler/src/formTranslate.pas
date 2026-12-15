@@ -51,6 +51,7 @@ type
     procedure FormCreate(Sender: TObject);
     procedure FormShow(Sender: TObject);
   private
+    FFailedCount: Integer;
     procedure EnableControls(const AValue: Boolean);
   public
 
@@ -160,7 +161,7 @@ begin
       1: s1 := Translation;
     end;
 
-    s1 := s1; //TSTagsToHTML(s1);
+    if Trim(s1) = '' then Exit;
     s2 := GoogleTranslateText(s1,
       GoogleCultureInfo[cboSourceLanguage.ItemIndex].CultureName,
       GoogleCultureInfo[cboTranslationLanguage.ItemIndex+1].CultureName);
@@ -170,8 +171,11 @@ begin
     //s2 := s2.Replace('> ', '>', [rfReplaceAll]);
     //s2 := HTMLTagsToTS(s2);
 
-    // translation failed (no internet, quota, etc), keep the original text
-    if s2 = '' then Exit;
+    if Trim(s2) = '' then
+    begin
+      Inc(FFailedCount);
+      Exit;
+    end;
 
     // use SetSubtitleTexts so the change can be undone
     case cboOutput.ItemIndex of
@@ -209,9 +213,15 @@ begin
   if IsInternetAlive then
   begin
     CancelTranslation := False;
+    FFailedCount := 0;
     EnableControls(False);
-    VSTDoLoop(frmMain.VST, @ApplyGoogleTranslate, SelLoop, True, True, @UpdateTranslateState);
-    EnableControls(True);
+    try
+      VSTDoLoop(frmMain.VST, @ApplyGoogleTranslate, SelLoop, True, True, @UpdateTranslateState);
+    finally
+      EnableControls(True);
+    end;
+    if FFailedCount > 0 then
+      ShowErrorMessageDialog(Format(lngTranslationFailed, [FFailedCount]));
   end
   else
     ShowErrorMessageDialog(lngNoInternetConnection);
