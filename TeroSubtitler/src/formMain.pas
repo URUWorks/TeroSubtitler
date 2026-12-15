@@ -1553,8 +1553,9 @@ begin
     actLoadMediaFromURL.Enabled := False;
   end;
   {$ENDIF}
-  // the Microsoft Store updates the MSIX package
-  if IsPackagedApp then
+  // the Microsoft Store updates the MSIX package. Not in the nightly and
+  // beta builds either (see ChannelCanUpdate)
+  if IsPackagedApp or not ChannelCanUpdate then
   begin
     actCheckForUpdates.Visible := False;
     actCheckForUpdates.Enabled := False;
