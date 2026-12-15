@@ -52,6 +52,13 @@ type
     FOriginal    : String;
     FTranslation : String;
     FMovieFile   : String;
+    // read: the paths of the files relative to the project ('/' between
+    // folders), to find them when the project was moved to another folder,
+    // disk or system (a project of macOS has /Users/... paths on Windows)
+    FOriginalRel    : String;
+    FTranslationRel : String;
+    FMovieRel       : String;
+    FMovieLocated   : Boolean; // the user located the video (another name)
     FMoviePos    : Integer;
     FFocusedNode : Integer;
     FMovieSize   : Int64;   // size of the video of the thumbnails/shot changes
@@ -95,6 +102,12 @@ type
     property Original      : String  read FOriginal      write FOriginal;
     property Translation   : String  read FTranslation   write FTranslation;
     property Movie         : String  read FMovieFile     write FMovieFile;
+    property OriginalRelative    : String read FOriginalRel;
+    property TranslationRelative : String read FTranslationRel;
+    property MovieRelative       : String read FMovieRel;
+    // the video was located by the user (Locate...): it can have another
+    // name, only its size says it's the video of the project
+    property MovieLocated        : Boolean read FMovieLocated write FMovieLocated;
     property MoviePos      : Integer read FMoviePos      write FMoviePos;
     property FocusedNode   : Integer read FFocusedNode   write FFocusedNode;
     property ThumbnailsDir : String  read FThumbsDir     write FThumbsDir;
@@ -111,6 +124,16 @@ type
 
 // .tero1 or .stp
 function IsProjectFileName(const AFileName: String): Boolean;
+// the name of the file of a path of any system: a path of Windows (C:\...)
+// read on macOS/Linux, where "\" isn't a separator, or one of macOS
+function AnySystemFileName(const APath: String): String;
+// APath relative to the folder of AProjectFile, with '/' between folders, or
+// '' if it can't be (another disk, an URL...)
+function ProjectRelativePath(const AProjectFile, APath: String): String;
+// the file of the project: APath if it exists, else ARelative from the
+// folder of the project, else a file with the same name in the folder of the
+// project. '' if none exists
+function ResolveProjectPath(const AProjectFile, APath, ARelative: String): String;
 
 // -----------------------------------------------------------------------------
 
@@ -153,6 +176,68 @@ end;
 // "<ms>d" (the name the thumbnails have in the cache), the ms may be negative,
 // or "<ms>d_<w>_<h>_<x>_<y>" (cropped with Auto-crop, see TGenerateThumbnails).
 // Also so a name from the zip can't be a path ("../")
+function AnySystemFileName(const APath: String): String;
+var
+  i: Integer;
+begin
+  Result := APath;
+  for i := Length(APath) downto 1 do
+    if APath[i] in ['/', '\'] then
+    begin
+      Result := Copy(APath, i+1, MaxInt);
+      Break;
+    end;
+end;
+
+// -----------------------------------------------------------------------------
+
+function IsAbsolutePathOfAnySystem(const APath: String): Boolean;
+begin
+  // /Users/..., \\server\..., C:\... or C:/...
+  Result := (APath <> '') and ((APath[1] in ['/', '\']) or
+    ((Length(APath) >= 2) and (APath[2] = ':')));
+end;
+
+// -----------------------------------------------------------------------------
+
+function ProjectRelativePath(const AProjectFile, APath: String): String;
+begin
+  Result := '';
+  if (AProjectFile = '') or (APath = '') or (Pos('://', APath) > 0) then Exit;
+  Result := ExtractRelativePath(ExtractFilePath(ExpandFileName(AProjectFile)), ExpandFileName(APath));
+  // another disk (Windows): it stays absolute
+  if IsAbsolutePathOfAnySystem(Result) then
+    Exit('');
+  Result := StringReplace(Result, '\', '/', [rfReplaceAll]);
+end;
+
+// -----------------------------------------------------------------------------
+
+function ResolveProjectPath(const AProjectFile, APath, ARelative: String): String;
+var
+  Dir, s: String;
+begin
+  Result := '';
+  if APath = '' then Exit;
+  if FileExists(APath) then Exit(APath);
+
+  Dir := ExtractFilePath(ExpandFileName(AProjectFile));
+  if ARelative <> '' then
+  begin
+    s := StringReplace(ARelative, '/', PathDelim, [rfReplaceAll]);
+    s := StringReplace(s, '\', PathDelim, [rfReplaceAll]);
+    s := ExpandFileName(Dir + s);
+    if FileExists(s) then Exit(s);
+  end;
+
+  // the project and its files copied together to one folder
+  s := AnySystemFileName(APath);
+  if (s <> '') and FileExists(Dir + s) then
+    Result := Dir + s;
+end;
+
+// -----------------------------------------------------------------------------
+
 function IsValidThumbName(const AName: String): Boolean;
 var
   i, f, d, c: Integer;
@@ -229,6 +314,10 @@ begin
   FOriginal    := '';
   FTranslation := '';
   FMovieFile   := '';
+  FOriginalRel    := '';
+  FTranslationRel := '';
+  FMovieRel       := '';
+  FMovieLocated   := False;
   FMoviePos    := 0;
   FFocusedNode := -1;
   FMovieSize   := -1;
@@ -254,6 +343,9 @@ begin
     FTranslation := ReadString(HeaderFiles, 'Translated', '');
     FMovieFile   := ReadString(HeaderMovie, 'Movie', '');
     FMoviePos    := ReadInteger(HeaderMovie, 'Position', 0);
+    FOriginalRel    := ReadString(HeaderFiles, 'OriginalRelative', '');
+    FTranslationRel := ReadString(HeaderFiles, 'TranslatedRelative', '');
+    FMovieRel       := ReadString(HeaderMovie, 'MovieRelative', '');
     FFocusedNode := ReadInteger(HeaderOther, 'Focused node', -1);
     FMovieSize   := StrToInt64Def(ReadString(HeaderMovie, 'Size', ''), -1);
     FThumbCount  := ReadInteger(HeaderThumbs, 'Count', 0);
@@ -268,6 +360,7 @@ end;
 procedure TProjectFile.WriteValues(const AIni: TCustomIniFile);
 var
   i: Integer;
+  s: String;
 begin
   with AIni do
   begin
@@ -275,6 +368,13 @@ begin
     WriteString(HeaderFiles, 'Original', FOriginal);
     WriteString(HeaderFiles, 'Translated', FTranslation);
     WriteString(HeaderMovie, 'Movie', FMovieFile);
+    // also relative: the absolute paths only work on the same computer
+    s := ProjectRelativePath(FFileName, FOriginal);
+    if s <> '' then WriteString(HeaderFiles, 'OriginalRelative', s);
+    s := ProjectRelativePath(FFileName, FTranslation);
+    if s <> '' then WriteString(HeaderFiles, 'TranslatedRelative', s);
+    s := ProjectRelativePath(FFileName, FMovieFile);
+    if s <> '' then WriteString(HeaderMovie, 'MovieRelative', s);
     WriteInteger(HeaderMovie, 'Position', FMoviePos);
     WriteInteger(HeaderOther, 'Focused node', FFocusedNode);
     if FMovieFile <> '' then
@@ -742,7 +842,8 @@ end;
 function TProjectFile.IsSameVideo(const AVideoFile: String): Boolean;
 begin
   Result := (FMovieSize >= 0) and (GetFileSize64(AVideoFile) = FMovieSize) and
-    SameFileName(ExtractFileName(AVideoFile), ExtractFileName(FMovieFile));
+    // the project can come from another system (its path with "\" or "/")
+    (FMovieLocated or SameFileName(ExtractFileName(AVideoFile), AnySystemFileName(FMovieFile)));
 end;
 
 // -----------------------------------------------------------------------------
