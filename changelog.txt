@@ -1,4 +1,8 @@
 1.0.2.4 (2026 shl 16) or (12 shl 8) or 24;
+- fixed: Thumbnails flashing on the timeline at some zoom levels
+- fixed: While dragging in the timeline, the times and CPS of the other entries in the list were not updated until the mouse was released
+- fixed: Cancelling Audio to text (Smart segmentation, Sync) showed an error
+- fixed: After an error, Tero closed whatever was chosen in the message (OK/Abort); Abort now saves a backup of the subtitle first
 - fixed: Automatic translation reports failed entries and preserves web URLs in subtitles
 - fixed: Remove line from entry didn't update the text box
 - fixed: Typewriter effect: tags counted as characters (the entries went past the end), wrong steps with non-ASCII text, and entries without duration
@@ -289,6 +293,11 @@
 - improved: Media loaded from a URL shows its title instead of the URL
 - improved: [macOS] Enabled buttons and the timeline grid are easier to see
 - improved: When saving to iTT fails, the error lists the entries that don’t comply and selects them
+- improved: Shot changes: .shotchanges is the first type and the default to export ("Text file"); Apply is disabled with an empty list
+- improved: The menus of the main window are disabled while Audio to text or the shot change detection is running
+- improved: The volume control is disabled without media
+- improved: Check for updates is not shown in nightly and beta builds
+- improved: Projects keep the paths of their files relative to the project too, and find them when the project was moved or comes from another system (macOS <> Windows)
 - added: Shot changes built-in detection (frame exact cuts, dissolves and fades, ignoring flashes and camera motion)
 - added: [Windows] Whisper.cpp download for ARM64
 - added: [Linux] Whisper.cpp download for ARM64 (aarch64)
@@ -344,6 +353,10 @@
 - added: Warn once when the subtitle's own frame rate doesn't match the video's
 - added: [Windows] MSIX package for the Microsoft Store (settings in AppData only inside the package)
 - added: GitHub Actions: translator context (po_context.py) updated automatically
+- added: If a file of a project can't be found, Tero asks to locate it (video, subtitle, translation)
+- added: Media > Information shows the folder of the media, with a link to open it
+- added: Shot changes: "Remove" button (removes them from the list and the timeline), option to not detect crossfades and fades (built-in detection)
+
 
 1.0.2.3 (18.09.2026)
 - fixed: Corrupted undo/redo stack when changing input/output FPS
