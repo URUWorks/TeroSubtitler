@@ -616,8 +616,22 @@ end;
 //------------------------------------------------------------------------------
 
 procedure TUWWaveformDisplayer.DrawThumbnails( const ABitmap: {$IFDEF USEBGRABITMAP}TBGRABitmap{$ELSE}TBitmap{$ENDIF}; const ATop, ABottom: Integer);
+
+  // the width of a shot in pixels from its duration, not from its two
+  // positions on screen: those are rounded each one on its own, so while the
+  // view scrolls (playback) the width changed by one pixel back and forth,
+  // and a thumbnail near the limit to be drawn appeared and disappeared
+  // (it flashed, only at some zoom levels)
+  function ShotWidth(const AStart, AEnd: Integer): Integer;
+  begin
+    if FFPSTimeMode then
+      Result := Round((GetCorrectTimePos(AEnd) - GetCorrectTimePos(AStart)) * FMsToPixelRatio)
+    else
+      Result := Round((AEnd - AStart) * FMsToPixelRatio);
+  end;
+
 var
-  i, j, idx, h, w, x1, x2, lo, hi, mid, ViewEnd: Integer;
+  i, j, idx, h, w, x1, x2, sw, lo, hi, mid, ViewEnd: Integer;
   ar: Double;
   Src: TBitmap;
 begin
@@ -650,9 +664,15 @@ begin
 
     x1 := TimeToPixel(FSceneChangeList[i] - FPositionMS);
     if j <= High(FSceneChangeList) then
-      x2 := TimeToPixel(FSceneChangeList[j] - FPositionMS)
+    begin
+      x2 := TimeToPixel(FSceneChangeList[j] - FPositionMS);
+      sw := ShotWidth(FSceneChangeList[i], FSceneChangeList[j]);
+    end
     else
+    begin
       x2 := Max(TimeToPixel(FLengthMS - FPositionMS), Width);
+      sw := x2 - x1; // the last one, up to the end (or the edge of the view)
+    end;
 
     // generated thumbnail of this scene change, or the default one
     idx := BinarySearch_IntArray(FThumbTimes, FSceneChangeList[i]);
@@ -676,10 +696,12 @@ begin
       begin
         ar := Src.Width / Src.Height;
         w  := Max(Round(h * ar), 1);
-        if (x2 - x1) >= w then
-          PutThumbnail(ABitmap, Rect(x1, ATop, x1 + w, ABottom), idx)
-        else if (x2 - x1) >= (w div 3) then
-          PutThumbnail(ABitmap, Rect(x1, ATop, x1 + w, ABottom), idx, x2 - x1);
+        // decided with the width of the shot (see ShotWidth), cropped where
+        // the next shot starts on screen
+        if sw >= w then
+          PutThumbnail(ABitmap, Rect(x1, ATop, x1 + w, ABottom), idx, Max(x2 - x1, w))
+        else if sw >= (w div 3) then
+          PutThumbnail(ABitmap, Rect(x1, ATop, x1 + w, ABottom), idx, Max(x2 - x1, 0));
       end;
     end;
 
