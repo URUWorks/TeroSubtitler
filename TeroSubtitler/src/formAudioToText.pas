@@ -494,6 +494,9 @@ begin
     FSpeakers         := chkSpeakers.Checked and chkSpeakers.Enabled;
     SetLength(Speakers, 0);
     SetControlsEnabled(False);
+    // the main window can't be used meanwhile: closing the media, opening
+    // another subtitle... while transcribing
+    SetMainMenuBusy(True);
 
     TimerSub := frmMain.TimerPlayback.Enabled;
     frmMain.TimerPlayback.Enabled := False;
@@ -515,6 +518,15 @@ begin
       if ExecuteApp(GetExtractAppFile, AParamArray, True, True, @ProcessCB) then
       begin
         SetLength(AParamArray, 0);
+
+        // cancelled while extracting the audio: the wave is cut, it was
+        // transcribed anyway (and cancelled at once, with an error)
+        if CancelProcess then
+        begin
+          DeleteFile(s);
+          if isPlaying then frmMain.MPV.Core.Resume;
+          Exit;
+        end;
 
         if FileExists(s) then // wave extracted
         begin
@@ -690,6 +702,15 @@ begin
               // delete wave file
               DeleteFile(s);
 
+              // cancelled: the files of the engine are missing or cut, it's
+              // not an error (Smart segmentation and Sync said "Error
+              // executing" when cancelled). Nothing is loaded
+              if CancelProcess then
+              begin
+                if isPlaying then frmMain.MPV.Core.Resume;
+                Exit;
+              end;
+
               // the speakers, before the json is deleted (the words modes)
               if FSpeakers then
               begin
@@ -769,6 +790,7 @@ begin
       frmMain.TimerPlayback.Enabled := TimerSub;
       SetLength(AParamArray, 0);
       SetLength(AEnvironment, 0);
+      SetMainMenuBusy(False);
       SetControlsEnabled(True);
       Close;
     end;
