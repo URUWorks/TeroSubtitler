@@ -59,6 +59,11 @@ function IsWorkAreaEnabled: Boolean;
 procedure UpdateMediaAudioControls;
 procedure EnableWorkArea(const AValue: Boolean = True);
 procedure EnableActionsByTag(const ATags: array of Integer; const AValue: Boolean);
+// a long task in a dialog (Audio to text, shot change detection): the menus
+// of the main window are greyed and its actions (also by shortcut) don't run
+// until it ends. The dialog is modal, but the main menu could still be used
+// (e.g. Media > Close while transcribing)
+procedure SetMainMenuBusy(const ABusy: Boolean);
 procedure EnableTimerAutoBackup(const AValue: Boolean = True);
 procedure SetViewMode(const AViewMode: TViewMode);
 procedure SetTranslatorMode(const AValue: Boolean);
@@ -803,12 +808,13 @@ var
 begin
   with frmMain do
   begin
-    // Volume can also be set before opening a file, with the slider; the
-    // menu and its shortcuts only with media loaded (the submenus of the
-    // Media menu were enabled without media, their items were not)
+    // the volume only with media loaded, as the rest of the media controls
+    // (the slider was the only one active without media; the volume set
+    // last is kept and used with the next media). The submenus of the Media
+    // menu were enabled without media, their items were not
     HasAudio := not MPV.Core.Initialized or MPVHasAudioTrack;
-    sbrVolume.Enabled := HasAudio;
     MediaAudioEnabled := actMediaPlay.Enabled and HasAudio;
+    sbrVolume.Enabled := MediaAudioEnabled;
     mnuVideoVolume.Enabled := MediaAudioEnabled;
     actMediaVolumeUp.Enabled := MediaAudioEnabled;
     actMediaVolumeDown.Enabled := MediaAudioEnabled;
@@ -925,6 +931,53 @@ begin
     begin
       UpdateMediaAudioControls;
       Break;
+    end;
+end;
+
+// -----------------------------------------------------------------------------
+
+var
+  BusyMenuStates: array of Boolean = NIL;
+
+procedure SetMainMenuBusy(const ABusy: Boolean);
+var
+  i: Integer;
+  b: Boolean;
+begin
+  with frmMain do
+    if ABusy then
+    begin
+      if ActionList.State = asSuspended then Exit;
+      // suspended: TCustomAction.Execute does nothing (menu, toolbar, shortcut)
+      ActionList.State := asSuspended;
+      SetLength(BusyMenuStates, MainMenu.Items.Count);
+      for i := 0 to MainMenu.Items.Count-1 do
+      begin
+        BusyMenuStates[i] := MainMenu.Items[i].Enabled;
+        // not the application menu of macOS (About, Settings...)
+        if MainMenu.Items[i].Caption <> #$EF#$A3#$BF then
+          MainMenu.Items[i].Enabled := False;
+      end;
+    end
+    else
+    begin
+      if ActionList.State <> asSuspended then Exit;
+      for i := 0 to High(BusyMenuStates) do
+        if i < MainMenu.Items.Count then
+          MainMenu.Items[i].Enabled := BusyMenuStates[i];
+      BusyMenuStates := NIL;
+      ActionList.State := asNormal;
+      // while suspended, Enabled of an action changes without its menu items
+      // and buttons (e.g. EnableWorkArea with the entries added while
+      // transcribing): they are given its value again
+      for i := 0 to ActionList.ActionCount-1 do
+        if ActionList[i] is TCustomAction then
+          with TCustomAction(ActionList[i]) do
+          begin
+            b := Enabled;
+            Enabled := not b;
+            Enabled := b;
+          end;
     end;
 end;
 
