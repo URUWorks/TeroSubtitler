@@ -232,8 +232,11 @@ begin
     UpdateDraggedCPS(Idx)
   else
     UpdateCPSAndTexts(Idx);
-  if Assigned(VST.FocusedNode) then
-    VST.InvalidateNode(VST.FocusedNode);
+  // all the rows on screen, not only the focused one: the pause of the
+  // previous entry, the entries dragged together, the neighbours pushed with
+  // Alt/Option... showed their old times and CPS until the mouse was released
+  // (only the visible rows are painted again)
+  VST.Invalidate;
 end;
 
 // -----------------------------------------------------------------------------
