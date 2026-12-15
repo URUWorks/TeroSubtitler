@@ -405,11 +405,16 @@ var
   ViewEndTime : Integer;
   LineH, TextLines, c : Integer;
   s : String;
-  BorderColor : {$IFDEF USEBGRABITMAP}TBGRAPixel{$ELSE}TColor{$ENDIF};
+  BorderColor : array[Boolean] of {$IFDEF USEBGRABITMAP}TBGRAPixel{$ELSE}TColor{$ENDIF};
+  EdgeColor : {$IFDEF USEBGRABITMAP}TBGRAPixel{$ELSE}TColor{$ENDIF};
+  EdgeW : Integer;
 begin
   if FSubtitles.Count = 0 then Exit;
 
-  BorderColor := GetItemBorderColor;
+  // the two colors of the edges, alternated between consecutive entries
+  BorderColor[False] := GetItemBorderColor(False);
+  BorderColor[True]  := GetItemBorderColor(True);
+  EdgeW := Max(2, UIScale(2));
 
   // height of a line of the item text (same font as _TextOut)
   with ABitmap.{$IFDEF USEBGRABITMAP}CanvasBGRA{$ELSE}Canvas{$ENDIF} do
@@ -495,26 +500,27 @@ begin
         ABitmap.Canvas.FillRect(x1, y1, x2, y2);
         {$ENDIF}
 
-        // a border around each entry: adjacent or overlapping entries looked
-        // like a single block, with gaps that seemed to come and go (#543).
-        // The sides of an entry that goes on outside the view aren't drawn
+        // the start and end edges of each entry, thicker and with the color
+        // alternated between consecutive entries: adjacent or overlapping
+        // entries looked like a single block, with gaps that seemed to come
+        // and go (#543). The edge of an entry that goes on outside the view
+        // isn't drawn. The edges go inside the entry, so they don't cover
+        // the next one
+        EdgeColor := BorderColor[Odd(i)];
+        c := Min(EdgeW, Max(1, (x2 - x1) div 2));
         {$IFDEF USEBGRABITMAP}
-        ABitmap.DrawHorizLine(x1, y1, x2-1, BorderColor);
-        ABitmap.DrawHorizLine(x1, y2-1, x2-1, BorderColor);
         if r.InitialTime >= FPositionMS then
-          ABitmap.DrawVertLine(x1, y1, y2-1, BorderColor);
+          ABitmap.FillRect(x1, y1, x1+c, y2, EdgeColor, dmSet);
         if r.FinalTime <= ViewEndTime then
-          ABitmap.DrawVertLine(x2-1, y1, y2-1, BorderColor);
+          ABitmap.FillRect(x2-c, y1, x2, y2, EdgeColor, dmSet);
         {$ELSE}
         with ABitmap.Canvas do
         begin
-          Pen.Color := BorderColor;
-          Line(x1, y1, x2, y1);
-          Line(x1, y2-1, x2, y2-1);
+          Brush.Color := EdgeColor;
           if r.InitialTime >= FPositionMS then
-            Line(x1, y1, x1, y2);
+            FillRect(x1, y1, x1+c, y2);
           if r.FinalTime <= ViewEndTime then
-            Line(x2-1, y1, x2-1, y2);
+            FillRect(x2-c, y1, x2, y2);
         end;
         {$ENDIF}
 
@@ -565,9 +571,10 @@ end;
 
 //------------------------------------------------------------------------------
 
-// the border of the entries (#543): the color of the entries, lighter on a
-// dark one and darker on a light one
-function TUWWaveformDisplayer.GetItemBorderColor: {$IFDEF USEBGRABITMAP}TBGRAPixel{$ELSE}TColor{$ENDIF};
+// the edges of the entries (#543): the color of the entries, lighter on a
+// dark one and darker on a light one. The alternate color, used on every
+// other entry, goes further from it so that consecutive entries differ
+function TUWWaveformDisplayer.GetItemBorderColor(const AAlternate: Boolean): {$IFDEF USEBGRABITMAP}TBGRAPixel{$ELSE}TColor{$ENDIF};
 var
   r, g, b, l : Integer;
   Mix, Pct : Integer;
@@ -585,12 +592,12 @@ begin
   if l < 128 then
   begin
     Mix := 255;
-    Pct := 40;
+    if AAlternate then Pct := 80 else Pct := 40;
   end
   else
   begin
     Mix := 0;
-    Pct := 30;
+    if AAlternate then Pct := 65 else Pct := 30;
   end;
   r := r + (Mix - r) * Pct div 100;
   g := g + (Mix - g) * Pct div 100;
