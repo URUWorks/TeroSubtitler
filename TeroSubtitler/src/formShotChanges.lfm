@@ -1,12 +1,12 @@
 object frmShotChanges: TfrmShotChanges
   Left = 242
-  Height = 602
+  Height = 612
   Top = 118
   Width = 612
   BorderIcons = []
   BorderStyle = bsSingle
   Caption = 'Shot changes'
-  ClientHeight = 602
+  ClientHeight = 612
   ClientWidth = 612
   DesignTimePPI = 120
   Position = poMainFormCenter
@@ -26,7 +26,7 @@ object frmShotChanges: TfrmShotChanges
     BorderSpacing.Right = 6
     Caption = 'Apply'
     Default = True
-    TabOrder = 10
+    TabOrder = 12
     OnClick = btnApplyClick
   end
   object btnClose: TButton
@@ -43,7 +43,7 @@ object frmShotChanges: TfrmShotChanges
     BorderSpacing.Bottom = 10
     Cancel = True
     Caption = 'Close'
-    TabOrder = 11
+    TabOrder = 13
     OnClick = btnCloseClick
   end
   object mmoTimes: TMemo
@@ -90,6 +90,20 @@ object frmShotChanges: TfrmShotChanges
     TabOrder = 3
     OnClick = btnDetectClick
   end
+  object btnRemove: TButton
+    AnchorSideLeft.Control = btnClose
+    AnchorSideTop.Control = btnDetect
+    AnchorSideTop.Side = asrBottom
+    Left = 489
+    Height = 32
+    Top = 124
+    Width = 113
+    BorderSpacing.Top = 6
+    Caption = 'Remove'
+    Enabled = False
+    TabOrder = 4
+    OnClick = btnRemoveClick
+  end
   object btnExport: TButton
     AnchorSideLeft.Control = btnClose
     AnchorSideTop.Control = btnImport
@@ -133,7 +147,7 @@ object frmShotChanges: TfrmShotChanges
     Increment = 0.1
     MaxValue = 0.9
     MinValue = 0.1
-    TabOrder = 5
+    TabOrder = 6
     Value = 0.4
     OnChange = spnSensitivityChange
   end
@@ -159,21 +173,36 @@ object frmShotChanges: TfrmShotChanges
     Width = 240
     Anchors = [akTop, akLeft, akRight]
     Style = pbstMarquee
-    TabOrder = 13
+    TabOrder = 14
     Visible = False
   end
-  object cboTimeCodeImport: TComboBox
+  object chkCrossfades: TCheckBox
+    AnchorSideLeft.Control = spnSensitivity
     AnchorSideTop.Control = spnSensitivity
     AnchorSideTop.Side = asrBottom
     Left = 250
+    Height = 24
+    Top = 393
+    Width = 216
+    BorderSpacing.Top = 6
+    Caption = 'Detect crossfades and fades'
+    Checked = True
+    State = cbChecked
+    TabOrder = 7
+    OnChange = chkCrossfadesChange
+  end
+  object cboTimeCodeImport: TComboBox
+    AnchorSideTop.Control = chkCrossfades
+    AnchorSideTop.Side = asrBottom
+    Left = 250
     Height = 28
-    Top = 417
+    Top = 427
     Width = 232
     Anchors = [akTop, akLeft, akRight]
-    BorderSpacing.Top = 30
+    BorderSpacing.Top = 10
     ItemHeight = 20
     Style = csDropDownList
-    TabOrder = 6
+    TabOrder = 8
   end
   object lblTimeCodeOut: TLabel
     AnchorSideTop.Control = cboTimeCodeExport
@@ -196,7 +225,7 @@ object frmShotChanges: TfrmShotChanges
     BorderSpacing.Top = 10
     ItemHeight = 20
     Style = csDropDownList
-    TabOrder = 7
+    TabOrder = 9
   end
   object cboOffset: TComboBox
     AnchorSideLeft.Control = spnSensitivity
@@ -216,7 +245,7 @@ object frmShotChanges: TfrmShotChanges
       '-'
     )
     Style = csDropDownList
-    TabOrder = 8
+    TabOrder = 10
     Text = '+'
   end
   object tedOffset: TUWTimeEdit
@@ -238,7 +267,7 @@ object frmShotChanges: TfrmShotChanges
     Constraints.MinWidth = 100
     Font.Style = [fsBold]
     ParentFont = False
-    TabOrder = 9
+    TabOrder = 11
   end
   object lblOffset: TLabel
     AnchorSideTop.Control = cboOffset
@@ -270,7 +299,7 @@ object frmShotChanges: TfrmShotChanges
     Anchors = [akTop, akLeft, akRight]
     ItemHeight = 20
     Style = csDropDownList
-    TabOrder = 4
+    TabOrder = 5
     OnSelect = cboDetectAppSelect
   end
 end

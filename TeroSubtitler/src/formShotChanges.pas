@@ -36,6 +36,8 @@ type
     btnImport: TButton;
     btnDetect: TButton;
     btnExport: TButton;
+    btnRemove: TButton;
+    chkCrossfades: TCheckBox;
     cboOffset: TComboBox;
     cboTimeCodeImport: TComboBox;
     cboTimeCodeExport: TComboBox;
@@ -55,6 +57,8 @@ type
     procedure btnExportClick(Sender: TObject);
     procedure btnDetectClick(Sender: TObject);
     procedure btnImportClick(Sender: TObject);
+    procedure btnRemoveClick(Sender: TObject);
+    procedure chkCrossfadesChange(Sender: TObject);
     procedure cboDetectAppSelect(Sender: TObject);
     procedure FormClose(Sender: TObject; var CloseAction: TCloseAction);
     procedure FormCloseQuery(Sender: TObject; var CanClose: Boolean);
@@ -94,7 +98,7 @@ implementation
 uses
   procTypes, procWorkspace, procConfig, procDialogs, UWSystem.TimeUtils,
   UWSystem.SysUtils, UWSystem.Process, formMain, UWSubtitleAPI.EDL,
-  formCustomSelectDlg, procMPV, procFiles, Math;
+  formCustomSelectDlg, procMPV, procFiles, Math, formCustomQuestionDlg;
 
 const
   tcFrames       = 0;
@@ -109,6 +113,10 @@ const
   daSceneDetect  = 1;
   daNative       = 2; // UW_MPVPlayer's TMPVSceneDetector (libmpv)
   daGetSceneDetect = 3; // PySceneDetect isn't installed: install it
+
+  // the order of the types in the dialogs (indexes of TShotChangeExts):
+  // .shotchanges first, it's Tero's own format and the default to export
+  ShotChangeFilterOrder : array[0..2] of Integer = (1, 0, 2);
 
 {$R *.lfm}
 
@@ -614,7 +622,7 @@ end;
 procedure TfrmShotChanges.FormClose(Sender: TObject;
   var CloseAction: TCloseAction);
 begin
-  SaveFormSettings(Self, Format('%d,%d,%d', [GetDetectApp, cboTimeCodeImport.ItemIndex, cboTimeCodeExport.ItemIndex]));
+  SaveFormSettings(Self, Format('%d,%d,%d,%d', [GetDetectApp, cboTimeCodeImport.ItemIndex, cboTimeCodeExport.ItemIndex, Ord(chkCrossfades.Checked)]));
   FreeAndNil(FDetector);
   CloseAction := caFree;
   frmShotChanges := NIL;
@@ -700,6 +708,8 @@ begin
   // grey, if the selected app doesn't use it
   spnSensitivity.Enabled := cboDetectApp.Enabled and AppUsesSensitivity;
   lblSensitivity.Enabled := spnSensitivity.Enabled;
+  // only the built-in detection tells dissolves and fades from cuts
+  chkCrossfades.Enabled := cboDetectApp.Enabled and (GetDetectApp = daNative);
 end;
 
 // -----------------------------------------------------------------------------
@@ -714,17 +724,25 @@ begin
   if not s.IsEmpty then
   begin
     AParamArray := s.Split(',');
-    if Length(AParamArray) = 3 then
+    if Length(AParamArray) >= 3 then
     begin
       SetDetectApp(StrToIntDef(AParamArray[0], daNative));
       cboTimeCodeImport.ItemIndex := AParamArray[1].ToInteger;
       cboTimeCodeExport.ItemIndex := AParamArray[2].ToInteger;
+      if Length(AParamArray) >= 4 then
+      begin
+        // not chkCrossfadesChange: there is no detection yet
+        chkCrossfades.OnChange := NIL;
+        chkCrossfades.Checked  := AParamArray[3] <> '0';
+        chkCrossfades.OnChange := @chkCrossfadesChange;
+      end;
     end;
   end;
   // the times of the timeline are in ms, whatever was used the last time
   if FFromWave then
     cboTimeCodeImport.ItemIndex := ListTimeCode;
   cboDetectAppSelect(NIL);
+  mmoTimesChange(NIL);
 end;
 
 // -----------------------------------------------------------------------------
@@ -736,7 +754,47 @@ begin
   // (Sender = NIL: only refreshing the buttons)
   if (Sender <> NIL) and not FFillingMemo and Assigned(FDetector) and not FDetector.IsRunning then
     FreeAndNil(FDetector);
+  // not while detecting (see SetControlsEnabled)
+  if btnClose.Tag <> 0 then Exit;
   btnExport.Enabled := (mmoTimes.Lines.Count > 0);
+  // nothing to apply with an empty list (Remove takes them off the timeline)
+  btnApply.Enabled  := btnExport.Enabled;
+  btnRemove.Enabled := btnExport.Enabled or (frmMain.WAVE.GetSceneChangeCount > 0);
+end;
+
+// -----------------------------------------------------------------------------
+
+// the list and the shot changes of the timeline (and their cache, so they
+// aren't loaded again with the video)
+procedure TfrmShotChanges.btnRemoveClick(Sender: TObject);
+begin
+  if (frmMain.WAVE.GetSceneChangeCount > 0) and
+    (CustomQuestionDialog(lngscRemoveAll, lngscRemoveAllInfo, [dbYes, dbNo]) <> mrYes) then Exit;
+
+  FFillingMemo := True;
+  try
+    mmoTimes.Clear;
+  finally
+    FFillingMemo := False;
+  end;
+  FreeAndNil(FDetector);
+  FFromWave := False;
+
+  if frmMain.WAVE.GetSceneChangeCount > 0 then
+  begin
+    frmMain.WAVE.ClearSceneChange;
+    SaveShotChangesCache;
+  end;
+  mmoTimesChange(NIL);
+end;
+
+// -----------------------------------------------------------------------------
+
+// the dissolves and fades of the built-in detection: after a detection they
+// are added or taken out at once, from its scores (as the sensitivity)
+procedure TfrmShotChanges.chkCrossfadesChange(Sender: TObject);
+begin
+  spnSensitivityChange(NIL);
 end;
 
 // -----------------------------------------------------------------------------
@@ -1071,6 +1129,7 @@ begin
     try
       Title    := lngSaveFile;
       Filter   := FillDialogFilter(False);
+      FilterIndex := 1; // .shotchanges
       FileName := '';
       Options  := [ofOverwritePrompt, ofEnableSizing];
       if Execute then
@@ -1078,7 +1137,7 @@ begin
         // macOS: the dialog doesn't always add the extension of the selected
         // type (#3); without it the times were saved as a plain list
         if (FilterIndex >= 1) and (FilterIndex <= Length(TShotChangeExts)) then
-          FileName := EnsureSaveFileExt(FileName, TShotChangeExts[FilterIndex-1], Filter)
+          FileName := EnsureSaveFileExt(FileName, TShotChangeExts[ShotChangeFilterOrder[FilterIndex-1]], Filter)
         else if FilterIndex = Length(TShotChangeExts)+1 then
           FileName := EnsureSaveFileExt(FileName, '.csv', Filter);
         if FileName.IsEmpty then Exit;
@@ -1154,6 +1213,8 @@ begin
   lblSensitivity.Enabled := spnSensitivity.Enabled;
   cboOffset.Enabled := AValue;
   tedOffset.Enabled := AValue;
+  chkCrossfades.Enabled := AValue and (GetDetectApp = daNative);
+  btnRemove.Enabled := False; // mmoTimesChange, when enabled
 
   if AValue then
   begin
@@ -1197,6 +1258,7 @@ begin
 
   FCancel := False;
   SetControlsEnabled(False);
+  SetMainMenuBusy(True); // see procWorkspace
   // the detected times are ms: with "Frames" left selected from a previous
   // import they were read as frames (exported 2.669 s as 00:01:51:05)
   cboTimeCodeImport.ItemIndex := ListTimeCode;
@@ -1285,6 +1347,7 @@ begin
       end;
     end;
   finally
+    SetMainMenuBusy(False);
     SetControlsEnabled(True);
   end;
 end;
@@ -1337,6 +1400,7 @@ var
 begin
   if not Assigned(FDetector) or FDetector.IsRunning or not FDetector.HasScores then Exit;
   SensitivityToParams(spnSensitivity.Value, ms, r, g);
+  FDetector.Gradual         := chkCrossfades.Checked;
   FDetector.GradualMinScore := g;
   if FDetector.Recalculate(ms, r) then
     FillNativeCuts;
@@ -1359,6 +1423,7 @@ begin
   SensitivityToParams(spnSensitivity.Value, ms, r, g);
   FDetector.MinScore        := ms;
   FDetector.Ratio           := r;
+  FDetector.Gradual         := chkCrossfades.Checked;
   FDetector.GradualMinScore := g;
   if not frmMain.MPV.Core.VideoCrop.IsEmpty then
     FDetector.Crop := frmMain.MPV.Core.VideoCrop;
@@ -1543,22 +1608,23 @@ function TfrmShotChanges.FillDialogFilter(const AAllSupportedFiles: Boolean): St
   begin
     case AID of
       0: Result := lngscEDL;
-      1: Result := lngscShotChanges;
+      1: Result := lngscShotChangesFile;
       2: Result := lngscXML;
     end;
   end;
 
 var
-  i: Integer;
+  i, x: Integer;
   s: String;
 begin
   Result := '';
   s := '';
 
-  for i := 0 to Length(TShotChangeExts)-1 do
+  for i := 0 to High(ShotChangeFilterOrder) do
   begin
-    Result := Result + GetLocalizeStr(i) + ' (*' + TShotChangeExts[i] + ')|*' + TShotChangeExts[i] + '|';
-    s := s + '*' + TShotChangeExts[i] + ';';
+    x := ShotChangeFilterOrder[i];
+    Result := Result + GetLocalizeStr(x) + ' (*' + TShotChangeExts[x] + ')|*' + TShotChangeExts[x] + '|';
+    s := s + '*' + TShotChangeExts[x] + ';';
   end;
   // CSV only here: it isn't loaded with the video as the others
   Result := Result + lngscCSV + ' (*.csv)|*.csv|';
