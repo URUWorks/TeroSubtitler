@@ -69,7 +69,7 @@ implementation
 
 uses procConfig, UWSystem.Encoding, UWSystem.SysUtils, MPVPlayer.Filters,
   procSubtitle, formCustomMessageDlg, procLocalize, procDialogs, procWorkspace,
-  Process, Forms, Controls;
+  Process, Forms, Controls, LCLIntf;
 
 var
   // "Play selection": its end (video time) until its last pass ends
@@ -790,10 +790,23 @@ end;
 
 // -----------------------------------------------------------------------------
 
+type
+  // "Open containing folder" of Media > Information
+  TMediaInfoFolder = class
+    procedure OpenFolderClick(Sender: TObject);
+  end;
+
+procedure TMediaInfoFolder.OpenFolderClick(Sender: TObject);
+begin
+  OpenDocument(ExtractFileDir(frmMain.MPV.Core.FileName));
+end;
+
 procedure MPVShowVideoInformation;
 var
   s: String;
   i, tl, tas, tvs, tss: Integer;
+  IsLocal: Boolean;
+  Folder: TMediaInfoFolder;
 begin
   with frmMain do
     if MPV.Core.IsMediaLoaded then
@@ -837,7 +850,25 @@ begin
                tss
                ]);
 
-        Execute(s, '', imInformation);
+        // where the file is (the name alone didn't say which copy was open),
+        // and a link to open its folder
+        IsLocal := FileExists(MPV.Core.FileName); // not an URL
+        if IsLocal then
+        begin
+          i := Pos(LineEnding, s); // after "File:"
+          if i > 0 then
+            Insert(Format(lngviFolder, [ExtractFileDir(MPV.Core.FileName)]) + LineEnding, s, i + Length(LineEnding));
+        end;
+
+        Folder := TMediaInfoFolder.Create;
+        try
+          if IsLocal then
+            Execute(s, '', imInformation, True, True, lngOpenContainingFolder, @Folder.OpenFolderClick)
+          else
+            Execute(s, '', imInformation);
+        finally
+          Folder.Free;
+        end;
       finally
         Free;
       end;
