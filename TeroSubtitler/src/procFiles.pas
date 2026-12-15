@@ -2680,6 +2680,43 @@ end;
 
 // -----------------------------------------------------------------------------
 
+// a file of the project that isn't there (moved, renamed, or a project made
+// on another computer): asks to locate it, as video editors do. '' if not
+function LocateProjectFile(const AProjectFile, APath: String; const AMedia: Boolean): String;
+var
+  OD : TOpenDialog;
+  i  : Integer;
+  s, AName : String;
+begin
+  Result := '';
+  AName := AnySystemFileName(APath);
+  if CustomQuestionDialog(Format(lngProjectFileNotFound, [AName]), lngProjectLocateFile, [dbYes, dbNo]) <> mrYes then Exit;
+
+  OD := TOpenDialog.Create(NIL);
+  try
+    OD.Title := Format(lngProjectLocateTitle, [AName]);
+    if AMedia then
+    begin
+      s := '';
+      for i := 0 to Length(TVideoExts)-1 do s := s + '*' + TVideoExts[i] + ';';
+      for i := 0 to Length(TAudioExts)-1 do s := s + '*' + TAudioExts[i] + ';';
+      SetLength(s, s.Length-1);
+      OD.Filter := lngAllSupportedFiles + '|' + s + '|' + lngPlainTextAllFiles + ' (*)|*';
+    end
+    else
+      OD.Filter := lngPlainTextAllFiles + ' (*)|*';
+    OD.InitialDir := ExtractFileDir(ExpandFileName(AProjectFile));
+    OD.FileName   := AName;
+    OD.Options    := OD.Options + [ofFileMustExist];
+    if OD.Execute then
+      Result := OD.FileName;
+  finally
+    OD.Free;
+  end;
+end;
+
+// -----------------------------------------------------------------------------
+
 procedure LoadProject(const FileName: String);
 var
   MRUInfoObject : TMRUInfoObject;
@@ -2693,6 +2730,41 @@ begin
   try
     if Ready then
     begin
+      // the files of the project where they are now: the absolute paths are
+      // of the computer where it was saved (a project made on macOS had
+      // /Users/... paths on Windows and the subtitle "couldn't be found"),
+      // so also relative to the project and in its folder. If they aren't
+      // there, the user can locate them
+      s := ResolveProjectPath(FileName, Original, OriginalRelative);
+      if (s = '') and (Original <> '') then
+      begin
+        s := LocateProjectFile(FileName, Original, False);
+        if s = '' then Exit;
+      end;
+      Original := s;
+
+      if Translation <> '' then
+      begin
+        s := ResolveProjectPath(FileName, Translation, TranslationRelative);
+        if s = '' then
+          s := LocateProjectFile(FileName, Translation, False);
+        // without it, the subtitle is opened anyway
+        Translation := s;
+      end;
+
+      if (Movie <> '') and not IsMediaURL(Movie) then
+      begin
+        s := ResolveProjectPath(FileName, Movie, MovieRelative);
+        if s = '' then
+        begin
+          s := LocateProjectFile(FileName, Movie, True);
+          MovieLocated := s <> '';
+        end;
+        // not located: "Media not found" in the status bar (see below)
+        if s <> '' then
+          Movie := s;
+      end;
+
       LoadingProject := True;
       try
         FreeAndNil(PendingProjectState);
