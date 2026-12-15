@@ -43,23 +43,31 @@ const
 
   // the release channel: nightly, beta and RC builds have their own user
   // folders (settings, profiles, caches...), Windows installation and macOS
-  // app, so they never overwrite the stable ones (see channel.inc)
+  // app, so they never overwrite the stable ones (see channel.inc).
+  // ChannelCanUpdate: Help > Check for updates, only in the stable and RC
+  // builds. It compares with the stable version (version.txt), and a nightly
+  // or beta is ahead of it: it said "you're using the latest version" or
+  // offered an older stable release
   {$IF DEFINED(CHANNEL_NIGHTLY)}
   ChannelName       = 'Nightly';
   ChannelTitle      = ' Nightly';
   ChannelSuffix     = '-nightly';
+  ChannelCanUpdate  = False;
   {$ELSEIF DEFINED(CHANNEL_BETA)}
   ChannelName       = 'Beta';
   ChannelTitle      = ' Beta';
   ChannelSuffix     = '-beta';
+  ChannelCanUpdate  = False;
   {$ELSEIF DEFINED(CHANNEL_RC)}
   ChannelName       = 'RC';
   ChannelTitle      = ' RC';
   ChannelSuffix     = '-rc';
+  ChannelCanUpdate  = True;
   {$ELSE}
   ChannelName       = '';
   ChannelTitle      = '';
   ChannelSuffix     = '';
+  ChannelCanUpdate  = True;
   {$ENDIF}
   // the folder of the user files: ~/tero (macOS), %LOCALAPPDATA%\tero
   // (Windows), ~/.config/tero (Linux); "tero-nightly"... for the other channels
