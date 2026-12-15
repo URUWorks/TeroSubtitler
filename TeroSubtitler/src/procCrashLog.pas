@@ -56,7 +56,7 @@ uses
   {$IFDEF UNIX}dl,{$ENDIF} {$IFDEF DARWIN}CocoaAll,{$ENDIF}
   Controls, InterfaceBase, LCLPlatformDef, LCLVersion, fileinfo,
   winpeimagereader, elfreader, machoreader, MPVPlayer, MPVPlayer.Core, formMain, procTypes,
-  procConfig;
+  procConfig, Dialogs, LCLStrConsts, procFiles;
 
 const
   MaxLogLines    = 2000; // the oldest reports are removed beyond this
@@ -64,8 +64,11 @@ const
 
 type
   TCrashLogHandler = class
+    PendingMsg    : String;  // the message of the exception to show
+    DialogPending : Boolean; // its dialog is queued or shown
     procedure AppException(Sender: TObject; E: Exception);
     procedure RemoveForm(Sender: TObject; AForm: TCustomForm);
+    procedure ShowPending(Data: PtrInt);
   end;
 
   TClosedForm = record
@@ -336,6 +339,13 @@ var
   LogName, s: String;
   Now64: QWord;
 begin
+  // more exceptions while its message is shown (a paint or a timer that
+  // fails each time): only the first one is said. Before, the dialog was
+  // shown here, inside TApplication.HandleException, and LCL takes an
+  // exception while it's open as a "circular" one and halts the program:
+  // it quit whatever was chosen, OK or Abort
+  if DialogPending then Exit;
+
   try
     SL := TStringList.Create;
     try
@@ -402,8 +412,47 @@ begin
     // the log must never be a new problem
   end;
 
-  // the usual dialog
-  Application.ShowException(E);
+  // the usual dialog, after HandleException ends (see above). At the start,
+  // before the main window is shown, as before
+  if not Assigned(frmMain) or not frmMain.Visible or Application.Terminated then
+  begin
+    Application.ShowException(E);
+    Exit;
+  end;
+  PendingMsg := E.Message;
+  DialogPending := True;
+  Application.QueueAsyncCall(@ShowPending, 0);
+end;
+
+// -----------------------------------------------------------------------------
+
+// the message of TApplication.ShowException (OK to go on, Abort to quit).
+// Abort saves a backup of the subtitle first, if it has unsaved changes:
+// File > Restore backup has it the next time
+procedure TCrashLogHandler.ShowPending(Data: PtrInt);
+var
+  Msg: String;
+  r: TModalResult;
+begin
+  r := mrOK;
+  try
+    Msg := PendingMsg;
+    if (Msg <> '') and (Msg[Length(Msg)] <> '.') then Msg := Msg + '.';
+    r := MessageDlg(ProgramTitle,
+      Format(rsPressOkToIgnoreAndRiskDataCorruptionPressAbortToK, [Msg, LineEnding+LineEnding, LineEnding]),
+      mtError, [mbOK, mbAbort], 0);
+  finally
+    DialogPending := False;
+  end;
+
+  if r = mrAbort then
+  begin
+    try
+      SaveSubtitleAutoBackup;
+    except
+    end;
+    Halt;
+  end;
 end;
 
 // -----------------------------------------------------------------------------
