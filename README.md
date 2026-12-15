@@ -1,4 +1,4 @@
-# ![TeroSubtitler](share/terosubtitler_logo.png)
+# ![TeroSubtitler](share/terosubtitler_logo.svg)
 [![License: MPL 2.0](https://img.shields.io/badge/License-MPL_2.0-brightgreen.svg)](https://opensource.org/licenses/MPL-2.0)
 [![TS release](https://img.shields.io/github/v/release/URUWorks/TeroSubtitler?style=badge&sort=semver)](https://github.com/URUWorks/TeroSubtitler/releases)
 [![TS downloads](https://img.shields.io/github/downloads/URUWorks/TeroSubtitler/total.svg)](https://github.com/URUWorks/TeroSubtitler/releases)
