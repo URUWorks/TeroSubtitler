@@ -69,7 +69,7 @@ msgstr "Additional params:"
 msgid "Add note"
 msgstr "Add note"
 
-#. Where: formBatchConvert.pas (TfrmBatchConvert.btnAddClick) - window "Batch convert"; formCompare.pas (TfrmCompare.btnFile1Click) - window "Compare"; formCustomFileDlg.pas (TfrmCustomFileDlg.btnOpenFileClick) - window "Custom File Dlg"; +17 more
+#. Where: formBatchConvert.pas (TfrmBatchConvert.btnAddClick) - window "Batch convert"; formCompare.pas (TfrmCompare.btnFile1Click) - window "Compare"; formCustomFileDlg.pas (TfrmCustomFileDlg.btnOpenFileClick) - window "Custom File Dlg"; +18 more
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngallsupportedfiles
 msgid "All supported files"
@@ -1286,7 +1286,7 @@ msgstr "Not located."
 msgid "Old time"
 msgstr "Old time"
 
-#. Where: formAudioToText.pas (TfrmAudioToText.btnGenerateClick) - window "Audio to text"; formExportSUP.pas (TfrmExportSUP.btnSaveClick) - window "Blu-ray SUP"; formGenerateBlankVideo.pas (TfrmGenerateBlankVideo.btnGenerateClick) - window "Generate blank video"; +4 more
+#. Where: formAudioToText.pas (TfrmAudioToText.btnGenerateClick) - window "Audio to text"; formExportSUP.pas (TfrmExportSUP.btnSaveClick) - window "Blu-ray SUP"; formGenerateBlankVideo.pas (TfrmGenerateBlankVideo.btnGenerateClick) - window "Generate blank video"; +5 more
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngopencontainingfolder
 msgid "Open containing folder"
@@ -1337,7 +1337,7 @@ msgstr "Original"
 msgid "Percent"
 msgstr "Percent"
 
-#. Where: procFiles.pas (ImportPlainTextWithDialog)
+#. Where: procFiles.pas (ImportPlainTextWithDialog); procFiles.pas (LocateProjectFile)
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngplaintextallfiles
 msgid "All files"
@@ -1484,6 +1484,28 @@ msgstr "The file is in milliseconds, and some timings are not on a frame at %1:s
 #, object-pascal-format
 msgid "Media not found: %s"
 msgstr "Media not found: %s"
+
+#. Where: procFiles.pas (LocateProjectFile)
+#. What: message or text set by the code, group "CommonStrings"
+#. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
+#: proclocalize.lngprojectfilenotfound
+#, object-pascal-format
+msgid "A file of the project cannot be found: %s"
+msgstr "A file of the project cannot be found: %s"
+
+#. Where: procFiles.pas (LocateProjectFile)
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngprojectlocatefile
+msgid "It may have been moved, renamed or the project may come from another computer. Do you want to locate it?"
+msgstr "It may have been moved, renamed or the project may come from another computer. Do you want to locate it?"
+
+#. Where: procFiles.pas (LocateProjectFile)
+#. What: message or text set by the code, group "CommonStrings"
+#. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
+#: proclocalize.lngprojectlocatetitle
+#, object-pascal-format
+msgid "Locate %s"
+msgstr "Locate %s"
 
 #. Where: procLocalize.pas (SetGUILanguage)
 #. What: message or text set by the code, group "CommonStrings"
@@ -1683,12 +1705,30 @@ msgctxt "proclocalize.lngscselect"
 msgid "Select"
 msgstr "Select"
 
-#. Where: formShotChanges.pas (TfrmShotChanges.FillDialogFilter) - window "Shot changes"; formStatistics.pas (TfrmStatistics.btnExportClick) - window "Statistics"; procFiles.pas (ExportTextOnlySubtitleWithDialog)
+#. Where: formStatistics.pas (TfrmStatistics.btnExportClick) - window "Statistics"; procFiles.pas (ExportTextOnlySubtitleWithDialog)
 #. What: message or text set by the code, group "ShotChangesStrings"
 #: proclocalize.lngscshotchanges
 msgctxt "proclocalize.lngscshotchanges"
 msgid "Text files"
 msgstr "Text files"
+
+#. Where: formShotChanges.pas (TfrmShotChanges.FillDialogFilter) - window "Shot changes"
+#. What: message or text set by the code, group "ShotChangesStrings"
+#: proclocalize.lngscshotchangesfile
+msgid "Text file"
+msgstr "Text file"
+
+#. Where: formShotChanges.pas (TfrmShotChanges.btnRemoveClick) - window "Shot changes"
+#. What: message or text set by the code, group "ShotChangesStrings"
+#: proclocalize.lngscremoveall
+msgid "Remove all the shot changes?"
+msgstr "Remove all the shot changes?"
+
+#. Where: formShotChanges.pas (TfrmShotChanges.btnRemoveClick) - window "Shot changes"
+#. What: message or text set by the code, group "ShotChangesStrings"
+#: proclocalize.lngscremoveallinfo
+msgid "They will be removed from the list and from the timeline."
+msgstr "They will be removed from the list and from the timeline."
 
 #. Where: procLocalize.pas (LocalizeCategory)
 #. What: message or text set by the code, group "ShortCutCategoryStrings"
@@ -2526,6 +2566,14 @@ msgstr "Duration: %s (%d frames)"
 #, object-pascal-format
 msgid "File: %s"
 msgstr "File: %s"
+
+#. Where: procMPV.pas (MPVShowVideoInformation)
+#. What: message or text set by the code, group "VideoInfoStrings"
+#. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
+#: proclocalize.lngvifolder
+#, object-pascal-format
+msgid "Folder: %s"
+msgstr "Folder: %s"
 
 #. Where: procMPV.pas (MPVShowVideoInformation)
 #. What: message or text set by the code, group "VideoInfoStrings"
@@ -8376,6 +8424,19 @@ msgstr "Close"
 msgctxt "tfrmshotchanges.btndetect.caption"
 msgid "Detect"
 msgstr "Detect"
+
+#. Where: window "Shot changes"
+#. What: button
+#: tfrmshotchanges.btnremove.caption
+msgctxt "tfrmshotchanges.btnremove.caption"
+msgid "Remove"
+msgstr "Remove"
+
+#. Where: window "Shot changes"
+#. What: checkbox
+#: tfrmshotchanges.chkcrossfades.caption
+msgid "Detect crossfades and fades"
+msgstr "Detect crossfades and fades"
 
 #. Where: window "Shot changes"
 #. What: button
