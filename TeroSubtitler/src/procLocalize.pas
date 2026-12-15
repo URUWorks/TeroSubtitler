@@ -92,6 +92,9 @@ resourcestring
   lngSpecBold = 'Bold: not allowed. It will be removed.';
   lngAboutApp = 'About %s';
   lngMediaNotFound = 'Media not found: %s';
+  lngProjectFileNotFound = 'A file of the project cannot be found: %s';
+  lngProjectLocateFile = 'It may have been moved, renamed or the project may come from another computer. Do you want to locate it?';
+  lngProjectLocateTitle = 'Locate %s';
   lngRoundTimesOnLoadTitle = 'Round the timings to frames?';
   lngRoundTimesOnLoad = 'The file is in milliseconds, and some timings are not on a frame at %1:s FPS (entries: %0:d). Round them to the nearest frame? It can be undone.';
   lngFPSMismatchTitle = 'The frame rates of the subtitle and the video don''t match';
@@ -392,6 +395,9 @@ resourcestring
   lngscHHMMSSFF = 'HH:MM:SS:FF';
   lngscEDL = 'Edit Decision Lists';
   lngscShotChanges = 'Text files';
+  lngscShotChangesFile = 'Text file';
+  lngscRemoveAll = 'Remove all the shot changes?';
+  lngscRemoveAllInfo = 'They will be removed from the list and from the timeline.';
   lngscXML = 'XML';
   lngscCSV = 'CSV';
   lngscBuiltin = 'Tero (built-in)';
@@ -470,6 +476,7 @@ resourcestring
 
   //VideoInfoStrings
   lngviFile = 'File: %s';
+  lngviFolder = 'Folder: %s';
   lngviDuration = 'Duration: %s (%d frames)';
   lngviFPS = 'FPS: %s';
   lngviResolution = 'Resolution: %dx%d';
