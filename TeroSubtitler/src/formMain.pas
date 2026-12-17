@@ -1074,6 +1074,8 @@ type
     procedure DoThumbnailsDone(Sender: TObject);
     procedure WAVESceneChangeListChange(Sender: TObject);
     procedure WAVEDynamicEditTime(Sender: TObject; const Time: Integer);
+    procedure WAVEDynamicEditEnd(Sender: TObject);
+    procedure DragPreviewTimerTimer(Sender: TObject);
     procedure WAVEKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
     procedure VSTKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
     function DoTimelineListKey(const Key: Word; const Shift: TShiftState; const AFromTimeline: Boolean): Boolean;
@@ -1247,6 +1249,9 @@ type
     procedure actExtendToShotChangeUpdate(Sender: TObject);
     procedure actJumpToShotChangeUpdate(Sender: TObject);
     procedure actEntryStateUpdate(Sender: TObject);
+    procedure actExtendLengthUpdate(Sender: TObject);
+    procedure actExportMarkedSubtitlesUpdate(Sender: TObject);
+    procedure actEntriesCaptionUpdate(Sender: TObject);
     procedure mnuEditTextsClick(Sender: TObject);
     function ActionsByValEnabled(const AAction: TBasicAction): Boolean;
     function FindNextShotChange(const APrevious: Boolean): Integer;
@@ -1431,6 +1436,8 @@ type
     {$ENDIF}
     FCoolBarsFitted: Boolean;
     FWAVEValuesTimer: TTimer;     // times/CPS while dragging in the timeline
+    FDragPreviewRestoreMS: Integer; // video position before the frame preview of a drag (-1: none)
+    FDragPreviewTimer: TTimer;      // the view of the timeline is kept until the video is back
     FWAVESelInStatus: Boolean;    // the status bar shows the timeline selection
     FKeySelAnchor: Integer;       // Shift+Up/Down in the timeline: where the selection started
     FURLErrorLink: String;        // link of the yt-dlp error shown, opened from the dialog
@@ -1456,6 +1463,7 @@ type
   public
     // the video of the subtitle/project wasn't found (procFiles, ShowMediaNotFound)
     MediaNotFoundText: String;
+    MediaNotFoundFile: String; // its path, to locate it with a click
     function IsShortcut(var Message: TLMKey): Boolean; override;
     // also queued by procWorkspace (UpdateToolBarIconSize)
     procedure DoFitCoolBars(Data: PtrInt);
@@ -1544,6 +1552,13 @@ begin
   WAVE.OnSubtitleItemsEdgeChanged := @WAVESubtitleItemsEdgeChanged;
   WAVE.OnSubtitleItemRangeSelect := @WAVESubtitleItemRangeSelect;
   VST.OnChange := @VSTChange;
+  {$IFDEF WINDOWS}
+  // an install: libmpv by its full path, the one of the installer or the one
+  // downloaded by the Wizard in the user folder (see libmpvFolder), not found
+  // by name
+  if UserFilesOutsideApp and FileExists(libMPVFileName) then
+    MPV.Core.MPVFileName := libMPVFileName;
+  {$ENDIF}
   {$IFDEF DARWIN}
   // yt-dlp needs macOS 10.15 or newer: on older systems (the legacy Intel
   // build) Open media from URL can't work, so it isn't offered (#519)
@@ -1603,6 +1618,8 @@ begin
   WAVE.DefaultThumbnail.LoadFromLazarusResource('video_countdown');
   WAVE.OnSceneChangeListChange := @WAVESceneChangeListChange;
   WAVE.OnDynamicEditTime := @WAVEDynamicEditTime;
+  WAVE.OnDynamicEditEnd  := @WAVEDynamicEditEnd;
+  FDragPreviewRestoreMS  := -1;
   WAVE.OnKeyDown := @WAVEKeyDown;
   VST.OnKeyDown  := @VSTKeyDown;
   FKeySelAnchor  := -1;
@@ -1906,7 +1923,11 @@ begin
     begin
       p := StatusBar.ClientToScreen(Point(X, Y));
       popDictionaries.PopUp(p.X, p.Y);
-    end;
+    end
+    // "Media not found: ... Click here to locate it."
+    else if (idx = 0) and (MediaNotFoundFile <> '') and
+      (StatusBar.Panels[0].Text = MediaNotFoundText) then
+      LocateMissingMedia;
   end;
 end;
 
