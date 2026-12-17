@@ -147,7 +147,7 @@ msgstr ""
 msgid "Reset all settings to their default values?"
 msgstr ""
 
-#. Where: procDialogs.pas (MsgSaveSubtitle)
+#. Where: procDialogs.pas (MsgSaveSubtitle); procDialogs.pas (MsgSaveProject)
 #. What: message or text set by the code, group "CommonStrings"
 #. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
 #. Note: the text has line breaks, keep them where they make sense
@@ -1252,6 +1252,62 @@ msgctxt "proclocalize.lngnoentriesmarked"
 msgid "There are no marked entries."
 msgstr "Няма отбелязани надписи."
 
+#. Where: formMain_Actions.inc (TfrmMain.actEntriesCaptionUpdate) - Main window
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngdeleteentry
+msgctxt "proclocalize.lngdeleteentry"
+msgid "Delete entry"
+msgstr "Изтриване на надписа"
+
+#. Where: formMain_Actions.inc (TfrmMain.actEntriesCaptionUpdate) - Main window
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngdeleteentries
+msgctxt "proclocalize.lngdeleteentries"
+msgid "Delete entries"
+msgstr "Изтриване на надписите"
+
+#. Where: formMain_Actions.inc (TfrmMain.actEntriesCaptionUpdate) - Main window
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngdivideentry
+msgctxt "proclocalize.lngdivideentry"
+msgid "Divide entry"
+msgstr "Разделяне на надписа"
+
+#. Where: formMain_Actions.inc (TfrmMain.actEntriesCaptionUpdate) - Main window
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngdivideentries
+msgctxt "proclocalize.lngdivideentries"
+msgid "Divide entries"
+msgstr "Разделяне на надписите"
+
+#. Where: formMain_Actions.inc (TfrmMain.actEntriesCaptionUpdate) - Main window
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngmarkentry
+msgctxt "proclocalize.lngmarkentry"
+msgid "Mark entry"
+msgstr "Отбелязване на надписа"
+
+#. Where: formMain_Actions.inc (TfrmMain.actEntriesCaptionUpdate) - Main window
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngmarkentries
+msgctxt "proclocalize.lngmarkentries"
+msgid "Mark entries"
+msgstr "Отбелязване на надписите"
+
+#. Where: formMain_Actions.inc (TfrmMain.actEntriesCaptionUpdate) - Main window
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngunmarkentry
+msgctxt "proclocalize.lngunmarkentry"
+msgid "Unmark entry"
+msgstr "Снемане на отбелязването от надписа"
+
+#. Where: formMain_Actions.inc (TfrmMain.actEntriesCaptionUpdate) - Main window
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngunmarkentries
+msgctxt "proclocalize.lngunmarkentries"
+msgid "Unmark entries"
+msgstr "Снемане на отбелязването от надписите"
+
 #. Where: formMain_Actions.inc (TfrmMain.actOpenCrashLogExecute) - Main window
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngnoerrorslogged
@@ -1341,7 +1397,7 @@ msgstr "Изходен"
 msgid "Percent"
 msgstr "%"
 
-#. Where: procFiles.pas (ImportPlainTextWithDialog); procFiles.pas (LocateProjectFile)
+#. Where: procFiles.pas (LocateMediaDialog); procFiles.pas (ImportPlainTextWithDialog); procFiles.pas (LocateProjectFile)
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngplaintextallfiles
 msgid "All files"
@@ -1492,6 +1548,12 @@ msgstr ""
 msgid "Media not found: %s"
 msgstr "Медийният файл не е намерен: %s"
 
+#. Where: procFiles.pas (ShowMediaNotFound)
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngmedianotfoundlocate
+msgid "Click here to locate it."
+msgstr "Щракнете тук, за да го намерите."
+
 #. Where: procFiles.pas (LocateProjectFile)
 #. What: message or text set by the code, group "CommonStrings"
 #. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
@@ -1506,7 +1568,7 @@ msgstr "Файл от проекта не може да бъде намерен:
 msgid "It may have been moved, renamed or the project may come from another computer. Do you want to locate it?"
 msgstr "Възможно е да е преместен или преименуван, или проектът да е от друг компютър. Искате ли да го намерите?"
 
-#. Where: procFiles.pas (LocateProjectFile)
+#. Where: procFiles.pas (LocateMediaDialog); procFiles.pas (LocateProjectFile)
 #. What: message or text set by the code, group "CommonStrings"
 #. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
 #: proclocalize.lngprojectlocatetitle
@@ -2444,6 +2506,12 @@ msgstr "Преведено"
 msgid "Translation file has not been saved."
 msgstr "Преводният файл не е съхранен."
 
+#. Where: procDialogs.pas (MsgSaveProject)
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngprojectchanged
+msgid "Project has not been saved."
+msgstr "Проектът не е запазен."
+
 #. Where: procConfig.pas (GetRandomTipString)
 #. What: message or text set by the code, group "TipStrings"
 #. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
@@ -2809,12 +2877,8 @@ msgstr ""
 #. What: label
 #: tfrmabout.lbldonate.caption
 msgctxt "tfrmabout.lbldonate.caption"
-msgid ""
-"If you like this software, please consider making a donation.\n"
-"Click here to do it."
-msgstr ""
-"Ако ви харесва приложението, помислете да направите дарение.\n"
-"Цъкнете ток, за да го направите."
+msgid "If you like this software, please click here to make a donation."
+msgstr "Ако харесвате тази програма, щракнете тук, за да направите дарение."
 
 #. Where: window "Actors"
 #. What: button
@@ -5334,7 +5398,7 @@ msgstr ""
 
 #. Where: Main window, menu Edit > Entries > Divide entry
 #. What: command (category Entries, default shortcut Shift+Ctrl+V)
-#. Description: Splits each selected entry that is too long into several entries, dividing its time between them.
+#. Description: Splits each selected entry into one entry per line (an entry of one line longer than the characters per line of the profile is broken first), dividing its time between them.
 #: tfrmmain.actdivideentry.caption
 msgid "Divide entry"
 msgstr "Разделяне на надпис"

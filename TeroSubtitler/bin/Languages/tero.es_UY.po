@@ -147,7 +147,7 @@ msgstr "No se encontró Tesseract. ¿Descargarlo ahora?"
 msgid "Reset all settings to their default values?"
 msgstr "¿Restablecer todos los ajustes a sus valores predeterminados?"
 
-#. Where: procDialogs.pas (MsgSaveSubtitle)
+#. Where: procDialogs.pas (MsgSaveSubtitle); procDialogs.pas (MsgSaveProject)
 #. What: message or text set by the code, group "CommonStrings"
 #. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
 #. Note: the text has line breaks, keep them where they make sense
@@ -1250,6 +1250,62 @@ msgctxt "proclocalize.lngnoentriesmarked"
 msgid "There are no marked entries."
 msgstr "No hay entradas marcadas."
 
+#. Where: formMain_Actions.inc (TfrmMain.actEntriesCaptionUpdate) - Main window
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngdeleteentry
+msgctxt "proclocalize.lngdeleteentry"
+msgid "Delete entry"
+msgstr "Borrar entrada"
+
+#. Where: formMain_Actions.inc (TfrmMain.actEntriesCaptionUpdate) - Main window
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngdeleteentries
+msgctxt "proclocalize.lngdeleteentries"
+msgid "Delete entries"
+msgstr "Borrar entradas"
+
+#. Where: formMain_Actions.inc (TfrmMain.actEntriesCaptionUpdate) - Main window
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngdivideentry
+msgctxt "proclocalize.lngdivideentry"
+msgid "Divide entry"
+msgstr "Dividir entrada"
+
+#. Where: formMain_Actions.inc (TfrmMain.actEntriesCaptionUpdate) - Main window
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngdivideentries
+msgctxt "proclocalize.lngdivideentries"
+msgid "Divide entries"
+msgstr "Dividir entradas"
+
+#. Where: formMain_Actions.inc (TfrmMain.actEntriesCaptionUpdate) - Main window
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngmarkentry
+msgctxt "proclocalize.lngmarkentry"
+msgid "Mark entry"
+msgstr "Marcar entrada"
+
+#. Where: formMain_Actions.inc (TfrmMain.actEntriesCaptionUpdate) - Main window
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngmarkentries
+msgctxt "proclocalize.lngmarkentries"
+msgid "Mark entries"
+msgstr "Marcar entradas"
+
+#. Where: formMain_Actions.inc (TfrmMain.actEntriesCaptionUpdate) - Main window
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngunmarkentry
+msgctxt "proclocalize.lngunmarkentry"
+msgid "Unmark entry"
+msgstr "Desmarcar entrada"
+
+#. Where: formMain_Actions.inc (TfrmMain.actEntriesCaptionUpdate) - Main window
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngunmarkentries
+msgctxt "proclocalize.lngunmarkentries"
+msgid "Unmark entries"
+msgstr "Desmarcar entradas"
+
 #. Where: formMain_Actions.inc (TfrmMain.actOpenCrashLogExecute) - Main window
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngnoerrorslogged
@@ -1337,7 +1393,7 @@ msgstr "Original"
 msgid "Percent"
 msgstr "Porcentaje"
 
-#. Where: procFiles.pas (ImportPlainTextWithDialog); procFiles.pas (LocateProjectFile)
+#. Where: procFiles.pas (LocateMediaDialog); procFiles.pas (ImportPlainTextWithDialog); procFiles.pas (LocateProjectFile)
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngplaintextallfiles
 msgid "All files"
@@ -1485,6 +1541,12 @@ msgstr "El archivo está en milisegundos y algunos tiempos no caen en un frame a
 msgid "Media not found: %s"
 msgstr "No se encontró el medio: %s"
 
+#. Where: procFiles.pas (ShowMediaNotFound)
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngmedianotfoundlocate
+msgid "Click here to locate it."
+msgstr "Haga clic aquí para buscarlo."
+
 #. Where: procFiles.pas (LocateProjectFile)
 #. What: message or text set by the code, group "CommonStrings"
 #. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
@@ -1499,7 +1561,7 @@ msgstr "No se encuentra un archivo del proyecto: %s"
 msgid "It may have been moved, renamed or the project may come from another computer. Do you want to locate it?"
 msgstr "Puede haberse movido o renombrado, o el proyecto puede venir de otra computadora. ¿Querés buscarlo?"
 
-#. Where: procFiles.pas (LocateProjectFile)
+#. Where: procFiles.pas (LocateMediaDialog); procFiles.pas (LocateProjectFile)
 #. What: message or text set by the code, group "CommonStrings"
 #. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
 #: proclocalize.lngprojectlocatetitle
@@ -2433,6 +2495,12 @@ msgstr "Traducción"
 msgid "Translation file has not been saved."
 msgstr "La traducción ha cambiado."
 
+#. Where: procDialogs.pas (MsgSaveProject)
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngprojectchanged
+msgid "Project has not been saved."
+msgstr "El proyecto ha cambiado."
+
 #. Where: procConfig.pas (GetRandomTipString)
 #. What: message or text set by the code, group "TipStrings"
 #. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
@@ -2793,12 +2861,8 @@ msgstr "Abre este commit en GitHub"
 #. What: label
 #: tfrmabout.lbldonate.caption
 msgctxt "tfrmabout.lbldonate.caption"
-msgid ""
-"If you like this software, please consider making a donation.\n"
-"Click here to do it."
-msgstr ""
-"Si le gusta este software, considere hacer una donación.\n"
-"Haga clic aquí para hacerlo."
+msgid "If you like this software, please click here to make a donation."
+msgstr "Si le gusta este software, haga clic aquí para hacer una donación."
 
 #. Where: window "Actors"
 #. What: button
@@ -5293,7 +5357,7 @@ msgstr "Distribuir entradas uniformemente"
 
 #. Where: Main window, menu Edit > Entries > Divide entry
 #. What: command (category Entries, default shortcut Shift+Ctrl+V)
-#. Description: Splits each selected entry that is too long into several entries, dividing its time between them.
+#. Description: Splits each selected entry into one entry per line (an entry of one line longer than the characters per line of the profile is broken first), dividing its time between them.
 #: tfrmmain.actdivideentry.caption
 msgid "Divide entry"
 msgstr "Dividir entrada"
