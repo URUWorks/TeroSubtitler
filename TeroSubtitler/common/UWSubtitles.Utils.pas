@@ -740,7 +740,7 @@ end;
 function DivideLines(Text: String; const InitialTime, FinalTime: Cardinal; const AddDots: Boolean = False; const ChrsPerLine: Integer = 43; const Gap: Integer = 833; const BreakChar: String = sLineBreak; const Ellipsis: String = '...'): String;
 var
   s: TStringList;
-  i, startt, endt, duration, N: Cardinal;
+  i, startt, endt, duration, N: Integer;
   str: String;
   TotalTime: Integer;
   GapReal: Integer;
@@ -760,7 +760,8 @@ begin
     N := s.Count;
     if N = 0 then Exit;
 
-    TotalTime := FinalTime - InitialTime;
+    TotalTime := Integer(FinalTime) - Integer(InitialTime);
+    if TotalTime < 0 then TotalTime := 0;
 
     if N = 1 then
     begin
@@ -769,9 +770,17 @@ begin
     end
     else
     begin
+      // with Cardinal, an entry shorter than the gaps gave a negative
+      // duration that wrapped around: parts of hours. Now, without room for
+      // the gaps, the parts go one after the other
       duration := (TotalTime - (N - 1) * Gap) div N;
-      if duration < 1 then duration := 1;
-      GapReal := (TotalTime - N * duration) div (N - 1);
+      if duration < 1 then
+      begin
+        duration := Max(1, TotalTime div N);
+        GapReal  := 0;
+      end
+      else
+        GapReal := (TotalTime - N * duration) div (N - 1);
     end;
 
     startt := InitialTime;
@@ -1332,6 +1341,27 @@ var
     Result := QuoteOpensAfter(prev);
   end;
 
+  function IsElision(const AFrom: Integer): Boolean;
+  const
+    // words that start with an apostrophe ('em, 'cause...), the start of a
+    // quote otherwise
+    Elisions: array[0..21] of String = ('em', 'til', 'till', 'cause', 'cos',
+      'coz', 'bout', 'round', 'n', 'twas', 'tis', 'twere', 'tween', 'neath',
+      'nother', 'kay', 'sup', 'scuse', 'fraid', 'member', 'cept', 'nuff');
+  var
+    k, e: Integer;
+    w: String;
+  begin
+    k := AFrom;
+    while (k <= l) and IsWordByte(Text[k]) do Inc(k);
+    w := LowerCase(Copy(Text, AFrom, k-AFrom));
+    // '90s, '06
+    if (w <> '') and (w[1] in ['0'..'9']) then Exit(True);
+    for e := 0 to High(Elisions) do
+      if w = Elisions[e] then Exit(True);
+    Result := False;
+  end;
+
   function HasClosingSingle(const AFrom: Integer): Boolean;
   var
     k: Integer;
@@ -1385,8 +1415,11 @@ begin
       end
       else if (i < l) and IsWordByte(Text[i+1]) and IsOpening(i) then
       begin
-        // starts a quote or an elision ('em, '90s)
-        if HasClosingSingle(i+2) then
+        // starts a quote or an elision ('em, '90s). Without its closing one
+        // in this entry it is a quote too, that ends in another entry
+        // ('Why has my reason... in a line and the rest in the next ones),
+        // unless the word is an elision: before it was always '’'
+        if HasClosingSingle(i+2) or not IsElision(i+1) then
         begin
           Result += st.SOpen;
           Inc(OpenSingles);
