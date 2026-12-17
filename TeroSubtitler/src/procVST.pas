@@ -56,6 +56,8 @@ procedure VSTPasteSpecialFromClipboard(const AVST: TLazVirtualStringTree; const 
 procedure VSTInsertEntries(const AVST: TLazVirtualStringTree; const Before: Boolean = False);
 procedure VSTDeleteEntries(const AVST: TLazVirtualStringTree);
 procedure VSTCombineEntries(const AVST: TLazVirtualStringTree);
+function EntryCanBeDivided(const AIndex: Integer): Boolean;
+function VSTCanDivideEntries(const AVST: TLazVirtualStringTree): Boolean;
 procedure VSTDivideEntry(const AVST: TLazVirtualStringTree);
 
 function VSTFind(const FindText: String; const CaseSensitive: Boolean; const FindMode: TFindMode; const FindLocation: TFindSource; const Replace: Boolean = False; const NewText: String = ''; const ReplaceAll: Boolean = False; const CasePreserve: Boolean = False; const WholeWord: Boolean = False; const RE: Boolean = False): Boolean;
@@ -849,147 +851,194 @@ end;
 
 //----------------------------------------------------------------------------------------------------------------------
 
-procedure VSTDivideEntry(const AVST: TLazVirtualStringTree);
+// Divide entry (Edit > Entries): each selected entry with more than one line
+// is divided in one entry per line, and one of a single line longer than the
+// CPL of the profile is broken first (Autobreak) and divided in its lines.
+// Before, only the entries longer than the CPL were divided: an entry of two
+// short lines did nothing, without a word (tester list of 16/12). The time
+// is shared between the parts, with the minimum gap of the profile between
+// them, and the parts keep style, actor, alignment, mark and extra info
+// (ASS); the notes stay in the first one.
+function EntryCanBeDivided(const AIndex: Integer): Boolean;
+
+  function CanDivide(const S: String): Boolean;
+  begin
+    Result := (Pos(#10, S) > 0) or (GetTextLength(S) > AppOptions.Conventions.CPL);
+  end;
+
+begin
+  Result := Subtitles.ValidIndex(AIndex) and
+    (CanDivide(Subtitles[AIndex].Text) or CanDivide(Subtitles[AIndex].Translation));
+end;
+
+// -----------------------------------------------------------------------------
+
+function VSTCanDivideEntries(const AVST: TLazVirtualStringTree): Boolean;
 var
-  s, sTrans : TStringList;
+  Run : PVirtualNode;
+begin
+  Result := False;
+  Run := AVST.GetFirstSelected;
+  while Assigned(Run) do
+  begin
+    if EntryCanBeDivided(Run^.Index) then Exit(True);
+    Run := AVST.GetNextSelected(Run);
+  end;
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure VSTDivideEntry(const AVST: TLazVirtualStringTree);
+
+  // the text and times of the parts of AText ("t1||t2||text||..." of
+  // DivideLines), in AList: three strings for each part
+  procedure DivideText(const AText: String; const AItem: TUWSubtitleItem; const AList: TStringList);
+  begin
+    AList.Clear;
+    if AText.Trim = '' then Exit;
+    SplitRegExpr('\|\|', DivideLines(AText, AItem.InitialTime, AItem.FinalTime,
+      AppOptions.Conventions.DotsOnSplit, AppOptions.Conventions.CPL,
+      GetCorrectTime(AppOptions.Conventions.MinPause, AppOptions.Conventions.PauseInFrames)), AList);
+    // the last "||" leaves an empty string
+    while (AList.Count mod 3) <> 0 do AList.Delete(AList.Count-1);
+  end;
+
+  // the other column (text or translation) when it doesn't have as many
+  // lines as the parts: in AParts parts of about the same length, cut at a
+  // space (before, the translation was lost when only the text was divided)
+  function SplitInParts(const AText: String; const AParts: Integer): TStringArray;
+  var
+    Words : TStringArray;
+    i, w, Total, Acc, Part : Integer;
+  begin
+    SetLength(Result, AParts);
+    for i := 0 to AParts-1 do Result[i] := '';
+    Words := UnbreakSubtitles(AText, sLineBreak, True).Split([' '], TStringSplitOptions.ExcludeEmpty);
+    if Length(Words) = 0 then Exit;
+    Total := 0;
+    for w := 0 to High(Words) do Inc(Total, UTF8Length(Words[w]) + 1);
+    Acc := 0;
+    for w := 0 to High(Words) do
+    begin
+      // the part where the middle of the word falls
+      Part := Min(AParts-1, ((Acc + (UTF8Length(Words[w])+1) div 2) * AParts) div Total);
+      if Result[Part] = '' then
+        Result[Part] := Words[w]
+      else
+        Result[Part] := Result[Part] + ' ' + Words[w];
+      Inc(Acc, UTF8Length(Words[w]) + 1);
+    end;
+    for i := 0 to AParts-1 do
+      Result[i] := FixIncompleteTags(Result[i]);
+  end;
+
+var
+  sText, sTrans : TStringList;
   NodeArray : TNodeArray;
-  Item : PUWSubtitleItem;
-  i, c, x, t1, t2, p : Integer;
-  changed, UseTextAsMaster : Boolean;
+  Item : TUWSubtitleItem;
+  Master, Other : TStringList;
+  OtherParts : TStringArray;
+  Part : TUWSubtitleItem;
+  i, c, x, n, it, ft : Integer;
   idxs : TIntegerDynArray;
-  TextPart, TransPart, TempTrans : String;
-  SrcStyle, SrcActor : String;
+  MasterIsText : Boolean;
   SrcExtra : Pointer;
 begin
-  if AVST.SelectedCount > 0 then
-  begin
-    changed := False;
-    p := 0;
-    s := TStringList.Create;
-    sTrans := TStringList.Create;
-    try
-      s.SkipLastLineBreak := True;
-      sTrans.SkipLastLineBreak := True;
+  if AVST.SelectedCount = 0 then Exit;
 
-      NodeArray := AVST.GetSortedSelection(False);
-      if NodeArray = NIL then Exit;
+  SetLength(idxs, 0);
+  sText  := TStringList.Create;
+  sTrans := TStringList.Create;
+  try
+    NodeArray := AVST.GetSortedSelection(False);
+    if NodeArray = NIL then Exit;
 
-      for i := High(NodeArray) downto Low(NodeArray) do
-      begin
-        x    := AVST.AbsoluteIndex(NodeArray[i]);
-        Item := Subtitles.ItemPointer[x];
-
-        if Assigned(Item) then
-        begin
-          // 1. Guardamos la Traducción
-          TempTrans := Item^.Translation;
-
-          // Verificamos si el TEXTO o la TRADUCCIÓN superan el límite
-          if (GetTextLength(Item^.Text) > AppOptions.Conventions.CPL) or
-             (GetTextLength(TempTrans) > AppOptions.Conventions.CPL) then
-          begin
-            s.Clear;
-            sTrans.Clear;
-
-            // 2. Generamos las divisiones
-            // A. Dividimos el Texto
-            SplitRegExpr('\|\|', DivideLines(Item^.Text, Item^.InitialTime, Item^.FinalTime, AppOptions.Conventions.DotsOnSplit, AppOptions.Conventions.CPL, GetCorrectTime(AppOptions.Conventions.MinPause, AppOptions.Conventions.PauseInFrames)), s);
-
-            // B. Dividimos la Traducción (si existe)
-            if TempTrans <> '' then
-            begin
-               SplitRegExpr('\|\|', DivideLines(TempTrans, Item^.InitialTime, Item^.FinalTime, AppOptions.Conventions.DotsOnSplit, AppOptions.Conventions.CPL, GetCorrectTime(AppOptions.Conventions.MinPause, AppOptions.Conventions.PauseInFrames)), sTrans);
-            end;
-
-            // 3. Verificamos si realmente hubo una división en alguno de los dos
-            // (Count > 3 significa que hay más de 1 bloque, ya que el formato es T1||T2||Texto)
-            if (s.Count > 3) or (sTrans.Count > 3) then
-            begin
-              changed := True;
-
-              // El "Maestro" es quien tenga más cortes
-              // Si el texto se divide en 2 y la traducción en 1, el texto manda
-              UseTextAsMaster := s.Count >= sTrans.Count;
-
-              // the parts keep the style, actor and extra info of the original
-              SrcStyle := Item^.Style;
-              SrcActor := Item^.Actor;
-              SrcExtra := Subtitles.CopyExtraInfo(x);
-
-              // Borramos el subtítulo original
-              DeleteSubtitle(x, False, False);
-
-              while (s.Count >= 3) or (sTrans.Count >= 3) do
-              begin
-                Inc(p);
-                SetLength(idxs, p);
-
-                // A. OBTENER TIEMPOS
-                // Si el texto manda y tiene datos, usamos sus tiempos
-                if UseTextAsMaster and (s.Count >= 3) then
-                begin
-                  t1 := StrToIntDef(s[0], 0);
-                  t2 := StrToIntDef(s[1], 0);
-                end
-                // Si la traducción manda (o el texto se termino), usamos tiempos de traducción
-                else if (sTrans.Count >= 3) then
-                begin
-                  t1 := StrToIntDef(sTrans[0], 0);
-                  t2 := StrToIntDef(sTrans[1], 0);
-                end
-                else
-                begin
-                   t1 := 0; t2 := 0;
-                end;
-
-                // B. OBTENER PARTE DE TEXTO
-                TextPart := '';
-                if s.Count >= 3 then
-                begin
-                  TextPart := FixIncompleteTags(s[2]);
-                  for c := 1 to 3 do s.Delete(0);
-                end;
-
-                // C. OBTENER PARTE DE TRADUCCION
-                TransPart := '';
-                if sTrans.Count >= 3 then
-                begin
-                  TransPart := FixIncompleteTags(sTrans[2]);
-                  for c := 1 to 3 do sTrans.Delete(0);
-                end;
-
-                // D. INSERTAR EL NUEVO SUBTITULO
-                idxs[p-1] := InsertSubtitle(x, t1, t2, TextPart, TransPart, False, False);
-                Subtitles.ItemPointer[idxs[p-1]]^.Style := SrcStyle;
-                Subtitles.ItemPointer[idxs[p-1]]^.Actor := SrcActor;
-                Subtitles.ReplaceExtraInfo(idxs[p-1], CloneExtraInfo(SrcExtra, Subtitles.ExtraInfoType));
-
-                Inc(x);
-              end;
-              DisposeExtraInfo(SrcExtra, Subtitles.ExtraInfoType);
-
-              // Limpieza
-              s.Clear;
-              sTrans.Clear;
-            end;
-          end;
-        end;
-      end;
-      SetLength(NodeArray, 0);
-    finally
-      s.Free;
-      sTrans.Free;
-    end;
-
-    if changed then
+    // from the last one: the index of the entries before doesn't change
+    for i := High(NodeArray) downto Low(NodeArray) do
     begin
-      VSTSelectNodes(AVST, idxs, True);
-      SetLength(idxs, 0);
-      UndoInstance.IncrementUndoGroup;
-      SubtitleChanged(True, True);
-      UpdateValues(True);
-      DoAutoCheckErrors;
+      x := AVST.AbsoluteIndex(NodeArray[i]);
+      if not EntryCanBeDivided(x) then Continue;
+      Item := Subtitles[x];
+
+      DivideText(Item.Text, Item, sText);
+      DivideText(Item.Translation, Item, sTrans);
+      // the one with more parts gives the times
+      MasterIsText := sText.Count >= sTrans.Count;
+      if MasterIsText then
+      begin
+        Master := sText;
+        Other  := sTrans;
+      end
+      else
+      begin
+        Master := sTrans;
+        Other  := sText;
+      end;
+      n := Master.Count div 3;
+      if n < 2 then Continue; // nothing to divide (a single long word...)
+
+      if (Other.Count div 3) <> n then
+      begin
+        if MasterIsText then
+          OtherParts := SplitInParts(Item.Translation, n)
+        else
+          OtherParts := SplitInParts(Item.Text, n);
+      end
+      else
+      begin
+        SetLength(OtherParts, n);
+        for c := 0 to n-1 do OtherParts[c] := FixIncompleteTags(Other[c*3+2]);
+      end;
+
+      SrcExtra := Subtitles.CopyExtraInfo(x);
+      DeleteSubtitle(x, False, False);
+      for c := 0 to n-1 do
+      begin
+        Part := Item;
+        Part.ErrorType := [];
+        if c > 0 then Part.Notes := '';
+        it := StrToIntDef(Master[c*3], Item.InitialTime);
+        ft := StrToIntDef(Master[c*3+1], Item.FinalTime);
+        if Workspace.WorkMode = wmFrames then
+          RoundFramesValue(it, ft, Workspace.FPS.OutputFPS.FPS, it, ft);
+        Part.InitialTime := it;
+        Part.FinalTime   := ft;
+        if MasterIsText then
+        begin
+          Part.Text        := FixIncompleteTags(Master[c*3+2]);
+          Part.Translation := OtherParts[c];
+        end
+        else
+        begin
+          Part.Translation := FixIncompleteTags(Master[c*3+2]);
+          Part.Text        := OtherParts[c];
+        end;
+        InsertSubtitle(x+c, Part, False, False, CloneExtraInfo(SrcExtra, Subtitles.ExtraInfoType));
+      end;
+      DisposeExtraInfo(SrcExtra, Subtitles.ExtraInfoType);
+
+      // the parts of the entries after this one moved n-1 places
+      for c := 0 to High(idxs) do Inc(idxs[c], n-1);
+      for c := 0 to n-1 do
+      begin
+        SetLength(idxs, Length(idxs)+1);
+        idxs[High(idxs)] := x+c;
+      end;
     end;
+    SetLength(NodeArray, 0);
+  finally
+    sText.Free;
+    sTrans.Free;
+  end;
+
+  if Length(idxs) > 0 then
+  begin
+    VSTSelectNodes(AVST, idxs, True);
+    SetLength(idxs, 0);
+    UndoInstance.IncrementUndoGroup;
+    SubtitleChanged(True, True);
+    UpdateValues(True);
+    DoAutoCheckErrors;
   end;
 end;
 
