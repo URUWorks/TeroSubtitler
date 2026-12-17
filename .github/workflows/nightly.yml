@@ -965,6 +965,12 @@ jobs:
             $dics_choices
             <pkg-ref id="$MACOS_PKGID.universal">universal.pkg</pkg-ref>
             <pkg-ref id="$MACOS_PKGID.legacy-intel">legacy-intel.pkg</pkg-ref>
+            <!-- Installer asks to quit Tero if it is open (and quits it), as the
+                 Windows installer does: before, it replaced the bundle of a running
+                 Tero (tester list of 16/12). Only in the Installer app, not with
+                 the installer command -->
+            <pkg-ref id="$MACOS_PKGID.universal"><must-close><app id="$MACOS_PKGID"/></must-close></pkg-ref>
+            <pkg-ref id="$MACOS_PKGID.legacy-intel"><must-close><app id="$MACOS_PKGID"/></must-close></pkg-ref>
             $dics_refs
           </installer-gui-script>
           EOF
