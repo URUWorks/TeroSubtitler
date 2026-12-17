@@ -118,9 +118,12 @@ end;
 // -----------------------------------------------------------------------------
 
 // the start the entry will have after the "in cue" of the shot change fix of
-// Fix Subtitles (the same rules, without the check against the previous one)
+// Fix Subtitles (the same rules, without the check against the previous one).
+// One shorter than the min duration is only moved earlier (longer). ASlack:
+// see Slack in FixErrors
 function StartAfterShotCutSnap(const AStart: Integer; const AShotChanges: TIntegerDynArray;
-  const ASnapMs, AThresholdMs, AInCue: Integer): Integer;
+  const ASnapMs, AThresholdMs, AInCue: Integer; const AShort: Boolean = False;
+  const ASlack: Integer = 0): Integer;
 var
   Cut: Integer;
 begin
@@ -128,14 +131,16 @@ begin
   if Length(AShotChanges) = 0 then Exit;
 
   Cut := FindBestShotCutMs(AShotChanges, AStart);
-  if (Cut >= 0) and (Abs(Cut - AStart) < AThresholdMs) then
+  if (Cut >= 0) and (Abs(Cut - AStart) < AThresholdMs - ASlack) then
   begin
-    if Abs(Cut - AStart) <= ASnapMs then
+    if Abs(Cut - AStart) <= ASnapMs + ASlack then
       Result := Cut + AInCue
     else if Sign(Cut - AStart) <= 0 then
       Result := Cut + AThresholdMs
     else
       Result := Cut - AThresholdMs;
+    if AShort and (Result > AStart) then
+      Result := AStart;
   end;
 end;
 
@@ -231,12 +236,14 @@ var
   Straightened : Boolean;
   SnapEnabled : Boolean;
   HalfFrameMs : Integer;
+  Slack       : Integer;
   ChainFPS    : Double;
   WIT, WFT    : array of Integer; // times as they are at the start of a pass
   WText       : array of String;
   Removed     : array of Boolean;
   NoChange    : array of Boolean;
   HasPrev     : Boolean;
+  DoChain     : Boolean;
   Nx          : Integer; // the next entry (that is not removed), or -1
   Errs        : TSubtitleErrorTypeSet;
   Pass, PassStart : Integer;
@@ -269,8 +276,8 @@ var
   // a shot change other than ACut closer than the threshold to ATime
   function NearOtherShotCut(const ATime, ACut: Integer): Boolean;
   begin
-    Result := (FirstShotCutIn(AShotChanges, ATime - ThresholdMs + 1, ACut - 1) >= 0) or
-      (FirstShotCutIn(AShotChanges, ACut + 1, ATime + ThresholdMs - 1) >= 0);
+    Result := (FirstShotCutIn(AShotChanges, ATime - (ThresholdMs - Slack) + 1, ACut - 1) >= 0) or
+      (FirstShotCutIn(AShotChanges, ACut + 1, ATime + (ThresholdMs - Slack) - 1) >= 0);
   end;
 
   function TimeKind(const AErrors: TSubtitleErrorTypeSet): Integer;
@@ -358,6 +365,14 @@ begin
   // half a frame: under it the difference is rounding of the ms, not a frame
   ChainFPS    := Workspace.FPS.OutputFPS.FPS;
   HalfFrameMs := Max(1, FramesToTime(1, ChainFPS) div 2);
+  // in frames mode the distances to the shot changes are compared in frames
+  // (half a frame of margin): 12 frames are 500 or 501 ms and a time that is
+  // not on a frame yet (start + min duration) was inside the threshold or
+  // not depending on 1 ms, so the fix of the second time was different
+  if (Workspace.WorkMode = wmFrames) and (ChainFPS > 0) then
+    Slack := HalfFrameMs
+  else
+    Slack := 0;
   SetLength(WIT, FSubtitles.Count);
   SetLength(WFT, FSubtitles.Count);
   SetLength(WText, FSubtitles.Count);
@@ -768,11 +783,10 @@ begin
         DurMs := FixedItem.FinalTime - FixedItem.InitialTime;
         // In Cue
         ShotCut := FindBestShotCutMs(AShotChanges, FixedItem.InitialTime);
-        if (ShotCut >= 0) and (Abs(ShotCut - FixedItem.InitialTime) < ThresholdMs) and
-           (DurMs >= Profile^.MinDuration) then
+        if (ShotCut >= 0) and (Abs(ShotCut - FixedItem.InitialTime) < ThresholdMs - Slack) then
         begin
           SnapAway := True;
-          if (Abs(ShotCut - FixedItem.InitialTime) <= SnapMs) then
+          if (Abs(ShotCut - FixedItem.InitialTime) <= SnapMs + Slack) then
           begin
             z := ShotCut + InCue;
             SnapAway := False;
@@ -791,6 +805,12 @@ begin
             SnapAway := False;
           end;
 
+          // one shorter than the min duration was never snapped (an entry
+          // starting a few frames after a shot change stayed there): it is
+          // when the start goes earlier, that only makes it longer
+          if (DurMs < Profile^.MinDuration) and (z > FixedItem.InitialTime) then
+            z := FixedItem.InitialTime;
+
           // prevSnapFT is the final end time of the previous subtitle. The
           // gap is checked as the overlap fix does (in frames, in frames
           // mode): in ms it could be a frame short, the overlap fix moved the
@@ -802,20 +822,36 @@ begin
               FixedItem.ErrorsFixed := [etSnapToShotChangesInCueAway]
             else
               FixedItem.ErrorsFixed := [etSnapToShotChangesInCue];
+          end
+          // the shot change is a few frames after the start but there is no
+          // room before it (the previous one ends there): to the shot change,
+          // with the min duration if it fits before the next one. Before, it
+          // was left a few frames before the shot change
+          else if SnapAway and (ShotCut > FixedItem.InitialTime) and HasPrev and
+            StartTooClose(z, prevSnapFT, GapMs) then
+          begin
+            z := ShotCut + InCue;
+            x := Max(FixedItem.FinalTime, z + Profile^.MinDuration);
+            if (x - z >= Profile^.MinDuration) and ((Nx < 0) or (x <= WIT[Nx] - GapMs)) and
+              (not (etTimeTooLong in Errs) or (Profile^.MaxDuration <= 0) or (x - z <= Profile^.MaxDuration)) then
+            begin
+              FixedItem.InitialTime := z;
+              FixedItem.FinalTime   := x;
+              FixedItem.ErrorsFixed := [etSnapToShotChangesInCue];
+            end;
           end;
         end;
 
         // Out Cue
         ShotCut := FindBestShotCutMs(AShotChanges, FixedItem.FinalTime);
-        if (ShotCut >= 0) and (Abs(ShotCut - FixedItem.FinalTime) < ThresholdMs) and
-           (DurMs >= Profile^.MinDuration) then
+        if (ShotCut >= 0) and (Abs(ShotCut - FixedItem.FinalTime) < ThresholdMs - Slack) then
         begin
           // start of the next subtitle: if it starts at this same cut it will
           // be moved to cut + InCue, so use that position
           if Nx >= 0 then
           begin
             NextIT := WIT[Nx];
-            if Abs(ShotCut - NextIT) <= SnapMs then
+            if Abs(ShotCut - NextIT) <= SnapMs + Slack then
               NextIT := ShotCut + InCue;
           end
           else
@@ -824,14 +860,32 @@ begin
           z := FixedItem.FinalTime;
           // away from it would fall in the threshold of another shot change
           // (a short shot): to the shot change, the same as inside the snap
-          if (Abs(ShotCut - FixedItem.FinalTime) <= SnapMs) or
+          if (Abs(ShotCut - FixedItem.FinalTime) <= SnapMs + Slack) or
              NearOtherShotCut(ShotCut + ThresholdMs, ShotCut) then
           begin
             if (ShotCut - OutCue) <= (NextIT - GapMs) then
               z := ShotCut - OutCue;
           end
           else if (ShotCut + ThresholdMs) <= (NextIT - GapMs) then
+            z := ShotCut + ThresholdMs
+          // no room after it (the next one starts before): 2 frames before
+          // it, instead of leaving it a few frames after the shot change
+          else if (ShotCut - OutCue) <= (NextIT - GapMs) then
+            z := ShotCut - OutCue;
+
+          // ending before the shot change would leave it shorter than the
+          // min duration (it was left a few frames after the shot change):
+          // after it, out of its threshold, or 2 frames before the next shot
+          // change if that one is closer (a short shot)
+          if (z < FixedItem.FinalTime) and (z - FixedItem.InitialTime < Profile^.MinDuration) then
+          begin
             z := ShotCut + ThresholdMs;
+            x := FirstShotCutIn(AShotChanges, ShotCut + 1, z + (ThresholdMs - Slack) - 1);
+            if x >= 0 then
+              z := x - OutCue;
+            if (z <= FixedItem.FinalTime) or (z > NextIT - GapMs) then
+              z := FixedItem.FinalTime;
+          end;
 
           // not shorter than the min duration or longer than the max one:
           // "time too short/long" changed it again and each pass undid the
@@ -867,9 +921,26 @@ begin
       if (etChaining in Errs) and (Nx >= 0) then
       begin
         NextIT := WIT[Nx];
-        if SnapEnabled and ((WFT[Nx] - WIT[Nx]) >= Profile^.MinDuration) then
-          NextIT := StartAfterShotCutSnap(NextIT, AShotChanges, SnapMs, ThresholdMs, InCue);
-        if (NextIT - FixedItem.FinalTime) < ChainingMS then
+        if SnapEnabled then
+        begin
+          NextIT := StartAfterShotCutSnap(NextIT, AShotChanges, SnapMs, ThresholdMs, InCue,
+            (WFT[Nx] - WIT[Nx]) < Profile^.MinDuration, Slack);
+          // its in cue checks the gap with the end of this one: earlier than
+          // this end allows, it stays where it is (and this one is chained to
+          // where it is, not left with the gap)
+          if (NextIT < WIT[Nx]) and StartTooClose(NextIT, FixedItem.FinalTime, GapMs) then
+            NextIT := WIT[Nx];
+        end;
+        // in frames mode the gap is counted in frames, as the timecodes show
+        // it: an end made longer by "time too short" (start + min duration,
+        // not on a frame) had a gap of 12 frames that was not chained, and
+        // once applied (on frames) it was a few ms less and was chained the
+        // next time
+        if (Workspace.WorkMode = wmFrames) and (ChainFPS > 0) then
+          DoChain := (TimeToFrames(NextIT, ChainFPS) - TimeToFrames(FixedItem.FinalTime, ChainFPS)) < Profile^.Chaining
+        else
+          DoChain := (NextIT - FixedItem.FinalTime) < ChainingMS;
+        if DoChain then
         begin
           // the min gap in whole frames (in frames mode), as the overlap fix
           // and the timecodes count it: NextIT - GapMs in ms could be a frame
@@ -877,7 +948,8 @@ begin
           z := OverlapGapTime(NextIT, -1, GapMs);
           if SnapEnabled then
           begin
-            ShotCut := FirstShotCutIn(AShotChanges, FixedItem.FinalTime + 1, NextIT);
+            // a shot change on the same frame as the end is not crossed either
+            ShotCut := FirstShotCutIn(AShotChanges, FixedItem.FinalTime + 1 - Slack, NextIT);
             if ShotCut >= 0 then
               z := Min(z, ShotCut - OutCue);
           end;
