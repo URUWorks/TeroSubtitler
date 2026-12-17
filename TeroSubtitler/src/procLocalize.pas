@@ -84,6 +84,8 @@ resourcestring
   lngMarkEntries = 'Mark entries';
   lngUnmarkEntry = 'Unmark entry';
   lngUnmarkEntries = 'Unmark entries';
+  lngDeleteShotChange = 'Delete shot change';
+  lngDeleteShotChanges = 'Delete shot changes';
   lngPromptForDeleteLines = 'The selected entries will be deleted.';
   lngShiftTimeMore = 'Shift %dms more';
   lngShiftTimeLess = 'Shift %dms less';
@@ -119,7 +121,7 @@ resourcestring
   lngSpecPartialColor = 'Color in part of the text (or several colors): only one color for the whole entry is allowed. It will be removed (the text is kept).';
   lngSpecLineLength = 'Lines longer than %d characters (the maximum per row in the format properties): they may be cut off when displayed.';
   lngSubtitleSpecificationEntries = 'Entries: %s (selected in the list).';
-  lngTextFormatted = 'Export formatted text?';
+  lngTextFormatted = 'Export formatting?';
   lngNoInternetConnection = 'No Internet connection available';
   lngTranslationFailed = 'Subtitle entries left unchanged because translation failed: %d.';
   lngFailedToDownload = 'No content downloaded, missing file or no Internet connection.';
