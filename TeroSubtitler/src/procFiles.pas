@@ -48,6 +48,7 @@ procedure SaveSubtitleAutoBackup;
 procedure SaveMarkedSubtitle(const FileName: String; const Format: TUWSubtitleFormats; const SubtitleMode: TSubtitleMode; const AEncoding: TEncoding = NIL; const AFPS: Single = -1);
 procedure SaveTextOnlySubtitle(const FileName: String; const Format: TUWSubtitleFormats; const SubtitleMode: TSubtitleMode; const Formatted: Boolean; const AEncoding: TEncoding = NIL; const AFPS: Single = -1);
 function LoadVideo(const FileName: String; const Pos: Int64 = 0): Boolean;
+procedure LocateMissingMedia;
 function LoadAudio(const FileName: String): Boolean;
 function GetMediaFileNameIfExists(const FileName: String; const Exts: array of String): String;
 function IsValidMediaFileName(const FileName: String; const Exts: array of String): Boolean;
@@ -165,7 +166,9 @@ var
 
 procedure ShowMediaNotFound(const AFileName: String);
 begin
-  frmMain.MediaNotFoundText := Format(lngMediaNotFound, [ExtractFileName(AFileName)]);
+  // a click on the message lets the user locate it (LocateMissingMedia)
+  frmMain.MediaNotFoundFile := AFileName;
+  frmMain.MediaNotFoundText := Format(lngMediaNotFound, [ExtractFileName(AFileName)]) + '. ' + lngMediaNotFoundLocate;
   SetStatusBarText(frmMain.MediaNotFoundText, 0, False);
 end;
 
@@ -173,10 +176,58 @@ end;
 
 procedure ClearMediaNotFound;
 begin
+  frmMain.MediaNotFoundFile := '';
   if frmMain.MediaNotFoundText.IsEmpty then Exit;
   if frmMain.StatusBar.Panels[0].Text = frmMain.MediaNotFoundText then
     SetStatusBarText('', 0, False);
   frmMain.MediaNotFoundText := '';
+end;
+
+// -----------------------------------------------------------------------------
+
+// the open dialog to locate a missing media (APath, from another computer
+// too): in AInitialDir, with its name. '' if cancelled
+function LocateMediaDialog(const APath, AInitialDir: String): String;
+var
+  OD : TOpenDialog;
+  i  : Integer;
+  s, AName : String;
+begin
+  Result := '';
+  AName := AnySystemFileName(APath);
+  OD := TOpenDialog.Create(NIL);
+  try
+    OD.Title := Format(lngProjectLocateTitle, [AName]);
+    s := '';
+    for i := 0 to Length(TVideoExts)-1 do s := s + '*' + TVideoExts[i] + ';';
+    for i := 0 to Length(TAudioExts)-1 do s := s + '*' + TAudioExts[i] + ';';
+    SetLength(s, s.Length-1);
+    OD.Filter := lngAllSupportedFiles + '|' + s + '|' + lngPlainTextAllFiles + ' (*)|*';
+    OD.InitialDir := AInitialDir;
+    OD.FileName   := AName;
+    OD.Options    := OD.Options + [ofFileMustExist];
+    if OD.Execute then
+      Result := OD.FileName;
+  finally
+    OD.Free;
+  end;
+end;
+
+// -----------------------------------------------------------------------------
+
+// a click on "Media not found" in the status bar: the media of the subtitle
+// or project can be reconnected without opening it again from Media (tester
+// list of 16/12). The dialog starts in the folder of the subtitle
+procedure LocateMissingMedia;
+var
+  s, Dir : String;
+begin
+  if frmMain.MediaNotFoundFile.IsEmpty then Exit;
+  Dir := ExtractFileDir(SubtitleInfo.Text.FileName);
+  if not DirectoryExists(Dir) then Dir := ExtractFileDir(frmMain.MediaNotFoundFile);
+  s := LocateMediaDialog(frmMain.MediaNotFoundFile, Dir);
+  if s <> '' then
+    LoadVideo(s);
 end;
 
 var
@@ -286,7 +337,15 @@ begin
     begin
       if SubtitleInfo.Text.Changed then
       begin
-        r := MsgSaveSubtitle(ExtractFileName(SubtitleInfo.Text.FileName));
+        // a project open: it's asked for the project, File > Save saves the
+        // subtitle and the project (before, the question was only for the
+        // subtitle, tester list of 16/12). Not if the project would be saved
+        // without its video (not found): then only the subtitle is saved
+        if not CurrentProjectFile.IsEmpty and FileExists(CurrentProjectFile) and
+          not SubtitleInfo.Text.FileName.IsEmpty and not ProjectWouldLoseVideo(CurrentProjectFile) then
+          r := MsgSaveProject(ExtractFileName(CurrentProjectFile))
+        else
+          r := MsgSaveSubtitle(ExtractFileName(SubtitleInfo.Text.FileName));
         case r of
           mrYes    : begin
                        actSaveSubtitle.Execute;
@@ -2692,19 +2751,13 @@ begin
   AName := AnySystemFileName(APath);
   if CustomQuestionDialog(Format(lngProjectFileNotFound, [AName]), lngProjectLocateFile, [dbYes, dbNo]) <> mrYes then Exit;
 
+  if AMedia then
+    Exit(LocateMediaDialog(APath, ExtractFileDir(ExpandFileName(AProjectFile))));
+
   OD := TOpenDialog.Create(NIL);
   try
     OD.Title := Format(lngProjectLocateTitle, [AName]);
-    if AMedia then
-    begin
-      s := '';
-      for i := 0 to Length(TVideoExts)-1 do s := s + '*' + TVideoExts[i] + ';';
-      for i := 0 to Length(TAudioExts)-1 do s := s + '*' + TAudioExts[i] + ';';
-      SetLength(s, s.Length-1);
-      OD.Filter := lngAllSupportedFiles + '|' + s + '|' + lngPlainTextAllFiles + ' (*)|*';
-    end
-    else
-      OD.Filter := lngPlainTextAllFiles + ' (*)|*';
+    OD.Filter := lngPlainTextAllFiles + ' (*)|*';
     OD.InitialDir := ExtractFileDir(ExpandFileName(AProjectFile));
     OD.FileName   := AName;
     OD.Options    := OD.Options + [ofFileMustExist];
