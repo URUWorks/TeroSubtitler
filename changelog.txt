@@ -1,7 +1,13 @@
 1.0.2.4 (2026 shl 16) or (12 shl 8) or 24;
+- fixed: Swap text emptied the entries outside translator mode; now it's only enabled in translator mode
+- fixed: Locating the media of a project from "Media not found" didn't restore its thumbnails, shot changes, auto-crop and the rest of its state
+- fixed: The shot changes of the video (and so the thumbnails) weren't loaded when its waveform was extracted or the timeline was used without waveform
+- fixed: The text of Transcription mode was lost when switching to List or Source; now it's kept until Tero is closed
+- fixed: [macOS] Cut, Copy, Paste, Select all and Undo in Find and replace (and other non-modal windows) acted on the entries instead of the text field
+- fixed: Fix subtitles: in frames mode, Time too long left 7.007 s at 23.976 (and was listed again every time); now the last whole frame inside the max duration
 - fixed: [Windows] security: the installer no longer grants users write access to the program folder. Settings, backups, projects and downloaded tools are now stored in `%LOCALAPPDATA%\tero` (migrated on first run)
 - fixed: Divide entry did nothing with an entry of short lines; it lost the translation, and gave parts of hours in very short entries
-- fixed: macOS: the installer replaced a running Tero; now it asks to quit it
+- fixed: [macOS] the installer replaced a running Tero; now it asks to quit it
 - fixed: Dragging the start or end of an entry in the timeline scrolled the timeline and moved the cursor when the mouse was released; the video shows that frame while dragging and then goes back to where it was
 - fixed: Fix subtitles: Straight quotes to curly: a single quote opening a line that is closed in another entry was made a closing one
 - fixed: Fix subtitles: chaining left a gap when the next entry couldn't be snapped; in frames mode a second run changed some entries
@@ -310,6 +316,10 @@
 - improved: About: donation message, copyright symbol
 - improved: With a project open, closing asks to save the project (subtitle and project)
 - improved: Fix subtitles: snapping to shot changes also fixes entries shorter than the min duration, and an end that can't go 2 frames before the shot change goes after it instead of staying a few frames after it
+- improved: Timeline: "Delete shot change" or "Delete shot changes" by how many are under the cursor or in the selection
+- improved: Autobreak is greyed out when no line is longer than the CPL or it can't break it (one long word)
+- improved: Divide entry/entries in the context menu of the list
+- improved: Remove leading hyphens is greyed out when no selected entry starts with a hyphen
 - added: Shot changes built-in detection (frame exact cuts, dissolves and fades, ignoring flashes and camera motion)
 - added: [Windows] Whisper.cpp download for ARM64
 - added: [Linux] Whisper.cpp download for ARM64 (aarch64)
