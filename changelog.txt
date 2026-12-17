@@ -1,5 +1,11 @@
 1.0.2.4 (2026 shl 16) or (12 shl 8) or 24;
-- fixed: Thumbnails flashing on the timeline at some zoom levels
+- fixed: [Windows] security: the installer no longer grants users write access to the program folder. Settings, backups, projects and downloaded tools are now stored in `%LOCALAPPDATA%\tero` (migrated on first run)
+- fixed: Divide entry did nothing with an entry of short lines; it lost the translation, and gave parts of hours in very short entries
+- fixed: macOS: the installer replaced a running Tero; now it asks to quit it
+- fixed: Dragging the start or end of an entry in the timeline scrolled the timeline and moved the cursor when the mouse was released; the video shows that frame while dragging and then goes back to where it was
+- fixed: Fix subtitles: Straight quotes to curly: a single quote opening a line that is closed in another entry was made a closing one
+- fixed: Fix subtitles: chaining left a gap when the next entry couldn't be snapped; in frames mode a second run changed some entries
+- fixed: Thumbnails flashing on the timeline at some zoom level
 - fixed: While dragging in the timeline, the times and CPS of the other entries in the list were not updated until the mouse was released
 - fixed: Cancelling Audio to text (Smart segmentation, Sync) showed an error
 - fixed: After an error, Tero closed whatever was chosen in the message (OK/Abort); Abort now saves a backup of the subtitle first
@@ -298,6 +304,12 @@
 - improved: The volume control is disabled without media
 - improved: Check for updates is not shown in nightly and beta builds
 - improved: Projects keep the paths of their files relative to the project too, and find them when the project was moved or comes from another system (macOS <> Windows)
+- improved: Timeline: the start of the entries is white and the end grey, also over overlapping entries
+- improved: Delete, Divide, Mark and Unmark say "entry" or "entries" by the selection; with one entry, only Mark or Unmark is shown
+- improved: Export > Marked subtitles, Extend initial time to previous, Extend final time to next and Divide entry are greyed out when they can't do anything
+- improved: About: donation message, copyright symbol
+- improved: With a project open, closing asks to save the project (subtitle and project)
+- improved: Fix subtitles: snapping to shot changes also fixes entries shorter than the min duration, and an end that can't go 2 frames before the shot change goes after it instead of staying a few frames after it
 - added: Shot changes built-in detection (frame exact cuts, dissolves and fades, ignoring flashes and camera motion)
 - added: [Windows] Whisper.cpp download for ARM64
 - added: [Linux] Whisper.cpp download for ARM64 (aarch64)
@@ -356,7 +368,7 @@
 - added: If a file of a project can't be found, Tero asks to locate it (video, subtitle, translation)
 - added: Media > Information shows the folder of the media, with a link to open it
 - added: Shot changes: "Remove" button (removes them from the list and the timeline), option to not detect crossfades and fades (built-in detection)
-
+- added: "Media not found" in the status bar can be clicked to locate the media
 
 1.0.2.3 (18.09.2026)
 - fixed: Corrupted undo/redo stack when changing input/output FPS
