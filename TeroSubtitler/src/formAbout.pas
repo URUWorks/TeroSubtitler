@@ -86,7 +86,9 @@ begin
    { lblInfo.Caption := Format(ReplaceEnters(lblInfo.Caption, '|', sLineBreak),
       [FileVerInfo.VersionStrings.Values['FileVersion'], {$I %TIME%}, {$I %DATE%}, {$I %FPCVERSION%}, {$I %FPCTARGET%}]);}
     lblInfo.Caption := Format(lngabVersion, [FileVerInfo.VersionStrings.Values['FileVersion'], {$I %TIME%}, {$I %DATE%}, {$I %FPCVERSION%}, {$I %FPCTARGET%}]);
-    lblUW.Caption := 'uruworks.net' + sLineBreak + FileVerInfo.VersionStrings.Values['LegalCopyright'];
+    // with the copyright symbol (tester list of 16/12): not in the version
+    // info of the .lpi, where it could be mangled in the Windows resource
+    lblUW.Caption := 'uruworks.net' + sLineBreak + '© ' + FileVerInfo.VersionStrings.Values['LegalCopyright'];
   finally
     FileVerInfo.Free;
   end;

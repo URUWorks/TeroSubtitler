@@ -90,7 +90,7 @@ object frmAbout: TfrmAbout
     Width = 380
     Alignment = taCenter
     AutoSize = False
-    Caption = 'If you like this software, please consider making a donation.'#13#10'Click here to do it.'
+    Caption = 'If you like this software, please click here to make a donation.'
     ParentColor = False
     ParentFont = False
     WordWrap = True
