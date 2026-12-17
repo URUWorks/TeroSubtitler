@@ -38,6 +38,7 @@ procedure ShowMessageDialog(const AMessage: String; const ACaption: String = '';
 
 function CustomQuestionDialog(Title, Caption: String; const AButtons: TCustomDlgButtons = []): Integer;
 function MsgSaveSubtitle(FileName: String; const ASubtitleMode: TSubtitleMode = smText): Integer;
+function MsgSaveProject(const FileName: String): Integer;
 function MsgSaveWithErrors: Integer;
 function MsgDeleteFiles: Integer;
 function MsgFolderNotEmpty: Integer;
@@ -129,6 +130,15 @@ begin
     Result := formCustomQuestionDlg.ShowQuestionDialog(sm, Format(lngAskToSave, [FileName]), ProgramName);
   finally
   end;
+end;
+
+// -----------------------------------------------------------------------------
+
+// a project open with its subtitle changed: the question names the project
+// (saving it saves the subtitle and the project)
+function MsgSaveProject(const FileName: String): Integer;
+begin
+  Result := formCustomQuestionDlg.ShowQuestionDialog(lngProjectChanged, Format(lngAskToSave, [FileName]), ProgramName);
 end;
 
 // -----------------------------------------------------------------------------
