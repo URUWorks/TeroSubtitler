@@ -406,15 +406,33 @@ var
   LineH, TextLines, c : Integer;
   s : String;
   BorderColor : array[Boolean] of {$IFDEF USEBGRABITMAP}TBGRAPixel{$ELSE}TColor{$ENDIF};
-  EdgeColor : {$IFDEF USEBGRABITMAP}TBGRAPixel{$ELSE}TColor{$ENDIF};
   EdgeW : Integer;
+  // the edges, drawn after all the entries (see below)
+  Edges : array of record
+    X, W  : Integer;
+    Start : Boolean;
+  end;
+  EdgeCount : Integer;
+
+  procedure AddEdge(const AX, AW: Integer; const AStart: Boolean);
+  begin
+    if EdgeCount >= Length(Edges) then SetLength(Edges, EdgeCount*2 + 16);
+    Edges[EdgeCount].X     := AX;
+    Edges[EdgeCount].W     := AW;
+    Edges[EdgeCount].Start := AStart;
+    Inc(EdgeCount);
+  end;
+
 begin
   if FSubtitles.Count = 0 then Exit;
 
-  // the two colors of the edges, alternated between consecutive entries
-  BorderColor[False] := GetItemBorderColor(False);
+  // the colors of the edges: one for the start of the entries, another for
+  // the end (before, one color alternated between consecutive entries)
   BorderColor[True]  := GetItemBorderColor(True);
+  BorderColor[False] := GetItemBorderColor(False);
   EdgeW := Max(2, UIScale(2));
+  EdgeCount := 0;
+  SetLength(Edges, 0);
 
   // height of a line of the item text (same font as _TextOut)
   with ABitmap.{$IFDEF USEBGRABITMAP}CanvasBGRA{$ELSE}Canvas{$ENDIF} do
@@ -500,29 +518,19 @@ begin
         ABitmap.Canvas.FillRect(x1, y1, x2, y2);
         {$ENDIF}
 
-        // the start and end edges of each entry, thicker and with the color
-        // alternated between consecutive entries: adjacent or overlapping
-        // entries looked like a single block, with gaps that seemed to come
-        // and go (#543). The edge of an entry that goes on outside the view
-        // isn't drawn. The edges go inside the entry, so they don't cover
-        // the next one
-        EdgeColor := BorderColor[Odd(i)];
+        // the start and end edges of each entry, thicker: adjacent or
+        // overlapping entries looked like a single block, with gaps that
+        // seemed to come and go (#543). The start is white and the end grey
+        // (before, the color alternated between consecutive entries), so
+        // where one entry ends and the next starts is seen in overlapping
+        // entries too (tester list of 16/12). The edge of an entry that goes
+        // on outside the view isn't drawn. The edges go inside the entry, so
+        // they don't cover the next one. They are drawn after all the
+        // entries: the end of an entry overlapped by the next one is seen
+        // over it
         c := Min(EdgeW, Max(1, (x2 - x1) div 2));
-        {$IFDEF USEBGRABITMAP}
-        if r.InitialTime >= FPositionMS then
-          ABitmap.FillRect(x1, y1, x1+c, y2, EdgeColor, dmSet);
-        if r.FinalTime <= ViewEndTime then
-          ABitmap.FillRect(x2-c, y1, x2, y2, EdgeColor, dmSet);
-        {$ELSE}
-        with ABitmap.Canvas do
-        begin
-          Brush.Color := EdgeColor;
-          if r.InitialTime >= FPositionMS then
-            FillRect(x1, y1, x1+c, y2);
-          if r.FinalTime <= ViewEndTime then
-            FillRect(x2-c, y1, x2, y2);
-        end;
-        {$ENDIF}
+        if r.InitialTime >= FPositionMS then AddEdge(x1, c, True);
+        if r.FinalTime <= ViewEndTime then AddEdge(x2-c, c, False);
 
         // Dibujar Texto (Solo si hay espacio suficiente)
         if ((x2 - x1) > 10) then
@@ -567,17 +575,27 @@ begin
       end;
     end;
   end;
+
+  for i := 0 to EdgeCount-1 do
+    with Edges[i] do
+      {$IFDEF USEBGRABITMAP}
+      ABitmap.FillRect(X, y1, X+W, y2, BorderColor[Start], dmSet);
+      {$ELSE}
+      begin
+        ABitmap.Canvas.Brush.Color := BorderColor[Start];
+        ABitmap.Canvas.FillRect(X, y1, X+W, y2);
+      end;
+      {$ENDIF}
 end;
 
 //------------------------------------------------------------------------------
 
-// the edges of the entries (#543): the color of the entries, lighter on a
-// dark one and darker on a light one. The alternate color, used on every
-// other entry, goes further from it so that consecutive entries differ
-function TUWWaveformDisplayer.GetItemBorderColor(const AAlternate: Boolean): {$IFDEF USEBGRABITMAP}TBGRAPixel{$ELSE}TColor{$ENDIF};
+// the edges of the entries (#543): white at the start and grey at the end
+// (tester list of 16/12). On a light color of the entries (Settings), where
+// white wouldn't be seen, the start is almost black and the end a dark grey
+function TUWWaveformDisplayer.GetItemBorderColor(const AStart: Boolean): {$IFDEF USEBGRABITMAP}TBGRAPixel{$ELSE}TColor{$ENDIF};
 var
   r, g, b, l : Integer;
-  Mix, Pct : Integer;
 begin
   {$IFDEF USEBGRABITMAP}
   r := CustomColors.Item.red;
@@ -589,19 +607,17 @@ begin
   b := Blue(CustomColors.Item);
   {$ENDIF}
   l := (r*299 + g*587 + b*114) div 1000;
-  if l < 128 then
+  if l < 160 then
   begin
-    Mix := 255;
-    if AAlternate then Pct := 80 else Pct := 40;
+    if AStart then l := 255 else l := 150;
   end
   else
   begin
-    Mix := 0;
-    if AAlternate then Pct := 65 else Pct := 30;
+    if AStart then l := 20 else l := 105;
   end;
-  r := r + (Mix - r) * Pct div 100;
-  g := g + (Mix - g) * Pct div 100;
-  b := b + (Mix - b) * Pct div 100;
+  r := l;
+  g := l;
+  b := l;
   {$IFDEF USEBGRABITMAP}
   Result := BGRA(r, g, b);
   {$ELSE}
