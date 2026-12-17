@@ -190,8 +190,8 @@ Name: "fileassoc";   Description: "{cm:AssocSubtitles,{#MyAppName}}"; GroupDescr
 Name: "fileassoc";   Description: "{cm:AssocSubtitles,{#MyAppName}}"; GroupDescription: "{cm:OtherTasks}"
 #endif
 
-[Dirs]
-Name: "{app}"; Permissions: everyone-full
+; No [Dirs] permissions: {app} keeps the ones of Program Files (only admins write).
+; Tero writes its user files in %LOCALAPPDATA%\tero. See ResetAppPermissions.
 
 [InstallDelete]
 ; Start menu folder of older versions (now only a shortcut)
@@ -703,4 +703,36 @@ begin
   Result := ErrorMsg = '';
   if not Result then
     SuppressibleMsgBox(ErrorMsg, mbError, MB_OK, IDOK);
+end;
+
+// Older installers gave Everyone full control over {app} ([Dirs] Permissions:
+// everyone-full), so Tero could write its user files there: any local user could
+// replace tero.exe, unins000.exe, the DLLs or the downloaded tools, run later by an
+// admin (file associations, uninstaller). Tero now writes them in %LOCALAPPDATA%\tero
+// (UserFilesOutsideApp in procConfig.pas) and {app} keeps the permissions it inherits
+// (Program Files: users can only read and run). Updating doesn't remove the old rule:
+// reset the permissions of {app} and everything in it to the inherited ones, and give
+// the files a user wrote there (owner: that user, who could grant themselves write
+// access again) to Administrators.
+procedure ResetAppPermissions;
+var
+  ResultCode: Integer;
+begin
+  if Exec(ExpandConstant('{sys}\icacls.exe'), '"' + ExpandConstant('{app}') + '" /reset /T /C /Q',
+    '', SW_HIDE, ewWaitUntilTerminated, ResultCode) then
+    Log(Format('icacls /reset: %d', [ResultCode]))
+  else
+    Log('icacls /reset could not run');
+  if IsAdminInstallMode then
+    if Exec(ExpandConstant('{sys}\icacls.exe'), '"' + ExpandConstant('{app}') + '" /setowner *S-1-5-32-544 /T /C /Q',
+      '', SW_HIDE, ewWaitUntilTerminated, ResultCode) then
+      Log(Format('icacls /setowner: %d', [ResultCode]))
+    else
+      Log('icacls /setowner could not run');
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if CurStep = ssPostInstall then
+    ResetAppPermissions;
 end;
