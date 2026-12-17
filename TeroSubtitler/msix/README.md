@@ -52,11 +52,12 @@ to test it without the package) everything it wrote next to `tero.exe` goes to
 `%LOCALAPPDATA%\tero\`: settings, recent files, current work, styles, actors, names,
 shortcut presets, backups, projects, translation memories, terminology, waveforms, shot
 changes, screenshots, FFmpeg, yt-dlp and Deno, Whisper (engines and models),
-PySceneDetect, Tesseract and tessdata. The installer and the zip keep working as
-before (next to `tero.exe`).
+PySceneDetect, Tesseract and tessdata. A Tero installed with the installer does the
+same (`UserFilesOutsideApp`): its folder in Program Files is only writable by admins.
+Only the portable zip keeps them next to `tero.exe`.
 
 The first start copies the user files of a Tero installed with the installer (or a copy
-in Program Files with its `tero.cfg`); see `MigrateToPackagedFolders`. The tools and
+in Program Files with its `tero.cfg`); see `MigrateToUserFolders`. The tools and
 the Whisper models aren't copied (they can be GBs).
 
 Also when packaged: Settings has no "File types" page (the manifest has them) and
