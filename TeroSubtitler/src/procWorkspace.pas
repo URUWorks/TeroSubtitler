@@ -1001,16 +1001,11 @@ begin
   // show requested layout (like a pagecontrol)
   if Workspace.ViewMode = AViewMode then Exit;
 
-  if (Workspace.ViewMode = vmTranscription) and (AViewMode <> vmTranscription) then
-  begin
-    with Workspace.Transcription do
-      if Assigned(Memo) and (Memo.Modified) and (MsgExitTranscriptionMode = mrNo) then
-        begin
-          frmMain.actTranscriptionMode.Checked := True;
-          Exit;
-        end;
-  end
-  else if (Workspace.ViewMode = vmList) and (AViewMode = vmSource) then
+  // the transcription is kept (hidden) when going to List or Source, it's
+  // there again when coming back. Before, it was freed: the text was lost
+  // (after a warning if it was modified, without one if it was saved). It's
+  // freed when Tero is closed (asking if it was modified)
+  if (Workspace.ViewMode = vmList) and (AViewMode = vmSource) then
   begin
     with frmMain do
       if Workspace.TranslatorMode and (TUWSubtitleFormats(cboFormat.ItemIndex+1) <> sfTeroSubtitler) then
@@ -1035,7 +1030,6 @@ begin
         LayoutVST.Visible := True;
         LayoutSource.Hide;
         LayoutTranscription.Hide;
-        TranscriptionUnInitializeControls(True);
 
         if (Subtitles.Count > 0) and not VST.Enabled then
           EnableWorkArea(True);
@@ -1057,7 +1051,6 @@ begin
         LayoutSource.Visible := True;
         LayoutVST.Hide;
         LayoutTranscription.Hide;
-        TranscriptionUnInitializeControls(True);
 
         if VST.Enabled and (Subtitles.Count > 0) then
         begin

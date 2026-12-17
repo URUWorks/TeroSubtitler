@@ -1379,7 +1379,8 @@ procedure InsertMemoText(const AText: String; const AVSTLoop: Boolean = True);
 var
   Memo : TUWMemo;
 begin
-  if not Assigned(Workspace.Transcription.Memo) then
+  // the transcription is kept hidden in the other views
+  if (Workspace.ViewMode <> vmTranscription) or not Assigned(Workspace.Transcription.Memo) then
   begin
     Memo := GetMemoFocused;
     if Memo <> NIL then
