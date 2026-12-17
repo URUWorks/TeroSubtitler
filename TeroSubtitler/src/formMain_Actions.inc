@@ -184,8 +184,28 @@ end;
 
 // -----------------------------------------------------------------------------
 
+// The text field with the focus in another window of Tero that is not modal
+// (Find and replace...). On macOS the shortcuts of the main menu (Cmd+C, V,
+// X, A, Z) are run before that window gets the key, so they copied, pasted
+// or selected the entries instead of editing that field. NIL if none
+function TfrmMain.EditOfOtherForm: TCustomEdit;
+begin
+  Result := NIL;
+  if (Screen.ActiveCustomForm <> NIL) and (Screen.ActiveCustomForm <> Self) and
+    (Screen.ActiveControl is TCustomEdit) and
+    (GetParentForm(Screen.ActiveControl) = Screen.ActiveCustomForm) then
+    Result := TCustomEdit(Screen.ActiveControl);
+end;
+
+// -----------------------------------------------------------------------------
+
 procedure TfrmMain.actUndoExecute(Sender: TObject);
 begin
+  if EditOfOtherForm <> NIL then
+  begin
+    EditOfOtherForm.Undo;
+    Exit;
+  end;
   if Workspace.ViewMode = vmList then
   begin
     UndoInstance.Undo(VST);
@@ -209,6 +229,8 @@ end;
 
 procedure TfrmMain.actRedoExecute(Sender: TObject);
 begin
+  // a text field of another window has no redo: not the entries either
+  if EditOfOtherForm <> NIL then Exit;
   if Workspace.ViewMode = vmList then
   begin
     UndoInstance.Redo(VST);
@@ -233,6 +255,11 @@ end;
 
 procedure TfrmMain.actCutExecute(Sender: TObject);
 begin
+  if EditOfOtherForm <> NIL then
+  begin
+    EditOfOtherForm.CutToClipboard;
+    Exit;
+  end;
   if edtQuickAction.Focused then
     edtQuickAction.CutToClipboard
   else if Workspace.ViewMode = vmList then
@@ -247,6 +274,11 @@ end;
 
 procedure TfrmMain.actCopyExecute(Sender: TObject);
 begin
+  if EditOfOtherForm <> NIL then
+  begin
+    EditOfOtherForm.CopyToClipboard;
+    Exit;
+  end;
   // from the popup of a time code: that one, focused or not (the focus set
   // by the right click is not always there yet, then it copied the entries
   // or nothing)
@@ -266,6 +298,11 @@ end;
 
 procedure TfrmMain.actPasteExecute(Sender: TObject);
 begin
+  if EditOfOtherForm <> NIL then
+  begin
+    EditOfOtherForm.PasteFromClipboard;
+    Exit;
+  end;
   if (actPaste.ActionComponent = mnuTimeEditPaste) and (popTimeEdit.PopupComponent is TUWTimeEdit) then
   begin
     with TUWTimeEdit(popTimeEdit.PopupComponent) do
@@ -940,6 +977,11 @@ procedure TfrmMain.actSelectAllExecute(Sender: TObject);
 var
   Memo: TUWMemo;
 begin
+  if EditOfOtherForm <> NIL then
+  begin
+    EditOfOtherForm.SelectAll;
+    Exit;
+  end;
   if edtQuickAction.Focused then
     edtQuickAction.SelectAll
   else if Workspace.ViewMode = vmList then
@@ -1373,6 +1415,49 @@ procedure TfrmMain.actEntryStateUpdate(Sender: TObject);
     end;
   end;
 
+  // Autobreak: a selected entry with a line longer than the CPL of the
+  // profile that it can break. Greyed out when the lines fit (before, it was
+  // enabled and could break them again, worse) or when it can't break them,
+  // e.g. only one long word (tester list of 17/12). Up to 500 selected entries
+  // are checked, with more it's enabled
+  function SelectionCanAutoBreak: Boolean;
+
+    function CanBreak(const AText: String): Boolean;
+    var
+      Lines: TStringArray;
+      i: Integer;
+      Max: Cardinal;
+    begin
+      Result := False;
+      if AText = '' then Exit;
+      Max := GetCPL(AppOptions.Conventions, AText);
+      Lines := RemoveTSTags(AText).Replace(#13, '').Split([#10]);
+      for i := 0 to High(Lines) do
+        if UTF8Length(Lines[i]) > Max then
+        begin
+          Result := AutoBreakSubtitle(AText, GetAutoBreakCPL(AppOptions.Conventions, AText)) <> AText;
+          Exit;
+        end;
+    end;
+
+  var
+    Node: PVirtualNode;
+    i, n: Integer;
+  begin
+    Result := False;
+    n := 0;
+    Node := VST.GetFirstSelected;
+    while Assigned(Node) do
+    begin
+      Inc(n);
+      if n > 500 then Exit(True);
+      i := Node^.Index;
+      if Subtitles.ValidIndex(i) and (CanBreak(Subtitles.Text[i]) or CanBreak(Subtitles.Translation[i])) then
+        Exit(True);
+      Node := VST.GetNextSelected(Node);
+    end;
+  end;
+
   // an entry marked/without text/with a note after (or before) the first
   // selected one, as VSTJumpToNext*Entry looks for it
   function CanJump(const AForward: Boolean; const AKind: Integer): Boolean;
@@ -1434,7 +1519,12 @@ begin
     else if A = actUnbreakEntry then
       b := SelectionHas(True, False)
     else if A = actSwapTexts then
-      b := SelectionHas(False, True)
+      // only in translator mode: outside it the translation is not shown, and
+      // swapping emptied the text of the entry (the text went to the hidden
+      // translation; tester list of 17/12)
+      b := Workspace.TranslatorMode and SelectionHas(False, True)
+    else if A = actAutoBreakEntry then
+      b := SelectionCanAutoBreak
     // Lines and Words act on the focused entry (and its neighbour)
     else if (A = actPushFirstLineToPreviousEntry) or (A = actPushWordToPreviousEntry) then
       b := (VST.SelectedCount = 1) and (FocIdx > 0) and not Subtitles.Text[FocIdx].IsEmpty
@@ -1581,6 +1671,33 @@ end;
 
 // -----------------------------------------------------------------------------
 
+// "Remove leading hyphens" would change the text or translation of a selected
+// entry (or the text being edited)
+function TfrmMain.CanRemoveLeadingHyphens: Boolean;
+var
+  Memo: TUWMemo;
+  Node: PVirtualNode;
+  i: Integer;
+begin
+  Memo := GetMemoFocused;
+  if Memo <> NIL then
+    Exit(RemoveLeadingChar(Memo.Text, ['-'], [' ']) <> Memo.Text);
+
+  Result := False;
+  Node := VST.GetFirstSelected;
+  while Assigned(Node) do
+  begin
+    i := Node^.Index;
+    if Subtitles.ValidIndex(i) and
+      ((RemoveLeadingChar(Subtitles.Text[i], ['-'], [' ']) <> Subtitles.Text[i]) or
+       (RemoveLeadingChar(Subtitles.Translation[i], ['-'], [' ']) <> Subtitles.Translation[i])) then
+      Exit(True);
+    Node := VST.GetNextSelected(Node);
+  end;
+end;
+
+// -----------------------------------------------------------------------------
+
 // Edit > Text: "Remove leading hyphens" has no action, and the submenus
 // (Lines, Words, Right-to-left, Effects) are greyed out when none of their
 // items can be used. Called when the menu is opened (Windows, macOS and
@@ -1604,7 +1721,8 @@ procedure TfrmMain.mnuEditTextsClick(Sender: TObject);
 
 begin
   actClearText.Update;
-  MenuItem291.Enabled := actClearText.Enabled; // a selected entry with text
+  // a selected entry that starts with a hyphen (tester list of 17/12)
+  MenuItem291.Enabled := actClearText.Enabled and CanRemoveLeadingHyphens;
   UpdateSubMenu(mnuTextLines);
   UpdateSubMenu(mnuTextWords);
   UpdateSubMenu(mnuEditRTL);
