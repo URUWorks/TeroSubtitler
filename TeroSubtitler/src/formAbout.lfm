@@ -84,13 +84,13 @@ object frmAbout: TfrmAbout
   end
   object lblDonate: TLabel
     Cursor = crHandPoint
-    Left = 0
+    Left = 16
     Height = 48
     Top = 180
-    Width = 380
+    Width = 348
     Alignment = taCenter
     AutoSize = False
-    Caption = 'If you like this software, please click here to make a donation.'
+    Caption = 'If you like this software,'#10'please click here to make a donation.'
     ParentColor = False
     ParentFont = False
     WordWrap = True
