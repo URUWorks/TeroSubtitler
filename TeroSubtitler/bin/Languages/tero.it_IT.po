@@ -1316,6 +1316,20 @@ msgctxt "proclocalize.lngunmarkentries"
 msgid "Unmark entries"
 msgstr "Decontrassegna elementi"
 
+#. Where: formMain.pas (TfrmMain.DoWAVEPopup) - Main window
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngdeleteshotchange
+msgctxt "proclocalize.lngdeleteshotchange"
+msgid "Delete shot change"
+msgstr "Elimina cambio inquadratura"
+
+#. Where: formMain.pas (TfrmMain.DoWAVEPopup) - Main window
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngdeleteshotchanges
+msgctxt "proclocalize.lngdeleteshotchanges"
+msgid "Delete shot changes"
+msgstr "Elimina cambi inquadratura"
+
 #. Where: formMain_Actions.inc (TfrmMain.actOpenCrashLogExecute) - Main window
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngnoerrorslogged
@@ -2458,8 +2472,8 @@ msgstr "Testo"
 #. Where: procDialogs.pas (MsgExportTextOnlyFormat)
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngtextformatted
-msgid "Export formatted text?"
-msgstr "Vuoi esportare il testo formattato?"
+msgid "Export formatting?"
+msgstr "Vuoi esportare la formattazione?"
 
 #. Where: formAudioToText.pas (TfrmAudioToText.btnGenerateClick) - window "Audio to text"; formAudioToText.pas (TfrmAudioToText.SyncTexts) - window "Audio to text"
 #. What: message or text set by the code, group "CommonStrings"
@@ -2884,8 +2898,8 @@ msgstr "Apri questo commit in GitHub"
 #. What: label
 #: tfrmabout.lbldonate.caption
 msgctxt "tfrmabout.lbldonate.caption"
-msgid "If you like this software, please click here to make a donation."
-msgstr "Se ti piace questo software, fai clic qui per fare una donazione."
+msgid "If you like this software,\nplease click here to make a donation."
+msgstr "Se ti piace questo software,\nfai clic qui per fare una donazione."
 
 #. Where: window "Actors"
 #. What: button
@@ -5350,8 +5364,8 @@ msgstr "Elimina elementi selezionati"
 #. Where: Main window, toolbar "Waveform Shotchanges"; context menu of the waveform/timeline
 #. What: command (category Waveform)
 #: tfrmmain.actdeleteshotchange.caption
-msgid "Delete shot change(s)"
-msgstr "Elimina cambi inquadratura"
+msgid "Delete shot change"
+msgstr "Elimina cambio inquadratura"
 
 #. Where: Main window, menu Media > Detect dialog segments...
 #. What: command (category Waveform)
@@ -5378,7 +5392,7 @@ msgstr "Fai clic per aggiornare l’elenco"
 msgid "Distribute entries evenly"
 msgstr "Distribuisci elementi in modo uniforme"
 
-#. Where: Main window, menu Edit > Entries > Divide entry
+#. Where: Main window, menu Edit > Entries > Divide entry; context menu of the subtitle list
 #. What: command (category Entries, default shortcut Shift+Ctrl+V)
 #. Description: Splits each selected entry into one entry per line (an entry of one line longer than the characters per line of the profile is broken first), dividing its time between them.
 #: tfrmmain.actdivideentry.caption

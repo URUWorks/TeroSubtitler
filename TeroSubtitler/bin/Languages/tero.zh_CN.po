@@ -1189,6 +1189,20 @@ msgctxt "proclocalize.lngunmarkentries"
 msgid "Unmark entries"
 msgstr "取消标记多个条目"
 
+#. Where: formMain.pas (TfrmMain.DoWAVEPopup) - Main window
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngdeleteshotchange
+msgctxt "proclocalize.lngdeleteshotchange"
+msgid "Delete shot change"
+msgstr "删除镜头切换"
+
+#. Where: formMain.pas (TfrmMain.DoWAVEPopup) - Main window
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngdeleteshotchanges
+msgctxt "proclocalize.lngdeleteshotchanges"
+msgid "Delete shot changes"
+msgstr "删除镜头切换"
+
 #. Where: formTTS.pas (TfrmTTS.btnPreviewClick) - window "Text to speech"; formTTS.pas (TfrmTTS.btnGenerateClick) - window "Text to speech"; formTranslate.pas (TfrmTranslate.btnTranslateClick) - window "Translate"; +1 more
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngnointernetconnection
@@ -2231,8 +2245,8 @@ msgstr "文本"
 #. Where: procDialogs.pas (MsgExportTextOnlyFormat)
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngtextformatted
-msgid "Export formatted text?"
-msgstr "导出格式化文本？"
+msgid "Export formatting?"
+msgstr "导出格式？"
 
 #. Where: formAudioToText.pas (TfrmAudioToText.btnGenerateClick) - window "Audio to text"; formAudioToText.pas (TfrmAudioToText.SyncTexts) - window "Audio to text"
 #. What: message or text set by the code, group "CommonStrings"
@@ -2536,8 +2550,8 @@ msgstr "关于"
 #. What: label
 #: tfrmabout.lbldonate.caption
 msgctxt "tfrmabout.lbldonate.caption"
-msgid "If you like this software, please click here to make a donation."
-msgstr "如果您喜欢本软件，请单击此处进行捐赠。"
+msgid "If you like this software,\nplease click here to make a donation."
+msgstr "如果您喜欢本软件，\n请单击此处进行捐赠。"
 
 #. Where: window "Actors"
 #. What: button
@@ -4976,7 +4990,7 @@ msgstr "删除所选条目"
 #. Where: Main window, toolbar "Waveform Shotchanges"; context menu of the waveform/timeline
 #. What: command (category Waveform)
 #: tfrmmain.actdeleteshotchange.caption
-msgid "Delete shot change(s)"
+msgid "Delete shot change"
 msgstr "删除镜头切换"
 
 #. Where: Main window, menu Media > Detect dialog segments...
@@ -5004,7 +5018,7 @@ msgstr "点击刷新列表"
 msgid "Distribute entries evenly"
 msgstr "平均分配条目"
 
-#. Where: Main window, menu Edit > Entries > Divide entry
+#. Where: Main window, menu Edit > Entries > Divide entry; context menu of the subtitle list
 #. What: command (category Entries, default shortcut Shift+Ctrl+V)
 #. Description: Splits each selected entry into one entry per line (an entry of one line longer than the characters per line of the profile is broken first), dividing its time between them.
 #: tfrmmain.actdivideentry.caption

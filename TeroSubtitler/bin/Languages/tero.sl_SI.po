@@ -1327,6 +1327,20 @@ msgctxt "proclocalize.lngunmarkentries"
 msgid "Unmark entries"
 msgstr "Odznači vnose"
 
+#. Where: formMain.pas (TfrmMain.DoWAVEPopup) - Main window
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngdeleteshotchange
+msgctxt "proclocalize.lngdeleteshotchange"
+msgid "Delete shot change"
+msgstr "Izbriši spremembo kadra"
+
+#. Where: formMain.pas (TfrmMain.DoWAVEPopup) - Main window
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngdeleteshotchanges
+msgctxt "proclocalize.lngdeleteshotchanges"
+msgid "Delete shot changes"
+msgstr "Izbriši spremembe kadra"
+
 #. Where: formMain_Actions.inc (TfrmMain.actOpenCrashLogExecute) - Main window
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngnoerrorslogged
@@ -2482,8 +2496,8 @@ msgstr "Besedilo"
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngtextformatted
 #, fuzzy
-msgid "Export formatted text?"
-msgstr "Ni besedila za izvoz"
+msgid "Export formatting?"
+msgstr "Izvozi oblikovanje?"
 
 #. Where: formAudioToText.pas (TfrmAudioToText.btnGenerateClick) - window "Audio to text"; formAudioToText.pas (TfrmAudioToText.SyncTexts) - window "Audio to text"
 #. What: message or text set by the code, group "CommonStrings"
@@ -2916,8 +2930,8 @@ msgstr ""
 #. What: label
 #: tfrmabout.lbldonate.caption
 msgctxt "tfrmabout.lbldonate.caption"
-msgid "If you like this software, please click here to make a donation."
-msgstr "Če vam je ta program všeč, kliknite tukaj za donacijo."
+msgid "If you like this software,\nplease click here to make a donation."
+msgstr "Če vam je ta program všeč,\nkliknite tukaj za donacijo."
 
 #. Where: window "Actors"
 #. What: button
@@ -5474,8 +5488,8 @@ msgstr "Izbriši izbrane vnose"
 #. What: command (category Waveform)
 #: tfrmmain.actdeleteshotchange.caption
 #, fuzzy
-msgid "Delete shot change(s)"
-msgstr "Izbriše spremembo"
+msgid "Delete shot change"
+msgstr "Izbriši spremembo kadra"
 
 #. Where: Main window, menu Media > Detect dialog segments...
 #. What: command (category Waveform)
@@ -5506,7 +5520,7 @@ msgstr "Kliknite za osvežitev valovne oblike zvoka"
 msgid "Distribute entries evenly"
 msgstr "Enakomerno razporedi odseke"
 
-#. Where: Main window, menu Edit > Entries > Divide entry
+#. Where: Main window, menu Edit > Entries > Divide entry; context menu of the subtitle list
 #. What: command (category Entries, default shortcut Shift+Ctrl+V)
 #. Description: Splits each selected entry into one entry per line (an entry of one line longer than the characters per line of the profile is broken first), dividing its time between them.
 #: tfrmmain.actdivideentry.caption
