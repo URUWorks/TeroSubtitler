@@ -1460,6 +1460,127 @@ end;
 
 // -----------------------------------------------------------------------------
 
+// Extend initial time to previous / final time to next: greyed out when no
+// selected entry would change, e.g. when it is already there (tester list of
+// 16/12). The same rule as the action (ExtendLengthTo*Time)
+procedure TfrmMain.actExtendLengthUpdate(Sender: TObject);
+var
+  A: TAction;
+  Run: PVirtualNode;
+  b: Boolean;
+begin
+  A := Sender as TAction;
+  b := False;
+  if ActionsByValEnabled(A) and (Subtitles.Count > 0) then
+  begin
+    Run := VST.GetFirstSelected;
+    while Assigned(Run) and not b do
+    begin
+      if A = actExtendLengthToPrevious then
+        b := ExtendLengthToPreviousTime(Run^.Index) >= 0
+      else
+        b := ExtendLengthToNextTime(Run^.Index) >= 0;
+      Run := VST.GetNextSelected(Run);
+    end;
+  end;
+  A.Enabled := b;
+end;
+
+// -----------------------------------------------------------------------------
+
+// File > Export > Marked subtitles: greyed out without marked entries
+procedure TfrmMain.actExportMarkedSubtitlesUpdate(Sender: TObject);
+var
+  i: Integer;
+  b: Boolean;
+begin
+  b := False;
+  if ActionsByValEnabled(Sender as TAction) then
+    for i := 0 to Subtitles.Count-1 do
+      if Subtitles[i].Marked then
+      begin
+        b := True;
+        Break;
+      end;
+  (Sender as TAction).Enabled := b;
+end;
+
+// -----------------------------------------------------------------------------
+
+// Delete, Divide, Mark and Unmark say "entry" with one entry selected and
+// "entries" with several. With one, only Mark or Unmark is shown, by the
+// state of the entry; with several, both, greyed out when they don't change
+// anything (tester list of 16/12)
+procedure TfrmMain.actEntriesCaptionUpdate(Sender: TObject);
+
+  procedure SetCaption(const AAction: TAction; const AOne, AMany: String);
+  begin
+    if VST.SelectedCount > 1 then
+      AAction.Caption := AMany
+    else
+      AAction.Caption := AOne;
+  end;
+
+var
+  A: TAction;
+  Run: PVirtualNode;
+  AnyMarked, AnyUnmarked, b: Boolean;
+begin
+  A := Sender as TAction;
+  b := ActionsByValEnabled(A) and (Subtitles.Count > 0);
+
+  if A = actDeleteEntry then
+  begin
+    // in the source and transcription views it deletes text (not entries)
+    if Workspace.ViewMode = vmList then
+      SetCaption(A, lngDeleteEntry, lngDeleteEntries)
+    else
+      A.Caption := lngDeleteEntries;
+  end
+  else if A = actDivideEntry then
+  begin
+    SetCaption(A, lngDivideEntry, lngDivideEntries);
+    // greyed out when no selected entry has more than one line or is
+    // longer than the CPL (before, it did nothing without a word)
+    A.Enabled := b and VSTCanDivideEntries(VST);
+  end
+  else if (A = actMarkEntry) or (A = actUnMarkEntry) then
+  begin
+    // both at once: the hidden one may not be updated
+    SetCaption(actMarkEntry, lngMarkEntry, lngMarkEntries);
+    SetCaption(actUnMarkEntry, lngUnmarkEntry, lngUnmarkEntries);
+    AnyMarked := False;
+    AnyUnmarked := False;
+    if b then
+    begin
+      Run := VST.GetFirstSelected;
+      while Assigned(Run) and not (AnyMarked and AnyUnmarked) do
+      begin
+        if Subtitles.ValidIndex(Run^.Index) then
+          if Subtitles[Run^.Index].Marked then
+            AnyMarked := True
+          else
+            AnyUnmarked := True;
+        Run := VST.GetNextSelected(Run);
+      end;
+    end;
+    if VST.SelectedCount > 1 then
+    begin
+      actMarkEntry.Visible   := True;
+      actUnMarkEntry.Visible := True;
+    end
+    else
+    begin
+      actMarkEntry.Visible   := not AnyMarked;
+      actUnMarkEntry.Visible := AnyMarked;
+    end;
+    actMarkEntry.Enabled   := AnyUnmarked;
+    actUnMarkEntry.Enabled := AnyMarked;
+  end;
+end;
+
+// -----------------------------------------------------------------------------
+
 // Edit > Text: "Remove leading hyphens" has no action, and the submenus
 // (Lines, Words, Right-to-left, Effects) are greyed out when none of their
 // items can be used. Called when the menu is opened (Windows, macOS and
