@@ -31,7 +31,7 @@
   "tfrmmain.actcenterwaveform.caption": "On/off option: keeps the play cursor in the middle of the waveform while playing.",
   "tfrmmain.actviewshotchange.caption": "On/off option: shows or hides the shot change (scene cut) marks on the waveform.",
   "tfrmmain.actswaptexts.caption": "Exchanges the text and the translation of the selected entries.",
-  "tfrmmain.actdivideentry.caption": "Splits each selected entry that is too long into several entries, dividing its time between them.",
+  "tfrmmain.actdivideentry.caption": "Splits each selected entry into one entry per line (an entry of one line longer than the characters per line of the profile is broken first), dividing its time between them.",
   "tfrmmain.actcombineentries.caption": "Joins the selected entries into one entry with all their texts.",
   "tfrmmain.actunbreakentry.caption": "Joins the lines of the selected entries into one line.",
   "tfrmmain.actautobreakentry.caption": "Breaks the text of the selected entries into lines automatically, following the maximum characters per line.",
