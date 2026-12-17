@@ -669,7 +669,53 @@ begin
   t := Time - Workspace.VideoOffset;
   if t < 0 then t := 0;
   if t <> MPV.Core.GetMediaPosInMs then
+  begin
+    // where the playback head was, to go back there when the drag ends
+    if FDragPreviewRestoreMS < 0 then
+      FDragPreviewRestoreMS := MPV.Core.GetMediaPosInMs;
+    // the timeline doesn't scroll to follow the video
+    WAVE.KeepView := True;
     MPVSeekTo(t);
+  end;
+end;
+
+// -----------------------------------------------------------------------------
+
+// the drag of the start or end of an entry ended: the video shows the frame
+// of the edge while dragging (Settings), and now goes back to where it was.
+// Before, the playback head stayed at the edge (tester list of 16/12)
+procedure TfrmMain.WAVEDynamicEditEnd(Sender: TObject);
+begin
+  if FDragPreviewRestoreMS >= 0 then
+  begin
+    if MPV.Core.IsMediaLoaded then
+      MPVSeekTo(FDragPreviewRestoreMS);
+    FDragPreviewRestoreMS := -1;
+    // the seek ends a moment later: the view of the timeline stays where it
+    // is until then (before, it scrolled to the video position, at the
+    // center with "Center waveform")
+    if FDragPreviewTimer = NIL then
+    begin
+      FDragPreviewTimer := TTimer.Create(Self);
+      FDragPreviewTimer.Enabled  := False;
+      FDragPreviewTimer.Interval := 1000;
+      FDragPreviewTimer.OnTimer  := @DragPreviewTimerTimer;
+    end;
+    FDragPreviewTimer.Enabled := False;
+    FDragPreviewTimer.Enabled := True;
+  end
+  else
+    WAVE.KeepView := False;
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure TfrmMain.DragPreviewTimerTimer(Sender: TObject);
+begin
+  FDragPreviewTimer.Enabled := False;
+  // a drag that started meanwhile keeps it
+  if not WAVE.IsMouseDown then
+    WAVE.KeepView := False;
 end;
 
 // -----------------------------------------------------------------------------
