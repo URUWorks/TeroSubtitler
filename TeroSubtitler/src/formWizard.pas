@@ -448,7 +448,14 @@ end;
 
 procedure TfrmWizard.btnDownloadClick(Sender: TObject);
 begin
+  // an install: in the user folder, it may not exist yet
+  ForceDirectories(libmpvFolder);
   ShowDownloadDialog(GetLibMPVURL, ConcatPaths([libmpvFolder, 'libmpv.zip']));
+  {$IFDEF WINDOWS}
+  // see TfrmMain.FormCreate
+  if UserFilesOutsideApp and FileExists(libMPVFileName) then
+    frmMain.MPV.Core.MPVFileName := libMPVFileName;
+  {$ENDIF}
   CheckState_libMPV;
 end;
 
@@ -457,9 +464,10 @@ end;
 procedure TfrmWizard.btnDownloadYTDLPClick(Sender: TObject);
 begin
   {$IFDEF WINDOWS}
-  // the one configured, except in the MSIX package: always in its user folder
-  // (the settings may have the one of an old install)
-  if not IsPackagedApp then
+  // the one configured (portable), except in the MSIX package and in an
+  // install: always in its user folder (the settings may have the one of an
+  // old install, in the read-only program folder)
+  if not UserFilesOutsideApp then
     ShowDownloadDialog(URL_YTDLP, YTDLPFileName)
   else
   {$ENDIF}
