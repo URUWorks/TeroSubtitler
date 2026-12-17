@@ -259,6 +259,8 @@ type
     FOnSelectedSubtitleItemChange : TNotifyEvent;
     FOnTimeLineClickEvent         : TTimeLineClickEvent;
     FOnDynamicEditTime            : TTimeLineClickEvent;
+    FOnDynamicEditEnd             : TNotifyEvent;
+    FKeepView                     : Boolean;
     FOnSubtitleItemToggle         : TSubtitleItemIndexEvent;
     FOnSubtitleItemsMoved         : TSubtitleItemsMovedEvent;
     FOnSubtitleItemsEdgeChanged   : TSubtitleItemsMovedEvent;
@@ -320,7 +322,7 @@ type
     procedure DrawWave(const ABitmap: {$IFDEF USEBGRABITMAP}TBGRABitmap{$ELSE}TBitmap{$ENDIF});
     procedure DrawTimeLine(const ABitmap: {$IFDEF USEBGRABITMAP}TBGRABitmap{$ELSE}TBitmap{$ENDIF});
     procedure DrawItemsCanvas(const ACompleteDraw: Boolean = False);
-    function GetItemBorderColor(const AAlternate: Boolean): {$IFDEF USEBGRABITMAP}TBGRAPixel{$ELSE}TColor{$ENDIF};
+    function GetItemBorderColor(const AStart: Boolean): {$IFDEF USEBGRABITMAP}TBGRAPixel{$ELSE}TColor{$ENDIF};
     procedure DrawSubtitleItem(const ABitmap: {$IFDEF USEBGRABITMAP}TBGRABitmap{$ELSE}TBitmap{$ENDIF}; const ATop, ABottom: Integer);
     procedure DrawThumbnails(const ABitmap: {$IFDEF USEBGRABITMAP}TBGRABitmap{$ELSE}TBitmap{$ENDIF}; const ATop, ABottom: Integer);
     procedure DrawSelection(const ABitmap: {$IFDEF USEBGRABITMAP}TBGRABitmap{$ELSE}TBitmap{$ENDIF});
@@ -456,6 +458,11 @@ type
     property OnTimeLineClick               : TTimeLineClickEvent          read FOnTimeLineClickEvent         write FOnTimeLineClickEvent;
     // while resizing an entry: the time of the edge being moved (not when the whole entry is moved)
     property OnDynamicEditTime             : TTimeLineClickEvent          read FOnDynamicEditTime            write FOnDynamicEditTime;
+    // the drag of an edge of an entry ended (mouse up)
+    property OnDynamicEditEnd              : TNotifyEvent                 read FOnDynamicEditEnd             write FOnDynamicEditEnd;
+    // the play cursor moves without scrolling the view (the frame preview
+    // of a drag and the return to where the video was)
+    property KeepView                      : Boolean                      read FKeepView                     write FKeepView;
     property OnPeakCreation                : TPeakCreationEvent           read FOnPeakCreation               write FOnPeakCreation;
     // Ctrl+click (Cmd+click on macOS) on an entry: add it to or remove it from the selection
     property OnSubtitleItemToggle          : TSubtitleItemIndexEvent      read FOnSubtitleItemToggle         write FOnSubtitleItemToggle;
@@ -1190,7 +1197,9 @@ begin
     NewPixel := TimeToPixel(FPlayCursorMS - FPositionMS);
     OldPositionMS := FPositionMS;
 
-    if not FCenterPlay then
+    if FKeepView then
+      // the view stays: only the play cursor is drawn again (see below)
+    else if not FCenterPlay then
     begin
       if not FMouseIsDown and ((NewPosMS < FPositionMS) or (NewPosMS > (FPositionMS + FPageSizeMS))) then
         SetPositionMS(NewPosMS - (FPageSizeMS div 8)); // Keep 1/8 of the previous display
@@ -2205,6 +2214,7 @@ var
   i     : Integer;
   SnapPos : Integer;
   WasNoneEditMode : Boolean;
+  WasEdgeEditMode : Boolean;
 begin
   inherited;
 
@@ -2220,6 +2230,7 @@ begin
   if (FMouseIsDown) then
   begin
     WasNoneEditMode := (FDynamicEditMode = demNone);
+    WasEdgeEditMode := (FDynamicEditMode in [demInitial, demFinal]);
     if ((FDynamicSelection.FinalTime - FDynamicSelection.InitialTime) < 40) and
       (not (Assigned(FSelectedSubtitle) or Assigned(FDynamicSelSub))) then
       ClearSelection;
@@ -2315,15 +2326,24 @@ begin
     // a click keeps the snapped position of MouseDown/MouseMove (a shot
     // change, an entry edge...): without it the cursor ended a few ms off
     // the shot change and "Delete shot change" didn't find it
-    SnapPos := -1;
-    if WasNoneEditMode and FSnappingEnabled and not (ssCtrl in Shift) then
-      SnapPos := FindSnappingPoint(PixelToTime(X) + FPositionMS);
-    if (SnapPos <> -1) then
-      FCursorMS := SnapPos
-    else
-      FCursorMS := GetCorrectTimePos(PixelToTime(X) + FPositionMS);
+    // after dragging the start or end of an entry the cursor stays where it
+    // was, it doesn't jump to where the mouse was released (tester list of
+    // 16/12)
+    if not WasEdgeEditMode then
+    begin
+      SnapPos := -1;
+      if WasNoneEditMode and FSnappingEnabled and not (ssCtrl in Shift) then
+        SnapPos := FindSnappingPoint(PixelToTime(X) + FPositionMS);
+      if (SnapPos <> -1) then
+        FCursorMS := SnapPos
+      else
+        FCursorMS := GetCorrectTimePos(PixelToTime(X) + FPositionMS);
+    end;
 
     UpdateView([uvfSelection, uvfSubtitle]);
+
+    if WasEdgeEditMode and Assigned(FOnDynamicEditEnd) then
+      FOnDynamicEditEnd(Self);
   end;
 end;
 
