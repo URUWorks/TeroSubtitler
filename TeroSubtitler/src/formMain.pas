@@ -328,6 +328,7 @@ type
     actCopy: TAction;
     actPaste: TAction;
     MenuItem296: TMenuItem;
+    mnuVSTDivideEntry: TMenuItem;
     mnuEditPasteSpecial: TMenuItem;
     mnuVideoDolbyVision: TMenuItem;
     mnuVSTPasteSpecial: TMenuItem;
@@ -1253,6 +1254,8 @@ type
     procedure actExportMarkedSubtitlesUpdate(Sender: TObject);
     procedure actEntriesCaptionUpdate(Sender: TObject);
     procedure mnuEditTextsClick(Sender: TObject);
+    function CanRemoveLeadingHyphens: Boolean;
+    function EditOfOtherForm: TCustomEdit;
     function ActionsByValEnabled(const AAction: TBasicAction): Boolean;
     function FindNextShotChange(const APrevious: Boolean): Integer;
     procedure actSetAutomaticDurationExecute(Sender: TObject);
@@ -1775,15 +1778,13 @@ end;
 
 procedure TfrmMain.FormCloseQuery(Sender: TObject; var CanClose: Boolean);
 begin
-  if (Workspace.ViewMode = vmTranscription) then
-  begin
-    with Workspace.Transcription do
-      if Assigned(Memo) and (Memo.Modified) then
-        CanClose := (MsgExitTranscriptionMode = mrYes)
-      else
-        CanClose := True;
-  end
-  else
+  // the transcription is kept in List and Source too: asked in any view
+  CanClose := True;
+  with Workspace.Transcription do
+    if Assigned(Memo) and (Memo.Modified) then
+      CanClose := (MsgExitTranscriptionMode = mrYes);
+
+  if CanClose and (Workspace.ViewMode <> vmTranscription) then
     CanClose := CloseSubtitle(False);
 end;
 
@@ -2511,6 +2512,8 @@ end;
 // -----------------------------------------------------------------------------
 
 procedure TfrmMain.DoWAVEPopup(Sender: TObject);
+var
+  n: Integer;
 begin
   with WAVE do
     if IsTimeLineEnabled then
@@ -2519,10 +2522,18 @@ begin
       actMediaAddEntry.Enabled := Subtitles.IndexOf(WAVE.CursorPosMS) < 0;
       actMediaSplitEntryAtCursorPosition.Enabled := actMediaDeleteEntry.Enabled;
 
+      // "Delete shot change" or "Delete shot changes": the one under the
+      // cursor, or the ones in the selection (drag in the timeline to select
+      // a part with several of them; tester list of 17/12)
       if SelectionIsEmpty then
-        actDeleteShotChange.Enabled := ContainsSceneChange(CursorPosMS, CursorPosMS)
+        n := CountSceneChanges(CursorPosMS, CursorPosMS)
       else
-        actDeleteShotChange.Enabled := ContainsSceneChange(Selection.InitialTime, Selection.FinalTime);
+        n := CountSceneChanges(Selection.InitialTime, Selection.FinalTime);
+      actDeleteShotChange.Enabled := n > 0;
+      if n > 1 then
+        actDeleteShotChange.Caption := lngDeleteShotChanges
+      else
+        actDeleteShotChange.Caption := lngDeleteShotChange;
     end;
 end;
 

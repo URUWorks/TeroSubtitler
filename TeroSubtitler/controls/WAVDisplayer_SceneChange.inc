@@ -240,6 +240,25 @@ end;
 
 //------------------------------------------------------------------------------
 
+function TUWWaveformDisplayer.CountSceneChanges(const AStart, AStop: Integer): Integer;
+var
+  StartIdx, StopIdx: Integer;
+begin
+  // the same ones as DeleteSceneChange: under the cursor, or in the selection
+  if (AStart = AStop) then
+  begin
+    if FindSceneChangeIndexAt(AStart) >= 0 then Exit(1) else Exit(0);
+  end;
+  StartIdx := GetNextSceneChangeIndex(AStart);
+  StopIdx  := GetNextSceneChangeIndex(AStop, True);
+  if (StartIdx = -1) or (StopIdx = -1) or (StopIdx < StartIdx) then
+    Result := 0
+  else
+    Result := StopIdx - StartIdx + 1;
+end;
+
+//------------------------------------------------------------------------------
+
 function TUWWaveformDisplayer.DeleteSceneChange(const AInitialTimeMS, AFinalTimeMS: Integer): TIntegerDynArray;
 var
   StartIdx, StopIdx, Count, I, J: Integer;

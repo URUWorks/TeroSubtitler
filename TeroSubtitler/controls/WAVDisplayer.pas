@@ -405,6 +405,8 @@ type
     function GetPreviousSceneChange(const ATimeMS: Integer): Integer;
     function FindSceneChangeIndexAt(const ATimeMS: Integer): Integer;
     function ContainsSceneChange(const AStart, AStop: Integer): Boolean;
+    // how many shot changes DeleteSceneChange would delete
+    function CountSceneChanges(const AStart, AStop: Integer): Integer;
     function DeleteSceneChange(const AInitialTimeMS, AFinalTimeMS: Integer): TIntegerDynArray;
     procedure InsertSceneChange(const Src: TIntegerDynArray); overload;
     procedure InsertSceneChange(const ATimeInMS: Integer); overload;
