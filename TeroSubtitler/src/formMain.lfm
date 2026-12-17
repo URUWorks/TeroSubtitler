@@ -3743,18 +3743,21 @@ object frmMain: TfrmMain
       Caption = 'Divide entry'
       ImageIndex = 65
       OnExecute = actDivideEntryExecute
+      OnUpdate = actEntriesCaptionUpdate
     end
     object actMarkEntry: TAction
       Tag = 1
       Category = 'Entries'
       Caption = 'Mark entry'
       OnExecute = actMarkEntryExecute
+      OnUpdate = actEntriesCaptionUpdate
     end
     object actUnMarkEntry: TAction
       Tag = 1
       Category = 'Entries'
       Caption = 'Unmark entry'
       OnExecute = actUnMarkEntryExecute
+      OnUpdate = actEntriesCaptionUpdate
     end
     object actJumpToNextMarked: TAction
       Tag = 1
@@ -4042,12 +4045,14 @@ object frmMain: TfrmMain
       Category = 'Timings'
       Caption = 'Extend initial time to previous'
       OnExecute = actExtendLengthToPreviousExecute
+      OnUpdate = actExtendLengthUpdate
     end
     object actExtendLengthToNext: TAction
       Tag = 1
       Category = 'Timings'
       Caption = 'Extend final time to next'
       OnExecute = actExtendLengthToNextExecute
+      OnUpdate = actExtendLengthUpdate
     end
     object actExtendStartToShotChange: TAction
       Category = 'Timings'
@@ -4411,6 +4416,7 @@ object frmMain: TfrmMain
       Category = 'File'
       Caption = 'Marked subtitles...'
       OnExecute = actExportMarkedSubtitlesExecute
+      OnUpdate = actExportMarkedSubtitlesUpdate
     end
     object actExportTextOnly: TAction
       Tag = 1
@@ -4526,6 +4532,7 @@ object frmMain: TfrmMain
       Hint = 'Delete selected entries'
       ImageIndex = 10
       OnExecute = actDeleteEntryExecute
+      OnUpdate = actEntriesCaptionUpdate
     end
     object actRemoveLineFromEntry: TAction
       Tag = 1
