@@ -66,6 +66,7 @@ function GetRandomTipString: String;
 function GetCustomFolderPath(const SubFolder: String): String;
 function UserConfigDir: String;
 function IsPackagedApp: Boolean;
+function UserFilesOutsideApp: Boolean;
 function GetCustomUserPath(const AFolder: String): String;
 function GetCustomFilePath(const FileName: String): String;
 function GetUserFilePath(const FileName: String): String;
@@ -1803,12 +1804,52 @@ end;
 
 // -----------------------------------------------------------------------------
 
+// True when the user files (settings, backups, projects, downloaded tools...)
+// go to UserConfigDir (%LOCALAPPDATA%\tero\) and not next to tero.exe: the
+// MSIX package and a Tero installed with the installer (unins000.dat next to
+// tero.exe). The program folder of an install is only writable by admins
+// (Program Files): before, the installer gave Everyone full control over it so
+// Tero could write there, and any user could replace tero.exe, unins000.exe,
+// the DLLs or the tools, run later by an admin. The portable .zip keeps its
+// files next to tero.exe, as before.
+{$IFDEF WINDOWS}
+var
+  OutsideChecked: Boolean = False;
+  OutsideValue: Boolean = False;
+{$ENDIF}
+
+function UserFilesOutsideApp: Boolean;
+{$IFDEF WINDOWS}
+var
+  sr: TSearchRec;
+{$ENDIF}
+begin
+  {$IFDEF WINDOWS}
+  if not OutsideChecked then
+  begin
+    OutsideChecked := True;
+    OutsideValue := IsPackagedApp;
+    if not OutsideValue then
+    begin
+      // unins000.dat, unins001.dat... (Inno Setup)
+      OutsideValue := FindFirst(ExtractFilePath(ParamStr(0)) + 'unins???.dat', faAnyFile, sr) = 0;
+      FindClose(sr);
+    end;
+  end;
+  Result := OutsideValue;
+  {$ELSE}
+  Result := False;
+  {$ENDIF}
+end;
+
+// -----------------------------------------------------------------------------
+
 function GetCustomUserPath(const AFolder: String): String;
 begin
   {$IFDEF DARWIN}
   Result := Format('%s%s/%s/', [GetUserDir, UserDirName, AFolder]);
   {$ELSE}
-  if IsPackagedApp then
+  if UserFilesOutsideApp then
     Result := IncludeTrailingPathDelimiter(ConcatPaths([UserConfigDir, AFolder]))
   else
     Result := GetCustomFolderPath(AFolder);
@@ -1829,14 +1870,14 @@ end;
 // -----------------------------------------------------------------------------
 
 // a file of the user (settings, recent files, styles...): ~/tero/ on macOS,
-// UserConfigDir in the MSIX package, next to the executable otherwise
-// (portable zip and installer, as before)
+// UserConfigDir in the MSIX package and in an install (see
+// UserFilesOutsideApp), next to the executable in the portable zip
 function GetUserFilePath(const FileName: String): String;
 begin
   {$IFDEF DARWIN}
   Result := GetUserDir + UserDirName + '/' + FileName;
   {$ELSE}
-  if IsPackagedApp then
+  if UserFilesOutsideApp then
     Result := ConcatPaths([UserConfigDir, FileName])
   else
     Result := GetCustomFilePath(FileName);
@@ -2824,12 +2865,28 @@ end;
 // -----------------------------------------------------------------------------
 
 function libmpvFolder: String;
+{$IFDEF WINDOWS}
+var
+  i: Integer;
+{$ENDIF}
 begin
   {$IFDEF DARWIN}
   Result := GetCustomFolderPath('Frameworks');
   //Result := '/usr/local/lib/';
   {$ELSE}
   Result := GetCustomFolderPath('');
+  {$IFDEF WINDOWS}
+  // the one of the installer, next to tero.exe; if it isn't there, the one
+  // downloaded by the Wizard, in the user folder (the program folder of an
+  // install is read-only)
+  if UserFilesOutsideApp then
+  begin
+    for i := Low(LIBMPV_DLL_VER) to High(LIBMPV_DLL_VER) do
+      if FileExists(ConcatPaths([Result, LIBMPV_DLL_NAME + LIBMPV_DLL_VER[i] + '.dll'])) then
+        Exit;
+    Result := GetCustomUserPath('libmpv');
+  end;
+  {$ENDIF}
   {$ENDIF}
 end;
 
@@ -2841,8 +2898,9 @@ begin
   // DefaultValues looks for it there
   Result := GetCustomUserPath('ytdlp');
   {$ELSE}
-  // next to tero.exe, or in the user folder in the MSIX package (read-only)
-  if IsPackagedApp then
+  // next to tero.exe (portable), or in the user folder in the MSIX package
+  // and in an install (read-only program folder)
+  if UserFilesOutsideApp then
     Result := GetCustomUserPath('ytdlp')
   else
     Result := libmpvFolder;
@@ -2881,6 +2939,10 @@ begin
   if YTDLPFileName <> '' then
     Result := ConcatPaths([ExtractFileDir(YTDLPFileName), DENO_EXE])
   else
+    Result := ConcatPaths([YTDLPFolder, DENO_EXE]);
+  // a yt-dlp of the read-only program folder of an old install (the
+  // settings keep its path): Deno goes to the user folder
+  if UserFilesOutsideApp and not FileExists(Result) then
     Result := ConcatPaths([YTDLPFolder, DENO_EXE]);
 end;
 
@@ -3339,16 +3401,18 @@ end;
 // -----------------------------------------------------------------------------
 
 {$IFDEF WINDOWS}
-// the first start of the MSIX package (Microsoft Store): the user files of a
-// Tero installed before with the installer (or a copy in Program Files) are
-// copied to UserConfigDir, the old install isn't changed and keeps working.
+// the first start of the MSIX package (Microsoft Store), or of an install
+// whose user files were next to tero.exe (before UserFilesOutsideApp): the
+// user files of a Tero installed before with the installer (or a copy in
+// Program Files; an install: its own folder) are copied to UserConfigDir,
+// the old install isn't changed and keeps working.
 // Copied: settings, recent files, current work, styles, actors, names, the
 // shortcut presets made or changed by the user, backups, projects, translation
 // memories, terminology, shot changes and screenshots. Not copied: the tools
 // (FFmpeg, yt-dlp, Whisper, Tesseract) and the Whisper models, they can be
 // GBs; the settings keep the paths of the tools of the old install, so they
 // still work while it's there. Waveforms are a cache, made again.
-procedure MigrateToPackagedFolders;
+procedure MigrateToUserFolders;
 const
   InnoUninstallKey = '\Software\Microsoft\Windows\CurrentVersion\Uninstall\{216B2DAF-093C-4C88-9C82-E34CE46580E5}_is1';
   REG_KEY_READ        = $20019;
@@ -3407,13 +3471,21 @@ var
   end;
 
 begin
-  if not IsPackagedApp then Exit;
+  if not UserFilesOutsideApp then Exit;
   Dst := UserConfigDir;
-  ForceDirectories(Dst);
   // already migrated, or used before
   if FileExists(Dst + RootCfg + '.cfg') then Exit;
-  Src := FindOldInstall;
+  if IsPackagedApp then
+    Src := FindOldInstall
+  else if IsOldInstall(ExtractFileDir(ParamStr(0))) then
+    // an install updated from a version with the user files in its folder
+    Src := ExtractFileDir(ParamStr(0))
+  else
+    Src := '';
   if Src = '' then Exit;
+  // only now: without anything to copy, a nightly imports the stable files
+  // (ImportStableUserFiles, only when its folder doesn't exist)
+  ForceDirectories(Dst);
   Src := IncludeTrailingPathDelimiter(Src);
   try
     for f in TStringArray.Create('.mru', '.wsf', '.sts', '.act', '.nam', '.cfg') do
@@ -3492,7 +3564,7 @@ end;
 
 initialization
   {$IFDEF WINDOWS}
-  MigrateToPackagedFolders;
+  MigrateToUserFolders;
   {$ENDIF}
   ImportStableUserFiles;
 
