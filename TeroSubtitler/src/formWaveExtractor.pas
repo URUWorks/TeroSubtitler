@@ -59,7 +59,7 @@ implementation
 
 uses
   procTypes, procWorkspace, procConfig, procDialogs, UWSystem.Process,
-  UWSystem.TimeUtils, StrUtils, formMain, MPVPlayer, MPVPlayer.Core;
+  UWSystem.TimeUtils, StrUtils, formMain, MPVPlayer, MPVPlayer.Core, procFiles;
 
 {$R *.lfm}
 
@@ -279,6 +279,12 @@ begin
       begin
         if not frmMain.actTimeline.Checked then frmMain.actTimeline.Execute;
         EnableActionsByTag([TAG_ACTION_AUDIO], True);
+        // the shot changes of the video (its cache, e.g. the ones of a
+        // project), as when the waveform is loaded from a file: without
+        // them the timeline had no shot changes nor thumbnails until the
+        // video was opened again (tester list of 17/12)
+        if FileExists(frmMain.MPV.Core.FileName) and (frmMain.WAVE.GetSceneChangeCount = 0) then
+          LoadShotChangesFileName(frmMain.MPV.Core.FileName);
 
         DeleteFile(s);
       end;

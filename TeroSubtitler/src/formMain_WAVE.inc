@@ -368,6 +368,11 @@ begin
     FTimelineWithoutMedia := False;
     WAVE.GenerateDummyPeakTab(MPV.Core.GetMediaLenInMs);
     EnableActionsByTag([TAG_ACTION_AUDIO], True);
+    // the shot changes of the video (its cache, e.g. the ones of a project),
+    // as when its waveform is loaded: they (and the thumbnails) were missing
+    // (tester list of 17/12)
+    if FileExists(MPV.Core.FileName) and (WAVE.GetSceneChangeCount = 0) then
+      LoadShotChangesFileName(MPV.Core.FileName);
   end
   else
   begin

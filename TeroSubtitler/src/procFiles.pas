@@ -226,8 +226,36 @@ begin
   Dir := ExtractFileDir(SubtitleInfo.Text.FileName);
   if not DirectoryExists(Dir) then Dir := ExtractFileDir(frmMain.MediaNotFoundFile);
   s := LocateMediaDialog(frmMain.MediaNotFoundFile, Dir);
-  if s <> '' then
-    LoadVideo(s);
+  if s = '' then Exit;
+
+  // the video of the open project: as when it's located while the project is
+  // opened, its thumbnails, shot changes and waveform saved in the project go
+  // to the cache of the video, and its state (auto-crop, aspect ratio, filters,
+  // audio track, position...) is applied when it's loaded. Before only the
+  // video was loaded: the waveform was extracted again, but the thumbnails and
+  // the auto-crop were missing (tester list of 17/12)
+  if not CurrentProjectFile.IsEmpty and FileExists(CurrentProjectFile) then
+    with TProjectFile.Create(CurrentProjectFile) do
+    try
+      if Ready and not Movie.IsEmpty and SameFileName(Movie, frmMain.MediaNotFoundFile) then
+      begin
+        MovieLocated := True; // it can have another name
+        RestoreThumbnails(GetThumbnailsCacheDir(s), s);
+        RestoreShotChanges(ShotChangesFileName(s, '.shotchanges'), s);
+        if GetMediaFileNameIfExists(s, TWaveformAudioExts).IsEmpty then
+          RestoreWaveform(ConcatPaths([WaveformsFolder, ExtractFileName(ChangeFileExt(s, '.peak'))]), s);
+
+        FreeAndNil(PendingProjectState);
+        PendingProjectState := TStringList.Create;
+        PendingProjectState.Assign(State);
+        PendingProjectState.Values['Position'] := MoviePos.ToString;
+        PendingProjectVideo := s;
+      end;
+    finally
+      Free;
+    end;
+
+  LoadVideo(s);
 end;
 
 var
@@ -751,9 +779,27 @@ begin
     Result := 0;
 end;
 
+// ATime is on a frame of AFPS (1 ms: the ms of a frame are rounded too). With
+// an NTSC rate, also on a frame of the exact rate (24000/1001 for 23.976): a
+// file made at 23.976 by another program, or exported by Tero (e.g. an iTT
+// saved as WebVTT), has those timings, and after 17 minutes they are more than
+// 1 ms away from the frames of 23.976. GuessFPSFromFile already took them as
+// frames ("The timings of this subtitle file match 23.976 FPS") and then we
+// asked to round almost all of them (tester list of 17/12)
+function TimeIsOnFrame(const ATime: Integer; const AFPS: Double): Boolean;
+var
+  f, Exact: Double;
+begin
+  Result := Abs(RoundTimeWithFrames(ATime, AFPS) - ATime) <= 1;
+  if Result or IsInteger(AFPS) then Exit;
+  Exact := Round(AFPS) * 1000 / 1001;
+  f := Round(ATime * Exact / 1000);
+  Result := Abs(ATime - f * 1000 / Exact) <= 1.01;
+end;
+
 procedure CheckRoundTimesOnLoad;
 var
-  i, n, it, ft: Integer;
+  i, n: Integer;
   FPS, VideoFPS: Double;
 begin
   if not RoundTimesOnLoadPending then Exit;
@@ -774,13 +820,9 @@ begin
 
   n := 0;
   for i := 0 to Subtitles.Count-1 do
-  begin
-    it := RoundTimeWithFrames(Subtitles[i].InitialTime, FPS);
-    ft := RoundTimeWithFrames(Subtitles[i].FinalTime, FPS);
-    // 1 ms: the ms of a frame are rounded too
-    if (Abs(it - Subtitles[i].InitialTime) > 1) or (Abs(ft - Subtitles[i].FinalTime) > 1) then
+    if not TimeIsOnFrame(Subtitles[i].InitialTime, FPS) or
+      not TimeIsOnFrame(Subtitles[i].FinalTime, FPS) then
       Inc(n);
-  end;
   if n = 0 then Exit;
 
   if CustomQuestionDialog(lngRoundTimesOnLoadTitle, Format(lngRoundTimesOnLoad,
