@@ -286,7 +286,7 @@
 {"hash":106918100,"name":"tfrmmain.actmediazoomout.caption","sourcebytes":[90,111,111,109,32,111,117,116],"value":"Zoom out"},
 {"hash":82170350,"name":"tfrmmain.actmediazoomselection.caption","sourcebytes":[90,111,111,109,32,115,101,108,101,99,116,105,111,110],"value":"Zoom selection"},
 {"hash":98766373,"name":"tfrmmain.actinsertshotchange.caption","sourcebytes":[73,110,115,101,114,116,32,115,104,111,116,32,99,104,97,110,103,101],"value":"Insert shot change"},
-{"hash":199306217,"name":"tfrmmain.actdeleteshotchange.caption","sourcebytes":[68,101,108,101,116,101,32,115,104,111,116,32,99,104,97,110,103,101,40,115,41],"value":"Delete shot change(s)"},
+{"hash":88849941,"name":"tfrmmain.actdeleteshotchange.caption","sourcebytes":[68,101,108,101,116,101,32,115,104,111,116,32,99,104,97,110,103,101],"value":"Delete shot change"},
 {"hash":15506629,"name":"tfrmmain.actjumptonextshotchange.caption","sourcebytes":[74,117,109,112,32,116,111,32,110,101,120,116,32,115,104,111,116,32,99,104,97,110,103,101],"value":"Jump to next shot change"},
 {"hash":162176837,"name":"tfrmmain.actjumptoprevshotchange.caption","sourcebytes":[74,117,109,112,32,116,111,32,112,114,101,118,105,111,117,115,32,115,104,111,116,32,99,104,97,110,103,101],"value":"Jump to previous shot change"},
 {"hash":209267619,"name":"tfrmmain.actviewshotchange.caption","sourcebytes":[83,104,111,116,32,99,104,97,110,103,101,115],"value":"Shot changes"},

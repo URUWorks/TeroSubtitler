@@ -4779,7 +4779,7 @@ object frmMain: TfrmMain
     object actDeleteShotChange: TAction
       Tag = 8
       Category = 'Waveform'
-      Caption = 'Delete shot change(s)'
+      Caption = 'Delete shot change'
       ImageIndex = 98
       OnExecute = actDeleteShotChangeExecute
     end
@@ -5577,6 +5577,9 @@ object frmMain: TfrmMain
     end
     object MenuItem296: TMenuItem
       Action = actCombineEntries
+    end
+    object mnuVSTDivideEntry: TMenuItem
+      Action = actDivideEntry
     end
     object Separator22: TMenuItem
       Caption = '-'
