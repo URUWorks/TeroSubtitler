@@ -140,7 +140,12 @@ begin
     else
       Result := Cut - AThresholdMs;
     if AShort and (Result > AStart) then
-      Result := AStart;
+    begin
+      if Cut + AInCue < AStart then
+        Result := Cut + AInCue
+      else
+        Result := AStart;
+    end;
   end;
 end;
 
@@ -715,7 +720,14 @@ begin
       begin
         if GetItemDuration(FixedItem) > Profile^.MaxDuration then
         begin
-          FixedItem.FinalTime   := FixedItem.InitialTime + Profile^.MaxDuration;
+          // in frames mode, the last whole frame inside the max duration:
+          // start + 7000 ms is applied on the nearest frame (7007 ms at
+          // 23.976), still too long, and it was listed again every time
+          if (Workspace.WorkMode = wmFrames) and (ChainFPS > 0) then
+            FixedItem.FinalTime := FramesToTime(TimeToFrames(FixedItem.InitialTime, ChainFPS) +
+              Floor(Profile^.MaxDuration * ChainFPS / 1000 + 0.001), ChainFPS)
+          else
+            FixedItem.FinalTime := FixedItem.InitialTime + Profile^.MaxDuration;
           FixedItem.ErrorsFixed := [etTimeTooLong];
           Add(NewItem(FixedItem));
         end;
@@ -808,8 +820,20 @@ begin
           // one shorter than the min duration was never snapped (an entry
           // starting a few frames after a shot change stayed there): it is
           // when the start goes earlier, that only makes it longer
+          // A few frames after the shot change, out of the snap area (it
+          // would go away, later), it goes to the shot change instead: it
+          // is earlier too. Before, it stayed (e.g. 7 frames after with a
+          // snap area of 6) and the previous one couldn't be chained to it
           if (DurMs < Profile^.MinDuration) and (z > FixedItem.InitialTime) then
-            z := FixedItem.InitialTime;
+          begin
+            if ShotCut + InCue < FixedItem.InitialTime then
+            begin
+              z := ShotCut + InCue;
+              SnapAway := False;
+            end
+            else
+              z := FixedItem.InitialTime;
+          end;
 
           // prevSnapFT is the final end time of the previous subtitle. The
           // gap is checked as the overlap fix does (in frames, in frames
