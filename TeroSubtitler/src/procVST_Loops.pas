@@ -53,6 +53,8 @@ procedure ApplyUnbreakSubtitles(const Item: PUWSubtitleItem; const Index: Intege
 procedure ApplyAutoBreakSubtitles(const Item: PUWSubtitleItem; const Index: Integer);
 procedure ApplyChangeInputFPS(const Item: PUWSubtitleItem; const Index: Integer);
 procedure ApplyChangeFPS(const Item: PUWSubtitleItem; const Index: Integer);
+function ExtendLengthToNextTime(const Index: Integer): Integer;
+function ExtendLengthToPreviousTime(const Index: Integer): Integer;
 procedure ApplyExtendLengthToNext(const Item: PUWSubtitleItem; const Index: Integer);
 procedure ApplyExtendLengthToPrevious(const Item: PUWSubtitleItem; const Index: Integer);
 procedure ApplyExtendStartToShotChange(const Item: PUWSubtitleItem; const Index: Integer);
@@ -410,15 +412,40 @@ end;
 
 // -----------------------------------------------------------------------------
 
+// The new end of "Extend final time to next" and the new start of "Extend
+// initial time to previous" (minimum gap of the profile, on a frame in
+// frames mode), or -1 when the entry is already there, has no neighbour or
+// would end before it starts: then the action is greyed out (tester list of
+// 16/12) and does nothing
+function ExtendLengthToNextTime(const Index: Integer): Integer;
+begin
+  Result := -1;
+  if not Subtitles.ValidIndex(Index) or not Subtitles.ValidIndex(Index+1) then Exit;
+  Result := SnapTimeToFrame(Integer(Subtitles[Index+1].InitialTime) - GetDefPause);
+  if (Result = Integer(Subtitles[Index].FinalTime)) or (Result <= Integer(Subtitles[Index].InitialTime)) then
+    Result := -1;
+end;
+
+// -----------------------------------------------------------------------------
+
+function ExtendLengthToPreviousTime(const Index: Integer): Integer;
+begin
+  Result := -1;
+  if not Subtitles.ValidIndex(Index) or (Index = 0) then Exit;
+  Result := SnapTimeToFrame(Integer(Subtitles[Index-1].FinalTime) + GetDefPause);
+  if (Result = Integer(Subtitles[Index].InitialTime)) or (Result >= Integer(Subtitles[Index].FinalTime)) then
+    Result := -1;
+end;
+
+// -----------------------------------------------------------------------------
+
 procedure ApplyExtendLengthToNext(const Item: PUWSubtitleItem; const Index: Integer);
 var
-  NewTime: Cardinal;
+  NewTime: Integer;
 begin
-  if Index < (Subtitles.Count-1) then
-  begin
-    NewTime := Subtitles[Index+1].InitialTime;
-    SetSubtitleTime(Index, ExtendLength(NewTime, GetDefPause), frmMain.tedFinal.Tag, False, False);
-  end;
+  NewTime := ExtendLengthToNextTime(Index);
+  if NewTime >= 0 then
+    SetSubtitleTime(Index, NewTime, frmMain.tedFinal.Tag, False, False);
 end;
 
 // -----------------------------------------------------------------------------
@@ -427,12 +454,8 @@ procedure ApplyExtendLengthToPrevious(const Item: PUWSubtitleItem; const Index: 
 var
   NewTime: Integer;
 begin
-  if Index > 0 then
-    NewTime := Subtitles[Index-1].FinalTime + GetDefPause
-  else
-    NewTime := Subtitles[Index].InitialTime;
-
-  if NewTime <> Subtitles[Index].InitialTime then
+  NewTime := ExtendLengthToPreviousTime(Index);
+  if NewTime >= 0 then
     SetSubtitleTime(Index, NewTime, frmMain.tedInitial.Tag, False, False);
 end;
 
