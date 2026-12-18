@@ -19,7 +19,7 @@ Name: "italian";             MessagesFile: "compiler:Languages\Italian.isl"
 Name: "russian";             MessagesFile: "compiler:Languages\Russian.isl"
 Name: "slovenian";           MessagesFile: "compiler:Languages\Slovenian.isl"
 Name: "turkish";             MessagesFile: "compiler:Languages\Turkish.isl"
-Name: "chinesesimplified"; MessagesFile: "compiler:Languages\ChineseSimplified.isl"
+Name: "chinesesimplified";   MessagesFile: "compiler:Languages\ChineseSimplified.isl"
 
 [CustomMessages]
 Dictionaries=Spell checking dictionaries
