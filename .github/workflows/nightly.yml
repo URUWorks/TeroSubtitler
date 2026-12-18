@@ -21,6 +21,11 @@ env:
   LAZARUS_SOURCE_TAG: lazarus_5_0_RC1
   # FPC main only bootstraps from FPC 3.2.2 (Windows ARM64 cross compiler)
   FPC_BOOTSTRAP_WIN64_URL: https://sourceforge.net/projects/lazarus/files/Lazarus%20Windows%2064%20bits/Lazarus%204.8/lazarus-4.8-fpc-3.2.2-win64.exe/download
+  # FPC main and Lazarus main commits of the Windows ARM64 build (fixed, so a change in
+  # either one doesn't break the build): FPC main 421de758 (2026-12-17) generates invalid
+  # aarch64 assembler ("mov x3,w3") in Lazarus' LazEdit, so it stays at the one before
+  FPC_MAIN_COMMIT: 56e705561ed5c25de69041eb57378c842ab73c30
+  LAZARUS_MAIN_COMMIT: 759f2a21fa00e4383ec69891e3356f71973b17e9
   # the commit of the build, shown in Help > About (BuildCommit in procTypes.pas: the
   # compiler reads it from this variable)
   TERO_COMMIT: ${{ github.sha }}
@@ -253,20 +258,28 @@ jobs:
           $ErrorActionPreference = 'stop'
           $env:PATH = "$env:FPCBIN;$env:PATH"
           $src = "$env:RUNNER_TEMP\fpcsrc"
-          git clone -q --depth 1 -c core.autocrlf=false https://gitlab.com/freepascal.org/fpc/source.git $src
+          git init -q $src
+          git -C $src config core.autocrlf false
+          git -C $src fetch -q --depth 1 https://gitlab.com/freepascal.org/fpc/source.git $env:FPC_MAIN_COMMIT
+          if ($LastExitCode -ne 0) { exit $LastExitCode }
+          git -C $src checkout -q FETCH_HEAD
           if ($LastExitCode -ne 0) { exit $LastExitCode }
           git -C $src log -1 --format='FPC main %h %cs'
-          # Two aarch64-win64 fixes (FPC issue #42048), without which tero.exe crashes:
-          # - internal linker: LDR page offsets (IMAGE_REL_ARM64_PAGEOFFSET_12L) were not scaled
-          # - code generator: a routine without frame pointer that saves d8-d15 or x19-x28
-          #   ended with "mov sp, x29", the caller's frame, so the caller's stack moved
-          # Skipped once FPC main has them (or anything else in the patch changed).
+          # aarch64-win64 fix (FPC issue #42048), without which tero.exe crashes: a routine
+          # without frame pointer that saves d8-d15 or x19-x28 ended with "mov sp, x29", the
+          # caller's frame, so the caller's stack moved. (The other one, LDR page offsets
+          # IMAGE_REL_ARM64_PAGEOFFSET_12L in the internal linker, is in FPC main since 12195d68.)
+          # Skipped if FPC main already has it; the build stops if it doesn't apply.
           # with LF line endings, as the sources (the checkout may have made it CRLF)
           $patch = "$env:RUNNER_TEMP\fpc.patch"
           $text = Get-Content -Raw "$env:GITHUB_WORKSPACE\.github\workflows\fpc-aarch64-win64.patch"
           [IO.File]::WriteAllText($patch, $text.Replace("`r`n", "`n"))
           git -C $src apply --check $patch
-          if ($LastExitCode -eq 0) { git -C $src apply $patch; 'FPC patch applied' } else { 'FPC patch not applied' }
+          if ($LastExitCode -eq 0) { git -C $src apply $patch; 'FPC patch applied' }
+          else {
+            git -C $src apply --reverse --check $patch
+            if ($LastExitCode -eq 0) { 'FPC main already has the patch' } else { Write-Error 'the FPC patch does not apply to this FPC main' }
+          }
           Set-Location $src
           make clean all install OS_TARGET=win64 CPU_TARGET=x86_64 PP="$env:FPCBIN\ppcx64.exe" INSTALL_PREFIX=$env:FPCMAIN
           if ($LastExitCode -ne 0) { exit $LastExitCode }
@@ -308,7 +321,10 @@ jobs:
           $ErrorActionPreference = 'stop'
           $env:PATH = "$env:FPCMAIN\bin\x86_64-win64;$env:FPCBIN;$env:PATH"
           $laz = "$env:RUNNER_TEMP\lazmain"
-          git clone -q --depth 1 https://gitlab.com/freepascal.org/lazarus/lazarus.git $laz
+          git init -q $laz
+          git -C $laz fetch -q --depth 1 https://gitlab.com/freepascal.org/lazarus/lazarus.git $env:LAZARUS_MAIN_COMMIT
+          if ($LastExitCode -ne 0) { exit $LastExitCode }
+          git -C $laz checkout -q FETCH_HEAD
           if ($LastExitCode -ne 0) { exit $LastExitCode }
           git -C $laz log -1 --format='Lazarus main %h %cs'
           make -C $laz lazbuild FPC="$env:FPCMAIN\bin\x86_64-win64\fpc.exe"
