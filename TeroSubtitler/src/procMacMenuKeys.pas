@@ -80,7 +80,7 @@ implementation
 {$IFDEF DARWIN}
 uses
   Classes, Controls, LCLType, LMessages, Menus, CocoaAll, CocoaConfig,
-  cocoa_extra, procShortCut;
+  cocoa_extra, CocoaUtils, SysUtils, procShortCut;
 
 const
   kVK_Help = $72; // the Help key (Insert of a PC keyboard)
@@ -174,6 +174,34 @@ end;
 
 // -----------------------------------------------------------------------------
 
+// Toggle Full Screen, that the LCL adds to the application menu (tester list
+// of 21/12): the green button of the window does it, and the Full Screen of
+// the system is removed from the other menus too (procMacSystemMenus)
+procedure RemoveFullScreenItem(const AMenu: NSMenu);
+var
+  i  : Integer;
+  it : NSMenuItem;
+begin
+  for i := AMenu.numberOfItems-1 downto 0 do
+  begin
+    it := AMenu.itemAtIndex(i);
+    if (it <> NIL) and not it.isSeparatorItem and
+      ((it.action = objcselector('toggleFullScreen:')) or
+       (Pos('FULLSCREEN', UpperCase(NSStringToString(it.className))) > 0)) then
+    begin
+      AMenu.removeItemAtIndex(i);
+      // the separator left over (repeated or at the end)
+      if (i < AMenu.numberOfItems) and AMenu.itemAtIndex(i).isSeparatorItem and
+        ((i = 0) or AMenu.itemAtIndex(i-1).isSeparatorItem or (i = AMenu.numberOfItems-1)) then
+        AMenu.removeItemAtIndex(i)
+      else if (i > 0) and (i = AMenu.numberOfItems) and AMenu.itemAtIndex(i-1).isSeparatorItem then
+        AMenu.removeItemAtIndex(i-1);
+    end;
+  end;
+end;
+
+// -----------------------------------------------------------------------------
+
 // the target, action and enabled state of the hide items. The LCL disables
 // them again at every modal, so it's done each time the menu is used
 procedure UpdateHideItems(const AMenu: NSMenu);
@@ -183,6 +211,7 @@ var
   ItemAction: SEL;
 begin
   if (AMenu = NIL) or (FAppMenuHelper = NIL) then Exit;
+  RemoveFullScreenItem(AMenu);
   for i := 0 to AMenu.numberOfItems-1 do
   begin
     it := AMenu.itemAtIndex(i);
