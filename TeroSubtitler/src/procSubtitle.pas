@@ -266,6 +266,11 @@ begin
   UndoInstance.AddUndo(utInsertLine, Result, Subtitles[Result], AutoIncrementUndo);
 
   frmMain.VST.RootNodeCount := Subtitles.Count;
+  // an entry added without a subtitle open (no New, no file): from the
+  // timeline without the welcome window, the list and the editing area stayed
+  // disabled with the entry in them (#549)
+  if not frmMain.VST.Enabled then
+    EnableWorkArea;
   SubtitleChanged(True, True);
 
   if AUpdate then
