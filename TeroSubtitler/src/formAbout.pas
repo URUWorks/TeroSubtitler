@@ -18,6 +18,9 @@
 unit formAbout;
 
 {$mode ObjFPC}{$H+}
+{$IFDEF DARWIN}
+{$modeswitch objectivec1}
+{$ENDIF}
 
 interface
 
@@ -65,9 +68,47 @@ var
 implementation
 
 uses
-  Clipbrd, procTypes, procWorkspace, procColorTheme, procCrashLog;
+  Clipbrd, procTypes, procWorkspace, procColorTheme, procCrashLog
+  {$IFDEF DARWIN}, CocoaAll, CocoaUtils{$ENDIF};
 
 {$R *.lfm}
+
+// -----------------------------------------------------------------------------
+
+// the date of the build ({$I %DATE%} is "2026/12/17") as the dates of the
+// system: 17/12/2026 in the UK, 12/17/2026 in the US... (tester list of
+// 21/12). In macOS with its own formatter: without a locale unit the RTL
+// doesn't know the settings of the system
+function BuildDateStr: String;
+var
+  y, m, d: Word;
+  dt: TDateTime;
+  a: TStringArray;
+  {$IFDEF DARWIN}
+  f: NSDateFormatter;
+  {$ENDIF}
+begin
+  Result := {$I %DATE%};
+  a := Result.Split(['/']);
+  if Length(a) <> 3 then Exit;
+  y := StrToIntDef(a[0], 0);
+  m := StrToIntDef(a[1], 0);
+  d := StrToIntDef(a[2], 0);
+  if not TryEncodeDate(y, m, d, dt) then Exit;
+  {$IFDEF DARWIN}
+  f := NSDateFormatter.alloc.init;
+  try
+    f.setDateStyle(NSDateFormatterShortStyle);
+    f.setTimeStyle(NSDateFormatterNoStyle);
+    // noon, so the time zone doesn't move it to another day
+    Result := NSStringToString(f.stringFromDate(NSDate.dateWithTimeIntervalSince1970((dt + 0.5 - UnixDateDelta) * 86400)));
+  finally
+    f.release;
+  end;
+  {$ELSE}
+  Result := DateToStr(dt);
+  {$ENDIF}
+end;
 
 // -----------------------------------------------------------------------------
 
@@ -85,7 +126,7 @@ begin
     FileVerInfo.ReadFileInfo;
    { lblInfo.Caption := Format(ReplaceEnters(lblInfo.Caption, '|', sLineBreak),
       [FileVerInfo.VersionStrings.Values['FileVersion'], {$I %TIME%}, {$I %DATE%}, {$I %FPCVERSION%}, {$I %FPCTARGET%}]);}
-    lblInfo.Caption := Format(lngabVersion, [FileVerInfo.VersionStrings.Values['FileVersion'], {$I %TIME%}, {$I %DATE%}, {$I %FPCVERSION%}, {$I %FPCTARGET%}]);
+    lblInfo.Caption := Format(lngabVersion, [FileVerInfo.VersionStrings.Values['FileVersion'], {$I %TIME%}, BuildDateStr, {$I %FPCVERSION%}, {$I %FPCTARGET%}]);
     // with the copyright symbol (tester list of 16/12): not in the version
     // info of the .lpi, where it could be mangled in the Windows resource
     lblUW.Caption := 'uruworks.net' + sLineBreak + '© ' + FileVerInfo.VersionStrings.Values['LegalCopyright'];
