@@ -357,7 +357,7 @@ object frmAudioToText: TfrmAudioToText
       Width = 22
       AutoSize = False
       BorderSpacing.Top = 5
-      Caption = 'Synchronize the current texts (only timings)'
+      Caption = 'Synchronize current text (only timings)'
       TabOrder = 1
       TabStop = False
       OnChange = rbnSyncTextChange

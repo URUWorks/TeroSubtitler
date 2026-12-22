@@ -94,6 +94,8 @@ type
     procedure CleanTranscriptionFile(const ASrtFile: String; const AJoinFragments: Boolean);
     procedure CleanTranscribedEntries(const AFrom: Integer);
     procedure ApplySpeakers(const ASpeakers: TSpeakerTimes);
+  private
+    FGenerateCaption: String; // the one of the form (translated): new entries
   public
 
   end;
@@ -259,6 +261,7 @@ end;
 
 procedure TfrmAudioToText.FormCreate(Sender: TObject);
 begin
+  FGenerateCaption := btnGenerate.Caption;
   FillComboWithWhisperEngines(cboEngine, Integer(Tools.WhisperEngine));
   FillComboWithWhisperLanguages(cboLanguage, 0);
   FillComboWithAudioStreams(cboTrack);
@@ -884,6 +887,13 @@ begin
   chkSpeakers.Enabled := (Tools.WhisperEngine <> WhisperCPP) and not rbnSyncText.Checked and
     (rbnLoadSubtitlesAfterTranscript.Checked or rbnSmartSegment.Checked);
   spnSpeakers.Enabled := chkSpeakers.Enabled;
+  // Generate makes new entries, Process works on the current ones (tester
+  // list of 21/12)
+  if FGenerateCaption <> '' then
+    if rbnSyncText.Checked or rbnSmartSegment.Checked then
+      btnGenerate.Caption := lngatProcess
+    else
+      btnGenerate.Caption := FGenerateCaption;
   if rbnSyncText.Checked or rbnSmartSegment.Checked then
   begin
     chkMaxLineLength.Enabled := False;

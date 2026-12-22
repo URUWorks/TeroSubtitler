@@ -127,6 +127,7 @@ resourcestring
   lngFailedToDownload = 'No content downloaded, missing file or no Internet connection.';
   lngDownloadCanceled = 'Download canceled by user.';
   lngDownloadCompleted = 'Model download completed.';
+  lngLanguageDownloadCompleted = 'Language download completed.';
   lngAskDownloadTesseract = 'Tesseract was not found. Download it now?';
   lngTesseractRunError = 'Tesseract could not be run (%s). Check in Settings > Tools that the path is correct and that this version works on your system.';
   lngTesseractLangError = 'Tesseract could not load the language “%s”. Download it again from the languages window.';
@@ -151,6 +152,7 @@ resourcestring
   lngExtracting = 'Extracting...';
   lngTranscribing = 'Transcribing...';
   lngTextSyncResult = 'Synchronized %d entries (%d of %d words found in the audio).';
+  lngatProcess = 'Process';
   lngTextSyncNoWords = 'No words were recognized in the audio, the texts could not be synchronized.';
   lngPlainTextEachLine = 'Line';
   lngPlainTextEachParagraph = 'Paragraph (separated by a blank line)';
