@@ -1334,11 +1334,32 @@ var
   end;
 
   function IsOpening(const AIndex: Integer): Boolean;
+  var
+    p, e, t: Integer;
   begin
     // by position, so it works when the quote starts in an entry and ends in
-    // another one
-    prev := PrevChar(AIndex);
+    // another one. The tags before it don't count: "<i>Hello</i>" closed
+    // with an opening one (the > of the tag opened it)
+    p := AIndex;
+    prev := PrevChar(p);
+    while (prev = '>') or (prev = '}') do
+    begin
+      e := p-1;
+      while (e > 1) and not (Text[e] in ['<', '{']) do Dec(e);
+      if (Text[e] in ['<', '{']) and IsTagStart(Text, e, t) and (t = p-1) then
+      begin
+        p := e;
+        prev := PrevChar(p);
+      end
+      else
+        Break;
+    end;
     Result := QuoteOpensAfter(prev);
+    // nothing to quote after it (the end, a space, punctuation): it closes,
+    // also after a dash that would open it ("Wait-", "I was—"). Not a dot
+    // after it: "...yes" is quoted
+    if Result and ((AIndex = l) or (Text[AIndex+1] in [' ', #9, #10, #13, ',', ';', ':', '!', '?', ')', ']'])) then
+      Result := False;
   end;
 
   function IsElision(const AFrom: Integer): Boolean;
