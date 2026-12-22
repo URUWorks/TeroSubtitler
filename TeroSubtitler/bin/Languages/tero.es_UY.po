@@ -602,6 +602,12 @@ msgstr "Descarga cancelada por el usuario."
 msgid "Model download completed."
 msgstr "Descarga del modelo completada."
 
+#. Where: formImportSUPLanguages.pas (TfrmImportSUPLanguages.btnDownloadClick) - window "Tesseract languages"
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lnglanguagedownloadcompleted
+msgid "Language download completed."
+msgstr "Descarga del idioma completada."
+
 #. Where: formWaveExtractor.pas (DownloadOnlineAudio) - window "Waveform extractor"
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngdownloadingaudio
@@ -2462,6 +2468,12 @@ msgstr "¿Exportar el formato?"
 msgid "No words were recognized in the audio, the texts could not be synchronized."
 msgstr "No se reconoció ninguna palabra en el audio; los textos no pudieron sincronizarse."
 
+#. Where: formAudioToText.pas (TfrmAudioToText.CheckEngineOptions) - window "Audio to text"
+#. What: button, instead of "Generate" when the current entries are synchronized or segmented, group "CommonStrings"
+#: proclocalize.lngatprocess
+msgid "Process"
+msgstr "Procesar"
+
 #. Where: formAudioToText.pas (TfrmAudioToText.SyncTexts) - window "Audio to text"
 #. What: message or text set by the code, group "CommonStrings"
 #. Placeholders: %d are replaced at runtime, keep them (their order can change if they are numbered)
@@ -3101,7 +3113,7 @@ msgstr "Segmentación inteligente"
 #. What: option button
 #: tfrmaudiototext.rbnsynctext.caption
 msgctxt "tfrmaudiototext.rbnsynctext.caption"
-msgid "Synchronize the current texts (only timings)"
+msgid "Synchronize current text (only timings)"
 msgstr "Sincronizar los textos actuales (solo los tiempos)"
 
 #. Where: window "Audio to text model"
@@ -5660,13 +5672,13 @@ msgstr "Blu-ray SUP..."
 msgid "Insert current time"
 msgstr "Insertar tiempo actual"
 
-#. Where: Main window, toolbar "Main Entry"; menu Edit > Insert entry; menu shown when a file is dropped; context menu of the subtitle list
+#. Where: Main window, toolbar "Main Entry"; menu Edit > Insert entry after; menu shown when a file is dropped; context menu of the subtitle list
 #. What: command (category Edit, default shortcut Ins)
 #: tfrmmain.actinsertentry.caption
-msgid "Insert entry"
-msgstr "Insertar entrada"
+msgid "Insert entry after"
+msgstr "Insertar entrada después"
 
-#. Where: Main window, toolbar "Main Entry"; menu Edit > Insert entry; menu shown when a file is dropped; context menu of the subtitle list
+#. Where: Main window, toolbar "Main Entry"; menu Edit > Insert entry after; menu shown when a file is dropped; context menu of the subtitle list
 #. What: tooltip of the command "Insert entry" (category Edit, default shortcut Ins)
 #: tfrmmain.actinsertentry.hint
 msgid "Insert a new entry after the current entry"

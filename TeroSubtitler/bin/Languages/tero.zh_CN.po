@@ -2254,6 +2254,12 @@ msgstr "导出格式？"
 msgid "No words were recognized in the audio, the texts could not be synchronized."
 msgstr "音频中没有识别出任何文本，文本无法同步。"
 
+#. Where: formAudioToText.pas (TfrmAudioToText.CheckEngineOptions) - window "Audio to text"
+#. What: button, instead of "Generate" when the current entries are synchronized or segmented, group "CommonStrings"
+#: proclocalize.lngatprocess
+msgid "Process"
+msgstr ""
+
 #. Where: formAudioToText.pas (TfrmAudioToText.SyncTexts) - window "Audio to text"
 #. What: message or text set by the code, group "CommonStrings"
 #. Placeholders: %d are replaced at runtime, keep them (their order can change if they are numbered)
@@ -2776,7 +2782,7 @@ msgstr "智能分割（使用转换）"
 #. What: option button
 #: tfrmaudiototext.rbnsynctext.caption
 msgctxt "tfrmaudiototext.rbnsynctext.caption"
-msgid "Synchronize the current texts (only timings)"
+msgid "Synchronize current text (only timings)"
 msgstr "同步当前文本（仅时间）"
 
 #. Where: window "Audio to text model"
@@ -5309,13 +5315,13 @@ msgstr "蓝光字幕..."
 msgid "Insert current time"
 msgstr "插入当前时间"
 
-#. Where: Main window, toolbar "Main Entry"; menu Edit > Insert entry; menu shown when a file is dropped; context menu of the subtitle list
+#. Where: Main window, toolbar "Main Entry"; menu Edit > Insert entry after; menu shown when a file is dropped; context menu of the subtitle list
 #. What: command (category Edit, default shortcut Ins)
 #: tfrmmain.actinsertentry.caption
-msgid "Insert entry"
+msgid "Insert entry after"
 msgstr "在条目后插入"
 
-#. Where: Main window, toolbar "Main Entry"; menu Edit > Insert entry; menu shown when a file is dropped; context menu of the subtitle list
+#. Where: Main window, toolbar "Main Entry"; menu Edit > Insert entry after; menu shown when a file is dropped; context menu of the subtitle list
 #. What: tooltip of the command "Insert entry" (category Edit, default shortcut Ins)
 #: tfrmmain.actinsertentry.hint
 msgid "Insert a new entry after the current entry"
@@ -9177,6 +9183,12 @@ msgstr "不再显示该信息"
 #: proclocalize.lngdownloadcompleted
 msgid "Model download completed."
 msgstr "模型下载完成"
+
+#. Where: formImportSUPLanguages.pas (TfrmImportSUPLanguages.btnDownloadClick) - window "Tesseract languages"
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lnglanguagedownloadcompleted
+msgid "Language download completed."
+msgstr ""
 
 #. Where: formWaveExtractor.pas (DownloadOnlineAudio) - window "Waveform extractor"
 #. What: message or text set by the code, group "CommonStrings"
