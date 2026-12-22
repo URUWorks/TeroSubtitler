@@ -62,6 +62,7 @@ type
     procedure fbnExitClick(Sender: TObject);
   private
     procedure MRUItemClick(Sender: TObject);
+    procedure chkShowOnStartupChange(Sender: TObject);
   public
 
   end;
@@ -91,6 +92,7 @@ var
   lbl  : TLabel;
 begin
   chkShowOnStartup.Checked := AppOptions.ShowWelcomeAtStartup;
+  chkShowOnStartup.OnChange := @chkShowOnStartupChange;
 
   // the spacing and the size of the items at 96 DPI, scaled to the screen
   h := lblRecentFiles.Top + lblRecentFiles.Height + Scale96ToForm(16);
@@ -255,7 +257,18 @@ end;
 
 procedure TfrmWelcome.fbnExitClick(Sender: TObject);
 begin
+  AppOptions.ShowWelcomeAtStartup := chkShowOnStartup.Checked;
   frmMain.Close;
+end;
+
+// -----------------------------------------------------------------------------
+
+// at once: Exit (or quitting Tero) saves the settings when the main window
+// closes, before this window closes (FormClose): unticked and then Exit, it
+// was shown again the next time (tester list of 21/12)
+procedure TfrmWelcome.chkShowOnStartupChange(Sender: TObject);
+begin
+  AppOptions.ShowWelcomeAtStartup := chkShowOnStartup.Checked;
 end;
 
 // -----------------------------------------------------------------------------
