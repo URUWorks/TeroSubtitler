@@ -164,6 +164,48 @@ end;
 
 // -----------------------------------------------------------------------------
 
+// The rules of the scripts mark with a group the part to replace and the rest
+// is only the context: "[a-z](I)\b" by "l" is "abcI" -> "abcl", not "l"
+// ("[0-9](O)" by "0", "\d( :)" by ":", "[^.?!][^'](ll)" by "II"...).
+// Replacing the whole match ate the context: "We’ll" -> "WII", "You’ll" ->
+// "Yll", "I?" -> "l". With a "$" in ReplaceBy the rule writes the groups
+// itself ("$1 km$6", Spanish.ocr): the whole match is replaced as before
+function ReplaceRE(const AFind, AText, AReplaceBy: UnicodeString): UnicodeString;
+var
+  re   : TRegExpr;
+  Prev : PtrInt;
+  Grp  : Boolean;
+begin
+  Result := '';
+  Grp    := Pos('$', AReplaceBy) = 0;
+  re := TRegExpr.Create(AFind);
+  try
+    Prev := 1;
+    if re.Exec(AText) then
+      repeat
+        if Grp and (re.SubExprMatchCount >= 1) then
+        begin
+          // only the first group (when it took part in the match)
+          if re.MatchPos[1] > 0 then
+          begin
+            Result := Result + Copy(AText, Prev, re.MatchPos[1] - Prev) + re.Substitute(AReplaceBy);
+            Prev   := re.MatchPos[1] + re.MatchLen[1];
+          end;
+        end
+        else
+        begin
+          Result := Result + Copy(AText, Prev, re.MatchPos[0] - Prev) + re.Substitute(AReplaceBy);
+          Prev   := re.MatchPos[0] + re.MatchLen[0];
+        end;
+      until not re.ExecNext;
+    Result := Result + Copy(AText, Prev, MaxInt);
+  finally
+    re.Free;
+  end;
+end;
+
+// -----------------------------------------------------------------------------
+
 function TUWOCRScript.Fix(const Text: String): String;
 var
   i: Integer;
@@ -182,8 +224,8 @@ begin
         // ¿...) and the replacement left it cut: invalid UTF-8 in the text,
         // and an exception drawing it in the timeline (BGRACocoaText)
         try
-          Result := UTF8Encode(ReplaceRegExpr(UTF8Decode(FOCRList[i]^.Find),
-            UTF8Decode(Result), UTF8Decode(FOCRList[i]^.ReplaceBy), True));
+          Result := UTF8Encode(ReplaceRE(UTF8Decode(FOCRList[i]^.Find),
+            UTF8Decode(Result), UTF8Decode(FOCRList[i]^.ReplaceBy)));
         except
           Result := Text;
         end;
