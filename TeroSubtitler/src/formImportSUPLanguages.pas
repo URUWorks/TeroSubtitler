@@ -51,7 +51,8 @@ var
 implementation
 
 uses
-  procWorkspace, procConfig, procTypes, formDownload, procTesseract;
+  procWorkspace, procConfig, procTypes, formDownload, procTesseract, procDialogs,
+  procLocalize;
 
 {$R *.lfm}
 
@@ -106,7 +107,9 @@ begin
     s := DisplayNameToCultureName(cboLanguages.Text)+'.traineddata';
     filename := ConcatPaths([TessDataFolder, s]);
     ForceDirectories(TessDataFolder);
-    ShowDownloadDialog(URL + s, filename);
+    // as the models of Audio to text, the end of the download is told
+    if (ShowDownloadDialog(URL + s, filename) = dfCompleted) and FileExists(filename) then
+      ShowMessageDialog(lngLanguageDownloadCompleted);
   finally
     SetControlsEnabled(True);
   end;
