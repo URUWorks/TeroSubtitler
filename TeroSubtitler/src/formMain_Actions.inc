@@ -1514,8 +1514,13 @@ begin
     else if A = actSelectCurrentToEnd then
       b := (FocIdx >= 0) and (FocIdx < Integer(VST.RootNodeCount)-1)
     else if (A = actTranslate) or (A = actSpellCheck) or (A = actTTS) or
-      (A = actExportTextOnly) then
+      (A = actExportTextOnly) or (A = actExportCustomTextFormat) or
+      (A = actExportCustomImageFormat) or (A = actExportSUP) then
+      // nothing to export without text (they were enabled in an empty
+      // subtitle, tester list of 21/12)
       b := AnyText
+    else if (A = actStatistics) or (A = actFixSubtitles) or (A = actQualityCheck) then
+      b := True // some entry (Subtitles.Count > 0)
     else if A = actUnbreakEntry then
       b := SelectionHas(True, False)
     else if A = actSwapTexts then
