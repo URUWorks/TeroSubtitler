@@ -23,7 +23,7 @@ interface
 
 uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, ExtCtrls, StdCtrls,
-  LCLType, UWCheckBox, UWRadioButton, LCLTranslator, procTypes;
+  LCLType, UWCheckBox, UWRadioButton, LCLTranslator, procTypes, Menus;
 
 type
 
@@ -67,7 +67,10 @@ type
     procedure mmoReplaceWithKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
     procedure mmoTextToFindKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
   private
-
+    FPopup: TPopupMenu;
+    procedure CreateTextPopup;
+    procedure PopupPopup(Sender: TObject);
+    procedure PopupItemClick(Sender: TObject);
   public
     function FindSource: TFindSource;
   end;
@@ -117,6 +120,87 @@ begin
   {$IFNDEF WINDOWS}
   PrepareCustomControls(Self);
   {$ENDIF}
+
+  {$IFDEF DARWIN}
+  CreateTextPopup;
+  {$ENDIF}
+end;
+
+// -----------------------------------------------------------------------------
+
+// [macOS] the text boxes had no right-click menu (Cocoa shows none for a memo
+// without a PopupMenu): Undo, Cut, Copy, Paste and Select all, with
+// the captions of the main menu
+const
+  piUndo = 0; piCut = 2; piCopy = 3; piPaste = 4; piSelectAll = 6;
+
+procedure TfrmFindAndReplace.CreateTextPopup;
+
+  procedure Add(const ACaption: String; const ATag: Integer);
+  var
+    mnu: TMenuItem;
+  begin
+    mnu := TMenuItem.Create(FPopup);
+    mnu.Caption := ACaption;
+    mnu.Tag     := ATag;
+    if ACaption <> '-' then mnu.OnClick := @PopupItemClick;
+    FPopup.Items.Add(mnu);
+  end;
+
+begin
+  FPopup := TPopupMenu.Create(Self);
+  FPopup.OnPopup := @PopupPopup;
+  with frmMain do
+  begin
+    Add(actUndo.Caption, piUndo);
+    Add('-', -1);
+    Add(actCut.Caption, piCut);
+    Add(actCopy.Caption, piCopy);
+    Add(actPaste.Caption, piPaste);
+    Add('-', -1);
+    Add(actSelectAll.Caption, piSelectAll);
+  end;
+  mmoTextToFind.PopupMenu  := FPopup;
+  mmoReplaceWith.PopupMenu := FPopup;
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure TfrmFindAndReplace.PopupPopup(Sender: TObject);
+var
+  m: TMemo;
+  i: Integer;
+  sel: Boolean;
+begin
+  if not (FPopup.PopupComponent is TMemo) then Exit;
+  m := TMemo(FPopup.PopupComponent);
+  if m.CanFocus then m.SetFocus;
+  sel := m.SelLength > 0;
+  for i := 0 to FPopup.Items.Count-1 do
+    case FPopup.Items[i].Tag of
+      piUndo      : FPopup.Items[i].Enabled := m.CanUndo;
+      piCut       : FPopup.Items[i].Enabled := sel and not m.ReadOnly;
+      piCopy      : FPopup.Items[i].Enabled := sel;
+      piPaste     : FPopup.Items[i].Enabled := not m.ReadOnly;
+      piSelectAll : FPopup.Items[i].Enabled := m.Text <> '';
+    end;
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure TfrmFindAndReplace.PopupItemClick(Sender: TObject);
+var
+  m: TMemo;
+begin
+  if not (FPopup.PopupComponent is TMemo) then Exit;
+  m := TMemo(FPopup.PopupComponent);
+  case TMenuItem(Sender).Tag of
+    piUndo      : m.Undo;
+    piCut       : m.CutToClipboard;
+    piCopy      : m.CopyToClipboard;
+    piPaste     : m.PasteFromClipboard;
+    piSelectAll : m.SelectAll;
+  end;
 end;
 
 // -----------------------------------------------------------------------------
