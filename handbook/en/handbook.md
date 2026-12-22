@@ -237,7 +237,7 @@ Most editing happens in the entry editor: select a row, type in the text box, an
 
 | Task | How |
 |---|---|
-| Insert an entry after the current one | **<kbd>Ins</kbd>**, or Edit › Insert entry |
+| Insert an entry after the current one | **<kbd>Ins</kbd>**, or Edit › Insert entry after |
 | Insert an entry before the current one | **<kbd>Shift+Ins</kbd>** |
 | Delete the selected entries | **<kbd>Shift+Del</kbd>** (Tero asks first unless you turn the prompt off) |
 | Add an entry while the video plays | **<kbd>Alt+Enter</kbd>**, or the timeline ([chapter 7](#media-and-timeline)) |

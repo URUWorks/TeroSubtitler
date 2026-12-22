@@ -3847,6 +3847,7 @@ object frmMain: TfrmMain
       Category = 'Tools'
       Caption = 'Fix subtitles...'
       OnExecute = actFixSubtitlesExecute
+      OnUpdate = actEntryStateUpdate
     end
     object actSpellCheck: TAction
       Tag = 1
@@ -3953,6 +3954,7 @@ object frmMain: TfrmMain
       Category = 'Tools'
       Caption = 'Quality check...'
       OnExecute = actQualityCheckExecute
+      OnUpdate = actEntryStateUpdate
     end
     object actBatchConvert: TAction
       Category = 'Tools'
@@ -4430,12 +4432,14 @@ object frmMain: TfrmMain
       Category = 'File'
       Caption = 'Custom text format...'
       OnExecute = actExportCustomTextFormatExecute
+      OnUpdate = actEntryStateUpdate
     end
     object actExportCustomImageFormat: TAction
       Tag = 1
       Category = 'File'
       Caption = 'Custom image format...'
       OnExecute = actExportCustomImageFormatExecute
+      OnUpdate = actEntryStateUpdate
     end
     object actShowActorOnPreview: TAction
       Category = 'View'
@@ -4503,6 +4507,7 @@ object frmMain: TfrmMain
       Category = 'File'
       Caption = 'Blu-ray SUP...'
       OnExecute = actExportSUPExecute
+      OnUpdate = actEntryStateUpdate
     end
     object actCopyVideoPosToClipboard: TAction
       Category = 'Edit'
@@ -4520,7 +4525,7 @@ object frmMain: TfrmMain
     object actInsertEntry: TAction
       Tag = 17
       Category = 'Edit'
-      Caption = 'Insert entry'
+      Caption = 'Insert entry after'
       Hint = 'Insert a new entry after the current entry'
       ImageIndex = 8
       OnExecute = actInsertEntryExecute
@@ -5289,6 +5294,7 @@ object frmMain: TfrmMain
       Category = 'File'
       Caption = 'Statistics...'
       OnExecute = actStatisticsExecute
+      OnUpdate = actEntryStateUpdate
     end
     object actCloseSubtitle: TAction
       Tag = 1
