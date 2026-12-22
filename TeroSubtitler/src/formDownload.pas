@@ -53,9 +53,11 @@ type
     FURL, FLocalFile: String;
     FDownloaded: TDownloadResult;
     FErrMsg: String;
+    FStarted: Boolean; // FormActivate already started the download
     procedure DoOnDownloadProgress(Sender: TObject; const AFrom, ATo: String; const APos, ASize: Int64; const AElapsed, ARemaining, ASpeed: LongInt);
     procedure DoOnDownloadCompleted(Sender: TObject);
     procedure DoOnDownloadError(Sender: TObject; const AErrMsg: String = '');
+    procedure DoOnDownloaderTerminate(Sender: TObject);
   public
     function Execute(const AURL, ALocalFile: String): TDownloadResult;
   end;
@@ -109,14 +111,33 @@ begin
   FDownloader.OnDownloadProgress := @DoOnDownloadProgress;
   FDownloader.OnDownloadCompleted := @DoOnDownloadCompleted;
   FDownloader.OnDownloadError := @DoOnDownloadError;
+  // it frees itself when it ends (FreeOnTerminate): forget it then, Close
+  // (FormClose) runs after the completed/error events returned and the thread
+  // could be already freed
+  FDownloader.OnTerminate := @DoOnDownloaderTerminate;
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure TfrmDownload.DoOnDownloaderTerminate(Sender: TObject);
+begin
+  if Sender = FDownloader then
+    FDownloader := NIL;
 end;
 
 // -----------------------------------------------------------------------------
 
 procedure TfrmDownload.FormClose(Sender: TObject; var CloseAction: TCloseAction);
 begin
+  // a thread still running calls nothing of this form anymore (#548)
   if Assigned(FDownloader) then
-    FDownloader.CancelDownload;
+  begin
+    if FDownloader.Suspended then
+      FDownloader.Free // never started: it would never end (nor free itself)
+    else
+      FDownloader.CancelDownload;
+    FDownloader := NIL;
+  end;
 
   CloseAction := caFree;
   frmDownload := NIL;
@@ -133,8 +154,12 @@ end;
 
 procedure TfrmDownload.FormActivate(Sender: TObject);
 begin
+  // once: the dialog is activated again when it gets the focus back
+  if FStarted or not Assigned(FDownloader) then Exit;
+  FStarted := True;
   Application.ProcessMessages;
-  FDownloader.DownloadToFile(FURL, FLocalFile);
+  if Assigned(FDownloader) then // not closed meanwhile
+    FDownloader.DownloadToFile(FURL, FLocalFile);
 end;
 
 // -----------------------------------------------------------------------------

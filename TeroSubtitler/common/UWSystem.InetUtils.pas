@@ -83,11 +83,14 @@ type
     procedure DoOnDownloadProgress;
     procedure DoOnDownloadError;
     procedure DoOnDownloadCompleted;
+    procedure DoCancelledTerminate(Sender: TObject);
   protected
     procedure Execute; override;
   public
     constructor Create;
     destructor Destroy; override;
+    // main thread only: stops the download and calls no event anymore (its
+    // owner can be freed at once, the thread frees itself when it ends)
     procedure CancelDownload;
     procedure DownloadToFile(const AURL, ALocalFile: String);
   public
@@ -336,10 +339,29 @@ end;
 
 // -----------------------------------------------------------------------------
 
+// The thread frees itself (FreeOnTerminate) and its events are methods of the
+// download dialog, which is freed right after Cancel. The thread went on (a
+// GET of the size, a read already running, the progress every second) and
+// called the events of the freed dialog in Synchronize: a crash (#548).
+// The events are synchronized, so clearing them here, in the main thread, is
+// safe. OnTerminate is replaced, not set to NIL: DoTerminate checks it in the
+// thread and then calls it in the main thread without checking it again
 procedure TDownload.CancelDownload;
 begin
+  FOnDownloadProgress  := NIL;
+  FOnDownloadError     := NIL;
+  FOnDownloadCompleted := NIL;
+  OnTerminate := @DoCancelledTerminate;
+  Terminate;
   if Assigned(FFPHTTPClient) then
     FFPHTTPClient.Terminate;
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure TDownload.DoCancelledTerminate(Sender: TObject);
+begin
+  // nothing: cancelled, its owner doesn't wait for it anymore
 end;
 
 // -----------------------------------------------------------------------------
@@ -470,8 +492,13 @@ begin
     FErrMsg := Dir;
     Synchronize(@DoOnDownloadError);
   end
+  else if Terminated then
+    Exit // cancelled before it started
   else if GetContentLength then
   begin
+    // cancelled while asking the size
+    if Terminated then Exit;
+
     Flags := fmOpenWrite;
     Success := False;
 
