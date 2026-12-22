@@ -2255,7 +2255,7 @@ msgid "No words were recognized in the audio, the texts could not be synchronize
 msgstr "音频中没有识别出任何文本，文本无法同步。"
 
 #. Where: formAudioToText.pas (TfrmAudioToText.CheckEngineOptions) - window "Audio to text"
-#. What: button, instead of "Generate" when the current entries are synchronized or segmented, group "CommonStrings"
+#. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngatprocess
 msgid "Process"
 msgstr ""
@@ -5322,7 +5322,7 @@ msgid "Insert entry after"
 msgstr "在条目后插入"
 
 #. Where: Main window, toolbar "Main Entry"; menu Edit > Insert entry after; menu shown when a file is dropped; context menu of the subtitle list
-#. What: tooltip of the command "Insert entry" (category Edit, default shortcut Ins)
+#. What: tooltip of the command "Insert entry after" (category Edit, default shortcut Ins)
 #: tfrmmain.actinsertentry.hint
 msgid "Insert a new entry after the current entry"
 msgstr "在当前条目后插入新条目"
