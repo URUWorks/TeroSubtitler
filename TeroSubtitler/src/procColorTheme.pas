@@ -775,6 +775,15 @@ end;
 procedure TColorTheme.Apply(const ACheckListBox: TCheckListBox; const AColorMode: TColorMode);
 begin
   ACheckListBox.Color      := Colors.Window;
+  {$IFDEF DARWIN}
+  // [macOS] a font color of its own is used also in the selected row (the one
+  // just ticked or unticked): black on the blue of the selection, hard to
+  // read (Fix subtitles). With the light colors of the system the list uses
+  // the ones of macOS, white in the selected row
+  if (AColorMode = cmLight) and not LastSystemDarkTheme then
+    ACheckListBox.Font.Color := clDefault
+  else
+  {$ENDIF}
   ACheckListBox.Font.Color := Colors.Text;
 
   if AColorMode = cmDark then
