@@ -1,4 +1,9 @@
 1.0.2.4 (2026 shl 16) or (12 shl 8) or 24;
+- fixed: Fix subtitles: Straight quotes to curly made some closing double quotes opening ones (after a tag or a dash)
+- fixed: [macOS] Right-click didn't work in the text boxes of Find and replace
+- fixed: [macOS] Fix subtitles: the text of an option was hard to read when it was ticked or unticked
+- fixed: The custom text/image format and Blu-ray SUP exports were enabled with no entries
+- fixed: Unticking Show on startup in the welcome window and exiting right away didn't keep it
 - fixed: Swap text emptied the entries outside translator mode; now it's only enabled in translator mode
 - fixed: Locating the media of a project from "Media not found" didn't restore its thumbnails, shot changes, auto-crop and the rest of its state
 - fixed: The shot changes of the video (and so the thumbnails) weren't loaded when its waveform was extracted or the timeline was used without waveform
@@ -271,6 +276,9 @@
 - changed: Auto backup only saves when there are new changes, and keeps the 20 most recent of each subtitle (older than 30 days are deleted)
 - changed: The Setup Wizard can be cancelled when opened from the Help menu
 - changed: Media menu: Playback, Volume, Subtitles, Aspect ratio and Video filters disabled without media
+- changed: Insert entry renamed to Insert entry after
+- changed: The date in About follows the regional settings
+- changed: Audio to text: the button says Process when synchronizing or segmenting the current entries
 - improved: Menu items and buttons are greyed out when they can't be used
 - improved: [macOS] The application menu says "About Tero Subtitler"
 - improved: The timeline draws a border around each entry, so adjacent or overlapping entries can be told apart #543
@@ -320,6 +328,7 @@
 - improved: Autobreak is greyed out when no line is longer than the CPL or it can't break it (one long word)
 - improved: Divide entry/entries in the context menu of the list
 - improved: Remove leading hyphens is greyed out when no selected entry starts with a hyphen
+- added: A message when the download of a Tesseract language completes
 - added: Shot changes built-in detection (frame exact cuts, dissolves and fades, ignoring flashes and camera motion)
 - added: [Windows] Whisper.cpp download for ARM64
 - added: [Linux] Whisper.cpp download for ARM64 (aarch64)
