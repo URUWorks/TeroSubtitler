@@ -45,6 +45,7 @@ msgstr "附加参数："
 #. Where: formMain_Actions.inc (TfrmMain.actAddNoteExecute) - Main window
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngnotes
+msgctxt "proclocalize.lngnotes"
 msgid "Notes"
 msgstr "注释"
 
@@ -8351,6 +8352,7 @@ msgstr "术语"
 #. Where: window "Terminology"
 #. What: label
 #: tfrmtbxedit.lblnotes.caption
+msgctxt "tfrmtbxedit.lblnotes.caption"
 msgid "Notes"
 msgstr "注释"
 

@@ -51,6 +51,7 @@ msgstr ""
 #. Where: formMain_Actions.inc (TfrmMain.actAddNoteExecute) - Main window
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngnotes
+msgctxt "proclocalize.lngnotes"
 msgid "Notes"
 msgstr ""
 
@@ -8993,6 +8994,7 @@ msgstr ""
 #. Where: window "Terminology"
 #. What: label
 #: tfrmtbxedit.lblnotes.caption
+msgctxt "tfrmtbxedit.lblnotes.caption"
 msgid "Notes"
 msgstr ""
 
