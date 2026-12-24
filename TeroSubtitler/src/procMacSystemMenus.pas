@@ -47,6 +47,14 @@ implementation
 // AutoFill and Writing Tools don't have a key, so all the items of the given
 // menus that were not created by the LCL are removed each time those menus
 // are opened (the LCL calls the top menu item OnClick from menuNeedsUpdate).
+//
+// Context menus (TPopupMenu): macOS adds AutoFill (14+) and Services to the
+// ones of the text boxes when it shows them. On 10.11 they were removed, but
+// on 15 they were not: TPopupMenu.PopUp destroys and creates its NSMenu each
+// time, so anything set on the old one (a delegate) is lost. Each NSMenu of a
+// popup gets allowsContextMenuPlugIns = NO (10.6+) right after it's created
+// (OnMenuPopupHandler, called by PopUp before the menu is shown): macOS adds
+// neither AutoFill nor Services to it.
 
 {$IFDEF DARWIN}
 uses
@@ -71,8 +79,10 @@ type
   public
     Items: array of TMenuItem;
     OldClicks: array of TNotifyEvent;
+    OldPopupHandler: TNotifyEvent;
     procedure MenuClick(Sender: TObject);
     procedure CleanAll(Data: PtrInt);
+    procedure PopupHandler(Sender: TObject);
   end;
 
 var
@@ -181,6 +191,16 @@ end;
 
 // -----------------------------------------------------------------------------
 
+procedure TMacSystemMenus.PopupHandler(Sender: TObject);
+begin
+  // the NSMenu that PopUp has just created, before it's shown
+  if (Sender is TMenu) and TMenu(Sender).HandleAllocated then
+    NSMenu(TMenu(Sender).Handle).setAllowsContextMenuPlugIns(False);
+  if Assigned(OldPopupHandler) then OldPopupHandler(Sender);
+end;
+
+// -----------------------------------------------------------------------------
+
 procedure MacSystemMenusInstall(const AMenus: array of TMenuItem);
 var
   i: Integer;
@@ -198,6 +218,9 @@ begin
   end;
   // the ones already added at launch
   Application.QueueAsyncCall(@FSystemMenus.CleanAll, 0);
+  // no AutoFill and Services in the context menus
+  FSystemMenus.OldPopupHandler := OnMenuPopupHandler;
+  OnMenuPopupHandler := @FSystemMenus.PopupHandler;
 end;
 
 // -----------------------------------------------------------------------------
@@ -210,6 +233,8 @@ finalization
   // CleanAll may still be queued if Tero is closed right away
   if Assigned(FSystemMenus) and Assigned(Application) then
     Application.RemoveAsyncCalls(FSystemMenus);
+  if Assigned(FSystemMenus) and (TMethod(OnMenuPopupHandler).Data = Pointer(FSystemMenus)) then
+    OnMenuPopupHandler := FSystemMenus.OldPopupHandler;
   FSystemMenus.Free;
 
 {$ELSE}

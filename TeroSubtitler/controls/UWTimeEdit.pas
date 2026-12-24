@@ -294,7 +294,10 @@ begin
   // a time box: its menu (Tero's). Any other text field: the one of Cocoa
   if Assigned(FMacMenuFields) and (FMacMenuFields.IndexOf(Pointer(Self)) >= 0) and
     Assigned(Self.menu) then
-    Result := Self.menu
+  begin
+    Result := Self.menu;
+    Result.setAllowsContextMenuPlugIns(False);
+  end
   else
     Result := AMenu;
 end;
@@ -511,6 +514,12 @@ begin
   Menu.PopupComponent := Self;
   // without the items that macOS adds, and counting it when it's shown
   MacSetMenuDelegate(Menu);
+  // Cocoa shows this NSMenu itself (not TPopupMenu.PopUp, which makes a new
+  // one each time): macOS 14+ adds AutoFill and Services to it after the
+  // delegate has removed the system items (they stayed on 15, not on 10.11).
+  // Without context menu plug-ins it adds neither of them
+  if Menu.HandleAllocated then
+    NSMenu(Menu.Handle).setAllowsContextMenuPlugIns(False);
   // a menu shown from now on is the one of this click
   FMacMenuCount := FMacMenuShownCount;
   v := NSObject(Handle);
