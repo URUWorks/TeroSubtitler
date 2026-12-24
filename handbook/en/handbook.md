@@ -423,7 +423,7 @@ Open **Media › Shot changes...** with a video loaded.
 
 ## Working with shot changes {#working-with-shot-changes}
 
-Turn the lines on or off with **View › Shot changes**. From the timeline's right-click menu or toolbar you can **Insert shot change** at the cursor, **Delete shot change**, and **Jump to previous / next shot change**. **Show thumbnails** adds a small picture of each shot on the timeline, and **Regenerate thumbnails** redraws them.
+Turn the lines on or off with **View › Shot changes**. From the timeline's right-click menu or toolbar you can **Insert shot change** at the cursor, **Delete shot change**, and **Jump to previous / next shot change**. **Undo** and **Redo** also work with them. **Show thumbnails** adds a small picture of each shot on the timeline, and **Regenerate thumbnails** redraws them.
 
 While you drag entries on the timeline, their edges snap to nearby shot changes (hold Ctrl to avoid it). To fix many entries at once, run **Tools › Fix subtitles...** with the options **Snap times to shot changes**, **Snap In Cue to shot change**, **Snap Out Cue to shot change**, **Snap In Cue away from shot change** and **Chaining entries**. How close counts as "near" and how many frames to keep from a cut are set in the convention profile (Settings › Conventions): *Shot change snap / threshold*, *Snap in cues after SC*, *Snap out cues before SC* and *Chaining*.
 
@@ -721,7 +721,7 @@ Presets and individual shortcuts. See [chapter 13](#keyboard-shortcuts).
 
 ![Settings: Tools](../images/set_tools.png)
 
-Paths to **FFmpeg**, **PySceneDetect**, **Whisper.cpp**, **Faster-Whisper**, **yt-dlp** (with an **Update** button) and **Tesseract**, plus your **ElevenLabs API key**. Click a tool's name to open its website, and **...** to browse for the program. Leave a path empty if you do not use that tool.
+Paths to **FFmpeg**, **PySceneDetect**, **Whisper.cpp**, **Faster-Whisper**, **yt-dlp** (each with a **Download** or **Update** button; on Linux FFmpeg comes from your distribution) and **Tesseract**, plus your **ElevenLabs API key**. Click a tool's name to open its website, and **...** to browse for the program. Leave a path empty if you do not use that tool.
 
 # Troubleshooting and FAQ {#troubleshooting}
 
