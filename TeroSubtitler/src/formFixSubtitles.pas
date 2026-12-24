@@ -102,6 +102,9 @@ type
     function GetText(const Index: Integer; const Item: TSubtitleInfoItem): String;
     procedure VSTSelect(const ASelectMode: TVSTSelectionMode);
     procedure CheckListSelect(const ASelectMode: TVSTSelectionMode);
+    {$IFDEF DARWIN}
+    procedure clbOptionsDrawItem(Control: TWinControl; Index: Integer; ARect: TRect; State: TOwnerDrawState);
+    {$ENDIF}
     procedure GetTotalErrorsCount;
     procedure RefreshTotalErrorsCount(const AInfoList: TSubtitleInfoList; const AOnlyEnabled: Boolean = False);
   public
@@ -153,6 +156,15 @@ var
   s: String;
   x: Integer;
 begin
+  {$IFDEF DARWIN}
+  // before 10.14 the text of the selected row (the option just ticked or
+  // unticked) stays black on the blue of the selection: drawn by Tero there
+  if not IsMacOSAtLeast(10, 14) then
+  begin
+    clbOptions.Style      := lbOwnerDrawFixed;
+    clbOptions.OnDrawItem := @clbOptionsDrawItem;
+  end;
+  {$ENDIF}
   FProfiles := TProfiles.Create(ConventionsFileName);
   FillItemsWithConventions(cboConvention.Items, FProfiles);
   FillComboWithOCRScripts(cboOCR);
@@ -436,6 +448,39 @@ begin
 
   UpdateItemList;
 end;
+
+// -----------------------------------------------------------------------------
+
+{$IFDEF DARWIN}
+// see FormCreate. ARect doesn't include the check box, that is drawn by macOS
+procedure TfrmFixSubtitles.clbOptionsDrawItem(Control: TWinControl;
+  Index: Integer; ARect: TRect; State: TOwnerDrawState);
+var
+  s: String;
+begin
+  if (Index < 0) or (Index >= clbOptions.Items.Count) then Exit;
+
+  with clbOptions.Canvas do
+  begin
+    Font.Assign(clbOptions.Font);
+    Brush.Style := bsSolid;
+    if odSelected in State then
+    begin
+      Brush.Color := RGBToColor(0, 104, 217);
+      Font.Color  := clWhite;
+    end
+    else
+    begin
+      Brush.Color := ColorThemeInstance.Colors.Window;
+      Font.Color  := ColorThemeInstance.Colors.Text;
+    end;
+    FillRect(ARect);
+    s := clbOptions.Items[Index];
+    Brush.Style := bsClear;
+    TextOut(ARect.Left + 4, ARect.Top + (ARect.Bottom - ARect.Top - TextHeight(s)) div 2, s);
+  end;
+end;
+{$ENDIF}
 
 // -----------------------------------------------------------------------------
 
