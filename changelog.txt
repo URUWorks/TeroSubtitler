@@ -1,4 +1,11 @@
 1.0.2.4 (2026 shl 16) or (12 shl 8) or 24;
+
+- fixed: [macOS] A question mark instead of the note mark in the list
+- fixed: An entry added from the timeline wasn't selected in the list: the text typed in the text box didn't go to it and was lost when clicking the entry (#549)
+- fixed: The app froze when applying many detected shot changes with the thumbnails shown (the whole timeline was redrawn for each thumbnail)
+- fixed: Extend start/end to shot change were enabled when the previous/next entry was in the way (and did nothing)
+- fixed: Fix subtitles: durations too short were not listed when the next entry was in the way; now the end goes up to it and the start back, as the previous one lets it
+- fixed: The message of a failed download (Tesseract, FFmpeg, whisper, yt-dlp, languages...) said why only with the raw error and the whole link; now it says what happened, and the link can be copied
 - fixed: Fix subtitles: Straight quotes to curly made some closing double quotes opening ones (after a tag or a dash)
 - fixed: [macOS] Right-click didn't work in the text boxes of Find and replace
 - fixed: [macOS] Fix subtitles: the text of an option was hard to read when it was ticked or unticked
@@ -114,7 +121,7 @@
 - fixed: [macOS] Homebrew/MacPorts tools (deno, ffmpeg) weren’t found by yt-dlp when Tero was opened from Finder
 - fixed: [macOS] The shortcut presets are saved in the user folder instead of inside the app
 - fixed: [macOS] Access violation in spell check with words containing the typographic apostrophe (’)
-- Fixed: [macOS] Crashes when editing or deleting text
+- fixed: [macOS] Crashes when editing or deleting text
 - fixed: [macOS/Linux] OCR stopped after a few hundred entries ("Tesseract could not be run")
 - fixed: [macOS/Linux] Correct frame doesn't always display when stepping with the mouse wheel
 - fixed: CPS and timings don't update while dragging entries on the timeline
@@ -279,6 +286,8 @@
 - changed: Insert entry renamed to Insert entry after
 - changed: The date in About follows the regional settings
 - changed: Audio to text: the button says Process when synchronizing or segmenting the current entries
+- changed: Notes... (was Add note...) also edits and deletes the note of an entry (Delete note)
+- changed: Inserting an entry (list or timeline) moves the focus to the text box; Esc goes back
 - improved: Menu items and buttons are greyed out when they can't be used
 - improved: [macOS] The application menu says "About Tero Subtitler"
 - improved: The timeline draws a border around each entry, so adjacent or overlapping entries can be told apart #543
@@ -388,6 +397,8 @@
 - added: Media > Information shows the folder of the media, with a link to open it
 - added: Shot changes: "Remove" button (removes them from the list and the timeline), option to not detect crossfades and fades (built-in detection)
 - added: "Media not found" in the status bar can be clicked to locate the media
+- added: Distribute entries evenly in the right-click menu of the list and of the timeline
+- added: The frame of a shot change is shown when the mouse is over its line in the timeline (Settings > Media player, on by default)
 
 1.0.2.3 (18.09.2026)
 - fixed: Corrupted undo/redo stack when changing input/output FPS
