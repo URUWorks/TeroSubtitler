@@ -65,9 +65,15 @@ msgstr "Ek parametreler:"
 
 #. Where: formMain_Actions.inc (TfrmMain.actAddNoteExecute) - Main window
 #. What: message or text set by the code, group "CommonStrings"
-#: proclocalize.lngaddnote
-msgid "Add note"
-msgstr "Not ekle"
+#: proclocalize.lngnotes
+msgid "Notes"
+msgstr "Notlar"
+
+#. Where: procDialogs.pas (NotesDialog)
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngdeletenote
+msgid "Delete note"
+msgstr "Notu sil"
 
 #. Where: formBatchConvert.pas (TfrmBatchConvert.btnAddClick) - window "Batch convert"; formCompare.pas (TfrmCompare.btnFile1Click) - window "Compare"; formCustomFileDlg.pas (TfrmCustomFileDlg.btnOpenFileClick) - window "Custom File Dlg"; +18 more
 #. What: message or text set by the code, group "CommonStrings"
@@ -597,6 +603,56 @@ msgstr ""
 msgid "Download canceled by user."
 msgstr "İndirme kullanıcı tarafından iptal edildi."
 
+#. Where: formDownload.pas (DownloadErrorText) - window "Downloading"
+#. What: message or text set by the code, group "CommonStrings"
+#. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
+#: proclocalize.lngdownloadfailedfile
+#, object-pascal-format
+msgid "Could not download “%s”."
+msgstr "“%s” indirilemedi."
+
+#. Where: formDownload.pas (DownloadErrorText) - window "Downloading"
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngdownloadnotonserver
+msgid "The file is not on the server, it may have been moved or renamed. Try again later."
+msgstr "Dosya sunucuda değil, taşınmış veya yeniden adlandırılmış olabilir. Daha sonra tekrar deneyin."
+
+#. Where: formDownload.pas (DownloadErrorText) - window "Downloading"
+#. What: message or text set by the code, group "CommonStrings"
+#. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
+#: proclocalize.lngdownloadservererror
+#, object-pascal-format
+msgid "The server could not send the file (error %s). Try again later."
+msgstr "Sunucu dosyayı gönderemedi (hata %s). Daha sonra tekrar deneyin."
+
+#. Where: formDownload.pas (DownloadErrorText) - window "Downloading"
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngdownloadnoconnection
+msgid "Check the Internet connection and try again."
+msgstr "İnternet bağlantısını kontrol edip tekrar deneyin."
+
+#. Where: formDownload.pas (DownloadErrorText) - window "Downloading"
+#. What: message or text set by the code, group "CommonStrings"
+#. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
+#: proclocalize.lngdownloadfoldererror
+#, object-pascal-format
+msgid "The folder “%s” could not be created."
+msgstr "“%s” klasörü oluşturulamadı."
+
+#. Where: formDownload.pas (DownloadErrorText) - window "Downloading"
+#. What: message or text set by the code, group "CommonStrings"
+#. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
+#: proclocalize.lngdownloaddetails
+#, object-pascal-format
+msgid "Details: %s"
+msgstr "Ayrıntılar: %s"
+
+#. Where: formDownload.pas (ShowDownloadDialog) - window "Downloading"
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngcopylink
+msgid "Copy the link"
+msgstr "Bağlantıyı kopyala"
+
 #. Where: formAudioToTextModel.pas (TfrmAudioToTextModel.btnDownloadClick) - window "Audio to text model"
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngdownloadcompleted
@@ -675,7 +731,7 @@ msgstr "Çıkartılıyor..."
 msgid "Failed."
 msgstr "Başarısız."
 
-#. Where: formAudioToTextModel.pas (TfrmAudioToTextModel.btnDownloadClick) - window "Audio to text model"; formDownload.pas (ShowDownloadDialog) - window "Downloading"; procConfig.pas (CheckForUpdates)
+#. Where: formAudioToTextModel.pas (TfrmAudioToTextModel.btnDownloadClick) - window "Audio to text model"; procConfig.pas (CheckForUpdates)
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngfailedtodownload
 msgid "No content downloaded, missing file or no Internet connection."
@@ -5178,8 +5234,8 @@ msgstr "Aktörler"
 #. Where: Main window, context menu of the subtitle list
 #. What: command (category Editor)
 #: tfrmmain.actaddnote.caption
-msgid "Add note..."
-msgstr "Not ekle..."
+msgid "Notes..."
+msgstr "Notlar..."
 
 #. Where: Main window, menu Edit > Text > Add quotation marks; context menu of the text and translation boxes
 #. What: command (category Text, default shortcut Alt+Q)
@@ -5408,7 +5464,7 @@ msgstr "Sessiz bölgeleri algıla"
 msgid "Click to refresh list"
 msgstr "Listeyi yenilemek için tıklayın"
 
-#. Where: Main window, menu Edit > Entries > Distribute entries evenly
+#. Where: Main window, menu Edit > Entries > Distribute entries evenly; context menu of the subtitle list; context menu of the waveform/timeline
 #. What: command (category Entries)
 #: tfrmmain.actdistributeentriesevenly.caption
 msgid "Distribute entries evenly"
@@ -7977,6 +8033,12 @@ msgstr ""
 #: tfrmsettings.chkautoextractwaveform.caption
 msgid "Extract the waveform automatically when loading a video"
 msgstr ""
+
+#. Where: window "Settings", page "Media player"
+#. What: checkbox
+#: tfrmsettings.chkshotchangepreview.caption
+msgid "Show the frame of a shot change when the mouse is over its line in the timeline"
+msgstr "Fare zaman çizelgesinde bir sahne değişikliğinin çizgisi üzerindeyken karesini göster"
 
 #. Where: window "Settings", page "Media player"
 #. What: checkbox

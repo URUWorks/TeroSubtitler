@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Tero Subtitler - IT - 08.12.2026\n"
+"Project-Id-Version: Tero Subtitler - IT - 24.12.2026\n"
 "POT-Creation-Date: \n"
 "PO-Revision-Date: \n"
 "Last-Translator: bovirus <bovirus@gmail.com>\n"
@@ -66,9 +66,15 @@ msgstr "Parametri aggiuntivi:"
 
 #. Where: formMain_Actions.inc (TfrmMain.actAddNoteExecute) - Main window
 #. What: message or text set by the code, group "CommonStrings"
-#: proclocalize.lngaddnote
-msgid "Add note"
-msgstr "Aggiungi nota"
+#: proclocalize.lngnotes
+msgid "Notes"
+msgstr "Note"
+
+#. Where: procDialogs.pas (NotesDialog)
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngdeletenote
+msgid "Delete note"
+msgstr "Elimina nota"
 
 #. Where: formBatchConvert.pas (TfrmBatchConvert.btnAddClick) - window "Batch convert"; formCompare.pas (TfrmCompare.btnFile1Click) - window "Compare"; formCustomFileDlg.pas (TfrmCustomFileDlg.btnOpenFileClick) - window "Custom File Dlg"; +18 more
 #. What: message or text set by the code, group "CommonStrings"
@@ -599,6 +605,56 @@ msgstr "Le inquadrature sono contigue: %d gap, %d sovrapposizioni, %d senza foto
 msgid "Download canceled by user."
 msgstr "Download annullato dall’utente."
 
+#. Where: formDownload.pas (DownloadErrorText) - window "Downloading"
+#. What: message or text set by the code, group "CommonStrings"
+#. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
+#: proclocalize.lngdownloadfailedfile
+#, object-pascal-format
+msgid "Could not download “%s”."
+msgstr "Impossibile scaricare “%s”."
+
+#. Where: formDownload.pas (DownloadErrorText) - window "Downloading"
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngdownloadnotonserver
+msgid "The file is not on the server, it may have been moved or renamed. Try again later."
+msgstr "Il file non è sul server, potrebbe essere stato spostato o rinominato. Riprova più tardi."
+
+#. Where: formDownload.pas (DownloadErrorText) - window "Downloading"
+#. What: message or text set by the code, group "CommonStrings"
+#. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
+#: proclocalize.lngdownloadservererror
+#, object-pascal-format
+msgid "The server could not send the file (error %s). Try again later."
+msgstr "Il server non ha potuto inviare il file (errore %s). Riprova più tardi."
+
+#. Where: formDownload.pas (DownloadErrorText) - window "Downloading"
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngdownloadnoconnection
+msgid "Check the Internet connection and try again."
+msgstr "Controlla la connessione a Internet e riprova."
+
+#. Where: formDownload.pas (DownloadErrorText) - window "Downloading"
+#. What: message or text set by the code, group "CommonStrings"
+#. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
+#: proclocalize.lngdownloadfoldererror
+#, object-pascal-format
+msgid "The folder “%s” could not be created."
+msgstr "Impossibile creare la cartella “%s”."
+
+#. Where: formDownload.pas (DownloadErrorText) - window "Downloading"
+#. What: message or text set by the code, group "CommonStrings"
+#. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
+#: proclocalize.lngdownloaddetails
+#, object-pascal-format
+msgid "Details: %s"
+msgstr "Dettagli: %s"
+
+#. Where: formDownload.pas (ShowDownloadDialog) - window "Downloading"
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngcopylink
+msgid "Copy the link"
+msgstr "Copia il link"
+
 #. Where: formAudioToTextModel.pas (TfrmAudioToTextModel.btnDownloadClick) - window "Audio to text model"
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngdownloadcompleted
@@ -609,7 +665,7 @@ msgstr "Download modello completato."
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lnglanguagedownloadcompleted
 msgid "Language download completed."
-msgstr ""
+msgstr "Download file lingua completato."
 
 #. Where: formWaveExtractor.pas (DownloadOnlineAudio) - window "Waveform extractor"
 #. What: message or text set by the code, group "CommonStrings"
@@ -679,7 +735,7 @@ msgstr "Estrazione..."
 msgid "Failed."
 msgstr "libreria non installata."
 
-#. Where: formAudioToTextModel.pas (TfrmAudioToTextModel.btnDownloadClick) - window "Audio to text model"; formDownload.pas (ShowDownloadDialog) - window "Downloading"; procConfig.pas (CheckForUpdates)
+#. Where: formAudioToTextModel.pas (TfrmAudioToTextModel.btnDownloadClick) - window "Audio to text model"; procConfig.pas (CheckForUpdates)
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngfailedtodownload
 msgid "No content downloaded, missing file or no Internet connection."
@@ -2491,7 +2547,7 @@ msgstr "Nell'audio non è stata riconosciuta nessuna parola, i testi non possono
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngatprocess
 msgid "Process"
-msgstr ""
+msgstr "Processo"
 
 #. Where: formAudioToText.pas (TfrmAudioToText.SyncTexts) - window "Audio to text"
 #. What: message or text set by the code, group "CommonStrings"
@@ -5168,8 +5224,8 @@ msgstr "Attori"
 #. Where: Main window, context menu of the subtitle list
 #. What: command (category Editor)
 #: tfrmmain.actaddnote.caption
-msgid "Add note..."
-msgstr "Aggiungi nota..."
+msgid "Notes..."
+msgstr "Note..."
 
 #. Where: Main window, menu Edit > Text > Add quotation marks; context menu of the text and translation boxes
 #. What: command (category Text, default shortcut Alt+Q)
@@ -5398,7 +5454,7 @@ msgstr "Rileva zone di silenzio"
 msgid "Click to refresh list"
 msgstr "Fai clic per aggiornare l’elenco"
 
-#. Where: Main window, menu Edit > Entries > Distribute entries evenly
+#. Where: Main window, menu Edit > Entries > Distribute entries evenly; context menu of the subtitle list; context menu of the waveform/timeline
 #. What: command (category Entries)
 #: tfrmmain.actdistributeentriesevenly.caption
 msgid "Distribute entries evenly"
@@ -7956,6 +8012,12 @@ msgstr "Consenti più istanze"
 #: tfrmsettings.chkautoextractwaveform.caption
 msgid "Extract the waveform automatically when loading a video"
 msgstr "Durante il caricamento di un video estrai automaticamente la forma d'onda"
+
+#. Where: window "Settings", page "Media player"
+#. What: checkbox
+#: tfrmsettings.chkshotchangepreview.caption
+msgid "Show the frame of a shot change when the mouse is over its line in the timeline"
+msgstr "Mostra il fotogramma di un cambio scena quando il mouse è sulla sua linea nella timeline"
 
 #. Where: window "Settings", page "Media player"
 #. What: checkbox

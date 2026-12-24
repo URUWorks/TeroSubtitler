@@ -65,9 +65,15 @@ msgstr "Дополнительные параметры:"
 
 #. Where: formMain_Actions.inc (TfrmMain.actAddNoteExecute) - Main window
 #. What: message or text set by the code, group "CommonStrings"
-#: proclocalize.lngaddnote
-msgid "Add note"
-msgstr "Примечание"
+#: proclocalize.lngnotes
+msgid "Notes"
+msgstr "Примечания"
+
+#. Where: procDialogs.pas (NotesDialog)
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngdeletenote
+msgid "Delete note"
+msgstr "Удалить примечание"
 
 #. Where: formBatchConvert.pas (TfrmBatchConvert.btnAddClick) - window "Batch convert"; formCompare.pas (TfrmCompare.btnFile1Click) - window "Compare"; formCustomFileDlg.pas (TfrmCustomFileDlg.btnOpenFileClick) - window "Custom File Dlg"; +18 more
 #. What: message or text set by the code, group "CommonStrings"
@@ -599,6 +605,56 @@ msgstr ""
 msgid "Download canceled by user."
 msgstr "Скачивание прервано пользователем."
 
+#. Where: formDownload.pas (DownloadErrorText) - window "Downloading"
+#. What: message or text set by the code, group "CommonStrings"
+#. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
+#: proclocalize.lngdownloadfailedfile
+#, object-pascal-format
+msgid "Could not download “%s”."
+msgstr "Не удалось загрузить «%s»."
+
+#. Where: formDownload.pas (DownloadErrorText) - window "Downloading"
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngdownloadnotonserver
+msgid "The file is not on the server, it may have been moved or renamed. Try again later."
+msgstr "Файла нет на сервере, возможно, он перемещён или переименован. Повторите попытку позже."
+
+#. Where: formDownload.pas (DownloadErrorText) - window "Downloading"
+#. What: message or text set by the code, group "CommonStrings"
+#. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
+#: proclocalize.lngdownloadservererror
+#, object-pascal-format
+msgid "The server could not send the file (error %s). Try again later."
+msgstr "Сервер не смог отправить файл (ошибка %s). Повторите попытку позже."
+
+#. Where: formDownload.pas (DownloadErrorText) - window "Downloading"
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngdownloadnoconnection
+msgid "Check the Internet connection and try again."
+msgstr "Проверьте подключение к Интернету и повторите попытку."
+
+#. Where: formDownload.pas (DownloadErrorText) - window "Downloading"
+#. What: message or text set by the code, group "CommonStrings"
+#. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
+#: proclocalize.lngdownloadfoldererror
+#, object-pascal-format
+msgid "The folder “%s” could not be created."
+msgstr "Не удалось создать папку «%s»."
+
+#. Where: formDownload.pas (DownloadErrorText) - window "Downloading"
+#. What: message or text set by the code, group "CommonStrings"
+#. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
+#: proclocalize.lngdownloaddetails
+#, object-pascal-format
+msgid "Details: %s"
+msgstr "Подробности: %s"
+
+#. Where: formDownload.pas (ShowDownloadDialog) - window "Downloading"
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngcopylink
+msgid "Copy the link"
+msgstr "Скопировать ссылку"
+
 #. Where: formAudioToTextModel.pas (TfrmAudioToTextModel.btnDownloadClick) - window "Audio to text model"
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngdownloadcompleted
@@ -677,7 +733,7 @@ msgstr "Извлечение..."
 msgid "Failed."
 msgstr "Неудача."
 
-#. Where: formAudioToTextModel.pas (TfrmAudioToTextModel.btnDownloadClick) - window "Audio to text model"; formDownload.pas (ShowDownloadDialog) - window "Downloading"; procConfig.pas (CheckForUpdates)
+#. Where: formAudioToTextModel.pas (TfrmAudioToTextModel.btnDownloadClick) - window "Audio to text model"; procConfig.pas (CheckForUpdates)
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngfailedtodownload
 msgid "No content downloaded, missing file or no Internet connection."
@@ -5188,8 +5244,8 @@ msgstr "Актёры"
 #. Where: Main window, context menu of the subtitle list
 #. What: command (category Editor)
 #: tfrmmain.actaddnote.caption
-msgid "Add note..."
-msgstr "Добавить заметку..."
+msgid "Notes..."
+msgstr "Примечания..."
 
 #. Where: Main window, menu Edit > Text > Add quotation marks; context menu of the text and translation boxes
 #. What: command (category Text, default shortcut Alt+Q)
@@ -5418,7 +5474,7 @@ msgstr "Определить участки тишины"
 msgid "Click to refresh list"
 msgstr "Нажмите для обновления списка"
 
-#. Where: Main window, menu Edit > Entries > Distribute entries evenly
+#. Where: Main window, menu Edit > Entries > Distribute entries evenly; context menu of the subtitle list; context menu of the waveform/timeline
 #. What: command (category Entries)
 #: tfrmmain.actdistributeentriesevenly.caption
 msgid "Distribute entries evenly"
@@ -7998,6 +8054,12 @@ msgstr ""
 #: tfrmsettings.chkautoextractwaveform.caption
 msgid "Extract the waveform automatically when loading a video"
 msgstr ""
+
+#. Where: window "Settings", page "Media player"
+#. What: checkbox
+#: tfrmsettings.chkshotchangepreview.caption
+msgid "Show the frame of a shot change when the mouse is over its line in the timeline"
+msgstr "Показывать кадр смены плана, когда указатель мыши над его линией на шкале времени"
 
 #. Where: window "Settings", page "Media player"
 #. What: checkbox
