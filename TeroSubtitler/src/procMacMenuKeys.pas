@@ -95,6 +95,7 @@ type
     procedure KeyDownBefore(Sender: TObject; var Key: Word; Shift: TShiftState);
     procedure ModalBegin(Sender: TObject);
     procedure ModalEnd(Sender: TObject);
+    procedure InstallAppMenu(Data: PtrInt);
     function HighestHandler(event: NSEvent): Boolean;
   end;
 
@@ -105,6 +106,7 @@ type
     OrigDelegate: NSObject; // the delegate of the LCL (not retained, like NSMenu does)
     procedure menuNeedsUpdate(AMenu: NSMenu); message 'menuNeedsUpdate:';
     procedure menuDidClose(AMenu: NSMenu); message 'menuDidClose:';
+    procedure teroMenuTracking(notification: NSNotification); message 'teroMenuTracking:';
     procedure teroHideApp(sender: id); message 'teroHideApp:';
     procedure teroHideOthers(sender: id); message 'teroHideOthers:';
     procedure teroShowAll(sender: id); message 'teroShowAll:';
@@ -236,17 +238,24 @@ end;
 
 // -----------------------------------------------------------------------------
 
-// installed on each modal: the main menu (and its application menu) can be
-// created again by the LCL, then it's done again on the new one
+// installed at launch, on each modal and every time the menu bar is opened: the
+// main menu (and its application menu) can be created again by the LCL, then
+// it's done again on the new one. Only on modals it wasn't enough: until the
+// first dialog the menu still had Toggle Full Screen
 procedure AppMenuInstall;
 var
   Menu: NSMenu;
 begin
+  if FAppMenuHelper = NIL then
+  begin
+    FAppMenuHelper := TTeroAppMenuHelper.alloc.init;
+    // sent when the menu bar is clicked, before its menus are shown
+    NSNotificationCenter.defaultCenter.addObserver_selector_name_object(FAppMenuHelper,
+      objcselector('teroMenuTracking:'), NSSTR('NSMenuDidBeginTrackingNotification'), NIL);
+  end;
+
   Menu := AppSubMenu;
   if Menu = NIL then Exit;
-
-  if FAppMenuHelper = NIL then
-    FAppMenuHelper := TTeroAppMenuHelper.alloc.init;
 
   if Pointer(Menu.delegate) <> Pointer(FAppMenuHelper) then
   begin
@@ -275,6 +284,15 @@ procedure TTeroAppMenuHelper.menuDidClose(AMenu: NSMenu);
 begin
   if Assigned(OrigDelegate) and OrigDelegate.respondsToSelector(objcselector('menuDidClose:')) then
     OrigDelegate.performSelector_withObject(objcselector('menuDidClose:'), AMenu);
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure TTeroAppMenuHelper.teroMenuTracking(notification: NSNotification);
+begin
+  // only the menu bar, not the popup menus
+  if (NSApp <> NIL) and (Pointer(notification.object_) = Pointer(NSApp.mainMenu)) then
+    AppMenuInstall;
 end;
 
 // -----------------------------------------------------------------------------
@@ -479,6 +497,13 @@ end;
 
 // -----------------------------------------------------------------------------
 
+procedure TMacMenuKeys.InstallAppMenu(Data: PtrInt);
+begin
+  AppMenuInstall;
+end;
+
+// -----------------------------------------------------------------------------
+
 procedure MacMenuKeysInstall(const AForm: TCustomForm);
 begin
   if Assigned(FMenuKeys) or (AForm = NIL) then Exit;
@@ -490,6 +515,9 @@ begin
   Application.AddOnModalEndHandler(@FMenuKeys.ModalEnd);
   // the Help key as Insert, before Cocoa takes it
   CocoaConfigApplication.events.highestHandler := @FMenuKeys.HighestHandler;
+  // the application menu, now and when the main menu is already set
+  AppMenuInstall;
+  Application.QueueAsyncCall(@FMenuKeys.InstallAppMenu, 0);
 end;
 {$ELSE}
 // -----------------------------------------------------------------------------
