@@ -281,6 +281,7 @@ var
   FPSMismatchCheckedVideo: String = '';
 
 function ProjectWouldLoseVideo(const AProjectFile: String): Boolean; forward;
+function ProjectStateChanged(const AProjectFile: String): Boolean; forward;
 
 // -----------------------------------------------------------------------------
 
@@ -356,13 +357,20 @@ end;
 function CloseSubtitle(const AKeepVideoOpen: Boolean): Boolean;
 var
   r: Integer;
+  StateChanged, SkipProject: Boolean;
 begin
   Result := False;
+  SkipProject := False;
 
   with frmMain do
   begin
     if VST.Enabled then // ask to save if needed
     begin
+      // the crop, aspect ratio, audio track, filters... of the open project
+      StateChanged := not CurrentProjectFile.IsEmpty and FileExists(CurrentProjectFile) and
+        not SubtitleInfo.Text.FileName.IsEmpty and not ProjectWouldLoseVideo(CurrentProjectFile) and
+        ProjectStateChanged(CurrentProjectFile);
+
       if SubtitleInfo.Text.Changed then
       begin
         // a project open: it's asked for the project, File > Save saves the
@@ -380,9 +388,17 @@ begin
                        // save dialog cancelled or save failed, don't lose changes
                        if SubtitleInfo.Text.Changed then Abort;
                      end;
+          mrNo     : SkipProject := StateChanged;
           mrCancel : Abort;
         end;
-      end;
+      end
+      else if StateChanged then
+        // only the project changed: it was saved below without asking, now it
+        // can be refused (tester list of 22/12)
+        case MsgSaveProject(ExtractFileName(CurrentProjectFile)) of
+          mrNo     : SkipProject := True;
+          mrCancel : Abort;
+        end;
 
       if actTranslatorMode.Checked then
       begin
@@ -409,7 +425,8 @@ begin
     // project again went back to the state of the last save
     // (not if the video of the project isn't loaded now: it would be saved
     // without its video, thumbnails, waveform and shot changes)
-    if not CurrentProjectFile.IsEmpty and FileExists(CurrentProjectFile) and
+    // (nor if the user chose not to save its changes)
+    if not SkipProject and not CurrentProjectFile.IsEmpty and FileExists(CurrentProjectFile) and
       not SubtitleInfo.Text.FileName.IsEmpty and FileExists(SubtitleInfo.Text.FileName) and
       not ProjectWouldLoseVideo(CurrentProjectFile) then
       SaveProject(CurrentProjectFile);
@@ -2668,6 +2685,59 @@ begin
 
     if WAVE.IsPeakDataLoaded then
       AState.Values['WaveformPosition'] := WAVE.GetPlayCursorMS.ToString;
+  end;
+end;
+
+// -----------------------------------------------------------------------------
+
+// something the user chose for the project isn't the one saved in it: its
+// video (also when it was located in another folder), crop, aspect ratio, pan
+// and scan, audio track, filters or video offset. Not what changes only by
+// using it (position, volume, view), that is saved without asking
+function ProjectStateChanged(const AProjectFile: String): Boolean;
+const
+  Keys: array[0..5] of String = ('VideoCrop', 'AspectRatio', 'PanAndScan',
+    'AudioTrack', 'Filters', 'VideoOffset');
+var
+  st : TStringList;
+  i  : Integer;
+  s  : String;
+begin
+  Result := False;
+  // the state saved isn't applied yet (the video is loading). When another
+  // project is being opened, the pending one is of that project
+  if Assigned(PendingProjectState) and not LoadingProject then Exit;
+
+  st := TStringList.Create;
+  try
+    try
+      with TProjectFile.Create(AProjectFile) do
+      try
+        if not Ready then Exit;
+
+        if frmMain.MPV.Core.IsMediaLoaded then
+        begin
+          s := Movie;
+          if (s <> '') and not IsMediaURL(s) then
+            s := ResolveProjectPath(AProjectFile, s, MovieRelative);
+          if not SameFileName(s, frmMain.MPV.Core.FileName) then Exit(True);
+        end;
+
+        GetProjectState(st);
+        // only what both have: older projects don't save all of them, and
+        // there is no crop, filters... without a video
+        for i := 0 to High(Keys) do
+          if (State.IndexOfName(Keys[i]) >= 0) and (st.IndexOfName(Keys[i]) >= 0) and
+            (State.Values[Keys[i]] <> st.Values[Keys[i]]) then Exit(True);
+      finally
+        Free;
+      end;
+    except
+      // a damaged project: nothing to compare
+      Result := False;
+    end;
+  finally
+    st.Free;
   end;
 end;
 
