@@ -139,6 +139,7 @@ function SystemBrowserCookiesWarning: String;
 function YTDLPCookiesErrorHint(const AError: String): String;
 function YTDLPExtraArgs: TStringArray;
 function YTDLPRawOptions: String;
+function DownloadFFmpeg: Boolean;
 function DownloadWhisperCPP: Boolean;
 function DownloadFasterWhisper: Boolean;
 
@@ -1342,13 +1343,19 @@ begin
       with frmMain do
       begin
         OpenKey(Name);
-        SetValue('X', Left);
-        SetValue('Y', Top);
-        SetValue('W', Width);
-        SetValue('H', Height);
-        SetValue('VW', ScaleFormTo96(LayoutVideo.Width));
-        SetValue('WF', ScaleFormTo96(LayoutWaveform.Height));
-        SetValue('State', Integer(WindowState));
+        // not shown yet (Exit in the welcome window, macOS): its size, its
+        // layout and its state (maximized...) are only restored when it is
+        // shown, the saved ones stay (tester list of 22/12)
+        if HasBeenShown then
+        begin
+          SetValue('X', Left);
+          SetValue('Y', Top);
+          SetValue('W', Width);
+          SetValue('H', Height);
+          SetValue('VW', ScaleFormTo96(LayoutVideo.Width));
+          SetValue('WF', ScaleFormTo96(LayoutWaveform.Height));
+          SetValue('State', Integer(WindowState));
+        end;
         SetValue('VSTFontSize', VST.Font.Size);
         SetValue('TextBoxFontSize', mmoText.Font.Size);
         CloseKey;
@@ -1359,7 +1366,7 @@ begin
           OpenKey('Id'+CoolBarMain.Bands[i].ID.ToString);
           SetValue('Break', CoolBarMain.Bands[i].Break);
           SetValue('Visible', CoolBarMain.Bands[i].Visible);
-          SetValue('Width', CoolBarMain.Bands[i].Width);
+          if HasBeenShown then SetValue('Width', CoolBarMain.Bands[i].Width);
           SetValue('Pos', i);
           CloseKey;
         end;
@@ -1379,7 +1386,7 @@ begin
           OpenKey('Id'+CoolBarWaveform.Bands[i].ID.ToString);
           SetValue('Break', CoolBarWaveform.Bands[i].Break);
           SetValue('Visible', CoolBarWaveform.Bands[i].Visible);
-          SetValue('Width', CoolBarWaveform.Bands[i].Width);
+          if HasBeenShown then SetValue('Width', CoolBarWaveform.Bands[i].Width);
           SetValue('Pos', i);
           CloseKey;
         end;
@@ -1396,7 +1403,7 @@ begin
           OpenKey('Id'+CoolBarEditor.Bands[i].ID.ToString);
           SetValue('Break', CoolBarEditor.Bands[i].Break);
           SetValue('Visible', CoolBarEditor.Bands[i].Visible);
-          SetValue('Width', CoolBarEditor.Bands[i].Width);
+          if HasBeenShown then SetValue('Width', CoolBarEditor.Bands[i].Width);
           SetValue('Pos', i);
           CloseKey;
         end;
@@ -1414,7 +1421,7 @@ begin
           OpenKey('Id'+CoolBarVideo.Bands[i].ID.ToString);
           SetValue('Break', CoolBarVideo.Bands[i].Break);
           SetValue('Visible', CoolBarVideo.Bands[i].Visible);
-          SetValue('Width', CoolBarVideo.Bands[i].Width);
+          if HasBeenShown then SetValue('Width', CoolBarVideo.Bands[i].Width);
           SetValue('Pos', i);
           CloseKey;
         end;
@@ -3090,6 +3097,27 @@ begin
   begin
     if Result <> '' then Result := Result + ',';
     Result := Result + 'cookies-from-browser=' + YTDLPCookiesBrowser;
+  end;
+end;
+
+// -----------------------------------------------------------------------------
+
+// FFmpeg in its own folder, for the Setup wizard and Settings > Tools. Not on
+// Linux: it comes from the packages of the distro. True if it was downloaded
+function DownloadFFmpeg: Boolean;
+var
+  f: String;
+begin
+  Result := False;
+  if URL_FFMPEG = '' then Exit;
+  ForceDirectories(ffmpegFolder);
+  f := ConcatPaths([ffmpegFolder, FFMPEG_EXE]);
+  // a failed or cancelled download leaves the old one: not a success
+  Result := (ShowDownloadDialog(URL_FFMPEG, ConcatPaths([ffmpegFolder, 'ffmpeg.zip'])) = dfCompleted) and FileExists(f);
+  if Result then
+  begin
+    MakeFileExecutable(f);
+    Tools.FFmpeg := f;
   end;
 end;
 
