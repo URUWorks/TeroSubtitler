@@ -71,6 +71,9 @@ type
     procedure CreateTextPopup;
     procedure PopupPopup(Sender: TObject);
     procedure PopupItemClick(Sender: TObject);
+    {$IFDEF DARWIN}
+    function TextUndoKey(const AMemo: TMemo; var Key: Word; const Shift: TShiftState): Boolean;
+    {$ENDIF}
   public
     function FindSource: TFindSource;
   end;
@@ -82,7 +85,7 @@ var
 
 implementation
 
-uses procVST, procWorkspace, procConfig, formMain;
+uses procVST, procWorkspace, procConfig, procMacTextView, formMain;
 
 {$R *.lfm}
 
@@ -129,10 +132,10 @@ end;
 // -----------------------------------------------------------------------------
 
 // [macOS] the text boxes had no right-click menu (Cocoa shows none for a memo
-// without a PopupMenu): Undo, Cut, Copy, Paste and Select all, with
+// without a PopupMenu): Undo, Redo, Cut, Copy, Paste and Select all, with
 // the captions of the main menu
 const
-  piUndo = 0; piCut = 2; piCopy = 3; piPaste = 4; piSelectAll = 6;
+  piUndo = 0; piRedo = 1; piCut = 2; piCopy = 3; piPaste = 4; piSelectAll = 6;
 
 procedure TfrmFindAndReplace.CreateTextPopup;
 
@@ -153,6 +156,7 @@ begin
   with frmMain do
   begin
     Add(actUndo.Caption, piUndo);
+    Add(actRedo.Caption, piRedo);
     Add('-', -1);
     Add(actCut.Caption, piCut);
     Add(actCopy.Caption, piCopy);
@@ -178,7 +182,8 @@ begin
   sel := m.SelLength > 0;
   for i := 0 to FPopup.Items.Count-1 do
     case FPopup.Items[i].Tag of
-      piUndo      : FPopup.Items[i].Enabled := m.CanUndo;
+      piUndo      : FPopup.Items[i].Enabled := MacTextCanUndo(m);
+      piRedo      : FPopup.Items[i].Enabled := MacTextCanRedo(m);
       piCut       : FPopup.Items[i].Enabled := sel and not m.ReadOnly;
       piCopy      : FPopup.Items[i].Enabled := sel;
       piPaste     : FPopup.Items[i].Enabled := not m.ReadOnly;
@@ -195,13 +200,32 @@ begin
   if not (FPopup.PopupComponent is TMemo) then Exit;
   m := TMemo(FPopup.PopupComponent);
   case TMenuItem(Sender).Tag of
-    piUndo      : m.Undo;
+    piUndo      : MacTextUndo(m);
+    piRedo      : MacTextRedo(m);
     piCut       : m.CutToClipboard;
     piCopy      : m.CopyToClipboard;
     piPaste     : m.PasteFromClipboard;
     piSelectAll : m.SelectAll;
   end;
 end;
+
+// -----------------------------------------------------------------------------
+
+{$IFDEF DARWIN}
+// Cmd+Z and Shift+Cmd+Z when the main menu didn't take them: its Undo and Redo
+// are disabled if there is nothing to undo in the entries
+function TfrmFindAndReplace.TextUndoKey(const AMemo: TMemo; var Key: Word;
+  const Shift: TShiftState): Boolean;
+begin
+  Result := (Key = VK_Z) and ((Shift = [ssMeta]) or (Shift = [ssMeta, ssShift]));
+  if not Result then Exit;
+  Key := 0;
+  if ssShift in Shift then
+    MacTextRedo(AMemo)
+  else
+    MacTextUndo(AMemo);
+end;
+{$ENDIF}
 
 // -----------------------------------------------------------------------------
 
@@ -255,6 +279,9 @@ end;
 procedure TfrmFindAndReplace.mmoTextToFindKeyDown(Sender: TObject;
   var Key: Word; Shift: TShiftState);
 begin
+  {$IFDEF DARWIN}
+  if TextUndoKey(TMemo(Sender), Key, Shift) then Exit;
+  {$ENDIF}
   if (Key = VK_RETURN) and (Shift = []) then
   begin
     Key := 0;
@@ -267,6 +294,9 @@ end;
 procedure TfrmFindAndReplace.mmoReplaceWithKeyDown(Sender: TObject;
   var Key: Word; Shift: TShiftState);
 begin
+  {$IFDEF DARWIN}
+  if TextUndoKey(TMemo(Sender), Key, Shift) then Exit;
+  {$ENDIF}
   if (Key = VK_RETURN) and (Shift = []) then
   begin
     Key := 0;
