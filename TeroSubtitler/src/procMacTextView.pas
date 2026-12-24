@@ -30,6 +30,11 @@ uses
 procedure MacDisableFontPanel(const AControl: TWinControl);
 procedure MacFontPanelInstall;
 procedure MacRedrawTextView(const AControl: TWinControl);
+// undo and redo of a text field (False/nothing on the other systems)
+function MacTextCanUndo(const AControl: TWinControl): Boolean;
+function MacTextCanRedo(const AControl: TWinControl): Boolean;
+procedure MacTextUndo(const AControl: TWinControl);
+procedure MacTextRedo(const AControl: TWinControl);
 
 // -----------------------------------------------------------------------------
 
@@ -143,6 +148,68 @@ end;
 
 // -----------------------------------------------------------------------------
 
+// Undo and redo of the text fields. In LCL Cocoa CanUndo is always False (not
+// implemented), there is no redo, and Undo sends undo: to whatever takes it in
+// the window. The undo manager of the text view is used here instead: each
+// memo has its own one, and the edits the one of the field editor.
+function TextUndoManager(const AControl: TWinControl): NSUndoManager;
+var
+  v: NSView;
+  t: NSText;
+begin
+  Result := NIL;
+  if (AControl = NIL) or not AControl.HandleAllocated then Exit;
+  v := NSView(AControl.Handle);
+  if v.isKindOfClass(NSScrollView) then
+    v := NSView(NSScrollView(v).documentView);
+  if (v = NIL) then Exit;
+
+  if v.isKindOfClass(NSTextView) then
+    Result := v.undoManager
+  else if v.isKindOfClass(NSTextField) then
+  begin
+    // NIL if it isn't being edited
+    t := NSTextField(v).currentEditor;
+    if t <> NIL then Result := t.undoManager;
+  end;
+end;
+
+// -----------------------------------------------------------------------------
+
+function MacTextCanUndo(const AControl: TWinControl): Boolean;
+var
+  um: NSUndoManager;
+begin
+  um := TextUndoManager(AControl);
+  Result := (um <> NIL) and um.canUndo;
+end;
+
+// -----------------------------------------------------------------------------
+
+function MacTextCanRedo(const AControl: TWinControl): Boolean;
+var
+  um: NSUndoManager;
+begin
+  um := TextUndoManager(AControl);
+  Result := (um <> NIL) and um.canRedo;
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure MacTextUndo(const AControl: TWinControl);
+begin
+  if MacTextCanUndo(AControl) then TextUndoManager(AControl).undo;
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure MacTextRedo(const AControl: TWinControl);
+begin
+  if MacTextCanRedo(AControl) then TextUndoManager(AControl).redo;
+end;
+
+// -----------------------------------------------------------------------------
+
 { TMacFontPanel }
 
 // -----------------------------------------------------------------------------
@@ -188,6 +255,32 @@ end;
 // -----------------------------------------------------------------------------
 
 procedure MacRedrawTextView(const AControl: TWinControl);
+begin
+end;
+
+// -----------------------------------------------------------------------------
+
+function MacTextCanUndo(const AControl: TWinControl): Boolean;
+begin
+  Result := False;
+end;
+
+// -----------------------------------------------------------------------------
+
+function MacTextCanRedo(const AControl: TWinControl): Boolean;
+begin
+  Result := False;
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure MacTextUndo(const AControl: TWinControl);
+begin
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure MacTextRedo(const AControl: TWinControl);
 begin
 end;
 {$ENDIF}
