@@ -271,12 +271,12 @@ For ASS files, the **Style/Actor** column and the actor box let you assign a sty
 
 - **Combine entries** (<kbd>Ctrl+K</kbd>) joins all selected entries into one. **Merge with next** and **Merge with previous** join two neighbours.
 - **Divide entry** (<kbd>Ctrl+Shift+V</kbd>) splits every selected entry that is longer than the characters-per-line limit into several entries, and shares its time between them.
-- **Distribute entries evenly** spreads the selected entries across their total time.
+- **Distribute entries evenly** spreads the selected entries across their total time. It's also in the right-click menu of the list and of the timeline.
 - **Sort** (<kbd>Ctrl+Y</kbd>) reorders entries by initial time.
 - **Mark entry** / **Unmark entry** flags entries you want to come back to. Jump between marked entries with <kbd>Ctrl+F12</kbd> / <kbd>Ctrl+Shift+F12</kbd>.
 - **Jump to next/previous without text** and **Jump to next/previous note** move through empty entries and entries with notes.
 
-To add a note to an entry, right-click it in the list and choose **Add note...**. Notes are saved with the file, or in a small hidden file for formats that cannot store them.
+To add a note to an entry, right-click it in the list and choose **Notes...**. The same window edits the note, and **Delete note** removes it (or leave the text empty). Entries with a note show a small red mark in the list. Notes are saved with the file, or in a small hidden file for formats that cannot store them.
 
 ## Find and replace {#find-and-replace}
 
@@ -423,7 +423,7 @@ Open **Media › Shot changes...** with a video loaded.
 
 ## Working with shot changes {#working-with-shot-changes}
 
-Turn the lines on or off with **View › Shot changes**. From the timeline's right-click menu or toolbar you can **Insert shot change** at the cursor, **Delete shot change**, and **Jump to previous / next shot change**. **Undo** and **Redo** also work with them. **Show thumbnails** adds a small picture of each shot on the timeline, and **Regenerate thumbnails** redraws them.
+Turn the lines on or off with **View › Shot changes**. From the timeline's right-click menu or toolbar you can **Insert shot change** at the cursor, **Delete shot change**, and **Jump to previous / next shot change**. **Undo** and **Redo** also work with them. Hover the mouse over the line of a shot change to see its first frame in a small window (it can be turned off in **Settings › Media player**). **Show thumbnails** adds a small picture of each shot on the timeline, and **Regenerate thumbnails** redraws them.
 
 While you drag entries on the timeline, their edges snap to nearby shot changes (hold Ctrl to avoid it). To fix many entries at once, run **Tools › Fix subtitles...** with the options **Snap times to shot changes**, **Snap In Cue to shot change**, **Snap Out Cue to shot change**, **Snap In Cue away from shot change** and **Chaining entries**. How close counts as "near" and how many frames to keep from a cut are set in the convention profile (Settings › Conventions): *Shot change snap / threshold*, *Snap in cues after SC*, *Snap out cues before SC* and *Chaining*.
 
@@ -1121,7 +1121,7 @@ The rules (maximum CPS, minimum duration, minimum gap and so on) come from the c
 
 1. Run **Tools › Fix subtitles...** (<kbd>Ctrl+Shift+F</kbd>).
 2. Keep **Fix overlapping display times** ticked. Tero moves the start of the later entry to just after the end of the previous one, leaving the minimum gap of your profile. If that would leave the entry with no time on screen, it ends the previous entry earlier instead.
-3. **Fix durations too short** extends an entry to the minimum duration when there is room before the next one.
+3. **Fix durations too short** extends an entry to the minimum duration when there is room before the next one. If the next one is in the way, the end goes up to it (with the minimum gap) and the start moves back as far as the previous entry lets it.
 4. Untick the checks you don't want. For example, **Remove text for hearing impaired** deletes sound descriptions such as *\[DOOR CREAKS\]*.
 5. Click **Apply**.
 
