@@ -490,18 +490,9 @@ end;
 
 procedure TfrmWizard.btnDownloadFFMPEGClick(Sender: TObject);
 begin
-//  {$IFDEF DARWIN}
-//  ShowDownloadDialog(StringReplace(URL_FFMPEG, '%cpu', GetCPUArchitectureString, []), ConcatPaths([ffmpegFolder, 'ffmpeg.zip']));
-//  {$ELSE}
-//  ShowDownloadDialog(URL_FFMPEG, ConcatPaths([ffmpegFolder, 'ffmpeg.zip']));
-//  {$ENDIF}
-  ForceDirectories(ffmpegFolder);
-  ShowDownloadDialog(URL_FFMPEG, ConcatPaths([ffmpegFolder, 'ffmpeg.zip']));
-  if FileExists(ConcatPaths([ffmpegFolder, FFMPEG_EXE])) then
-  begin
-    Tools.FFmpeg := ConcatPaths([ffmpegFolder, FFMPEG_EXE]);
+  // the same download as Settings > Tools (procConfig)
+  if DownloadFFmpeg then
     CheckState_ffmpeg;
-  end;
 end;
 
 // -----------------------------------------------------------------------------
