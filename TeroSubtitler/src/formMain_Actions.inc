@@ -203,11 +203,22 @@ procedure TfrmMain.actUndoExecute(Sender: TObject);
 begin
   if EditOfOtherForm <> NIL then
   begin
+    {$IFDEF DARWIN}
+    MacTextUndo(EditOfOtherForm);
+    {$ELSE}
     EditOfOtherForm.Undo;
+    {$ENDIF}
     Exit;
   end;
   if Workspace.ViewMode = vmList then
   begin
+    // the shot changes: the entries and the selection stay as they are
+    if UndoInstance.UndoIsShotChanges then
+    begin
+      UndoInstance.Undo(VST);
+      Exit;
+    end;
+
     UndoInstance.Undo(VST);
     if WAVE.IsTimeLineEnabled then WAVE.ClearSelection;
 
@@ -229,10 +240,22 @@ end;
 
 procedure TfrmMain.actRedoExecute(Sender: TObject);
 begin
-  // a text field of another window has no redo: not the entries either
-  if EditOfOtherForm <> NIL then Exit;
+  // the text field of another window, not the entries (only macOS has a redo
+  // for it: nothing is done on the other systems)
+  if EditOfOtherForm <> NIL then
+  begin
+    MacTextRedo(EditOfOtherForm);
+    Exit;
+  end;
   if Workspace.ViewMode = vmList then
   begin
+    // the shot changes: the entries and the selection stay as they are
+    if UndoInstance.RedoIsShotChanges then
+    begin
+      UndoInstance.Redo(VST);
+      Exit;
+    end;
+
     UndoInstance.Redo(VST);
     if WAVE.IsTimeLineEnabled then WAVE.ClearSelection;
 
@@ -2215,30 +2238,85 @@ end;
 // -----------------------------------------------------------------------------
 
 procedure TfrmMain.actInsertShotChangeExecute(Sender: TObject);
+var
+  OldList: TIntegerDynArray;
 begin
+  OldList := Copy(WAVE.GetSceneChangeList);
   with WAVE do
     if IsTimeLineEnabled then
     begin
       InsertSceneChange(CursorPosMS);
       // to the cache of the video: they are loaded again with it
       SaveShotChangesCache;
+      UndoInstance.AddUndoShotChanges(OldList);
     end;
 end;
 
 // -----------------------------------------------------------------------------
 
-procedure TfrmMain.actDeleteShotChangeExecute(Sender: TObject);
+// the shot changes that Delete shot change deletes: the ones in the part
+// selected by dragging in the timeline, or the one under the cursor. With an
+// entry selected its times are the selection too: the one under the cursor
+// goes first (one just inserted out of the entry couldn't be deleted until
+// the timeline was clicked again, tester list of 22/12)
+function TfrmMain.ShotChangesToDelete(out AStart, AStop: Integer): Integer;
+var
+  AtCursor: Integer;
 begin
-  with WAVE do
-    if IsTimeLineEnabled then
-    begin
-      if WAVE.SelectionIsEmpty then
-        DeleteSceneChange(CursorPosMS, CursorPosMS)
-      else
-        DeleteSceneChange(Selection.InitialTime, Selection.FinalTime);
-      // to the cache of the video: they are loaded again with it
-      SaveShotChangesCache;
-    end;
+  Result := 0;
+  AStart := 0;
+  AStop  := 0;
+  if not WAVE.IsTimeLineEnabled then Exit;
+
+  AStart := WAVE.CursorPosMS;
+  AStop  := AStart;
+  AtCursor := WAVE.CountSceneChanges(AStart, AStop);
+  if WAVE.SelectionIsEmpty or ((AtCursor > 0) and (not WAVE.IsOnlySelection or
+    (AStart < WAVE.Selection.InitialTime) or (AStart > WAVE.Selection.FinalTime))) then
+    Exit(AtCursor);
+
+  Result := WAVE.CountSceneChanges(WAVE.Selection.InitialTime, WAVE.Selection.FinalTime);
+  if Result > 0 then
+  begin
+    AStart := WAVE.Selection.InitialTime;
+    AStop  := WAVE.Selection.FinalTime;
+  end
+  else
+    Result := AtCursor;
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure TfrmMain.actDeleteShotChangeUpdate(Sender: TObject);
+var
+  n, t1, t2: Integer;
+begin
+  // always up to date: it was only set when the popup menu of the timeline
+  // was opened or the selection changed, not after inserting a shot change
+  n := ShotChangesToDelete(t1, t2);
+  actDeleteShotChange.Enabled := n > 0;
+  // "Delete shot change" or "Delete shot changes" (tester list of 17/12)
+  if n > 1 then
+    actDeleteShotChange.Caption := lngDeleteShotChanges
+  else
+    actDeleteShotChange.Caption := lngDeleteShotChange;
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure TfrmMain.actDeleteShotChangeExecute(Sender: TObject);
+var
+  OldList: TIntegerDynArray;
+  t1, t2: Integer;
+begin
+  if ShotChangesToDelete(t1, t2) = 0 then Exit;
+
+  // a copy: DeleteSceneChange edits the array in place
+  OldList := Copy(WAVE.GetSceneChangeList);
+  WAVE.DeleteSceneChange(t1, t2);
+  // to the cache of the video: they are loaded again with it
+  SaveShotChangesCache;
+  UndoInstance.AddUndoShotChanges(OldList);
 end;
 
 // -----------------------------------------------------------------------------
