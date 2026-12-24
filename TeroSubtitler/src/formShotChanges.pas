@@ -98,7 +98,7 @@ implementation
 uses
   procTypes, procWorkspace, procConfig, procDialogs, UWSystem.TimeUtils,
   UWSystem.SysUtils, UWSystem.Process, formMain, UWSubtitleAPI.EDL,
-  formCustomSelectDlg, procMPV, procFiles, Math, formCustomQuestionDlg;
+  formCustomSelectDlg, procMPV, procFiles, procUndo, Math, formCustomQuestionDlg;
 
 const
   tcFrames       = 0;
@@ -767,6 +767,8 @@ end;
 // the list and the shot changes of the timeline (and their cache, so they
 // aren't loaded again with the video)
 procedure TfrmShotChanges.btnRemoveClick(Sender: TObject);
+var
+  OldList: TIntegerDynArray;
 begin
   if (frmMain.WAVE.GetSceneChangeCount > 0) and
     (CustomQuestionDialog(lngscRemoveAll, lngscRemoveAllInfo, [dbYes, dbNo]) <> mrYes) then Exit;
@@ -782,8 +784,10 @@ begin
 
   if frmMain.WAVE.GetSceneChangeCount > 0 then
   begin
+    OldList := Copy(frmMain.WAVE.GetSceneChangeList);
     frmMain.WAVE.ClearSceneChange;
     SaveShotChangesCache;
+    UndoInstance.AddUndoShotChanges(OldList);
   end;
   mmoTimesChange(NIL);
 end;
@@ -813,7 +817,7 @@ procedure TfrmShotChanges.btnApplyClick(Sender: TObject);
 var
   i, v : Integer;
   s : String;
-  SC : TIntegerDynArray;
+  SC, OldList : TIntegerDynArray;
   Cache : TStringList;
 begin
   if mmoTimes.Lines.Count > 0 then
@@ -856,7 +860,9 @@ begin
 
       with frmMain.WAVE do
       begin
+        OldList := Copy(GetSceneChangeList);
         SetSceneChangeList(SC);
+        UndoInstance.AddUndoShotChanges(OldList);
         //SaveSceneChangeFile(s);
       end;
     finally
