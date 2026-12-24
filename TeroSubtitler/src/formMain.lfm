@@ -4787,6 +4787,7 @@ object frmMain: TfrmMain
       Caption = 'Delete shot change'
       ImageIndex = 98
       OnExecute = actDeleteShotChangeExecute
+      OnUpdate = actDeleteShotChangeUpdate
     end
     object actJumpToNextShotChange: TAction
       Tag = 8

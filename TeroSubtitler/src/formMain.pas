@@ -1066,6 +1066,7 @@ type
     procedure WAVESubtitleItemsEdgeChanged(Sender: TObject; const Items: TMovedSubtitleItems);
     procedure WAVESubtitleItemRangeSelect(Sender: TObject; const Index: Integer);
     procedure VSTChange(Sender: TBaseVirtualTree; Node: PVirtualNode);
+    procedure VSTSelectionChanged(Data: PtrInt);
     procedure UpdateWAVEMultiSelection;
     procedure GoToNextShotChange(const APrevious: Boolean = False);
     procedure DetectDialogSegments;
@@ -1249,6 +1250,7 @@ type
     procedure actExtendEndToShotChangeExecute(Sender: TObject);
     procedure actExtendToShotChangeUpdate(Sender: TObject);
     procedure actJumpToShotChangeUpdate(Sender: TObject);
+    procedure actDeleteShotChangeUpdate(Sender: TObject);
     procedure actEntryStateUpdate(Sender: TObject);
     procedure actExtendLengthUpdate(Sender: TObject);
     procedure actExportMarkedSubtitlesUpdate(Sender: TObject);
@@ -1258,6 +1260,7 @@ type
     function EditOfOtherForm: TCustomEdit;
     function ActionsByValEnabled(const AAction: TBasicAction): Boolean;
     function FindNextShotChange(const APrevious: Boolean): Integer;
+    function ShotChangesToDelete(out AStart, AStop: Integer): Integer;
     procedure actSetAutomaticDurationExecute(Sender: TObject);
     procedure actSetDefaultGapExecute(Sender: TObject);
     procedure actSetGappingExecute(Sender: TObject);
@@ -1438,6 +1441,8 @@ type
     FVSTOldWindowProc: TWndMethod;
     {$ENDIF}
     FCoolBarsFitted: Boolean;
+    FVSTSelectionQueued: Boolean; // VSTSelectionChanged is queued
+    FVSTSelectionKind: Integer;   // entries selected the last time: 0, 1 or 2 (several)
     FWAVEValuesTimer: TTimer;     // times/CPS while dragging in the timeline
     FDragPreviewRestoreMS: Integer; // video position before the frame preview of a drag (-1: none)
     FDragPreviewTimer: TTimer;      // the view of the timeline is kept until the video is back
@@ -1468,6 +1473,9 @@ type
     MediaNotFoundText: String;
     MediaNotFoundFile: String; // its path, to locate it with a click
     function IsShortcut(var Message: TLMKey): Boolean; override;
+    // False: quitting from the welcome window, that on macOS is shown instead
+    // of the main one (see SaveSettings)
+    property HasBeenShown: Boolean read FCoolBarsFitted;
     // also queued by procWorkspace (UpdateToolBarIconSize)
     procedure DoFitCoolBars(Data: PtrInt);
   end;
@@ -1490,7 +1498,7 @@ uses
   procForms, UWSubtitleAPI.Tags, UWSubtitles.Utils, LazUTF8, procMRU, UWSystem.SysUtils,
   UWSystem.StrUtils, UWSubtitleAPI.TMX, UWSubtitleAPI.TBX, procThumbnails, procProjectFile,
   formCustomQuestionDlg, formCustomSelectDlg, formTranslationMemory, formTBX,
-  libMPV.Client, procMacMediaKeys, procConventions, FileUtil, Clipbrd, procCrashLog,
+  libMPV.Client, procMacMediaKeys, procMacTextView, procConventions, FileUtil, Clipbrd, procCrashLog,
   UWSystem.Process;
 
 {$R *.lfm}
@@ -2512,8 +2520,6 @@ end;
 // -----------------------------------------------------------------------------
 
 procedure TfrmMain.DoWAVEPopup(Sender: TObject);
-var
-  n: Integer;
 begin
   with WAVE do
     if IsTimeLineEnabled then
@@ -2521,20 +2527,8 @@ begin
       actMediaDeleteEntry.Enabled := SelectedItem <> NIL;
       actMediaAddEntry.Enabled := Subtitles.IndexOf(WAVE.CursorPosMS) < 0;
       actMediaSplitEntryAtCursorPosition.Enabled := actMediaDeleteEntry.Enabled;
-
-      // "Delete shot change" or "Delete shot changes": the one under the
-      // cursor, or the ones in the selection (drag in the timeline to select
-      // a part with several of them; tester list of 17/12)
-      if SelectionIsEmpty then
-        n := CountSceneChanges(CursorPosMS, CursorPosMS)
-      else
-        n := CountSceneChanges(Selection.InitialTime, Selection.FinalTime);
-      actDeleteShotChange.Enabled := n > 0;
-      if n > 1 then
-        actDeleteShotChange.Caption := lngDeleteShotChanges
-      else
-        actDeleteShotChange.Caption := lngDeleteShotChange;
     end;
+  actDeleteShotChangeUpdate(NIL);
 end;
 
 // -----------------------------------------------------------------------------
