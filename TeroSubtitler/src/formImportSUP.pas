@@ -24,7 +24,7 @@ interface
 uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, StdCtrls, LCLIntf,
   LCLType, laz.VirtualTrees, LCLTranslator, ExtCtrls, ComCtrls, procLocalize,
-  BlurayPGSParser;
+  BlurayPGSParser, BlurayPGSParser.Types, VobSubParser, BGRABitmap;
 
 type
 
@@ -62,6 +62,11 @@ type
     procedure VSTResize(Sender: TObject);
   private
     FList: TBlurayPGSParser;
+    FVobSub: TVobSubParser;   // DVD subtitles (.idx + .sub)
+    FSets: TDisplaySetList;   // the display sets of whichever one is open
+    FPreview: TBGRABitmap;    // the image shown, imgSUP uses its memory on Windows
+    function GetBitmap(const AIndex: Integer): TBGRABitmap;
+    procedure OpenVobSub(const AFileName: String);
     procedure CheckButtons;
     procedure SetControlsEnabled(const AValue: Boolean);
   public
@@ -78,8 +83,9 @@ implementation
 
 uses
   procTypes, procWorkspace, procVST, procColorTheme, FileUtil, procSubtitle,
-  UWSubtitleAPI.Formats, UWSubtitles.Utils, BGRABitmap, BGRABitmapTypes, procTesseract,
-  procConfig, procForms, UWSystem.Process, StrUtils, procDialogs, formCustomQuestionDlg, formMain;
+  UWSubtitleAPI.Formats, UWSubtitles.Utils, BGRABitmapTypes, procTesseract,
+  procConfig, procForms, UWSystem.Process, StrUtils, procDialogs, formCustomQuestionDlg,
+  formCustomSelectDlg, formMain;
 
 {$R *.lfm}
 
@@ -100,22 +106,33 @@ begin
   VST.UpdateRanges;
 
   FList := TBlurayPGSParser.Create;
+  FVobSub := NIL;
+  FPreview := NIL;
+  FSets := FList.DisplaySets;
+  FillComboWithAvailableLanguages(TessDataFolder, cboLanguage);
 
   with TOpenDialog.Create(Self) do
   try
     Title   := lngOpenFile;
-    Filter  := lngAllSupportedFiles + ' (*.sup)|*.sup';
+    Filter  := lngAllSupportedFiles + ' (*.sup;*.idx;*.sub;*.ifo;*.vob)|*.sup;*.idx;*.sub;*.ifo;*.vob|' +
+      'Blu-ray SUP (*.sup)|*.sup|' +
+      'DVD VobSub (*.idx;*.sub)|*.idx;*.sub|' +
+      'DVD (*.ifo;*.vob)|*.ifo;*.vob';
     Options := [ofPathMustExist, ofFileMustExist];
 
     if Execute then
-      FList.Parse(FileName);
+    begin
+      if IsVobSubFile(FileName) then
+        OpenVobSub(FileName)
+      else
+        FList.Parse(FileName);
+    end;
   finally
     Free;
   end;
 
-  VST.RootNodeCount := FList.DisplaySets.Count;
+  VST.RootNodeCount := FSets.Count;
   prbProgress.Max   := VST.RootNodeCount;
-  FillComboWithAvailableLanguages(TessDataFolder, cboLanguage);
 
   CheckButtons;
 
@@ -131,6 +148,9 @@ procedure TfrmImportSUP.FormClose(Sender: TObject;
   var CloseAction: TCloseAction);
 begin
   FList.Free;
+  if Assigned(FVobSub) then FVobSub.Free;
+  imgSUP.Picture.Clear;
+  if Assigned(FPreview) then FPreview.Free;
   CloseAction := caFree;
   frmImportSUP := NIL;
 end;
@@ -140,6 +160,87 @@ end;
 procedure TfrmImportSUP.FormShow(Sender: TObject);
 begin
   CheckColorTheme(Self);
+end;
+
+// -----------------------------------------------------------------------------
+
+// two letter codes in the .idx to the tesseract language names
+function IdxLanguageToTesseract(const ALang: String): String;
+const
+  Codes: array[0..33] of array[0..1] of String = (
+    ('en', 'eng'), ('es', 'spa'), ('fr', 'fra'), ('de', 'deu'), ('it', 'ita'),
+    ('pt', 'por'), ('nl', 'nld'), ('ja', 'jpn'), ('zh', 'chi_sim'), ('ko', 'kor'),
+    ('ru', 'rus'), ('pl', 'pol'), ('sv', 'swe'), ('da', 'dan'), ('fi', 'fin'),
+    ('no', 'nor'), ('cs', 'ces'), ('hu', 'hun'), ('el', 'ell'), ('tr', 'tur'),
+    ('he', 'heb'), ('ar', 'ara'), ('ro', 'ron'), ('bg', 'bul'), ('hr', 'hrv'),
+    ('sk', 'slk'), ('sl', 'slv'), ('sr', 'srp'), ('uk', 'ukr'), ('ca', 'cat'),
+    ('th', 'tha'), ('hi', 'hin'), ('id', 'ind'), ('is', 'isl'));
+var
+  i: Integer;
+begin
+  Result := '';
+  for i := 0 to High(Codes) do
+    if SameText(Codes[i][0], ALang) then
+      Exit(Codes[i][1]);
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure TfrmImportSUP.OpenVobSub(const AFileName: String);
+var
+  sl: TStringList;
+  i, n, x: Integer;
+  lang: String;
+begin
+  FVobSub := TVobSubParser.Create;
+  if not FVobSub.Parse(AFileName) then
+  begin
+    if FVobSub.LastError <> '' then
+      ShowErrorMessageDialog(FVobSub.LastError);
+    Exit;
+  end;
+
+  // a .idx or a DVD can have several languages, each one is a track
+  if FVobSub.TrackCount > 1 then
+  begin
+    sl := TStringList.Create;
+    try
+      for i := 0 to FVobSub.TrackCount-1 do
+      begin
+        FVobSub.SelectTrack(i);
+        lang := FVobSub.Tracks[i].Language;
+        if lang = '' then lang := '#' + IntToStr(FVobSub.Tracks[i].StreamID);
+        if FVobSub.Tracks[i].Description <> '' then
+          lang := lang + ' - ' + FVobSub.Tracks[i].Description;
+        sl.Add(Format('%s (%d)', [lang, FVobSub.DisplaySets.Count]));
+      end;
+      x := formCustomSelectDlg.ExecuteDialog(lngMultipleTracksDetected, lngSelectTrackToUse, sl, FVobSub.DefaultTrack);
+      if (x < 0) or (x >= FVobSub.TrackCount) then x := FVobSub.DefaultTrack;
+    finally
+      sl.Free;
+    end;
+    FVobSub.SelectTrack(x);
+  end;
+
+  FSets := FVobSub.DisplaySets;
+
+  // the OCR language from the one of the track, when it's installed
+  lang := CultureNameToDisplayName(IdxLanguageToTesseract(FVobSub.Tracks[FVobSub.SelectedTrack].Language));
+  if lang <> '' then
+  begin
+    n := cboLanguage.Items.IndexOf(lang);
+    if n >= 0 then cboLanguage.ItemIndex := n;
+  end;
+end;
+
+// -----------------------------------------------------------------------------
+
+function TfrmImportSUP.GetBitmap(const AIndex: Integer): TBGRABitmap;
+begin
+  if Assigned(FVobSub) then
+    Result := FVobSub.GetBitmap(AIndex)
+  else
+    Result := FList.GetBitmap(AIndex, True);
 end;
 
 // -----------------------------------------------------------------------------
@@ -166,8 +267,8 @@ begin
     if not frmMain.VST.Enabled then EnableWorkArea;
 
     ClearSubtitles(False);
-    for i := FList.DisplaySets.Count-1 downto 0 do
-      InsertSubtitle(0, FList.DisplaySets[i]^.InCue, FList.DisplaySets[i]^.OutCue, FList.DisplaySets[i]^.Text, '', i = 0, i = 0);
+    for i := FSets.Count-1 downto 0 do
+      InsertSubtitle(0, FSets[i]^.InCue, FSets[i]^.OutCue, FSets[i]^.Text, '', i = 0, i = 0);
 
     Close;
   end;
@@ -384,7 +485,7 @@ begin
     end;
   end;
 
-  if FList.DisplaySets.Count > 0 then
+  if FSets.Count > 0 then
   begin
     SetControlsEnabled(False);
     try
@@ -404,19 +505,19 @@ begin
         Exit;
       end;
 
-      for c := 0 to FList.DisplaySets.Count-1 do
+      for c := 0 to FSets.Count-1 do
       begin
         CurrentJob := c;
 
         prbProgress.Position := c;
         if CancelProcess then Exit;
 
-        if FList.DisplaySets[c]^.Text <> '' then Continue;
+        if FSets[c]^.Text <> '' then Continue;
 
         Application.ProcessMessages;
 
         s := ChangeFileExt(GetTempFileName, '.png');
-        bmp := FList.GetBitmap(c, True);
+        bmp := GetBitmap(c);
         try
           if not SaveImageForOCR(bmp, s, italic) then
             Continue;
@@ -466,7 +567,7 @@ begin
         s := FixOCRText(Trim(TessOutput));
         if italic and (s <> '') then
           s := '{\i1}' + s + '{\i0}';
-        FList.DisplaySets[c]^.Text := s;
+        FSets[c]^.Text := s;
         VSTSelectNode(VST, c, True);
       end;
     finally
@@ -522,7 +623,7 @@ begin
   TS.RightToLeft := Application.IsRightToLeft or Subtitles.IsRightToLeft; // is correct?
   TS.Layout := tlTop;
 
-  if FList.DisplaySets.Count > 0 then
+  if FSets.Count > 0 then
   begin
     case Column of
       0: begin
@@ -531,16 +632,16 @@ begin
          end;
       1: begin
            TS.Alignment := taCenter;
-           TargetCanvas.TextRect(CellRect, CellRect.Left, CellRect.Top, GetTimeStr(FList.DisplaySets[Node^.Index]^.InCue) + sLineBreak + GetTimeStr(FList.DisplaySets[Node^.Index]^.OutCue), TS);
+           TargetCanvas.TextRect(CellRect, CellRect.Left, CellRect.Top, GetTimeStr(FSets[Node^.Index]^.InCue) + sLineBreak + GetTimeStr(FSets[Node^.Index]^.OutCue), TS);
          end;
       2: begin
            TS.Alignment := taCenter;
-           RoundFramesValue(FList.DisplaySets[Node^.Index]^.InCue, FList.DisplaySets[Node^.Index]^.OutCue, Workspace.FPS.OutputFPS.FPS, it, ft);
+           RoundFramesValue(FSets[Node^.Index]^.InCue, FSets[Node^.Index]^.OutCue, Workspace.FPS.OutputFPS.FPS, it, ft);
            TargetCanvas.TextRect(CellRect, CellRect.Left, CellRect.Top, GetTimeStr(ft-it, True), TS);
          end;
       3: begin
            TS.Alignment := taLeftJustify;
-           TargetCanvas.TextRect(CellRect, CellRect.Left, CellRect.Top, FList.DisplaySets[Node^.Index]^.Text, TS);
+           TargetCanvas.TextRect(CellRect, CellRect.Left, CellRect.Top, FSets[Node^.Index]^.Text, TS);
          end;
     end;
   end;
@@ -555,12 +656,16 @@ var
 begin
   if VST.FocusedNode = NIL then Exit;
 
-  bmp := FList.GetBitmap(VSTFocusedNode(VST));
+  bmp := GetBitmap(VSTFocusedNode(VST));
   if bmp = NIL then
     Exit;
 
   //Label2.Caption := inttostr(bmp.Width) + 'x' + inttostr(bmp.Height);
   imgSUP.Picture.Assign(bmp.Bitmap);
+  // on Windows the picture shares the DIB section of the TBGRABitmap, it
+  // has to live while it's shown (freed right away the image is black)
+  if Assigned(FPreview) then FPreview.Free;
+  FPreview := bmp;
 end;
 
 // -----------------------------------------------------------------------------
