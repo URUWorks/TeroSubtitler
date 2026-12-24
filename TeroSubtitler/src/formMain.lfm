@@ -5276,7 +5276,7 @@ object frmMain: TfrmMain
     end
     object actImportSUP: TAction
       Category = 'File'
-      Caption = 'Blu-ray SUP...'
+      Caption = 'Blu-ray SUP / DVD...'
       OnExecute = actImportSUPExecute
     end
     object actImportPlainText: TAction

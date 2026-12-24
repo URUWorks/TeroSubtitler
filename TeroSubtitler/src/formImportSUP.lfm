@@ -4,7 +4,7 @@ object frmImportSUP: TfrmImportSUP
   Top = 127
   Width = 496
   BorderIcons = []
-  Caption = 'Import Blu-ray SUP'
+  Caption = 'Import Blu-ray SUP / DVD'
   ClientHeight = 425
   ClientWidth = 496
   Constraints.MinHeight = 400

@@ -5157,8 +5157,8 @@ msgstr "OCR"
 
 #. Where: title of the window "Import Blu-ray SUP" (formImportSUP.lfm)
 #: tfrmimportsup.caption
-msgid "Import Blu-ray SUP"
-msgstr "Importar Blu-ray SUP"
+msgid "Import Blu-ray SUP / DVD"
+msgstr "Importar Blu-ray SUP / DVD"
 
 #. Where: window "Import Blu-ray SUP"
 #. What: label
@@ -5719,8 +5719,8 @@ msgstr "Subtítulos..."
 #. What: command (category File)
 #: tfrmmain.actimportsup.caption
 msgctxt "tfrmmain.actimportsup.caption"
-msgid "Blu-ray SUP..."
-msgstr "Blu-ray SUP..."
+msgid "Blu-ray SUP / DVD..."
+msgstr "Blu-ray SUP / DVD..."
 
 #. Where: Main window, menu of the transcription button
 #. What: command (category Text, default shortcut Ctrl+J)

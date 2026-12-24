@@ -5190,8 +5190,8 @@ msgstr "OCR"
 
 #. Where: title of the window "Import Blu-ray SUP" (formImportSUP.lfm)
 #: tfrmimportsup.caption
-msgid "Import Blu-ray SUP"
-msgstr "Blu-ray SUP İçe Aktar"
+msgid "Import Blu-ray SUP / DVD"
+msgstr "Blu-ray SUP / DVD İçe Aktar"
 
 #. Where: window "Import Blu-ray SUP"
 #. What: label

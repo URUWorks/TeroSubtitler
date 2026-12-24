@@ -4806,7 +4806,7 @@ msgstr "OCR字符识别"
 
 #. Where: title of the window "Import Blu-ray SUP" (formImportSUP.lfm)
 #: tfrmimportsup.caption
-msgid "Import Blu-ray SUP"
+msgid "Import Blu-ray SUP / DVD"
 msgstr "导入蓝光字幕"
 
 #. Where: window "Import Blu-ray SUP"
@@ -5362,7 +5362,7 @@ msgstr "字幕..."
 #. What: command (category File)
 #: tfrmmain.actimportsup.caption
 msgctxt "tfrmmain.actimportsup.caption"
-msgid "Blu-ray SUP..."
+msgid "Blu-ray SUP / DVD..."
 msgstr "蓝光字幕..."
 
 #. Where: Main window, menu of the transcription button
