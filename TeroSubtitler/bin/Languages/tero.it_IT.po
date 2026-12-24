@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Tero Subtitler - IT - 08.12.2026\n"
+"Project-Id-Version: Tero Subtitler - IT - 24.12.2026\n"
 "POT-Creation-Date: \n"
 "PO-Revision-Date: \n"
 "Last-Translator: bovirus <bovirus@gmail.com>\n"
@@ -609,7 +609,7 @@ msgstr "Download modello completato."
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lnglanguagedownloadcompleted
 msgid "Language download completed."
-msgstr ""
+msgstr "Download file lingua completato."
 
 #. Where: formWaveExtractor.pas (DownloadOnlineAudio) - window "Waveform extractor"
 #. What: message or text set by the code, group "CommonStrings"
@@ -2491,7 +2491,7 @@ msgstr "Nell'audio non è stata riconosciuta nessuna parola, i testi non possono
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngatprocess
 msgid "Process"
-msgstr ""
+msgstr "Processo"
 
 #. Where: formAudioToText.pas (TfrmAudioToText.SyncTexts) - window "Audio to text"
 #. What: message or text set by the code, group "CommonStrings"
