@@ -660,7 +660,7 @@ msgstr ""
 msgid "Extracting..."
 msgstr ""
 
-#. Where: formSettings.pas (TfrmSettings.btnSceneDetectUpdateClick) - window "Settings"; formSettings.pas (TfrmSettings.btnYTDLPUpdateClick) - window "Settings"; formSettings.pas (TfrmSettings.btnWhisperCPPUpdateClick) - window "Settings"; +4 more
+#. Where: formSettings.pas (TfrmSettings.btnFFMPEGUpdateClick) - window "Settings"; formSettings.pas (TfrmSettings.btnSceneDetectUpdateClick) - window "Settings"; formSettings.pas (TfrmSettings.btnYTDLPUpdateClick) - window "Settings"; +5 more
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngfailed
 msgid "Failed."
@@ -1304,14 +1304,14 @@ msgctxt "proclocalize.lngunmarkentries"
 msgid "Unmark entries"
 msgstr ""
 
-#. Where: formMain.pas (TfrmMain.DoWAVEPopup) - Main window
+#. Where: formMain_Actions.inc (TfrmMain.actDeleteShotChangeUpdate) - Main window
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngdeleteshotchange
 msgctxt "proclocalize.lngdeleteshotchange"
 msgid "Delete shot change"
 msgstr ""
 
-#. Where: formMain.pas (TfrmMain.DoWAVEPopup) - Main window
+#. Where: formMain_Actions.inc (TfrmMain.actDeleteShotChangeUpdate) - Main window
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngdeleteshotchanges
 msgctxt "proclocalize.lngdeleteshotchanges"
@@ -2373,7 +2373,7 @@ msgstr ""
 msgid "Current frame rate does not match."
 msgstr ""
 
-#. Where: formSettings.pas (TfrmSettings.btnWhisperCPPUpdateClick) - window "Settings"; formSettings.pas (TfrmSettings.btnFasterWhisperUpdateClick) - window "Settings"; formWizard.pas (TfrmWizard.cboLanguageChange) - window "Getting started wizard"; +8 more
+#. Where: formSettings.pas (TfrmSettings.btnFFMPEGUpdateClick) - window "Settings"; formSettings.pas (TfrmSettings.btnWhisperCPPUpdateClick) - window "Settings"; formSettings.pas (TfrmSettings.btnFasterWhisperUpdateClick) - window "Settings"; +9 more
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngsuccess
 msgid "Success."

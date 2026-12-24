@@ -676,7 +676,7 @@ msgstr "“%s” não encontrado. Verifique se o caminho da ferramenta nas confi
 msgid "Extracting..."
 msgstr "Extraindo..."
 
-#. Where: formSettings.pas (TfrmSettings.btnSceneDetectUpdateClick) - window "Settings"; formSettings.pas (TfrmSettings.btnYTDLPUpdateClick) - window "Settings"; formSettings.pas (TfrmSettings.btnWhisperCPPUpdateClick) - window "Settings"; +4 more
+#. Where: formSettings.pas (TfrmSettings.btnFFMPEGUpdateClick) - window "Settings"; formSettings.pas (TfrmSettings.btnSceneDetectUpdateClick) - window "Settings"; formSettings.pas (TfrmSettings.btnYTDLPUpdateClick) - window "Settings"; +5 more
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngfailed
 msgid "Failed."
@@ -1319,14 +1319,14 @@ msgctxt "proclocalize.lngunmarkentries"
 msgid "Unmark entries"
 msgstr "Desmarcar entradas"
 
-#. Where: formMain.pas (TfrmMain.DoWAVEPopup) - Main window
+#. Where: formMain_Actions.inc (TfrmMain.actDeleteShotChangeUpdate) - Main window
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngdeleteshotchange
 msgctxt "proclocalize.lngdeleteshotchange"
 msgid "Delete shot change"
 msgstr "Apagar mudança de cena"
 
-#. Where: formMain.pas (TfrmMain.DoWAVEPopup) - Main window
+#. Where: formMain_Actions.inc (TfrmMain.actDeleteShotChangeUpdate) - Main window
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngdeleteshotchanges
 msgctxt "proclocalize.lngdeleteshotchanges"
@@ -2406,7 +2406,7 @@ msgstr "Existem entradas que excedem a quebra de linha."
 msgid "Current frame rate does not match."
 msgstr "A taxa de quadros atual não corresponde."
 
-#. Where: formSettings.pas (TfrmSettings.btnWhisperCPPUpdateClick) - window "Settings"; formSettings.pas (TfrmSettings.btnFasterWhisperUpdateClick) - window "Settings"; formWizard.pas (TfrmWizard.cboLanguageChange) - window "Getting started wizard"; +8 more
+#. Where: formSettings.pas (TfrmSettings.btnFFMPEGUpdateClick) - window "Settings"; formSettings.pas (TfrmSettings.btnWhisperCPPUpdateClick) - window "Settings"; formSettings.pas (TfrmSettings.btnFasterWhisperUpdateClick) - window "Settings"; +9 more
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngsuccess
 msgid "Success."
