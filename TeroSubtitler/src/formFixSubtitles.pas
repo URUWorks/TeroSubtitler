@@ -457,14 +457,17 @@ procedure TfrmFixSubtitles.clbOptionsDrawItem(Control: TWinControl;
   Index: Integer; ARect: TRect; State: TOwnerDrawState);
 var
   s: String;
+  Selected: Boolean;
 begin
   if (Index < 0) or (Index >= clbOptions.Items.Count) then Exit;
 
+  // out of the "with": inside it State is TCanvas.State (TCanvasState)
+  Selected := odSelected in State;
   with clbOptions.Canvas do
   begin
     Font.Assign(clbOptions.Font);
     Brush.Style := bsSolid;
-    if odSelected in State then
+    if Selected then
     begin
       Brush.Color := RGBToColor(0, 104, 217);
       Font.Color  := clWhite;
