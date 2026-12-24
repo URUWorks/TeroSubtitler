@@ -162,7 +162,7 @@ begin
   if not IsMacOSAtLeast(10, 14) then
   begin
     clbOptions.Style      := lbOwnerDrawFixed;
-    clbOptions.OnDrawItem := @clbOptionsDrawItem;
+    clbOptions.OnDrawItem := clbOptionsDrawItem; // mode delphi: without @
   end;
   {$ENDIF}
   FProfiles := TProfiles.Create(ConventionsFileName);
