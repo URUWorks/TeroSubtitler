@@ -24,7 +24,7 @@ unit procUndo;
 interface
 
 uses
-  UWSubtitleAPI, UWSubtitleAPI.ExtraInfo, FGL, LCLIntf, laz.VirtualTrees,
+  Types, UWSubtitleAPI, UWSubtitleAPI.ExtraInfo, FGL, LCLIntf, laz.VirtualTrees,
   UWSystem.TimeUtils;
 
 type
@@ -32,7 +32,8 @@ type
   { TUndoItem }
 
   TUndoType = (utInsertLine, utDeleteLine, utSubtitleChange, utFPSChange,
-    utHeaderChange); // the styles (Subtitles.ASSHeader)
+    utHeaderChange,  // the styles (Subtitles.ASSHeader)
+    utShotChanges);  // the shot changes of the timeline
 
   PUndoItem = ^TUndoItem;
   TUndoItem = record
@@ -46,6 +47,8 @@ type
     Extra    : Pointer;                  // copy of Subtitles.ExtraInfo[Index] (owned)
     ExtraType: TUWSubtitleExtraInfoType; // type of Extra
     Header   : String;                   // utHeaderChange: Subtitles.ASSHeader before the change
+    Shots    : TIntegerDynArray;         // utShotChanges: the list before the change, in video time (ms)
+    Media    : String;                   // utShotChanges: the video of the list
   end;
 
   { TUndoList }
@@ -68,6 +71,7 @@ type
     FLastResentType  : TUndoType;
     FOnChange      : TUndoChangeEvent;
     procedure TrimUndoList;
+    procedure DropOldShotChanges(var AList: TUndoList);
     function GetGroupChangeType(const AList: TUndoList): TUndoChangeType;
     procedure Changed(const ChangeType: TUndoChangeType);
     procedure SetOnChanged(const AValue: TUndoChangeEvent);
@@ -85,6 +89,9 @@ type
     procedure AddRedo(const UndoType: TUndoType; const Index: Integer; const Subtitle: TUWSubtitleItem; const Group: Byte);
     procedure AddUndoFPS(const OldFPS, NewFPS: TFPSInfo; const InputFPS: Boolean);
     procedure AddUndoHeader(const OldHeader: String; const IncrementGroup: Boolean = True);
+    procedure AddUndoShotChanges(const OldList: TIntegerDynArray);
+    function UndoIsShotChanges: Boolean;
+    function RedoIsShotChanges: Boolean;
     procedure Undo(const VST: TLazVirtualStringTree);
     procedure Redo(const VST: TLazVirtualStringTree);
     procedure IncrementUndoGroup;
@@ -100,7 +107,7 @@ var
 implementation
 
 uses
-  procTypes, procVST, procWorkspace, formMain;
+  procTypes, procVST, procWorkspace, procFiles, formMain;
 
 // -----------------------------------------------------------------------------
 
@@ -192,6 +199,48 @@ end;
 
 // -----------------------------------------------------------------------------
 
+// the list is kept in video time: the video offset can change before undo
+function NewPUndoShotChanges(const AGroup: Byte; const AList: TIntegerDynArray): PUndoItem;
+var
+  i: Integer;
+begin
+  New(Result);
+  Result^.UndoType := utShotChanges;
+  Result^.Index    := -1;
+  Result^.Subtitle := Default(TUWSubtitleItem);
+  Result^.Group    := AGroup;
+  Result^.HasExtra := False;
+  Result^.Extra    := NIL;
+  Result^.ExtraType:= eiNone;
+  Result^.Media    := frmMain.MPV.Core.FileName;
+  SetLength(Result^.Shots, Length(AList));
+  for i := 0 to High(AList) do
+    Result^.Shots[i] := AList[i] - frmMain.WAVE.OffsetMs;
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure RestoreShotChanges(const AItem: PUndoItem);
+var
+  sc: TIntegerDynArray;
+  i: Integer;
+begin
+  if Length(AItem^.Shots) = 0 then
+    frmMain.WAVE.ClearSceneChange // SetSceneChangeList ignores an empty list
+  else
+  begin
+    sc := NIL;
+    SetLength(sc, Length(AItem^.Shots));
+    for i := 0 to High(sc) do
+      sc[i] := AItem^.Shots[i] + frmMain.WAVE.OffsetMs;
+    frmMain.WAVE.SetSceneChangeList(sc);
+  end;
+  // to the cache of the video: they are loaded again with it
+  SaveShotChangesCache;
+end;
+
+// -----------------------------------------------------------------------------
+
 procedure ClearList(var AList: TUndoList);
 var
   i: Integer;
@@ -239,7 +288,9 @@ begin
 
   VST.BeginUpdate;
   try
-    VST.ClearSelection;
+    // the shot changes don't touch the entries: the selected ones stay
+    if FromList.Last^.UndoType <> utShotChanges then
+      VST.ClearSelection;
     group := FromList.Last^.Group;
 
     while (FromList.Count > 0) and (FromList.Last^.Group = group) do
@@ -280,6 +331,12 @@ begin
           begin
             ToList.Add(NewPUndoHeader(Item^.Group, Subtitles.ASSHeader));
             Subtitles.ASSHeader := Item^.Header;
+          end;
+
+        utShotChanges:
+          begin
+            ToList.Add(NewPUndoShotChanges(Item^.Group, frmMain.WAVE.GetSceneChangeList));
+            RestoreShotChanges(Item);
           end;
 
         utFPSChange:
@@ -481,6 +538,8 @@ begin
   // reindex if any item of the last group inserts or deletes lines
   Result := uctItems;
   if AList.Count = 0 then Exit;
+  // the entries are the same
+  if AList.Last^.UndoType = utShotChanges then Exit(uctCount);
   Group := AList.Last^.Group;
   for i := AList.Count-1 downto 0 do
   begin
@@ -521,11 +580,77 @@ end;
 
 // -----------------------------------------------------------------------------
 
+// call it after the change, with a copy of the list before it
+// (Copy(WAVE.GetSceneChangeList): DeleteSceneChange edits the array in place)
+procedure TUndo.AddUndoShotChanges(const OldList: TIntegerDynArray);
+var
+  NewList: TIntegerDynArray;
+  i: Integer;
+  Same: Boolean;
+begin
+  // nothing changed (e.g. inserted where there was one already)
+  NewList := frmMain.WAVE.GetSceneChangeList;
+  Same := Length(OldList) = Length(NewList);
+  i := 0;
+  while Same and (i < Length(OldList)) do
+  begin
+    Same := OldList[i] = NewList[i];
+    Inc(i);
+  end;
+  if Same then Exit;
+
+  // always a group of its own, not mixed with changes to the entries
+  if (FUndoList.Count > 0) and (FUndoList.Last^.Group = FLastUndoGroup) then
+    IncrementUndoGroup;
+  FUndoList.Add(NewPUndoShotChanges(FLastUndoGroup, OldList));
+  TrimUndoList;
+  IncrementUndoGroup;
+  // what is typed next in the same entry is not merged with the text before
+  FLastResentIndex := -1;
+  ClearList(FRedoList);
+  Changed(uctCount);
+end;
+
+// -----------------------------------------------------------------------------
+
+// the shot changes of a video that is not the one in the timeline now can't
+// be restored: skipped, so undo goes on with the change before them
+procedure TUndo.DropOldShotChanges(var AList: TUndoList);
+begin
+  while (AList.Count > 0) and (AList.Last^.UndoType = utShotChanges) and
+    (not frmMain.WAVE.IsTimeLineEnabled or (AList.Last^.Media <> frmMain.MPV.Core.FileName)) do
+    DeleteLastItem(AList);
+end;
+
+// -----------------------------------------------------------------------------
+
+function TUndo.UndoIsShotChanges: Boolean;
+begin
+  DropOldShotChanges(FUndoList);
+  Result := CanUndo and (FUndoList.Last^.UndoType = utShotChanges);
+end;
+
+// -----------------------------------------------------------------------------
+
+function TUndo.RedoIsShotChanges: Boolean;
+begin
+  DropOldShotChanges(FRedoList);
+  Result := CanRedo and (FRedoList.Last^.UndoType = utShotChanges);
+end;
+
+// -----------------------------------------------------------------------------
+
 procedure TUndo.Undo(const VST: TLazVirtualStringTree);
 var
   ChangeType: TUndoChangeType;
 begin
-  if not CanUndo or (VST = NIL) then Exit;
+  if VST = NIL then Exit;
+  DropOldShotChanges(FUndoList);
+  if not CanUndo then
+  begin
+    Changed(uctCount);
+    Exit;
+  end;
 
   ChangeType := GetGroupChangeType(FUndoList);
 
@@ -540,7 +665,13 @@ procedure TUndo.Redo(const VST: TLazVirtualStringTree);
 var
   ChangeType: TUndoChangeType;
 begin
-  if not CanRedo or (VST = NIL) then Exit;
+  if VST = NIL then Exit;
+  DropOldShotChanges(FRedoList);
+  if not CanRedo then
+  begin
+    Changed(uctCount);
+    Exit;
+  end;
 
   ChangeType := GetGroupChangeType(FRedoList);
 
