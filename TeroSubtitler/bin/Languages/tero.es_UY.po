@@ -142,7 +142,7 @@ msgstr "¿Descargar las bibliotecas para utilizar una tarjeta gráfica NVIDIA (a
 msgid "Install PySceneDetect (about 200 MB)?"
 msgstr "¿Instalar PySceneDetect (unos 200 MB)?"
 
-#. Where: formImportSUP.pas (TfrmImportSUP.btnOCRClick) - window "Import Blu-ray SUP"
+#. Where: formImportSUP.pas (TfrmImportSUP.btnOCRClick) - window "Import Blu-ray SUP / DVD"
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngaskdownloadtesseract
 msgid "Tesseract was not found. Download it now?"
@@ -1121,7 +1121,7 @@ msgctxt "proclocalize.lnghcps"
 msgid "CPS"
 msgstr "CPS"
 
-#. Where: formImportSUP.pas (TfrmImportSUP.FormCreate) - window "Import Blu-ray SUP"; formMain_VST.inc (TfrmMain.VSTDrawInitialize) - Main window
+#. Where: formImportSUP.pas (TfrmImportSUP.FormCreate) - window "Import Blu-ray SUP / DVD"; formMain_VST.inc (TfrmMain.VSTDrawInitialize) - Main window
 #. What: message or text set by the code, group "HeaderStrings"
 #: proclocalize.lnghduration
 msgctxt "proclocalize.lnghduration"
@@ -1153,14 +1153,14 @@ msgctxt "proclocalize.lnghstyleandactor"
 msgid "Style/Actor"
 msgstr "Estilo/Actor"
 
-#. Where: formImportSUP.pas (TfrmImportSUP.FormCreate) - window "Import Blu-ray SUP"; formMain_VST.inc (TfrmMain.VSTDrawInitialize) - Main window; formVideoDubbing.pas (TfrmVideoDubbing.FormCreate) - window "Video dubbing"
+#. Where: formImportSUP.pas (TfrmImportSUP.FormCreate) - window "Import Blu-ray SUP / DVD"; formMain_VST.inc (TfrmMain.VSTDrawInitialize) - Main window; formVideoDubbing.pas (TfrmVideoDubbing.FormCreate) - window "Video dubbing"
 #. What: message or text set by the code, group "HeaderStrings"
 #: proclocalize.lnghtext
 msgctxt "proclocalize.lnghtext"
 msgid "Text"
 msgstr "Texto"
 
-#. Where: formImportSUP.pas (TfrmImportSUP.FormCreate) - window "Import Blu-ray SUP"; formMain_VST.inc (TfrmMain.VSTDrawInitialize) - Main window; formVideoDubbing.pas (TfrmVideoDubbing.FormCreate) - window "Video dubbing"
+#. Where: formImportSUP.pas (TfrmImportSUP.FormCreate) - window "Import Blu-ray SUP / DVD"; formMain_VST.inc (TfrmMain.VSTDrawInitialize) - Main window; formVideoDubbing.pas (TfrmVideoDubbing.FormCreate) - window "Video dubbing"
 #. What: message or text set by the code, group "HeaderStrings"
 #: proclocalize.lnghtimes
 msgctxt "proclocalize.lnghtimes"
@@ -1181,7 +1181,7 @@ msgctxt "proclocalize.lnghwpm"
 msgid "WPM"
 msgstr "PPM"
 
-#. Where: formAdjustSubtitle.pas (TfrmAdjustSubtitle.FormCreate) - window "Adjust subtitle"; formImportSUP.pas (TfrmImportSUP.FormCreate) - window "Import Blu-ray SUP"
+#. Where: formAdjustSubtitle.pas (TfrmAdjustSubtitle.FormCreate) - window "Adjust subtitle"; formImportSUP.pas (TfrmImportSUP.FormCreate) - window "Import Blu-ray SUP / DVD"
 #. What: message or text set by the code, group "AdjustSubtitleStrings"
 #: proclocalize.lngindex
 msgctxt "proclocalize.lngindex"
@@ -1248,7 +1248,7 @@ msgctxt "proclocalize.lngmsstartswith"
 msgid "Starts with"
 msgstr "Comienza con"
 
-#. Where: formShotChanges.pas (TfrmShotChanges.btnImportClick) - window "Shot changes"
+#. Where: formImportSUP.pas (TfrmImportSUP.OpenVobSub) - window "Import Blu-ray SUP / DVD"; formShotChanges.pas (TfrmShotChanges.btnImportClick) - window "Shot changes"
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngmultipletracksdetected
 msgid "Multiple tracks detected"
@@ -1973,7 +1973,7 @@ msgstr "Seleccione los FPS a utilizar:"
 msgid "Select sheet to use:"
 msgstr "Seleccione la hoja a utilizar:"
 
-#. Where: formShotChanges.pas (TfrmShotChanges.btnImportClick) - window "Shot changes"
+#. Where: formImportSUP.pas (TfrmImportSUP.OpenVobSub) - window "Import Blu-ray SUP / DVD"; formShotChanges.pas (TfrmShotChanges.btnImportClick) - window "Shot changes"
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngselecttracktouse
 msgid "Select the track to use:"
@@ -2490,7 +2490,7 @@ msgctxt "proclocalize.lngtereduce"
 msgid "Reduce"
 msgstr "Reducir"
 
-#. Where: formImportSUP.pas (TfrmImportSUP.btnOCRClick) - window "Import Blu-ray SUP"
+#. Where: formImportSUP.pas (TfrmImportSUP.btnOCRClick) - window "Import Blu-ray SUP / DVD"
 #. What: message or text set by the code, group "CommonStrings"
 #. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
 #: proclocalize.lngtesseractlangerror
@@ -2498,7 +2498,7 @@ msgstr "Reducir"
 msgid "Tesseract could not load the language “%s”. Download it again from the languages window."
 msgstr "Tesseract no ha podido cargar el idioma «%s». Vuelve a descargarlo desde la ventana de idiomas."
 
-#. Where: formImportSUP.pas (TfrmImportSUP.btnOCRClick) - window "Import Blu-ray SUP"
+#. Where: formImportSUP.pas (TfrmImportSUP.btnOCRClick) - window "Import Blu-ray SUP / DVD"
 #. What: message or text set by the code, group "CommonStrings"
 #. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
 #: proclocalize.lngtesseractrunerror
@@ -5128,39 +5128,39 @@ msgstr "Crea una entrada para cada uno:"
 msgid "Preview:"
 msgstr "Avance:"
 
-#. Where: window "Import Blu-ray SUP"
+#. Where: window "Import Blu-ray SUP / DVD"
 #. What: button
 #: tfrmimportsup.btnclose.caption
 msgctxt "tfrmimportsup.btnclose.caption"
 msgid "Close"
 msgstr "Cerrar"
 
-#. Where: window "Import Blu-ray SUP"
+#. Where: window "Import Blu-ray SUP / DVD"
 #. What: button
 #: tfrmimportsup.btnimport.caption
 msgctxt "tfrmimportsup.btnimport.caption"
 msgid "Import"
 msgstr "Importar"
 
-#. Where: window "Import Blu-ray SUP"
+#. Where: window "Import Blu-ray SUP / DVD"
 #. What: button
 #: tfrmimportsup.btnlanguage.caption
 msgctxt "tfrmimportsup.btnlanguage.caption"
 msgid "..."
 msgstr "..."
 
-#. Where: window "Import Blu-ray SUP"
+#. Where: window "Import Blu-ray SUP / DVD"
 #. What: button
 #: tfrmimportsup.btnocr.caption
 msgid "OCR"
 msgstr "OCR"
 
-#. Where: title of the window "Import Blu-ray SUP" (formImportSUP.lfm)
+#. Where: title of the window "Import Blu-ray SUP / DVD" (formImportSUP.lfm)
 #: tfrmimportsup.caption
 msgid "Import Blu-ray SUP / DVD"
 msgstr "Importar Blu-ray SUP / DVD"
 
-#. Where: window "Import Blu-ray SUP"
+#. Where: window "Import Blu-ray SUP / DVD"
 #. What: label
 #: tfrmimportsup.lbllanguage.caption
 msgid "Language:"
@@ -5715,7 +5715,7 @@ msgstr "Importa una transcripción sin marcas de tiempo para sincronizarla con e
 msgid "Subtitles..."
 msgstr "Subtítulos..."
 
-#. Where: Main window, menu File > Import > Blu-ray SUP...
+#. Where: Main window, menu File > Import > Blu-ray SUP / DVD...
 #. What: command (category File)
 #: tfrmmain.actimportsup.caption
 msgctxt "tfrmmain.actimportsup.caption"
