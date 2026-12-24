@@ -27,7 +27,8 @@ uses
   UWFlatButton, UWSeekBar, UWStatusBar, UWEditAction, UWSubtitleAPI, BGRABitmap,
   BGRABitmapTypes, UWSystem.TimeUtils, LCLIntf, LCLType, ActnList, Buttons,
   laz.VirtualTrees, MPVPlayer, MPVPlayer.Core, UWSubtitleAPI.Formats, procTypes, procUndo,
-  LCLTranslator, UWSystem.Globalization, procLocalize, LMessages;
+  LCLTranslator, UWSystem.Globalization, procLocalize, LMessages,
+  procShotChangePreview;
 
 type
 
@@ -329,6 +330,8 @@ type
     actPaste: TAction;
     MenuItem296: TMenuItem;
     mnuVSTDivideEntry: TMenuItem;
+    mnuVSTDistributeEvenly: TMenuItem;
+    mnuWAVEDistributeEvenly: TMenuItem;
     mnuEditPasteSpecial: TMenuItem;
     mnuVideoDolbyVision: TMenuItem;
     mnuVSTPasteSpecial: TMenuItem;
@@ -1075,6 +1078,11 @@ type
     procedure DoThumbnailReady(Sender: TObject; const ATimeMS: Integer; const AFileName: String);
     procedure DoThumbnailsDone(Sender: TObject);
     procedure WAVESceneChangeListChange(Sender: TObject);
+    procedure WAVESceneChangeHover(Sender: TObject; const AIndex, ATimeMS, X: Integer);
+    procedure DoShotPreviewReady(Sender: TObject; const ATimeMS: Integer; const AFileName: String);
+    procedure DoShotPreviewDone(Sender: TObject);
+    procedure HideShotPreview;
+    procedure FocusMemoForNewEntry;
     procedure WAVEDynamicEditTime(Sender: TObject; const Time: Integer);
     procedure WAVEDynamicEditEnd(Sender: TObject);
     procedure DragPreviewTimerTimer(Sender: TObject);
@@ -1430,6 +1438,9 @@ type
     mnuViewProperties: TMenuItem; // View > Subtitle properties
     FThumbnailThread: TThread;    // TGenerateThumbnails, see formMain_WAVE
     FThumbnailsKey: String;       // video + crop of the thumbnails loaded
+    FShotPreview: TShotChangePreviewWindow; // frame of the shot change under the mouse
+    FShotPreviewThread: TThread;  // TGenerateThumbnails of that frame, if it isn't in the cache
+    FShotPreviewTime: Integer;    // the shot change shown, or -1
     FURLLoadTimer: TTimer;        // elapsed time while yt-dlp resolves an url
     FURLLoadStart: QWord;
     FLoadingURL: String;          // url being opened (for the error message)
@@ -1492,7 +1503,7 @@ var
 implementation
 
 uses
-  FormVideo, UWSpellcheck.Hunspell, RegExpr, procShortCut, procTranscription,
+  Math, FormVideo, UWSpellcheck.Hunspell, RegExpr, procShortCut, procTranscription,
   procConfig, procDialogs, procWorkspace, procVST, procVST_Loops,
   procUnDockVideoControls, procColorTheme, procFiles, procMPV, procSubtitle,
   procForms, UWSubtitleAPI.Tags, UWSubtitles.Utils, LazUTF8, procMRU, UWSystem.SysUtils,
@@ -1628,6 +1639,10 @@ begin
   // WAVE
   WAVE.DefaultThumbnail.LoadFromLazarusResource('video_countdown');
   WAVE.OnSceneChangeListChange := @WAVESceneChangeListChange;
+  WAVE.OnSceneChangeHover := @WAVESceneChangeHover;
+  FShotPreview := NIL;
+  FShotPreviewThread := NIL;
+  FShotPreviewTime := -1;
   WAVE.OnDynamicEditTime := @WAVEDynamicEditTime;
   WAVE.OnDynamicEditEnd  := @WAVEDynamicEditEnd;
   FDragPreviewRestoreMS  := -1;
@@ -1767,6 +1782,13 @@ begin
   if Assigned(VSTOptions.BackgroundBlock) then VSTOptions.BackgroundBlock.Free;
   // Thumbnails
   FreeThumbnails;
+  WAVE.OnSceneChangeHover := NIL;
+  if Assigned(FShotPreviewThread) then
+  begin
+    // not OnTerminate := NIL: see TGenerateThumbnails.Cancel
+    TGenerateThumbnails(FShotPreviewThread).Cancel;
+    FShotPreviewThread := NIL;
+  end;
   // Unlink Subtitles
   WAVE.Subtitles := NIL;
   // Free SubtitleAPI

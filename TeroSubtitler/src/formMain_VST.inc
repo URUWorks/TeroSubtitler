@@ -21,6 +21,48 @@
 
 // -----------------------------------------------------------------------------
 
+{$IFNDEF WINDOWS}
+// The mark of an entry with a note, a small red speech bubble. It was the
+// character UC_BOOKMARK (U+1F5ED, outside the BMP), that the fonts of macOS
+// don't have: a question mark was drawn instead (tester list of 24/12)
+procedure DrawNoteMark(const ACanvas: TCanvas; const ARect: TRect; const ARight: Boolean);
+var
+  h, w, bh, x, y, r: Integer;
+  OldBrush: TBrushStyle;
+  OldColor, OldPen: TColor;
+begin
+  h  := ACanvas.TextHeight('W');
+  w  := Max(Round(h * 0.8), 8);
+  bh := Max(Round(h * 0.55), 5);
+  r  := Max(bh div 3, 2);
+  if ARight then
+    x := ARect.Right - w - 1
+  else
+    x := ARect.Left + 2;
+  y := ARect.Top + Max(Round(h * 0.12), 1);
+
+  OldBrush := ACanvas.Brush.Style;
+  OldColor := ACanvas.Brush.Color;
+  OldPen   := ACanvas.Pen.Color;
+  try
+    ACanvas.Brush.Style := bsSolid;
+    ACanvas.Brush.Color := clRed;
+    ACanvas.Pen.Color   := clRed;
+    ACanvas.RoundRect(x, y, x + w, y + bh, r, r);
+    // the tail, down to the left
+    ACanvas.Polygon([Point(x + (w div 4), y + bh - 1),
+      Point(x + (w div 4), y + bh + Max(h div 4, 2)),
+      Point(x + (w div 2), y + bh - 1)]);
+  finally
+    ACanvas.Brush.Style := OldBrush;
+    ACanvas.Brush.Color := OldColor;
+    ACanvas.Pen.Color   := OldPen;
+  end;
+end;
+
+// -----------------------------------------------------------------------------
+{$ENDIF}
+
 procedure TfrmMain.VSTDrawInitialize(const ADrawMode: TVSTDrawMode);
 var
   TextHeight: Integer;
@@ -239,7 +281,11 @@ begin
            c := TargetCanvas.Font.Color;
            TargetCanvas.Font.Color := clRed;
            TS.Alignment := taLeftJustify;
+           {$IFDEF WINDOWS}
            TargetCanvas.TextRect(R, R.Left, R.Top, UC_BOOKMARK, TS);
+           {$ELSE}
+           DrawNoteMark(TargetCanvas, R, False);
+           {$ENDIF}
            TargetCanvas.Font.Color := c;
          end;
          // #
@@ -572,7 +618,11 @@ begin
     rr.Right -= 4;
     TargetCanvas.Font.Color := clRed;
     tl.Alignment := taRightJustify;
+    {$IFDEF WINDOWS}
     TargetCanvas.TextRect(rr, r.Left, r.Top, UC_BOOKMARK, tl);
+    {$ELSE}
+    DrawNoteMark(TargetCanvas, rr, True);
+    {$ENDIF}
   end;
 
 end;

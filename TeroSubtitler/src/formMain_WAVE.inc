@@ -1015,6 +1015,106 @@ end;
 
 // -----------------------------------------------------------------------------
 
+// the mouse is over the line of a shot change: its frame, in a small window
+// above the timeline (tester list of 24/12). The thumbnail already loaded
+// (Show thumbnails) or the one in the cache; if there is none, it's generated
+// in the background, only that one
+procedure TfrmMain.WAVESceneChangeHover(Sender: TObject; const AIndex, ATimeMS, X: Integer);
+var
+  j : Integer;
+  f : String;
+  P, B : TPoint;
+begin
+  // optional, Settings > Video (on by default)
+  if (AIndex < 0) or not MPVOptions.ShotChangePreview or not MPV.Core.IsMediaLoaded or
+    not Application.Active then
+  begin
+    HideShotPreview;
+    Exit;
+  end;
+
+  if FShotPreview = NIL then
+    FShotPreview := TShotChangePreviewWindow.Create(Self);
+
+  FShotPreviewTime := ATimeMS;
+  FShotPreview.Bitmap.SetSize(0, 0);
+
+  with WAVEOptions do
+  begin
+    j := BinarySearch_IntArray(ThumbnailTimes, ATimeMS);
+    if (j >= 0) and (j <= High(ThumbnailTimes)) and (j <= High(Thumbnails)) and
+      (ThumbnailTimes[j] = ATimeMS) and Assigned(Thumbnails[j]) and
+      (Thumbnails[j].Width > 0) and (Thumbnails[j].Height > 0) and
+      (FThumbnailsKey <> '') then
+      FShotPreview.Bitmap.Assign(Thumbnails[j])
+    else
+    begin
+      f := GetThumbnailCacheFile(MPV.Core.FileName, ATimeMS, WAVE.OffsetMs, MPV.Core.VideoCrop);
+      if FileExists(f) then
+      begin
+        try
+          FShotPreview.Bitmap.LoadFromFile(f);
+        except
+          FShotPreview.Bitmap.SetSize(0, 0);
+        end;
+      end
+      else if FileExists(GetExtractAppFile) then
+      begin
+        if Assigned(FShotPreviewThread) then
+        begin
+          // not OnTerminate := NIL: see TGenerateThumbnails.Cancel
+          TGenerateThumbnails(FShotPreviewThread).Cancel;
+          FShotPreviewThread := NIL;
+        end;
+        FShotPreviewThread := TGenerateThumbnails.Create(MPV.Core.FileName,
+          [ATimeMS], Workspace.FPS.OutputFPS.FPS, @DoShotPreviewReady,
+          @DoShotPreviewDone, WAVE.OffsetMs);
+        TGenerateThumbnails(FShotPreviewThread).Crop := MPV.Core.VideoCrop;
+        FShotPreviewThread.Start;
+      end;
+    end;
+  end;
+
+  P := WAVE.ClientToScreen(Point(X, 0));
+  B := WAVE.ClientToScreen(Point(X, WAVE.Height));
+  FShotPreview.ShowAt(P.X, P.Y - 2, B.Y + 2, GetTimeStr(ATimeMS));
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure TfrmMain.DoShotPreviewReady(Sender: TObject; const ATimeMS: Integer; const AFileName: String);
+begin
+  if (Sender = NIL) or (Sender <> FShotPreviewThread) then Exit;
+  // the mouse is still over that shot change
+  if (FShotPreview = NIL) or not FShotPreview.Visible or (FShotPreviewTime <> ATimeMS) then Exit;
+
+  try
+    FShotPreview.Bitmap.LoadFromFile(AFileName);
+  except
+    FShotPreview.Bitmap.SetSize(0, 0);
+  end;
+  FShotPreview.Refresh;
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure TfrmMain.DoShotPreviewDone(Sender: TObject);
+begin
+  if Sender = FShotPreviewThread then
+    FShotPreviewThread := NIL;
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure TfrmMain.HideShotPreview;
+begin
+  FShotPreviewTime := -1;
+  if Assigned(FShotPreview) and FShotPreview.Visible then
+    FShotPreview.Hide;
+end;
+
+// -----------------------------------------------------------------------------
+
 procedure TfrmMain.WAVESceneChangeListChange(Sender: TObject);
 begin
   // scene changes imported/detected/added/deleted: only the new ones are

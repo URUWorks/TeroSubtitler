@@ -147,7 +147,7 @@
 {"hash":140267072,"name":"tfrmmain.actvaligntotop.caption","sourcebytes":[86,101,114,116,105,99,97,108,32,97,108,105,103,110,32,116,111,32,116,111,112],"value":"Vertical align to top"},
 {"hash":190432187,"name":"tfrmmain.actautobreakentry.caption","sourcebytes":[65,117,116,111,98,114,101,97,107],"value":"Autobreak"},
 {"hash":35005955,"name":"tfrmmain.actautobreakentry.hint","sourcebytes":[83,112,108,105,116,32,97,32,108,111,110,103,32,108,105,110,101,32,105,110,116,111,32,116,119,111,32,111,114,32,109,111,114,101,32,108,105,110,101,115],"value":"Split a long line into two or more lines"},
-{"hash":86894462,"name":"tfrmmain.actaddnote.caption","sourcebytes":[65,100,100,32,110,111,116,101,46,46,46],"value":"Add note..."},
+{"hash":111961694,"name":"tfrmmain.actaddnote.caption","sourcebytes":[78,111,116,101,115,46,46,46],"value":"Notes..."},
 {"hash":230161950,"name":"tfrmmain.actqualitycheck.caption","sourcebytes":[81,117,97,108,105,116,121,32,99,104,101,99,107,46,46,46],"value":"Quality check..."},
 {"hash":90923006,"name":"tfrmmain.actbatchconvert.caption","sourcebytes":[66,97,116,99,104,32,99,111,110,118,101,114,116,46,46,46],"value":"Batch convert..."},
 {"hash":83153470,"name":"tfrmmain.actgototime.caption","sourcebytes":[71,111,32,116,111,32,116,105,109,101,46,46,46],"value":"Go to time..."},

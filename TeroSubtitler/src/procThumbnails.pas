@@ -66,6 +66,9 @@ type
 
 // the folder of the thumbnails of a video (also a cache between sessions)
 function GetThumbnailsCacheDir(const AVideoFile: String): String;
+// the file of the thumbnail of a shot change (entry time) in that folder, as
+// TGenerateThumbnails names it
+function GetThumbnailCacheFile(const AVideoFile: String; const ATimeMS, AVideoOffset: Integer; const ACrop: TRect): String;
 
 // -----------------------------------------------------------------------------
 
@@ -121,6 +124,38 @@ end;
 
 // -----------------------------------------------------------------------------
 
+function CropToFilter(const ARect: TRect): String;
+begin
+  if ARect.IsEmpty then
+    Result := ''
+  else
+    Result := Format('crop=%d:%d:%d:%d', [ARect.Width, ARect.Height, ARect.Left, ARect.Top]);
+end;
+
+// -----------------------------------------------------------------------------
+
+// the files are named by time, so they are also a cache ("d" = 24-bit with the
+// display aspect ratio, anamorphic videos looked distorted). With the Auto-crop
+// of the player they are cropped too, and a cropped one is another file (the
+// crop is in its name): the full frame ones stay as they are. Both go to the
+// project (.tero1)
+function ThumbnailBaseName(const ATimeMS, AVideoOffset: Integer; const ACropFilter: String): String;
+begin
+  Result := (ATimeMS - AVideoOffset).ToString + 'd';
+  if not ACropFilter.IsEmpty then
+    Result := Result + '_' + ACropFilter.Replace('crop=', '').Replace(':', '_');
+end;
+
+// -----------------------------------------------------------------------------
+
+function GetThumbnailCacheFile(const AVideoFile: String; const ATimeMS, AVideoOffset: Integer; const ACrop: TRect): String;
+begin
+  Result := ConcatPaths([GetThumbnailsCacheDir(AVideoFile),
+    ThumbnailBaseName(ATimeMS, AVideoOffset, CropToFilter(ACrop)) + '.bmp']);
+end;
+
+// -----------------------------------------------------------------------------
+
 { TGenerateThumbnails }
 
 // -----------------------------------------------------------------------------
@@ -165,10 +200,7 @@ end;
 
 procedure TGenerateThumbnails.SetCrop(const ARect: TRect);
 begin
-  if ARect.IsEmpty then
-    FCrop := ''
-  else
-    FCrop := Format('crop=%d:%d:%d:%d', [ARect.Width, ARect.Height, ARect.Left, ARect.Top]);
+  FCrop := CropToFilter(ARect);
 end;
 
 // -----------------------------------------------------------------------------
@@ -333,14 +365,8 @@ begin
       begin
         if Terminated then Exit;
 
-        // the files are named by time, so they are also a cache ("d" = 24-bit
-        // with the display aspect ratio, anamorphic videos looked distorted).
-        // With the Auto-crop of the player they are cropped too, and a cropped
-        // one is another file (the crop is in its name): the full frame ones
-        // stay as they are. Both go to the project (.tero1)
-        n := (FTimes[i] - FVideoOffset).ToString + 'd';
-        if not FCrop.IsEmpty then
-          n := n + '_' + FCrop.Replace('crop=', '').Replace(':', '_');
+        // named by time, a cache (see ThumbnailBaseName)
+        n := ThumbnailBaseName(FTimes[i], FVideoOffset, FCrop);
         s := ConcatPaths([FTempDir, n + '.bmp']);
         // ffmpeg writes to a temporary name that is renamed when it ends well:
         // a ffmpeg killed when the thread is cancelled (another video, the

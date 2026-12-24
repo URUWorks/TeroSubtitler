@@ -382,10 +382,33 @@ end;
 
 // -----------------------------------------------------------------------------
 
+// after inserting one entry the next step is to write its text: the focus
+// goes to the text box (tester list of 24/12), Esc goes back to the list or
+// the timeline. Several entries inserted at once keep the focus where it was
+procedure TfrmMain.FocusMemoForNewEntry;
+begin
+  if (Workspace.ViewMode <> vmList) or not LayoutVST.Visible or (VST.SelectedCount <> 1) then Exit;
+
+  if WAVE.Focused then
+    FEditReturnCtrl := WAVE
+  else if VST.Focused then
+    FEditReturnCtrl := VST
+  else if mmoText.Focused or mmoTranslation.Focused then
+    Exit // already there (its text is the new entry's)
+  else
+    FEditReturnCtrl := NIL;
+  FocusMemo(False);
+end;
+
+// -----------------------------------------------------------------------------
+
 procedure TfrmMain.actInsertEntryBeforeExecute(Sender: TObject);
 begin
   if Workspace.ViewMode = vmList then
-    VSTInsertEntries(VST, True)
+  begin
+    VSTInsertEntries(VST, True);
+    FocusMemoForNewEntry;
+  end
   else if Workspace.ViewMode = vmSource then
     mmoSourceView.Lines.Insert(mmoSourceView.CaretPos.Y, '')
   else
@@ -397,7 +420,10 @@ end;
 procedure TfrmMain.actInsertEntryExecute(Sender: TObject);
 begin
   if Workspace.ViewMode = vmList then
-    VSTInsertEntries(VST)
+  begin
+    VSTInsertEntries(VST);
+    FocusMemoForNewEntry;
+  end
   else if Workspace.ViewMode = vmSource then
     mmoSourceView.Lines.Insert(mmoSourceView.CaretPos.Y+1, '')
   else
@@ -850,13 +876,21 @@ begin
         Sel.InitialTime := it;
         Sel.FinalTime   := ft;
       end;
-      WAVE.SelectSubtitle(InsertSubtitle(Subtitles.FindInsertPos(Sel), Sel), True, False);
+      i := InsertSubtitle(Subtitles.FindInsertPos(Sel), Sel);
+      WAVE.SelectSubtitle(i, True, False);
+      // WAVE.SelectSubtitle doesn't select it in the list (only a click in the
+      // timeline does): the text box kept showing the previous entry, or none,
+      // and what was typed there didn't go to the new entry
+      VSTSelectNode(VST, i, True, True);
+      FocusMemoForNewEntry;
     end
     else if WAVE.SelectionIsEmpty then
     begin
       i := Subtitles.FindInsertPos(WAVE.CursorPosMS, WAVE.CursorPosMS);
       i := InsertSubtitle(i, WAVE.CursorPosMS, CalcNewSubtitleFinalTime(i-1, WAVE.CursorPosMS), '', '');
       WAVE.SelectSubtitle(i, True, False);
+      VSTSelectNode(VST, i, True, True);
+      FocusMemoForNewEntry;
     end;
   end;
 end;
@@ -1378,11 +1412,33 @@ end;
 // -----------------------------------------------------------------------------
 
 procedure TfrmMain.actExtendToShotChangeUpdate(Sender: TObject);
+var
+  A: TAction;
+  Run: PVirtualNode;
+  SC: TIntegerDynArray;
+  b: Boolean;
 begin
-  // greyed out without shot changes (or without entries selected)
-  (Sender as TAction).Enabled := ActionsByValEnabled(Sender as TAction) and
-    (Subtitles.Count > 0) and (VST.SelectedCount > 0) and
-    (WAVE.GetSceneChangeCount > 0);
+  // greyed out without shot changes, without entries selected, and when no
+  // selected entry would change: the previous/next entry is in the way, or
+  // there is no shot change before/after it (tester list of 24/12). The same
+  // rule as the action (ExtendStart/EndToShotChangeTime)
+  A := Sender as TAction;
+  b := False;
+  if ActionsByValEnabled(A) and (Subtitles.Count > 0) and (VST.SelectedCount > 0) and
+    (WAVE.GetSceneChangeCount > 0) then
+  begin
+    SC  := WAVE.GetSceneChangeList;
+    Run := VST.GetFirstSelected;
+    while Assigned(Run) and not b do
+    begin
+      if A = actExtendStartToShotChange then
+        b := ExtendStartToShotChangeTime(SC, Run^.Index) >= 0
+      else
+        b := ExtendEndToShotChangeTime(SC, Run^.Index) >= 0;
+      Run := VST.GetNextSelected(Run);
+    end;
+  end;
+  A.Enabled := b;
 end;
 
 // -----------------------------------------------------------------------------
@@ -1983,18 +2039,24 @@ end;
 
 // -----------------------------------------------------------------------------
 
+// Notes...: the note of the entry can be added, edited or deleted (tester
+// list of 24/12, it was "Add note..."). Undo only if it changed
 procedure TfrmMain.actAddNoteExecute(Sender: TObject);
 var
   Idx: Integer;
+  s: String;
 begin
   if VST.SelectedCount = 1 then
   begin
     Idx := VSTFocusedNode(VST);
-    with Subtitles.ItemPointer[Idx]^ do
+    if not Subtitles.ValidIndex(Idx) then Exit;
+    s := Subtitles[Idx].Notes;
+    if NotesDialog(Format('%s (#%d)', [lngNotes, Idx+1]), s) and (s <> Subtitles[Idx].Notes) then
     begin
       UndoInstance.AddUndo(utSubtitleChange, Idx, Subtitles[Idx]);
-      Notes := InputDialog(lngAddNote, '', Notes, '', '', 135);
+      Subtitles.ItemPointer[Idx]^.Notes := s;
       SubtitleChanged(True, True);
+      VST.Invalidate;
     end;
   end;
 end;

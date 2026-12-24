@@ -42,7 +42,7 @@ uses
   procProjectFile, formCustomImageFormat, procCustomFormat, procDialogs,
   formExportSUP, formGenerateVideo, procGenerateVideo, procLocalize,
   formCharacterMap, formRoundTime, formStatistics, formGenerateBlankVideo,
-  procThumbnails, formStreamExtractor, formPauses, formImportPlainText,
+  procThumbnails, procShotChangePreview, formStreamExtractor, formPauses, formImportPlainText,
   formCustomSelectDlgWithPreview, formTTS, formVideoDubbing, formImportSUP,
   formImportSUPLanguages, procMacOpenFiles, procMacMediaKeys, procMacMenuKeys,
   procMacSystemMenus, procMacTextView, procMacAdjustSizeFix,

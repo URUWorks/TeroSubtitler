@@ -28,6 +28,9 @@ uses
 { Custom inputbox dialog }
 
 function InputDialog(const ACaption, APrompt, ADefault: String; const AHelp: String = ''; const AURL: String = ''; const AHeight: Integer = 93; const AOnlyNumbers: Boolean = False): String;
+// the notes of an entry: edited, or deleted with "Delete note" (or leaving the
+// text empty). False if cancelled, ANotes is the new text otherwise
+function NotesDialog(const ACaption: String; var ANotes: String): Boolean;
 
 { Custom message dialogs }
 
@@ -54,7 +57,7 @@ function GetFileFromOpenDialog(const ADefault: String = ''): String;
 implementation
 
 uses
-  Dialogs, formCustomInputDlg;
+  Dialogs, Controls, StdCtrls, Math, formCustomInputDlg;
 
 // -----------------------------------------------------------------------------
 
@@ -71,6 +74,52 @@ begin
     Result := Execute(ACaption, APrompt, ADefault, AHeight, AOnlyNumbers);
   finally
     Free;
+  end;
+end;
+
+// -----------------------------------------------------------------------------
+
+function NotesDialog(const ACaption: String; var ANotes: String): Boolean;
+var
+  Dlg: TfrmCustomInputDlg;
+  btnDelete: TButton;
+  s: String;
+begin
+  Result := False;
+  Dlg := TfrmCustomInputDlg.Create(NIL);
+  try
+    // left, on the row of OK and Cancel; only when there is a note to delete
+    btnDelete := TButton.Create(Dlg);
+    btnDelete.Parent      := Dlg;
+    btnDelete.Caption     := lngDeleteNote;
+    btnDelete.ModalResult := mrAbort;
+    // the same height and row as OK, also after Execute resizes the dialog
+    btnDelete.AutoSize    := False;
+    btnDelete.Width       := Max(Dlg.btnOk.Width, Dlg.Canvas.TextWidth(lngDeleteNote) + Dlg.Scale96ToForm(24));
+    btnDelete.AnchorSideLeft.Control   := Dlg.mmoInput;
+    btnDelete.AnchorSideLeft.Side      := asrLeft;
+    btnDelete.AnchorSideTop.Control    := Dlg.btnOk;
+    btnDelete.AnchorSideTop.Side       := asrTop;
+    btnDelete.AnchorSideBottom.Control := Dlg.btnOk;
+    btnDelete.AnchorSideBottom.Side    := asrBottom;
+    btnDelete.Anchors     := [akLeft, akTop, akBottom];
+    btnDelete.TabOrder    := Dlg.btnCancel.TabOrder + 1;
+    btnDelete.Visible     := not ANotes.IsEmpty;
+    Dlg.lblHelp.Visible   := False;
+
+    s := Dlg.Execute(ACaption, '', ANotes, 135);
+    case Dlg.ModalResult of
+      mrOK    : begin
+                  ANotes := s;
+                  Result := True;
+                end;
+      mrAbort : begin
+                  ANotes := '';
+                  Result := True;
+                end;
+    end;
+  finally
+    Dlg.Free;
   end;
 end;
 

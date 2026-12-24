@@ -34,6 +34,9 @@
 
 procedure TUWWaveformDisplayer.DoSceneChangeListChange;
 begin
+  // the index under the mouse is of the old list
+  SetHoverSceneChange(-1);
+
   // the thumbnails are drawn at the scene changes (and their row is only
   // shown if there are scene changes), redraw the wave too
   if FDrawThumbnails then

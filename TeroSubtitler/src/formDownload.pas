@@ -73,7 +73,63 @@ implementation
 
 uses
   procTypes, procWorkspace, procDialogs, procColorTheme, UWSystem.TimeUtils,
-  Zipper;
+  Zipper, Clipbrd;
+
+type
+
+  // "Copy the link" of the error message: the link of the file that failed
+  TDownloadErrorLink = class
+    URL: String;
+    procedure Click(Sender: TObject);
+  end;
+
+procedure TDownloadErrorLink.Click(Sender: TObject);
+begin
+  Clipboard.AsText := URL;
+end;
+
+// -----------------------------------------------------------------------------
+
+// The reason of a failed download, for the user. Before, the message was
+// "No content downloaded, missing file or no Internet connection." followed by
+// the raw error (an exception, "HTTP 404" or only "404") and the whole link,
+// that didn't wrap, in bold and centered (tester list of 24/12)
+function DownloadErrorText(const AErrMsg, AURL, ALocalFile: String): String;
+var
+  s, FileName: String;
+  Code, i: Integer;
+begin
+  // the name of the file, without the parameters of the link
+  FileName := AURL;
+  i := Pos('?', FileName);
+  if i > 0 then FileName := Copy(FileName, 1, i-1);
+  FileName := Copy(FileName, LastDelimiter('/', FileName) + 1, MaxInt);
+  if FileName.IsEmpty then FileName := ExtractFileName(ALocalFile);
+
+  // the HTTP status: "HTTP 404", "404" or the exception of fphttpclient
+  // ("Unexpected response status code: 404")
+  s := Trim(AErrMsg);
+  if s.StartsWith('HTTP ') then
+    s := Copy(s, 6, MaxInt)
+  else if Pos('status code:', LowerCase(s)) > 0 then
+    s := Trim(Copy(s, Pos('status code:', LowerCase(s)) + 12, MaxInt));
+  Code := StrToIntDef(s, 0);
+
+  Result := Format(lngDownloadFailedFile, [FileName]) + LineEnding + LineEnding;
+  if (Code = 404) or (Code = 410) then
+    Result := Result + lngDownloadNotOnServer
+  else if Code >= 400 then
+    Result := Result + Format(lngDownloadServerError, [IntToStr(Code)])
+  else if (AErrMsg <> '') and (AErrMsg = ExtractFileDir(ALocalFile)) then
+    Result := Result + Format(lngDownloadFolderError, [AErrMsg])
+  else
+  begin
+    Result := Result + lngDownloadNoConnection;
+    // what the connection said (a proxy, a certificate...), it helps to know why
+    if AErrMsg <> '' then
+      Result := Result + LineEnding + LineEnding + Format(lngDownloadDetails, [AErrMsg]);
+  end;
+end;
 
 {$R *.lfm}
 
@@ -237,6 +293,8 @@ end;
 // -----------------------------------------------------------------------------
 
 function ShowDownloadDialog(const AURL, ALocalFile: String; const ADeleteFileOnCancel: Boolean = True): TDownloadResult;
+var
+  Link: TDownloadErrorLink;
 begin
   with TfrmDownload.Create(NIL) do
   try
@@ -248,11 +306,17 @@ begin
       if ADeleteFileOnCancel and FileExists(ALocalFile) then
         DeleteFile(ALocalFile);
 
-      // the reason helps to know what failed (HTTP status, folder, connection)
-      if FErrMsg <> '' then
-        ShowErrorMessageDialog(lngFailedToDownload + LineEnding + LineEnding + FErrMsg + LineEnding + AURL)
-      else
-        ShowErrorMessageDialog(lngFailedToDownload);
+      // the reason helps to know what failed (HTTP status, folder,
+      // connection), and the link can be copied (to download it by hand or
+      // to report it)
+      Link := TDownloadErrorLink.Create;
+      try
+        Link.URL := AURL;
+        ShowErrorMessageDialog(DownloadErrorText(FErrMsg, AURL, ALocalFile), '',
+          False, False, lngCopyLink, @Link.Click);
+      finally
+        Link.Free;
+      end;
     end
     else if Result = dfCanceled then
     begin

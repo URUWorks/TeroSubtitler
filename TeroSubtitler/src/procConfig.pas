@@ -295,6 +295,7 @@ begin
     AutoStartPlaying       := False;
     PreviewFrameOnDrag     := True;
     AutoExtractWaveform    := False;
+    ShotChangePreview      := True;
     SeekTime               := 5000;
     FrameStep              := 1;
     Volume.Percent         := 75;
@@ -741,6 +742,7 @@ begin
         AutoStartPlaying := GetValue('AutoStartPlaying', AutoStartPlaying);
         PreviewFrameOnDrag := GetValue('PreviewFrameOnDrag', PreviewFrameOnDrag);
         AutoExtractWaveform := GetValue('AutoExtractWaveform', AutoExtractWaveform);
+        ShotChangePreview := GetValue('ShotChangePreview', ShotChangePreview);
         SubtitleToShow := TSubtitleMode(GetValue('SubtitleToShow', Integer(SubtitleToShow)));
         actMediaAutoScroll.Checked := GetValue('UpdateListOnPreview', actMediaAutoScroll.Checked);
         actMediaChangePlayRate.Checked := GetValue('MediaChangePlayRate', actMediaChangePlayRate.Checked);
@@ -1270,6 +1272,7 @@ begin
         SetValue('AutoStartPlaying', AutoStartPlaying);
         SetValue('PreviewFrameOnDrag', PreviewFrameOnDrag);
         SetValue('AutoExtractWaveform', AutoExtractWaveform);
+        SetValue('ShotChangePreview', ShotChangePreview);
         SetValue('SubtitleToShow', Integer(SubtitleToShow));
         SetValue('UpdateListOnPreview', actMediaAutoScroll.Checked);
         SetValue('MediaChangePlayRate', actMediaChangePlayRate.Checked);

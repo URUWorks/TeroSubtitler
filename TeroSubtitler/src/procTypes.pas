@@ -434,6 +434,7 @@ type
     AutoStartPlaying       : Boolean;
     PreviewFrameOnDrag     : Boolean; // seek the video while dragging an entry in the timeline
     AutoExtractWaveform    : Boolean; // extract the waveform when a video without one is loaded
+    ShotChangePreview      : Boolean; // the frame of the shot change under the mouse, in the timeline
     SubtitleToShow         : TSubtitleMode;
     SeekTime               : Integer;
     FrameStep              : Byte;

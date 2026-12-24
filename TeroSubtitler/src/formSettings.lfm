@@ -1705,7 +1705,7 @@ object frmSettings: TfrmSettings
       TabOrder = 0
     end
     object lblSeekTime: TLabel
-      AnchorSideTop.Control = chkAutoExtractWaveform
+      AnchorSideTop.Control = chkShotChangePreview
       AnchorSideTop.Side = asrBottom
       Left = 0
       Height = 19
@@ -1846,6 +1846,17 @@ object frmSettings: TfrmSettings
       AutoSize = False
       Caption = 'Extract the waveform automatically when loading a video'
       TabOrder = 4
+    end
+    object chkShotChangePreview: TUWCheckBox
+      AnchorSideTop.Control = chkAutoExtractWaveform
+      AnchorSideTop.Side = asrBottom
+      Left = 0
+      Height = 24
+      Top = 125
+      Width = 22
+      AutoSize = False
+      Caption = 'Show the frame of a shot change when the mouse is over its line in the timeline'
+      TabOrder = 5
     end
   end
   object lyoFileTypeAssociations: TUWLayout

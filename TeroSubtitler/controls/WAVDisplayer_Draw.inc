@@ -1331,8 +1331,10 @@ begin
   else
     NextT := MaxInt;
 
-  if (t < FPositionMS + FPageSizeMS) and (NextT > FPositionMS) then
-    UpdateView([uvfPageSize]);
+  // the redraw of several thumbnails is done once (see FThumbRedrawTimer)
+  if (t < FPositionMS + FPageSizeMS) and (NextT > FPositionMS) and
+    not FThumbRedrawTimer.Enabled then
+    FThumbRedrawTimer.Enabled := True;
 end;
 
 //------------------------------------------------------------------------------

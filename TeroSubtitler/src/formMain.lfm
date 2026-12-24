@@ -3946,7 +3946,7 @@ object frmMain: TfrmMain
     object actAddNote: TAction
       Tag = 1
       Category = 'Editor'
-      Caption = 'Add note...'
+      Caption = 'Notes...'
       OnExecute = actAddNoteExecute
     end
     object actQualityCheck: TAction
@@ -5588,6 +5588,9 @@ object frmMain: TfrmMain
     object mnuVSTDivideEntry: TMenuItem
       Action = actDivideEntry
     end
+    object mnuVSTDistributeEvenly: TMenuItem
+      Action = actDistributeEntriesEvenly
+    end
     object Separator22: TMenuItem
       Caption = '-'
     end
@@ -5820,6 +5823,9 @@ object frmMain: TfrmMain
     end
     object MenuItem293: TMenuItem
       Action = actCombineEntries
+    end
+    object mnuWAVEDistributeEvenly: TMenuItem
+      Action = actDistributeEntriesEvenly
     end
     object Separator61: TMenuItem
       Caption = '-'

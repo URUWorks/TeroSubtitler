@@ -99,6 +99,9 @@ type
   TSelectedSubtitleItemEvent = procedure(Sender: TObject; const Index: Integer; const SubtitleItem: TUWSubtitleItem; const IsDynamic: Boolean) of object;
   TTimeLineClickEvent        = procedure(Sender: TObject; const Time: Integer) of object;
   TSubtitleItemIndexEvent    = procedure(Sender: TObject; const Index: Integer) of object;
+  // the mouse is over the line of a scene change (AIndex >= 0) or left it
+  // (AIndex = -1). X is the x of the line, in the control
+  TSceneChangeHoverEvent     = procedure(Sender: TObject; const AIndex, ATimeMS, X: Integer) of object;
 
   // entries moved together (several selected entries dragged at once)
   TMovedSubtitleItem = record
@@ -219,6 +222,12 @@ type
     FSceneChangeList    : TIntegerDynArray;
     FSceneChangeEnabled : Boolean;
     FOnSceneChangeListChange : TNotifyEvent;
+    FOnSceneChangeHover      : TSceneChangeHoverEvent;
+    FHoverSceneChange        : Integer; // index of the scene change under the mouse, or -1
+    // the thumbnails that arrive are redrawn together, at most every 150 ms:
+    // a redraw for each one (the whole timeline) froze the app while a long
+    // list of shot changes was applied with the thumbnails shown
+    FThumbRedrawTimer        : TTimer;
 
     FMouseIsDown                 : Boolean;
     FEnableMouseAntiOverlapping  : Boolean;
@@ -302,6 +311,9 @@ type
     procedure SetPositionMS(NewPosition: Integer);
     procedure OnScrollBarChange(Sender: TObject);
     procedure OnAutoScrollTimer(Sender: TObject);
+    procedure OnThumbRedrawTimer(Sender: TObject);
+    function SceneChangeAtX(const X: Integer): Integer;
+    procedure SetHoverSceneChange(const AIndex: Integer);
     procedure CheckAutoScroll;
     procedure StopAutoScroll;
     procedure ValidateSelection;
@@ -357,6 +369,7 @@ type
     procedure MouseDown(Button: TMouseButton; Shift: TShiftState; X, Y: Integer); override;
     procedure MouseMove(Shift: TShiftState; X, Y: Integer); override;
     procedure MouseUp(Button: TMouseButton; Shift: TShiftState; X, Y: Integer); override;
+    procedure MouseLeave; override;
     procedure Click; override;
     procedure DblClick; override;
     function DoMouseWheel(Shift: TShiftState; WheelDelta: Integer; MousePos: TPoint): Boolean; override;
@@ -476,6 +489,7 @@ type
     // Shift+click on another entry: select the entries from the selected one to it
     property OnSubtitleItemRangeSelect     : TSubtitleItemIndexEvent      read FOnSubtitleItemRangeSelect    write FOnSubtitleItemRangeSelect;
     property OnSceneChangeListChange       : TNotifyEvent                 read FOnSceneChangeListChange      write FOnSceneChangeListChange;
+    property OnSceneChangeHover            : TSceneChangeHoverEvent       read FOnSceneChangeHover           write FOnSceneChangeHover;
     //property OnSubtitleItemStartDblClick   : TSubtitleItemDblClickEvent   read FOnSubtitleItemStartDblClick  write FOnSubtitleItemStartDblClick;
     //property OnSubtitleItemStopDblClick    : TSubtitleItemDblClickEvent   read FOnSubtitleItemStopDblClick   write FOnSubtitleItemStopDblClick;
 
@@ -669,6 +683,12 @@ begin
   FAutoScrollTimer.Enabled  := False;
   FAutoScrollTimer.Interval := 40;
   FAutoScrollTimer.OnTimer  := @OnAutoScrollTimer;
+
+  FHoverSceneChange          := -1;
+  FThumbRedrawTimer          := TTimer.Create(Self);
+  FThumbRedrawTimer.Enabled  := False;
+  FThumbRedrawTimer.Interval := 150;
+  FThumbRedrawTimer.OnTimer  := @OnThumbRedrawTimer;
   FLastMoveX       := 0;
   FLastMoveY       := 0;
   FLastMoveShift   := [];
@@ -746,6 +766,8 @@ begin
 
   FAutoScrollTimer.Enabled := False;
   FAutoScrollTimer.OnTimer := NIL;
+  FThumbRedrawTimer.Enabled := False;
+  FThumbRedrawTimer.OnTimer := NIL;
 
   ClearThumbCache;
   {$IFDEF USEBGRABITMAP}
@@ -1590,6 +1612,7 @@ var
 begin
   inherited;
 
+  SetHoverSceneChange(-1);
   FPrevSubIdx := -1;
   FNextSubIdx := -1;
   FNeighbourSub := NIL;
@@ -1936,6 +1959,12 @@ begin
   inherited;
 
   if (ssDouble in Shift) or (not IsTimeLineEnabled) then Exit;
+
+  // the shot change under the mouse (shows its frame, see OnSceneChangeHover)
+  if FMouseIsDown or FSplitDragging or IsOnSplitLine(Y) then
+    SetHoverSceneChange(-1)
+  else
+    SetHoverSceneChange(SceneChangeAtX(X));
 
   if FSplitDragging then
   begin
@@ -2425,6 +2454,8 @@ var
   ScrollAmount : Integer;
 begin
   Result := True;
+  // the view moves: the line is not under the mouse anymore
+  SetHoverSceneChange(-1);
 
   ScrollAmount := Round(FPageSizeMS / 4); // scroll amount = 1/4 of visible interval
   if (ScrollAmount = 0) then ScrollAmount := 1;
@@ -2782,6 +2813,87 @@ begin
     if (FLastMoveX >= AutoScrollEdge) and (FLastMoveX <= Width - AutoScrollEdge) then
       FAutoScrollBlocked := False;
   end;
+end;
+
+//------------------------------------------------------------------------------
+
+procedure TUWWaveformDisplayer.MouseLeave;
+begin
+  inherited;
+  SetHoverSceneChange(-1);
+end;
+
+//------------------------------------------------------------------------------
+
+// the scene change whose line is at X (3 px to each side), or -1
+function TUWWaveformDisplayer.SceneChangeAtX(const X: Integer): Integer;
+var
+  lo, hi, mid, i, x1, d, Best, BestD, Win: Integer;
+begin
+  Result := -1;
+  if not FSceneChangeEnabled or (Length(FSceneChangeList) = 0) or (FPageSizeMS <= 0) then Exit;
+
+  Win := Max(UIScale(3), 3);
+  // the first one at or after the left of the window (the list is sorted)
+  lo := 0;
+  hi := Length(FSceneChangeList);
+  mid := FPositionMS + PixelToTime(Max(X - Win, 0));
+  while lo < hi do
+  begin
+    i := (lo + hi) div 2;
+    if FSceneChangeList[i] < mid then
+      lo := i + 1
+    else
+      hi := i;
+  end;
+
+  Best  := -1;
+  BestD := MaxInt;
+  for i := Max(lo - 1, 0) to High(FSceneChangeList) do
+  begin
+    if FSceneChangeList[i] < FPositionMS then Continue;
+    x1 := TimeToPixel(FSceneChangeList[i] - FPositionMS);
+    if x1 > X + Win then Break;
+    d := Abs(x1 - X);
+    if (d <= Win) and (d < BestD) then
+    begin
+      Best  := i;
+      BestD := d;
+    end;
+  end;
+  Result := Best;
+end;
+
+//------------------------------------------------------------------------------
+
+procedure TUWWaveformDisplayer.SetHoverSceneChange(const AIndex: Integer);
+var
+  t, x: Integer;
+begin
+  if AIndex = FHoverSceneChange then Exit;
+  FHoverSceneChange := AIndex;
+  if not Assigned(FOnSceneChangeHover) then Exit;
+
+  if (AIndex >= 0) and (AIndex <= High(FSceneChangeList)) then
+  begin
+    t := FSceneChangeList[AIndex];
+    x := TimeToPixel(t - FPositionMS);
+    FOnSceneChangeHover(Self, AIndex, t, x);
+  end
+  else
+  begin
+    FHoverSceneChange := -1;
+    FOnSceneChangeHover(Self, -1, -1, -1);
+  end;
+end;
+
+//------------------------------------------------------------------------------
+
+procedure TUWWaveformDisplayer.OnThumbRedrawTimer(Sender: TObject);
+begin
+  FThumbRedrawTimer.Enabled := False;
+  if ThumbnailsVisible then
+    UpdateView([uvfPageSize]);
 end;
 
 //------------------------------------------------------------------------------

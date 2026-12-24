@@ -711,6 +711,30 @@ begin
             FixedItem.FinalTime   := FixedItem.InitialTime + Profile^.MinDuration;
             FixedItem.ErrorsFixed := [etTimeTooShort];
             Add(NewItem(FixedItem));
+          end
+          else
+          begin
+            // the next one is in the way: the end up to it (min gap) and the
+            // rest before the start, as far as the previous one lets it (min
+            // gap). Before, these were not listed at all (tester list of
+            // 24/12); if there is no room at all, it's left as it is
+            x := Max(OverlapGapTime(WIT[Nx], -1, GapMs), Integer(FixedItem.FinalTime));
+            z := x - Profile^.MinDuration;
+            if (Workspace.WorkMode = wmFrames) and (ChainFPS > 0) then
+              z := FramesToTime(TimeToFrames(z, ChainFPS), ChainFPS);
+            if HasPrev then
+              z := Max(z, OverlapGapTime(PrevFixed.FinalTime, 1, GapMs))
+            else
+              z := Max(z, 0);
+            z := Min(z, Integer(FixedItem.InitialTime));
+
+            if (x <> Integer(FixedItem.FinalTime)) or (z <> Integer(FixedItem.InitialTime)) then
+            begin
+              FixedItem.InitialTime := z;
+              FixedItem.FinalTime   := x;
+              FixedItem.ErrorsFixed := [etTimeTooShort];
+              Add(NewItem(FixedItem));
+            end;
           end;
       end;
 

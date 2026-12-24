@@ -126,6 +126,13 @@ resourcestring
   lngTranslationFailed = 'Subtitle entries left unchanged because translation failed: %d.';
   lngFailedToDownload = 'No content downloaded, missing file or no Internet connection.';
   lngDownloadCanceled = 'Download canceled by user.';
+  lngDownloadFailedFile = 'Could not download “%s”.';
+  lngDownloadNotOnServer = 'The file is not on the server, it may have been moved or renamed. Try again later.';
+  lngDownloadServerError = 'The server could not send the file (error %s). Try again later.';
+  lngDownloadNoConnection = 'Check the Internet connection and try again.';
+  lngDownloadFolderError = 'The folder “%s” could not be created.';
+  lngDownloadDetails = 'Details: %s';
+  lngCopyLink = 'Copy the link';
   lngDownloadCompleted = 'Model download completed.';
   lngLanguageDownloadCompleted = 'Language download completed.';
   lngAskDownloadTesseract = 'Tesseract was not found. Download it now?';
@@ -167,7 +174,8 @@ resourcestring
   lngSpellCheckFinished = 'Spell check finished.';
   lngDetect = 'Auto-detect';
   lngSpeakerN = 'Speaker %d';
-  lngAddNote = 'Add note';
+  lngNotes = 'Notes';
+  lngDeleteNote = 'Delete note';
   lngOpenVideoFromURL = 'Open media from';
   lngURL = 'URL';
   lngSupportedSites = 'Supported sites';

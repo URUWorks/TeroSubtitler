@@ -820,6 +820,10 @@
         <IsPartOfProject Value="True"/>
       </Unit>
       <Unit>
+        <Filename Value="procShotChangePreview.pas"/>
+        <IsPartOfProject Value="True"/>
+      </Unit>
+      <Unit>
         <Filename Value="formStreamExtractor.pas"/>
         <IsPartOfProject Value="True"/>
         <ComponentName Value="frmStreamExtractor"/>

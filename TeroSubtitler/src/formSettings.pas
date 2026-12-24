@@ -87,6 +87,7 @@ type
     chkUseHWDec: TUWCheckBox;
     chkPreviewFrameOnDrag: TUWCheckBox;
     chkAutoExtractWaveform: TUWCheckBox;
+    chkShotChangePreview: TUWCheckBox;
     chkUseOwnFileDialog: TUWCheckBox;
     cboProfile: TComboBox;
     cboShortcutCat: TComboBox;
@@ -435,6 +436,7 @@ begin
     chkUseHWDec.Checked            := frmMain.MPV.Core.UseHWDec;
     chkPreviewFrameOnDrag.Checked  := PreviewFrameOnDrag;
     chkAutoExtractWaveform.Checked := AutoExtractWaveform;
+    chkShotChangePreview.Checked   := ShotChangePreview;
     spnSeekTime.Value              := SeekTime;
     spnFrameStep.Value             := FrameStep;
 
@@ -584,6 +586,7 @@ begin
     frmMain.MPV.Core.UseHWDec   := chkUseHWDec.Checked;
     PreviewFrameOnDrag     := chkPreviewFrameOnDrag.Checked;
     AutoExtractWaveform    := chkAutoExtractWaveform.Checked;
+    ShotChangePreview      := chkShotChangePreview.Checked;
     SeekTime               := spnSeekTime.Value;
     FrameStep              := spnFrameStep.Value;
     TextColor              := ColorToHexStr(cbnSub.ButtonColor);
