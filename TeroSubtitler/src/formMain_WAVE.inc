@@ -181,6 +181,38 @@ end;
 procedure TfrmMain.VSTChange(Sender: TBaseVirtualTree; Node: PVirtualNode);
 begin
   UpdateWAVEMultiSelection;
+  // once, when the click (or the change of the selection) has finished
+  if not FVSTSelectionQueued and not (csDestroying in ComponentState) then
+  begin
+    FVSTSelectionQueued := True;
+    Application.QueueAsyncCall(@VSTSelectionChanged, 0);
+  end;
+end;
+
+// -----------------------------------------------------------------------------
+
+// The selection can change without a change of the focused entry, and then
+// VSTFocusChanged isn't called: a click in the empty area of the list left no
+// entry selected but the text box enabled with the text of the last one, and
+// what was typed was lost (#549). Clicking that entry again is the same.
+procedure TfrmMain.VSTSelectionChanged(Data: PtrInt);
+var
+  Kind: Integer;
+begin
+  FVSTSelectionQueued := False;
+  if (csDestroying in ComponentState) or not VST.Enabled or VSTUpdating(VST) then Exit;
+
+  Kind := VST.SelectedCount; // none, one or several
+  if Kind > 1 then Kind := 2;
+
+  // one selected, but not the focused one: the text box must be of that one
+  if (Kind = 1) and Assigned(VST.GetFirstSelected) and
+    ((VST.FocusedNode = NIL) or not VST.Selected[VST.FocusedNode]) then
+    VST.FocusedNode := VST.GetFirstSelected // runs VSTFocusChanged
+  else if (Kind <> FVSTSelectionKind) or (mmoText.Enabled <> (Kind > 0)) then
+    VSTFocusChanged(NIL, NIL, 0);
+
+  FVSTSelectionKind := Kind;
 end;
 
 // -----------------------------------------------------------------------------
