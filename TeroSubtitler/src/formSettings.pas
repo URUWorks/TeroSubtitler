@@ -34,6 +34,7 @@ type
   TfrmSettings = class(TForm)
     btnClose: TButton;
     btnFFMPEG: TButton;
+    btnFFMPEGUpdate: TButton;
     btnMinus: TButton;
     btnPlus: TButton;
     btnSceneDetect: TButton;
@@ -201,6 +202,7 @@ type
     procedure btnCloseClick(Sender: TObject);
     procedure btnFasterWhisperClick(Sender: TObject);
     procedure btnFFMPEGClick(Sender: TObject);
+    procedure btnFFMPEGUpdateClick(Sender: TObject);
     procedure btnMinusClick(Sender: TObject);
     procedure btnPlusClick(Sender: TObject);
     procedure btnProfileClick(Sender: TObject);
@@ -283,10 +285,16 @@ var
   i: Integer;
 begin
   // Download/Update by the tool being found (see UpdateToolButtons)
+  edtFFMPEG.OnChange := @edtToolChange;
   edtSceneDetect.OnChange := @edtToolChange;
   edtWhisperCPP.OnChange := @edtToolChange;
   edtFasterWhisper.OnChange := @edtToolChange;
   edtYTDLP.OnChange := @edtToolChange;
+  {$IFDEF LINUX}
+  // FFmpeg comes from the distro packages (as in the Setup wizard)
+  btnFFMPEGUpdate.Visible := False;
+  edtFFMPEG.AnchorSideRight.Control := btnFFMPEG;
+  {$ENDIF}
   UpdateToolButtons;
 
   // the browser names as is (proper names), the first one "none", the second
@@ -767,6 +775,7 @@ procedure TfrmSettings.UpdateToolButtons;
   end;
 
 begin
+  btnFFMPEGUpdate.Caption := ToolCaption(FileExists(Trim(edtFFMPEG.Text)));
   btnSceneDetectUpdate.Caption := ToolCaption(FileExists(Trim(edtSceneDetect.Text)));
   btnWhisperCPPUpdate.Caption := ToolCaption(FileExists(ResolveWhisperCPP(Trim(edtWhisperCPP.Text))));
   btnFasterWhisperUpdate.Caption := ToolCaption(FileExists(Trim(edtFasterWhisper.Text)));
@@ -788,6 +797,24 @@ begin
   // wasn't found): said now, not when a video fails to load
   if (cboYTDLPCookies.ItemIndex = 1) and (SystemBrowserYTDLPName = '') then
     ShowMessageDialog(SystemBrowserCookiesWarning);
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure TfrmSettings.btnFFMPEGUpdateClick(Sender: TObject);
+begin
+  btnFFMPEGUpdate.Enabled := False;
+  try
+    if DownloadFFmpeg then
+    begin
+      edtFFMPEG.Text := Tools.FFmpeg;
+      ShowMessageDialog(lngSuccess);
+    end
+    else
+      ShowErrorMessageDialog(lngFailed);
+  finally
+    btnFFMPEGUpdate.Enabled := True;
+  end;
 end;
 
 // -----------------------------------------------------------------------------

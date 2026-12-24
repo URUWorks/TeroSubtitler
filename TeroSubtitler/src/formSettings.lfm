@@ -1237,14 +1237,27 @@ object frmSettings: TfrmSettings
       OnClick = lblFFMPEGClick
     end
     object edtFFMPEG: TEdit
-      AnchorSideRight.Control = btnFFMPEG
+      AnchorSideRight.Control = btnFFMPEGUpdate
       Left = 310
       Height = 28
       Top = 0
-      Width = 494
+      Width = 408
       Anchors = [akTop, akLeft, akRight]
       BorderSpacing.Right = 6
       TabOrder = 0
+    end
+    object btnFFMPEGUpdate: TButton
+      AnchorSideTop.Control = edtFFMPEG
+      AnchorSideTop.Side = asrCenter
+      AnchorSideRight.Control = btnFFMPEG
+      Left = 724
+      Height = 29
+      Top = 0
+      Width = 80
+      Anchors = [akTop, akRight]
+      BorderSpacing.Right = 6
+      Caption = 'Update'
+      OnClick = btnFFMPEGUpdateClick
     end
     object btnFFMPEG: TButton
       AnchorSideTop.Control = edtFFMPEG
