@@ -1,5 +1,5 @@
 1.0.2.4 (2026 shl 16) or (12 shl 8) or 24;
-
+- fixed: Import Blu-ray SUP: the image of each entry wasn't freed (memory leak)
 - fixed: [macOS] A question mark instead of the note mark in the list
 - fixed: An entry added from the timeline wasn't selected in the list: the text typed in the text box didn't go to it and was lost when clicking the entry (#549)
 - fixed: The app froze when applying many detected shot changes with the thumbnails shown (the whole timeline was redrawn for each thumbnail)
@@ -288,6 +288,7 @@
 - changed: Audio to text: the button says Process when synchronizing or segmenting the current entries
 - changed: Notes... (was Add note...) also edits and deletes the note of an entry (Delete note)
 - changed: Inserting an entry (list or timeline) moves the focus to the text box; Esc goes back
+- improved: Import Blu-ray SUP now also imports DVD subtitles: VobSub (.idx + .sub) and unencrypted DVDs (.ifo / .vob), with OCR
 - improved: Menu items and buttons are greyed out when they can't be used
 - improved: [macOS] The application menu says "About Tero Subtitler"
 - improved: The timeline draws a border around each entry, so adjacent or overlapping entries can be told apart #543
