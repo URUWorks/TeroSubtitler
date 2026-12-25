@@ -221,8 +221,10 @@ const
   URL_FASTERWHISPERCUDA = 'https://github.com/URUWorks/UW_FasterWhisper/releases/latest/download/fasterwhisper_cuda_win64.zip';
 
   FFMPEG_EXE           = 'ffmpeg.exe';
-  //FFMPEG_Params        = '-i "%input" -vn -ac 1 -ar 44100 -map 0:a:%trackid -acodec pcm_s16le -y "%output"';
-  FFMPEG_Params        = '-i "%input" -vn -ac 1 -ar 44100 -map 0:a:%trackid -acodec pcm_s16le -af "highpass=f=300,asendcmd=0.0 afftdn sn start,asendcmd=1.5 afftdn sn stop,afftdn=nf=-20,dialoguenhance,lowpass=f=3000" -y "%output"';
+  // the voice filter is an option now, the same in every platform (see
+  // procAudioExtract). The default of before, to replace it in the settings
+  FFMPEG_Params        = '-i "%input" -vn -ac 1 -ar 44100 -map 0:a:%trackid -acodec pcm_s16le -y "%output"';
+  FFMPEG_ParamsOld     = '-i "%input" -vn -ac 1 -ar 44100 -map 0:a:%trackid -acodec pcm_s16le -af "highpass=f=300,asendcmd=0.0 afftdn sn start,asendcmd=1.5 afftdn sn stop,afftdn=nf=-20,dialoguenhance,lowpass=f=3000" -y "%output"';
   FFMPEG_SCParams      = '-hide_banner -i "%input" -vf "select=''gt(scene,%value)'',showinfo" -f null -';
   FFMPEG_VideoEncoding = '-i "%input" -vf "%extrasubtitles=''%subtitle'':force_style=''%style''" -s %widthx%height %videosettings %audiosettings -y -hide_banner "%output"';
   FFMPEG_Thumbnail     = '-ss %timestr -i "%input" -frames:v 1 -update 1 -vf scale=trunc(120*dar/2)*2:120,setsar=1 -pix_fmt bgr24 -y -hide_banner "%output"';
@@ -282,6 +284,7 @@ const
 
   FFMPEG_EXE           = 'ffmpeg';
   FFMPEG_Params        = '-i %input -vn -ac 1 -ar 44100 -map 0:a:%trackid -acodec pcm_s16le -y %output';
+  FFMPEG_ParamsOld     = '';
   //FFMPEG_Params        = '-i %input -vn -ac 1 -ar 44100 -map 0:a:%trackid -acodec pcm_s16le -af "highpass=f=300,asendcmd=0.0 afftdn sn start,asendcmd=1.5 afftdn sn stop,afftdn=nf=-20,dialoguenhance,lowpass=f=3000" -y %output';
   FFMPEG_SCParams      = '-hide_banner -i %input -vf select=''gt(scene,%value)'',showinfo -f null -';
   FFMPEG_VideoEncoding = '-i %input -vf %extrasubtitles=''%subtitle'':force_style=''%style'' -s %widthx%height %videosettings %audiosettings -y -hide_banner %output';
@@ -333,6 +336,7 @@ const
 
   FFMPEG_EXE           = 'ffmpeg';
   FFMPEG_Params        = '-i %input -vn -ac 1 -ar 44100 -map 0:a:%trackid -acodec pcm_s16le -y %output';
+  FFMPEG_ParamsOld     = '';
   //FFMPEG_Params        = '-i %input -vn -ac 1 -ar 44100 -map 0:a:%trackid -acodec pcm_s16le -af "highpass=f=300,asendcmd=0.0 afftdn sn start,asendcmd=1.5 afftdn sn stop,afftdn=nf=-20,dialoguenhance,lowpass=f=3000" -y %output';
   FFMPEG_SCParams      = '-hide_banner -i %input -vf select=''gt(scene,%value)'',showinfo -f null -';
   FFMPEG_VideoEncoding = '-i %input -vf %extrasubtitles=''%subtitle'':force_style=''%style'' -s %widthx%height %videosettings %audiosettings -y -hide_banner %output';
@@ -469,6 +473,14 @@ type
     FFmpeg_ParamsForAudioExtract : String;
     FFmpeg_ParamsForShotChanges  : String;
     FFmpeg_ParamsForWhisper      : String;
+    AudioChannel                 : Integer; // TAudioChannel of the waveform and Audio to text (#408)
+    WaveformVoiceFilter          : Boolean; // the voice filter when extracting the waveform
+    Demucs                       : String;  // demucs executable, '' = looked for (see FindDemucs)
+    DemucsVoice                  : Boolean; // Audio to text: separate the voice first
+    TranslateEngine              : Integer; // Translate window: 0 Google, 1 OpenAI, 2 Ollama, 3 other (OpenAI compatible) #328
+    AITranslateURL               : String;
+    AITranslateModel             : String;
+    AITranslateKey               : String;
 
     PySceneDetect        : String;
     PySceneDetect_Params : String;
@@ -542,6 +554,7 @@ type
     AskForDeleteLines      : Boolean;
     AskForInputFPS         : Boolean;
     WarnFPSMismatch        : Boolean; // the fps written in the subtitle and the video's differ (see CheckFPSMismatchOnLoad)
+    OfferVideoSubtitles    : Boolean; // a video with subtitle tracks opened without subtitle (see OfferVideoSubtitles)
     AskForInputEncoding    : Boolean;
     CheckErrorsBeforeSave  : Boolean;
     HIRoundBrackets        : Boolean; // (...) marks hearing impaired text

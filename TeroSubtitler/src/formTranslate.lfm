@@ -5,7 +5,10 @@ object frmTranslate: TfrmTranslate
   Width = 510
   BorderIcons = []
   BorderStyle = bsSingle
+  AutoSize = True
   Caption = 'Translate'
+  ChildSizing.LeftRightSpacing = 10
+  ChildSizing.TopBottomSpacing = 10
   ClientHeight = 322
   ClientWidth = 510
   DesignTimePPI = 120
@@ -25,30 +28,129 @@ object frmTranslate: TfrmTranslate
     BorderSpacing.Right = 6
     Caption = 'Translate'
     Default = True
-    TabOrder = 7
+    TabOrder = 9
     OnClick = btnTranslateClick
   end
   object btnClose: TButton
-    AnchorSideRight.Control = Owner
+    AnchorSideTop.Control = rbnOnlySelectedSubtitles
+    AnchorSideTop.Side = asrBottom
+    AnchorSideRight.Control = cboTranslationLanguage
     AnchorSideRight.Side = asrBottom
-    AnchorSideBottom.Control = Owner
-    AnchorSideBottom.Side = asrBottom
     Left = 386
     Height = 32
     Top = 280
     Width = 114
-    Anchors = [akRight, akBottom]
-    BorderSpacing.Right = 10
-    BorderSpacing.Bottom = 10
+    Anchors = [akTop, akRight]
+    BorderSpacing.Top = 24
     Cancel = True
     Caption = 'Close'
-    TabOrder = 8
+    TabOrder = 10
     OnClick = btnCloseClick
   end
-  object lblSourceLanguage: TLabel
+  object lblEngine: TLabel
     Left = 10
     Height = 20
     Top = 10
+    Width = 50
+    Caption = 'Engine:'
+    ParentColor = False
+  end
+  object cboEngine: TComboBox
+    AnchorSideTop.Control = lblEngine
+    AnchorSideTop.Side = asrBottom
+    AnchorSideRight.Control = cboTranslationLanguage
+    AnchorSideRight.Side = asrBottom
+    Left = 10
+    Height = 28
+    Top = 36
+    Width = 490
+    Anchors = [akTop, akLeft, akRight]
+    BorderSpacing.Top = 6
+    ItemHeight = 20
+    ReadOnly = True
+    Style = csDropDownList
+    TabOrder = 0
+    OnSelect = cboEngineSelect
+  end
+  object pnlAI: TPanel
+    AnchorSideTop.Control = cboEngine
+    AnchorSideTop.Side = asrBottom
+    Left = 10
+    Height = 128
+    Top = 64
+    Width = 490
+    BevelOuter = bvNone
+    ClientHeight = 128
+    ClientWidth = 490
+    ParentBackground = False
+    TabOrder = 1
+    object lblServer: TLabel
+      Left = 0
+      Height = 20
+      Top = 10
+      Width = 50
+      Caption = 'Server:'
+      ParentColor = False
+    end
+    object edtServer: TEdit
+      AnchorSideTop.Control = lblServer
+      AnchorSideTop.Side = asrBottom
+      Left = 0
+      Height = 28
+      Top = 36
+      Width = 240
+      BorderSpacing.Top = 6
+      TabOrder = 0
+    end
+    object lblModel: TLabel
+      Left = 250
+      Height = 20
+      Top = 10
+      Width = 50
+      Caption = 'Model:'
+      ParentColor = False
+    end
+    object edtModel: TEdit
+      AnchorSideTop.Control = lblModel
+      AnchorSideTop.Side = asrBottom
+      Left = 250
+      Height = 28
+      Top = 36
+      Width = 240
+      BorderSpacing.Top = 6
+      TabOrder = 1
+    end
+    object lblAPIKey: TLabel
+      AnchorSideTop.Control = edtServer
+      AnchorSideTop.Side = asrBottom
+      Left = 0
+      Height = 20
+      Top = 74
+      Width = 120
+      BorderSpacing.Top = 10
+      Caption = 'API key (not needed for a local server):'
+      ParentColor = False
+    end
+    object edtAPIKey: TEdit
+      AnchorSideTop.Control = lblAPIKey
+      AnchorSideTop.Side = asrBottom
+      Left = 0
+      Height = 28
+      Top = 100
+      Width = 490
+      BorderSpacing.Top = 6
+      EchoMode = emPassword
+      PasswordChar = '*'
+      TabOrder = 2
+    end
+  end
+  object lblSourceLanguage: TLabel
+    AnchorSideTop.Control = pnlAI
+    AnchorSideTop.Side = asrBottom
+    Left = 10
+    Height = 20
+    Top = 10
+    BorderSpacing.Top = 10
     Width = 114
     Caption = 'Source language:'
     ParentColor = False
@@ -64,9 +166,10 @@ object frmTranslate: TfrmTranslate
     ItemHeight = 20
     ReadOnly = True
     Style = csDropDownList
-    TabOrder = 0
+    TabOrder = 2
   end
   object lblTranslationLanguage: TLabel
+    AnchorSideTop.Control = lblSourceLanguage
     Left = 260
     Height = 20
     Top = 10
@@ -82,10 +185,11 @@ object frmTranslate: TfrmTranslate
     Top = 36
     Width = 240
     BorderSpacing.Top = 6
+    BorderSpacing.Right = 10
     ItemHeight = 20
     ReadOnly = True
     Style = csDropDownList
-    TabOrder = 1
+    TabOrder = 3
   end
   object lblInput: TLabel
     AnchorSideTop.Control = cboSourceLanguage
@@ -109,7 +213,7 @@ object frmTranslate: TfrmTranslate
     ItemHeight = 20
     ReadOnly = True
     Style = csDropDownList
-    TabOrder = 2
+    TabOrder = 4
   end
   object cboOutput: TComboBox
     AnchorSideTop.Control = lblOutput
@@ -122,7 +226,7 @@ object frmTranslate: TfrmTranslate
     ItemHeight = 20
     ReadOnly = True
     Style = csDropDownList
-    TabOrder = 3
+    TabOrder = 5
   end
   object lblOutput: TLabel
     AnchorSideTop.Control = cboTranslationLanguage
@@ -146,44 +250,53 @@ object frmTranslate: TfrmTranslate
     Width = 240
     Anchors = [akTop, akLeft, akRight]
     ParentColor = False
-    TabOrder = 9
+    TabOrder = 11
   end
   object rbnFromTheSelectedSubtitle: TUWRadioButton
-    Left = 11
+    AnchorSideTop.Control = rbnAllTheSubtitles
+    AnchorSideTop.Side = asrBottom
+    Left = 10
     Height = 24
     Top = 199
     Width = 22
     AutoSize = False
     Caption = 'From selected entry'
-    TabOrder = 5
+    TabOrder = 7
     TabStop = False
   end
   object rbnAllTheSubtitles: TUWRadioButton
-    Left = 11
+    AnchorSideTop.Control = lblScope
+    AnchorSideTop.Side = asrBottom
+    Left = 10
     Height = 24
     Top = 175
     Width = 22
     AutoSize = False
     Caption = 'All entries'
-    TabOrder = 4
+    TabOrder = 6
     TabStop = False
   end
   object lblScope: TLabel
-    Left = 11
+    AnchorSideTop.Control = cboInput
+    AnchorSideTop.Side = asrBottom
+    Left = 10
     Height = 20
     Top = 150
     Width = 44
+    BorderSpacing.Top = 22
     Caption = 'Scope:'
     ParentColor = False
   end
   object rbnOnlySelectedSubtitles: TUWRadioButton
-    Left = 11
+    AnchorSideTop.Control = rbnFromTheSelectedSubtitle
+    AnchorSideTop.Side = asrBottom
+    Left = 10
     Height = 24
     Top = 222
     Width = 22
     AutoSize = False
     Caption = 'Selected entries'
-    TabOrder = 6
+    TabOrder = 8
     TabStop = False
   end
 end

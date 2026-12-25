@@ -9,5 +9,9 @@
 {"hash":30803705,"name":"tfrmtranslate.rbnfromtheselectedsubtitle.caption","sourcebytes":[70,114,111,109,32,115,101,108,101,99,116,101,100,32,101,110,116,114,121],"value":"From selected entry"},
 {"hash":202613155,"name":"tfrmtranslate.rbnallthesubtitles.caption","sourcebytes":[65,108,108,32,101,110,116,114,105,101,115],"value":"All entries"},
 {"hash":94004874,"name":"tfrmtranslate.lblscope.caption","sourcebytes":[83,99,111,112,101,58],"value":"Scope:"},
-{"hash":32810371,"name":"tfrmtranslate.rbnonlyselectedsubtitles.caption","sourcebytes":[83,101,108,101,99,116,101,100,32,101,110,116,114,105,101,115],"value":"Selected entries"}
+{"hash":32810371,"name":"tfrmtranslate.rbnonlyselectedsubtitles.caption","sourcebytes":[83,101,108,101,99,116,101,100,32,101,110,116,114,105,101,115],"value":"Selected entries"},
+{"hash":206439626,"name":"tfrmtranslate.lblengine.caption","sourcebytes":[69,110,103,105,110,101,58],"value":"Engine:"},
+{"hash":164219914,"name":"tfrmtranslate.lblserver.caption","sourcebytes":[83,101,114,118,101,114,58],"value":"Server:"},
+{"hash":88452090,"name":"tfrmtranslate.lblmodel.caption","sourcebytes":[77,111,100,101,108,58],"value":"Model:"},
+{"hash":10006602,"name":"tfrmtranslate.lblapikey.caption","sourcebytes":[65,80,73,32,107,101,121,32,40,110,111,116,32,110,101,101,100,101,100,32,102,111,114,32,97,32,108,111,99,97,108,32,115,101,114,118,101,114,41,58],"value":"API key (not needed for a local server):"}
 ]}

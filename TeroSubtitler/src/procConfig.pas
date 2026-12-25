@@ -264,6 +264,14 @@ begin
     FFmpeg_ParamsForAudioExtract := FFMPEG_Params;
     FFmpeg_ParamsForShotChanges  := FFMPEG_SCParams;
     FFmpeg_ParamsForWhisper      := WHISPER_ffParams;
+    AudioChannel                 := 0;     // all mixed
+    WaveformVoiceFilter          := False; // ~6 times faster without it
+    Demucs                       := '';
+    DemucsVoice                  := False;
+    TranslateEngine              := 0;
+    AITranslateURL               := '';
+    AITranslateModel             := '';
+    AITranslateKey               := '';
     PySceneDetect_Params         := SCENEDETECT_SCParams;
     WhisperCPP_Params            := WHISPER_Params;
   end;
@@ -382,6 +390,7 @@ begin
     AskForDeleteLines      := True;
     AskForInputFPS         := True;
     WarnFPSMismatch        := True;
+    OfferVideoSubtitles    := True;
     AskForInputEncoding    := True;
     CheckErrorsBeforeSave  := True;
     HIRoundBrackets        := True;
@@ -610,6 +619,7 @@ begin
       AskForDeleteLines := GetValue('AskForDeleteLines', AskForDeleteLines);
       AskForInputFPS := GetValue('AskForInputFPS', AskForInputFPS);
       WarnFPSMismatch := GetValue('WarnFPSMismatch', WarnFPSMismatch);
+      OfferVideoSubtitles := GetValue('OfferVideoSubtitles', OfferVideoSubtitles);
       AskForInputEncoding := GetValue('AskForInputEncoding', AskForInputEncoding);
       CheckErrorsBeforeSave := GetValue('CheckErrorsBeforeSave', CheckErrorsBeforeSave);
       HIRoundBrackets := GetValue('HIRoundBrackets', HIRoundBrackets);
@@ -817,6 +827,18 @@ begin
         FFmpeg_ParamsForAudioExtract := GetValue('FFmpeg_ParamsForAudioExtract', FFmpeg_ParamsForAudioExtract);
         FFmpeg_ParamsForShotChanges  := GetValue('FFmpeg_ParamsForShotChanges', FFmpeg_ParamsForShotChanges);
         FFmpeg_ParamsForWhisper      := GetValue('FFmpeg_ParamsForWhisper', FFmpeg_ParamsForWhisper);
+        // the default of before had the voice filter (Windows only): now it's
+        // the option of the Waveform extractor, off by default
+        if (FFMPEG_ParamsOld <> '') and (FFmpeg_ParamsForAudioExtract = FFMPEG_ParamsOld) then
+          FFmpeg_ParamsForAudioExtract := FFMPEG_Params;
+        AudioChannel                 := GetValue('AudioChannel', AudioChannel);
+        WaveformVoiceFilter          := GetValue('WaveformVoiceFilter', WaveformVoiceFilter);
+        Demucs                       := GetValue('Demucs', Demucs);
+        DemucsVoice                  := GetValue('DemucsVoice', DemucsVoice);
+        TranslateEngine              := GetValue('TranslateEngine', TranslateEngine);
+        AITranslateURL               := GetValue('AITranslateURL', AITranslateURL);
+        AITranslateModel             := GetValue('AITranslateModel', AITranslateModel);
+        AITranslateKey               := GetValue('AITranslateKey', AITranslateKey);
         // the path is saved even when empty: an empty one (saved before
         // installing PySceneDetect) or one that no longer exists would hide
         // the detected one forever
@@ -1166,6 +1188,7 @@ begin
       SetValue('AskForDeleteLines', AskForDeleteLines);
       SetValue('AskForInputFPS', AskForInputFPS);
       SetValue('WarnFPSMismatch', WarnFPSMismatch);
+      SetValue('OfferVideoSubtitles', OfferVideoSubtitles);
       SetValue('AskForInputEncoding', AskForInputEncoding);
       SetValue('CheckErrorsBeforeSave', CheckErrorsBeforeSave);
       SetValue('HIRoundBrackets', HIRoundBrackets);
@@ -1326,6 +1349,14 @@ begin
         SetValue('FFmpeg_ParamsForAudioExtract', FFmpeg_ParamsForAudioExtract);
         SetValue('FFmpeg_ParamsForShotChanges', FFmpeg_ParamsForShotChanges);
         SetValue('FFmpeg_ParamsForWhisper', FFmpeg_ParamsForWhisper);
+        SetValue('AudioChannel', AudioChannel);
+        SetValue('WaveformVoiceFilter', WaveformVoiceFilter);
+        SetValue('Demucs', Demucs);
+        SetValue('DemucsVoice', DemucsVoice);
+        SetValue('TranslateEngine', TranslateEngine);
+        SetValue('AITranslateURL', AITranslateURL);
+        SetValue('AITranslateModel', AITranslateModel);
+        SetValue('AITranslateKey', AITranslateKey);
         SetValue('PySceneDetect', PySceneDetect);
         SetValue('PySceneDetect_Params', PySceneDetect_Params);
         SetValue('WhisperCPP', WhisperCPP);
