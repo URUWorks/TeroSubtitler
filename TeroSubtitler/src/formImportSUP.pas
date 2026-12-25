@@ -65,6 +65,7 @@ type
     FVobSub: TVobSubParser;   // DVD subtitles (.idx + .sub)
     FSets: TDisplaySetList;   // the display sets of whichever one is open
     FPreview: TBGRABitmap;    // the image shown, imgSUP uses its memory on Windows
+    FTempFile: String;        // a track extracted from a video, deleted on close
     function GetBitmap(const AIndex: Integer): TBGRABitmap;
     procedure OpenVobSub(const AFileName: String);
     procedure CheckButtons;
@@ -76,6 +77,11 @@ type
 var
   frmImportSUP: TfrmImportSUP;
   CancelProcess: Boolean;
+  // set by ShowImportSUP: the file to open without asking (a track extracted
+  // from a video), the OCR language (Tesseract name) and if it's temporary
+  ImportSUPFileName: String = '';
+  ImportSUPLanguage: String = '';
+  ImportSUPDeleteOnClose: Boolean = False;
 
 // -----------------------------------------------------------------------------
 
@@ -96,6 +102,9 @@ uses
 // -----------------------------------------------------------------------------
 
 procedure TfrmImportSUP.FormCreate(Sender: TObject);
+var
+  lng: String;
+  i: Integer;
 begin
   VSTAddColumn(VST, lngIndex, 50);
   VSTAddColumn(VST, lnghTimes, 90);
@@ -111,6 +120,28 @@ begin
   FSets := FList.DisplaySets;
   FillComboWithAvailableLanguages(TessDataFolder, cboLanguage);
 
+  FTempFile := '';
+  if ImportSUPFileName <> '' then
+  begin
+    // Stream extractor > Open in Tero: the .sup (or .sub + .idx) of the track
+    if ImportSUPDeleteOnClose then FTempFile := ImportSUPFileName;
+    if IsVobSubFile(ImportSUPFileName) then
+      OpenVobSub(ImportSUPFileName)
+    else
+      FList.Parse(ImportSUPFileName);
+
+    lng := CultureNameToDisplayName(ImportSUPLanguage);
+    if lng <> '' then
+    begin
+      i := cboLanguage.Items.IndexOf(lng);
+      if i >= 0 then cboLanguage.ItemIndex := i;
+    end;
+
+    ImportSUPFileName := '';
+    ImportSUPLanguage := '';
+    ImportSUPDeleteOnClose := False;
+  end
+  else
   with TOpenDialog.Create(Self) do
   try
     Title   := lngOpenFile;
@@ -147,8 +178,13 @@ end;
 procedure TfrmImportSUP.FormClose(Sender: TObject;
   var CloseAction: TCloseAction);
 begin
-  FList.Free;
+  FList.Free; // it closes the file
   if Assigned(FVobSub) then FVobSub.Free;
+  if FTempFile <> '' then
+  begin
+    DeleteFile(FTempFile);
+    if IsVobSubFile(FTempFile) then DeleteFile(ChangeFileExt(FTempFile, '.idx'));
+  end;
   imgSUP.Picture.Clear;
   if Assigned(FPreview) then FPreview.Free;
   CloseAction := caFree;

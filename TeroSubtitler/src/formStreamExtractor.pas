@@ -47,6 +47,7 @@ type
 
   TfrmStreamExtractor = class(TForm)
     btnExtract: TButton;
+    btnOpen: TButton;
     btnClose: TButton;
     btnFolder: TButton;
     btnFile: TButton;
@@ -61,12 +62,15 @@ type
     procedure btnExtractClick(Sender: TObject);
     procedure btnFileClick(Sender: TObject);
     procedure btnFolderClick(Sender: TObject);
+    procedure btnOpenClick(Sender: TObject);
     procedure FormClose(Sender: TObject; var CloseAction: TCloseAction);
     procedure FormCreate(Sender: TObject);
     procedure FormShow(Sender: TObject);
     procedure VSTAdvancedHeaderDraw(Sender: TVTHeader;
       var PaintInfo: THeaderPaintInfo; const Elements: THeaderPaintElements);
     procedure VSTChecked(Sender: TBaseVirtualTree; Node: PVirtualNode);
+    procedure VSTFocusChanged(Sender: TBaseVirtualTree; Node: PVirtualNode;
+      Column: TColumnIndex);
     procedure VSTDrawText(Sender: TBaseVirtualTree; TargetCanvas: TCanvas;
       Node: PVirtualNode; Column: TColumnIndex; const CellText: String;
       const CellRect: TRect; var DefaultDraw: Boolean);
@@ -79,6 +83,9 @@ type
     procedure VSTResize(Sender: TObject);
   private
     FList: TStreamInfoList;
+    FVideoFPS: Double; // of the first video stream, 0 if unknown
+    function GetStreamToOpen: Integer;
+    function GetProgressStreamId: Integer;
     procedure AllowToExtract;
     procedure SetStateText(const AText: String);
     procedure SetControlsEnabled(const AValue: Boolean);
@@ -86,7 +93,7 @@ type
     procedure ScanFile(const AFileName: String);
     procedure OpenFolderClick(Sender: TObject);
   public
-
+    InitialFile: String; // scanned when the window is shown (File > Import > From video)
   end;
 
 var
@@ -100,7 +107,7 @@ implementation
 uses
   procTypes, procWorkspace, procVST, procColorTheme, FileUtil, procDialogs,
   UWSubtitleAPI.Formats, UWSystem.Process, UWSystem.SysUtils,
-  UWSystem.TimeUtils;
+  UWSystem.TimeUtils, procImportFromVideo;
 
 {$R *.lfm}
 
@@ -139,6 +146,16 @@ procedure TfrmStreamExtractor.FormShow(Sender: TObject);
 begin
   CheckColorTheme(Self);
   VSTResize(NIL);
+
+  // the video open in Tero
+  if (InitialFile <> '') and FileExists(InitialFile) then
+  begin
+    edtFile.Text := InitialFile;
+    InitialFile := '';
+    Application.ProcessMessages;
+    ScanFile(edtFile.Text);
+    AllowToExtract;
+  end;
 end;
 
 // -----------------------------------------------------------------------------
@@ -164,6 +181,16 @@ procedure TfrmStreamExtractor.VSTChecked(Sender: TBaseVirtualTree;
 begin
   if Assigned(Node) and (FList.Count > 0) then
     FList[Node^.Index]^.Checked := Node^.CheckState = csCheckedNormal;
+
+  AllowToExtract;
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure TfrmStreamExtractor.VSTFocusChanged(Sender: TBaseVirtualTree;
+  Node: PVirtualNode; Column: TColumnIndex);
+begin
+  AllowToExtract;
 end;
 
 // -----------------------------------------------------------------------------
@@ -328,6 +355,24 @@ begin
           s := Format('%s_%d_%s.%s', [ChangeFileExt(ExtractFileName(edtFile.Text), ''), FList[i]^.Id, FList[i]^.Kind, FList[i]^.Output]);
           s := ConcatPaths([edtFolder.Text, s]);
 
+          if SameText(FList[i]^.Kind, 'subtitle') and
+            (VideoSubtitleKind(FList[i]^.Codec) in VideoSubtitleVobSubKinds) then
+          begin
+            // DVD/DVB: ffmpeg can't convert them to text nor write the .idx,
+            // the same .sub + .idx as Open in Tero (procImportFromVideo)
+            CancelProcess := False;
+            r := ExecuteAppEx(Tools.FFmpeg, VideoSubtitleExtractParams(edtFile.Text,
+              FList[i]^.Id, VideoSubtitleKind(FList[i]^.Codec), s, GetProgressStreamId), NIL, @ThreadProcessCB);
+            if CancelProcess then
+            begin
+              DeleteVideoSubtitleTempFiles(s);
+              r := False;
+              Break;
+            end;
+            r := r and PrepareVobSubIdx(s);
+            Continue;
+          end;
+
           if FList[i]^.Convert then
             AParamArray := StringReplace(FFMPEG_ExtractStream, '-c copy ', '', []).Split(' ')
           else
@@ -346,6 +391,7 @@ begin
 
     finally
       SetControlsEnabled(True);
+      AllowToExtract;
     end;
   end;
 end;
@@ -355,6 +401,103 @@ end;
 procedure TfrmStreamExtractor.AllowToExtract;
 begin
   btnExtract.Enabled := FileExists(edtFile.Text) and DirectoryExists(edtFolder.Text) and (FList.Count > 0);
+  btnOpen.Enabled := FileExists(edtFile.Text) and (GetStreamToOpen >= 0);
+end;
+
+// -----------------------------------------------------------------------------
+
+// the subtitle stream to open in Tero: the selected one or, if it isn't a
+// subtitle, the only subtitle checked. -1 if there is none
+function TfrmStreamExtractor.GetStreamToOpen: Integer;
+
+  function CanOpen(const AIndex: Integer): Boolean;
+  begin
+    Result := SameText(FList[AIndex]^.Kind, 'subtitle') and
+      (VideoSubtitleKind(FList[AIndex]^.Codec) <> vskUnsupported);
+  end;
+
+var
+  i: Integer;
+begin
+  Result := -1;
+  if FList.Count = 0 then Exit;
+
+  if Assigned(VST.FocusedNode) and (VST.FocusedNode^.Index < Cardinal(FList.Count)) and
+    CanOpen(VST.FocusedNode^.Index) then
+    Exit(VST.FocusedNode^.Index);
+
+  for i := 0 to FList.Count-1 do
+    if FList[i]^.Checked and CanOpen(i) then
+    begin
+      if Result >= 0 then Exit(-1); // more than one
+      Result := i;
+    end;
+end;
+
+// -----------------------------------------------------------------------------
+
+// a video (or audio) stream for the progress of a subtitle extraction, -1 if
+// there is none (see VideoSubtitleExtractParams)
+function TfrmStreamExtractor.GetProgressStreamId: Integer;
+var
+  x: Integer;
+begin
+  Result := -1;
+  for x := 0 to FList.Count-1 do
+    if SameText(FList[x]^.Kind, 'video') or ((Result < 0) and SameText(FList[x]^.Kind, 'audio')) then
+    begin
+      Result := FList[x]^.Id;
+      if SameText(FList[x]^.Kind, 'video') then Break;
+    end;
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure TfrmStreamExtractor.btnOpenClick(Sender: TObject);
+var
+  i, p : Integer;
+  Kind : TVideoSubtitleKind;
+  OutFile : String;
+begin
+  i := GetStreamToOpen;
+  if (i < 0) or not FileExists(edtFile.Text) then Exit;
+
+  if not FileExists(Tools.FFmpeg) then
+  begin
+    ShowErrorMessageDialog(Format(lngExtractAppError, [FFMPEG_EXE]));
+    Exit;
+  end;
+
+  Kind    := VideoSubtitleKind(FList[i]^.Codec);
+  OutFile := VideoSubtitleTempFile(edtFile.Text, Kind);
+
+  p := GetProgressStreamId;
+
+  CancelProcess := False;
+  SetControlsEnabled(False);
+  try
+    ExecuteAppEx(Tools.FFmpeg, VideoSubtitleExtractParams(edtFile.Text, FList[i]^.Id, Kind, OutFile, p), NIL, @ThreadProcessCB);
+  finally
+    SetControlsEnabled(True);
+    AllowToExtract;
+  end;
+
+  if CancelProcess then
+  begin
+    DeleteVideoSubtitleTempFiles(OutFile);
+    Exit;
+  end
+  else if ((Kind in VideoSubtitleVobSubKinds) and not PrepareVobSubIdx(OutFile)) or
+    not FileExists(OutFile) or (FileSize(OutFile) = 0) then
+  begin
+    DeleteVideoSubtitleTempFiles(OutFile);
+    ShowErrorMessageDialog(Format(lngErrorExecuting, [ExtractFileName(Tools.FFmpeg)]));
+    Exit;
+  end;
+
+  // it's opened when this (modal) window is closed, see ShowStreamExtractor
+  SetPendingVideoSubtitle(edtFile.Text, OutFile, Kind, FList[i]^.Language, FVideoFPS);
+  Close;
 end;
 
 // -----------------------------------------------------------------------------
@@ -375,6 +518,7 @@ begin
   btnFolder.Enabled  := AValue;
   VST.Enabled        := AValue;
   btnExtract.Enabled := AValue;
+  btnOpen.Enabled    := AValue;
 
   prbProgress.Visible := not AValue;
 
@@ -404,7 +548,7 @@ end;
 
 procedure TfrmStreamExtractor.ScanFile(const AFileName: String);
 var
-  i : Integer;
+  i, x, n : Integer;
   AParamArray : TStringArray;
   Output : TStringList = NIL;
   s : String;
@@ -421,6 +565,7 @@ begin
   SetStateText(lngseAnalyzingFile);
   VST.RootNodeCount := 0;
   FreeStreamList;
+  FVideoFPS := 0;
 
   AParamArray := FFMPEG_Info.Split(' ');
   for i := 0 to High(AParamArray) do
@@ -460,6 +605,18 @@ begin
 
           if Info^.Kind.ToLower = 'video' then
           begin
+            // ..., 1920x1080, 23.98 fps, 23.98 tbr, 1k tbn
+            if FVideoFPS = 0 then
+            begin
+              x := Pos(' fps,', Output[i]);
+              if x > 0 then
+              begin
+                n := x;
+                while (n > 1) and (Output[i][n-1] in ['0'..'9', '.']) do Dec(n);
+                FVideoFPS := StrToFloatDef(Copy(Output[i], n, x-n), 0, DefaultFormatSettings);
+              end;
+            end;
+
             if Info^.Codec.Contains('mpeg1') then
               Info^.Output := 'mpg'
             else if Info^.Codec.Contains('prores') then
@@ -506,6 +663,10 @@ begin
               Info^.Output := 'vtt'
             else if Info^.Codec.Contains('subrip') then
               Info^.Output := 'srt'
+            else if Info^.Codec.Contains('dvd_subtitle') then
+              Info^.Output := 'sub' // + .idx, see btnExtractClick
+            else if Info^.Codec.Contains('dvb_subtitle') then
+              Info^.Output := 'sub' // DVB converted to DVD, + .idx
             else if Info^.Codec.Contains('dvb') then
               Info^.Output := 'sub'
             else

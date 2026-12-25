@@ -1,6 +1,8 @@
 {"version":1,"strings":[
 {"hash":16608786,"name":"tfrmstreamextractor.caption","sourcebytes":[83,116,114,101,97,109,32,101,120,116,114,97,99,116,111,114],"value":"Stream extractor"},
 {"hash":217810916,"name":"tfrmstreamextractor.btnextract.caption","sourcebytes":[69,120,116,114,97,99,116],"value":"Extract"},
+{"hash":37521895,"name":"tfrmstreamextractor.btnopen.hint","sourcebytes":[79,112,101,110,115,32,116,104,101,32,115,101,108,101,99,116,101,100,32,115,117,98,116,105,116,108,101,32,116,114,97,99,107,32,105,110,32,84,101,114,111,58,32,116,101,120,116,32,116,114,97,99,107,115,32,105,110,32,116,104,101,32,108,105,115,116,44,32,105,109,97,103,101,32,111,110,101,115,32,40,66,108,117,45,114,97,121,44,32,68,86,68,44,32,68,86,66,41,32,105,110,32,116,104,101,32,79,67,82,32,119,105,110,100,111,119],"value":"Opens the selected subtitle track in Tero: text tracks in the list, image ones (Blu-ray, DVD, DVB) in the OCR window"},
+{"hash":191065327,"name":"tfrmstreamextractor.btnopen.caption","sourcebytes":[79,112,101,110,32,105,110,32,84,101,114,111],"value":"Open in Tero"},
 {"hash":4863637,"name":"tfrmstreamextractor.btnclose.caption","sourcebytes":[67,108,111,115,101],"value":"Close"},
 {"hash":2053874,"name":"tfrmstreamextractor.lblfolder.caption","sourcebytes":[79,117,116,112,117,116,32,102,111,108,100,101,114],"value":"Output folder"},
 {"hash":12558,"name":"tfrmstreamextractor.btnfolder.caption","sourcebytes":[46,46,46],"value":"..."},

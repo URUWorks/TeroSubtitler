@@ -30,6 +30,26 @@ object frmStreamExtractor: TfrmStreamExtractor
     TabOrder = 5
     OnClick = btnExtractClick
   end
+  object btnOpen: TButton
+    AnchorSideRight.Control = btnExtract
+    AnchorSideBottom.Control = btnClose
+    AnchorSideBottom.Side = asrBottom
+    Left = 361
+    Height = 32
+    Hint = 'Opens the selected subtitle track in Tero: text tracks in the list, image ones (Blu-ray, DVD, DVB) in the OCR window'
+    Top = 320
+    Width = 114
+    Anchors = [akRight, akBottom]
+    AutoSize = True
+    BorderSpacing.Right = 6
+    Caption = 'Open in Tero'
+    Constraints.MinWidth = 114
+    Enabled = False
+    ParentShowHint = False
+    ShowHint = True
+    TabOrder = 8
+    OnClick = btnOpenClick
+  end
   object btnClose: TButton
     AnchorSideRight.Control = Owner
     AnchorSideRight.Side = asrBottom
@@ -73,6 +93,7 @@ object frmStreamExtractor: TfrmStreamExtractor
     OnAdvancedHeaderDraw = VSTAdvancedHeaderDraw
     OnChecked = VSTChecked
     OnDrawText = VSTDrawText
+    OnFocusChanged = VSTFocusChanged
     OnGetText = VSTGetText
     OnHeaderDrawQueryElements = VSTHeaderDrawQueryElements
     OnInitNode = VSTInitNode
@@ -166,11 +187,11 @@ object frmStreamExtractor: TfrmStreamExtractor
   object prbProgress: TProgressBar
     AnchorSideLeft.Control = VST
     AnchorSideTop.Side = asrCenter
-    AnchorSideRight.Control = btnExtract
+    AnchorSideRight.Control = btnOpen
     Left = 10
     Height = 10
     Top = 336
-    Width = 459
+    Width = 339
     Anchors = [akTop, akLeft, akRight]
     BorderSpacing.Right = 12
     Step = 1
