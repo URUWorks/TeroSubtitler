@@ -54,6 +54,13 @@ resourcestring
   lngYTDLPSays = 'yt-dlp says:';
   lngURLErrorMoreInfo = 'More information';
   lngDownloadingAudio = 'Downloading the audio...';
+  lngChannelMix = 'All channels (mixed)';
+  lngChannelLeft = 'Left channel';
+  lngChannelRight = 'Right channel';
+  lngChannelCenter = 'Center channel (dialogue)';
+  lngSeparatingVoice = 'Separating the voice from the music (Demucs)...';
+  lngDemucsNotFound = 'Demucs was not found. Install it with "pip install demucs" (it needs Python), then open this window again.';
+  lngDemucsFailed = 'Demucs could not separate the voice, the whole audio is transcribed.';
   lngYTDLPCookiesHint = 'If the video needs a signed in session, choose your browser in Settings > Tools > "Browser cookies" and try again.';
   lngYTDLPNoCookies = 'None';
   lngYTDLPSystemBrowser = 'System default browser';
@@ -114,6 +121,10 @@ resourcestring
   lngFPSMismatchConvert = 'Convert';
   lngFPSMismatchIgnore = 'Ignore';
   lngDontShowAgain = 'Don''t show this again';
+  lngVideoSubtitlesTitle = 'The video has subtitle tracks';
+  lngVideoSubtitlesFound = 'The video has subtitle tracks that can be opened in Tero (%d). Open one in the stream extractor?';
+  lngVideoSubtitlesOpen = 'Show tracks';
+  lngVideoSubtitlesIgnore = 'Not now';
   lngSpecUnderline = 'Underline: not allowed. It will be removed.';
   lngSpecStrikeout = 'Strikethrough: not allowed. It will be removed (the text is kept).';
   lngSpecColor = 'Color: not allowed. It will be removed.';
@@ -124,6 +135,10 @@ resourcestring
   lngTextFormatted = 'Export formatting?';
   lngNoInternetConnection = 'No Internet connection available';
   lngTranslationFailed = 'Subtitle entries left unchanged because translation failed: %d.';
+  lngTranslateEngineOther = 'Other server (OpenAI compatible)';
+  lngTranslateEngineOllama = 'Ollama (local)';
+  lngAITranslationError = 'The server could not translate: %s';
+  lngAITranslationNoModel = 'Write the model to use.';
   lngFailedToDownload = 'No content downloaded, missing file or no Internet connection.';
   lngDownloadCanceled = 'Download canceled by user.';
   lngDownloadFailedFile = 'Could not download “%s”.';
