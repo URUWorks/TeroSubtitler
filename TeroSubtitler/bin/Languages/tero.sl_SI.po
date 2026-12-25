@@ -25,6 +25,14 @@ msgstr ""
 msgid "Copied!"
 msgstr ""
 
+#. Where: procLocalize.pas (SetGUILanguage)
+#. What: message or text set by the code, group "CommonStrings"
+#. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
+#: proclocalize.lngaboutapp
+#, object-pascal-format
+msgid "About %s"
+msgstr "O programu %s"
+
 #. Where: formAbout.pas (TfrmAbout.FormCreate) - window "About"
 #. What: message or text set by the code, group "AboutStrings"
 #. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
@@ -57,19 +65,6 @@ msgstr "Dodatna možnost"
 #: proclocalize.lngadditionalparams
 msgid "Additional params:"
 msgstr "Dodatni parametri:"
-
-#. Where: formMain_Actions.inc (TfrmMain.actAddNoteExecute) - Main window
-#. What: message or text set by the code, group "CommonStrings"
-#: proclocalize.lngnotes
-msgctxt "proclocalize.lngnotes"
-msgid "Notes"
-msgstr "Opombe"
-
-#. Where: procDialogs.pas (NotesDialog)
-#. What: message or text set by the code, group "CommonStrings"
-#: proclocalize.lngdeletenote
-msgid "Delete note"
-msgstr "Izbriši opombo"
 
 #. Where: formBatchConvert.pas (TfrmBatchConvert.btnAddClick) - window "Batch convert"; formCompare.pas (TfrmCompare.btnFile1Click) - window "Compare"; formCustomFileDlg.pas (TfrmCustomFileDlg.btnOpenFileClick) - window "Custom File Dlg"; +18 more
 #. What: message or text set by the code, group "CommonStrings"
@@ -320,6 +315,12 @@ msgstr "%s (%s sl/s/SMPTE)"
 msgid "Click here to use timeline"
 msgstr "Kliknite semkaj za uporabo časovnice"
 
+#. Where: formAudioToText.pas (TfrmAudioToText.CheckEngineOptions) - window "Audio to text"
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngatprocess
+msgid "Process"
+msgstr ""
+
 #. Where: procMPV.pas (MPVAutoCrop)
 #. What: message or text set by the code, group "CommonStrings"
 #. Placeholders: %d are replaced at runtime, keep them (their order can change if they are numbered)
@@ -442,6 +443,46 @@ msgstr "Čas"
 msgid "Continue?"
 msgstr "Ali želite nadaljevati?"
 
+#. Where: formDownload.pas (ShowDownloadDialog) - window "Downloading"
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngcopylink
+msgid "Copy the link"
+msgstr "Kopiraj povezavo"
+
+#. Where: formMain_Actions.inc (TfrmMain.actEntriesCaptionUpdate) - Main window
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngdeleteentries
+msgctxt "proclocalize.lngdeleteentries"
+msgid "Delete entries"
+msgstr "Izbriši vnose"
+
+#. Where: formMain_Actions.inc (TfrmMain.actEntriesCaptionUpdate) - Main window
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngdeleteentry
+msgctxt "proclocalize.lngdeleteentry"
+msgid "Delete entry"
+msgstr "Izbriši vnos"
+
+#. Where: procDialogs.pas (NotesDialog)
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngdeletenote
+msgid "Delete note"
+msgstr "Izbriši opombo"
+
+#. Where: formMain_Actions.inc (TfrmMain.actDeleteShotChangeUpdate) - Main window
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngdeleteshotchange
+msgctxt "proclocalize.lngdeleteshotchange"
+msgid "Delete shot change"
+msgstr "Izbriši spremembo kadra"
+
+#. Where: formMain_Actions.inc (TfrmMain.actDeleteShotChangeUpdate) - Main window
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngdeleteshotchanges
+msgctxt "proclocalize.lngdeleteshotchanges"
+msgid "Delete shot changes"
+msgstr "Izbriši spremembe kadra"
+
 #. Where: formAudioToText.pas (TfrmAudioToText.FormCreate) - window "Audio to text"; formCustomFileDlg.pas (TfrmCustomFileDlg.Execute) - window "Custom File Dlg"; formTranslate.pas (TfrmTranslate.FormCreate) - window "Translate"
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngdetect
@@ -465,6 +506,20 @@ msgstr ""
 #: proclocalize.lngdictionaryfiles
 msgid "Hunspell dictionaries"
 msgstr ""
+
+#. Where: formMain_Actions.inc (TfrmMain.actEntriesCaptionUpdate) - Main window
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngdivideentries
+msgctxt "proclocalize.lngdivideentries"
+msgid "Divide entries"
+msgstr "Razdeli vnose"
+
+#. Where: formMain_Actions.inc (TfrmMain.actEntriesCaptionUpdate) - Main window
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngdivideentry
+msgctxt "proclocalize.lngdivideentry"
+msgid "Divide entry"
+msgstr "Razdeli vnos"
 
 #. Where: procFiles.pas (CheckFPSMismatchOnLoad)
 #. What: message or text set by the code, group "CommonStrings"
@@ -602,6 +657,20 @@ msgstr ""
 msgid "Download canceled by user."
 msgstr "Uporabnik je preklical prejemanje."
 
+#. Where: formAudioToTextModel.pas (TfrmAudioToTextModel.btnDownloadClick) - window "Audio to text model"
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngdownloadcompleted
+msgid "Model download completed."
+msgstr ""
+
+#. Where: formDownload.pas (DownloadErrorText) - window "Downloading"
+#. What: message or text set by the code, group "CommonStrings"
+#. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
+#: proclocalize.lngdownloaddetails
+#, object-pascal-format
+msgid "Details: %s"
+msgstr "Podrobnosti: %s"
+
 #. Where: formDownload.pas (DownloadErrorText) - window "Downloading"
 #. What: message or text set by the code, group "CommonStrings"
 #. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
@@ -609,6 +678,26 @@ msgstr "Uporabnik je preklical prejemanje."
 #, object-pascal-format
 msgid "Could not download “%s”."
 msgstr "Datoteke »%s« ni bilo mogoče prenesti."
+
+#. Where: formDownload.pas (DownloadErrorText) - window "Downloading"
+#. What: message or text set by the code, group "CommonStrings"
+#. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
+#: proclocalize.lngdownloadfoldererror
+#, object-pascal-format
+msgid "The folder “%s” could not be created."
+msgstr "Mape »%s« ni bilo mogoče ustvariti."
+
+#. Where: formWaveExtractor.pas (DownloadOnlineAudio) - window "Waveform extractor"
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngdownloadingaudio
+msgid "Downloading the audio..."
+msgstr ""
+
+#. Where: formDownload.pas (DownloadErrorText) - window "Downloading"
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngdownloadnoconnection
+msgid "Check the Internet connection and try again."
+msgstr "Preverite internetno povezavo in poskusite znova."
 
 #. Where: formDownload.pas (DownloadErrorText) - window "Downloading"
 #. What: message or text set by the code, group "CommonStrings"
@@ -623,52 +712,6 @@ msgstr "Datoteke ni na strežniku, morda je bila premaknjena ali preimenovana. P
 #, object-pascal-format
 msgid "The server could not send the file (error %s). Try again later."
 msgstr "Strežnik ni mogel poslati datoteke (napaka %s). Poskusite znova pozneje."
-
-#. Where: formDownload.pas (DownloadErrorText) - window "Downloading"
-#. What: message or text set by the code, group "CommonStrings"
-#: proclocalize.lngdownloadnoconnection
-msgid "Check the Internet connection and try again."
-msgstr "Preverite internetno povezavo in poskusite znova."
-
-#. Where: formDownload.pas (DownloadErrorText) - window "Downloading"
-#. What: message or text set by the code, group "CommonStrings"
-#. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
-#: proclocalize.lngdownloadfoldererror
-#, object-pascal-format
-msgid "The folder “%s” could not be created."
-msgstr "Mape »%s« ni bilo mogoče ustvariti."
-
-#. Where: formDownload.pas (DownloadErrorText) - window "Downloading"
-#. What: message or text set by the code, group "CommonStrings"
-#. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
-#: proclocalize.lngdownloaddetails
-#, object-pascal-format
-msgid "Details: %s"
-msgstr "Podrobnosti: %s"
-
-#. Where: formDownload.pas (ShowDownloadDialog) - window "Downloading"
-#. What: message or text set by the code, group "CommonStrings"
-#: proclocalize.lngcopylink
-msgid "Copy the link"
-msgstr "Kopiraj povezavo"
-
-#. Where: formAudioToTextModel.pas (TfrmAudioToTextModel.btnDownloadClick) - window "Audio to text model"
-#. What: message or text set by the code, group "CommonStrings"
-#: proclocalize.lngdownloadcompleted
-msgid "Model download completed."
-msgstr ""
-
-#. Where: formImportSUPLanguages.pas (TfrmImportSUPLanguages.btnDownloadClick) - window "Tesseract languages"
-#. What: message or text set by the code, group "CommonStrings"
-#: proclocalize.lnglanguagedownloadcompleted
-msgid "Language download completed."
-msgstr ""
-
-#. Where: formWaveExtractor.pas (DownloadOnlineAudio) - window "Waveform extractor"
-#. What: message or text set by the code, group "CommonStrings"
-#: proclocalize.lngdownloadingaudio
-msgid "Downloading the audio..."
-msgstr ""
 
 #. Where: procWorkspace.pas (FillComboWithFPS)
 #. What: message or text set by the code, group "CommonStrings"
@@ -1206,6 +1249,12 @@ msgctxt "proclocalize.lngindex"
 msgid "#"
 msgstr "#"
 
+#. Where: formImportSUPLanguages.pas (TfrmImportSUPLanguages.btnDownloadClick) - window "Tesseract languages"
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lnglanguagedownloadcompleted
+msgid "Language download completed."
+msgstr ""
+
 #. Where: procFiles.pas (InitializeApp)
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lnglibmpverror
@@ -1223,6 +1272,34 @@ msgstr ""
 #: proclocalize.lngline
 msgid "Line:"
 msgstr "Črta:"
+
+#. Where: formMain_Actions.inc (TfrmMain.actEntriesCaptionUpdate) - Main window
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngmarkentries
+msgctxt "proclocalize.lngmarkentries"
+msgid "Mark entries"
+msgstr "Označi vnose"
+
+#. Where: formMain_Actions.inc (TfrmMain.actEntriesCaptionUpdate) - Main window
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngmarkentry
+msgctxt "proclocalize.lngmarkentry"
+msgid "Mark entry"
+msgstr "Označi vnos"
+
+#. Where: procFiles.pas (ShowMediaNotFound)
+#. What: message or text set by the code, group "CommonStrings"
+#. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
+#: proclocalize.lngmedianotfound
+#, object-pascal-format
+msgid "Media not found: %s"
+msgstr "Medija ni mogoče najti: %s"
+
+#. Where: procFiles.pas (ShowMediaNotFound)
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngmedianotfoundlocate
+msgid "Click here to locate it."
+msgstr "Kliknite tukaj, da ga poiščete."
 
 #. Where: formMultipleReplace.pas (TfrmMultipleReplace.FormCreate) - window "Multiple replace"
 #. What: message or text set by the code, group "MultipleReplaceStrings"
@@ -1334,76 +1411,6 @@ msgctxt "proclocalize.lngnoentriesmarked"
 msgid "There are no marked entries."
 msgstr "Ni označenih vnosov."
 
-#. Where: formMain_Actions.inc (TfrmMain.actEntriesCaptionUpdate) - Main window
-#. What: message or text set by the code, group "CommonStrings"
-#: proclocalize.lngdeleteentry
-msgctxt "proclocalize.lngdeleteentry"
-msgid "Delete entry"
-msgstr "Izbriši vnos"
-
-#. Where: formMain_Actions.inc (TfrmMain.actEntriesCaptionUpdate) - Main window
-#. What: message or text set by the code, group "CommonStrings"
-#: proclocalize.lngdeleteentries
-msgctxt "proclocalize.lngdeleteentries"
-msgid "Delete entries"
-msgstr "Izbriši vnose"
-
-#. Where: formMain_Actions.inc (TfrmMain.actEntriesCaptionUpdate) - Main window
-#. What: message or text set by the code, group "CommonStrings"
-#: proclocalize.lngdivideentry
-msgctxt "proclocalize.lngdivideentry"
-msgid "Divide entry"
-msgstr "Razdeli vnos"
-
-#. Where: formMain_Actions.inc (TfrmMain.actEntriesCaptionUpdate) - Main window
-#. What: message or text set by the code, group "CommonStrings"
-#: proclocalize.lngdivideentries
-msgctxt "proclocalize.lngdivideentries"
-msgid "Divide entries"
-msgstr "Razdeli vnose"
-
-#. Where: formMain_Actions.inc (TfrmMain.actEntriesCaptionUpdate) - Main window
-#. What: message or text set by the code, group "CommonStrings"
-#: proclocalize.lngmarkentry
-msgctxt "proclocalize.lngmarkentry"
-msgid "Mark entry"
-msgstr "Označi vnos"
-
-#. Where: formMain_Actions.inc (TfrmMain.actEntriesCaptionUpdate) - Main window
-#. What: message or text set by the code, group "CommonStrings"
-#: proclocalize.lngmarkentries
-msgctxt "proclocalize.lngmarkentries"
-msgid "Mark entries"
-msgstr "Označi vnose"
-
-#. Where: formMain_Actions.inc (TfrmMain.actEntriesCaptionUpdate) - Main window
-#. What: message or text set by the code, group "CommonStrings"
-#: proclocalize.lngunmarkentry
-msgctxt "proclocalize.lngunmarkentry"
-msgid "Unmark entry"
-msgstr "Odznači vnos"
-
-#. Where: formMain_Actions.inc (TfrmMain.actEntriesCaptionUpdate) - Main window
-#. What: message or text set by the code, group "CommonStrings"
-#: proclocalize.lngunmarkentries
-msgctxt "proclocalize.lngunmarkentries"
-msgid "Unmark entries"
-msgstr "Odznači vnose"
-
-#. Where: formMain_Actions.inc (TfrmMain.actDeleteShotChangeUpdate) - Main window
-#. What: message or text set by the code, group "CommonStrings"
-#: proclocalize.lngdeleteshotchange
-msgctxt "proclocalize.lngdeleteshotchange"
-msgid "Delete shot change"
-msgstr "Izbriši spremembo kadra"
-
-#. Where: formMain_Actions.inc (TfrmMain.actDeleteShotChangeUpdate) - Main window
-#. What: message or text set by the code, group "CommonStrings"
-#: proclocalize.lngdeleteshotchanges
-msgctxt "proclocalize.lngdeleteshotchanges"
-msgid "Delete shot changes"
-msgstr "Izbriši spremembe kadra"
-
 #. Where: formMain_Actions.inc (TfrmMain.actOpenCrashLogExecute) - Main window
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngnoerrorslogged
@@ -1429,6 +1436,13 @@ msgstr "Neimenovano"
 #, fuzzy
 msgid "You're using the latest version."
 msgstr "Odkljukajte plast, ki jo uporabljate."
+
+#. Where: formMain_Actions.inc (TfrmMain.actAddNoteExecute) - Main window
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngnotes
+msgctxt "proclocalize.lngnotes"
+msgid "Notes"
+msgstr "Opombe"
 
 #. Where: formWizard.pas (TfrmWizard.cboLanguageChange) - window "Getting started wizard"; formWizard.pas (TfrmWizard.CheckState_libMPV) - window "Getting started wizard"; formWizard.pas (TfrmWizard.CheckState_ytdlp) - window "Getting started wizard"; +3 more
 #. What: message or text set by the code, group "CommonStrings"
@@ -1537,11 +1551,39 @@ msgctxt "proclocalize.lngplaintextfiles"
 msgid "Text files"
 msgstr "Besedilne datoteke"
 
+#. Where: procDialogs.pas (MsgSaveProject)
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngprojectchanged
+msgid "Project has not been saved."
+msgstr "Projekt ni shranjen."
+
 #. Where: procFiles.pas (LoadProjectWithDialog); procFiles.pas (SaveProjectWithDialog)
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngprojectfile
 msgid "Tero Subtitler Project"
 msgstr "Projekt Tero Subtitler"
+
+#. Where: procFiles.pas (LocateProjectFile)
+#. What: message or text set by the code, group "CommonStrings"
+#. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
+#: proclocalize.lngprojectfilenotfound
+#, object-pascal-format
+msgid "A file of the project cannot be found: %s"
+msgstr "Datoteke projekta ni mogoče najti: %s"
+
+#. Where: procFiles.pas (LocateProjectFile)
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngprojectlocatefile
+msgid "It may have been moved, renamed or the project may come from another computer. Do you want to locate it?"
+msgstr "Morda je bila premaknjena ali preimenovana ali pa projekt prihaja z drugega računalnika. Ali jo želite poiskati?"
+
+#. Where: procFiles.pas (LocateMediaDialog); procFiles.pas (LocateProjectFile)
+#. What: message or text set by the code, group "CommonStrings"
+#. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
+#: proclocalize.lngprojectlocatetitle
+#, object-pascal-format
+msgid "Locate %s"
+msgstr "Poišči %s"
 
 #. Where: procDialogs.pas (MsgDeleteFiles)
 #. What: message or text set by the code, group "CommonStrings"
@@ -1639,50 +1681,6 @@ msgstr ""
 #, object-pascal-format
 msgid "The file is in milliseconds, and some timings are not on a frame at %1:s FPS (entries: %0:d). Round them to the nearest frame? It can be undone."
 msgstr ""
-
-#. Where: procFiles.pas (ShowMediaNotFound)
-#. What: message or text set by the code, group "CommonStrings"
-#. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
-#: proclocalize.lngmedianotfound
-#, object-pascal-format
-msgid "Media not found: %s"
-msgstr "Medija ni mogoče najti: %s"
-
-#. Where: procFiles.pas (ShowMediaNotFound)
-#. What: message or text set by the code, group "CommonStrings"
-#: proclocalize.lngmedianotfoundlocate
-msgid "Click here to locate it."
-msgstr "Kliknite tukaj, da ga poiščete."
-
-#. Where: procFiles.pas (LocateProjectFile)
-#. What: message or text set by the code, group "CommonStrings"
-#. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
-#: proclocalize.lngprojectfilenotfound
-#, object-pascal-format
-msgid "A file of the project cannot be found: %s"
-msgstr "Datoteke projekta ni mogoče najti: %s"
-
-#. Where: procFiles.pas (LocateProjectFile)
-#. What: message or text set by the code, group "CommonStrings"
-#: proclocalize.lngprojectlocatefile
-msgid "It may have been moved, renamed or the project may come from another computer. Do you want to locate it?"
-msgstr "Morda je bila premaknjena ali preimenovana ali pa projekt prihaja z drugega računalnika. Ali jo želite poiskati?"
-
-#. Where: procFiles.pas (LocateMediaDialog); procFiles.pas (LocateProjectFile)
-#. What: message or text set by the code, group "CommonStrings"
-#. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
-#: proclocalize.lngprojectlocatetitle
-#, object-pascal-format
-msgid "Locate %s"
-msgstr "Poišči %s"
-
-#. Where: procLocalize.pas (SetGUILanguage)
-#. What: message or text set by the code, group "CommonStrings"
-#. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
-#: proclocalize.lngaboutapp
-#, object-pascal-format
-msgid "About %s"
-msgstr "O programu %s"
 
 #. Where: procFiles.pas (CheckRoundTimesOnLoad)
 #. What: message or text set by the code, group "CommonStrings"
@@ -1858,6 +1856,18 @@ msgctxt "proclocalize.lngscmilliseconds"
 msgid "Milliseconds"
 msgstr "milisekund"
 
+#. Where: formShotChanges.pas (TfrmShotChanges.btnRemoveClick) - window "Shot changes"
+#. What: message or text set by the code, group "ShotChangesStrings"
+#: proclocalize.lngscremoveall
+msgid "Remove all the shot changes?"
+msgstr "Odstranim vse spremembe kadrov?"
+
+#. Where: formShotChanges.pas (TfrmShotChanges.btnRemoveClick) - window "Shot changes"
+#. What: message or text set by the code, group "ShotChangesStrings"
+#: proclocalize.lngscremoveallinfo
+msgid "They will be removed from the list and from the timeline."
+msgstr "Odstranjene bodo s seznama in s časovnice."
+
 #. Where: formShotChanges.pas (TfrmShotChanges.FormCreate) - window "Shot changes"
 #. What: message or text set by the code, group "ShotChangesStrings"
 #: proclocalize.lngscseconds
@@ -1885,18 +1895,6 @@ msgstr "Besedilne datoteke"
 #: proclocalize.lngscshotchangesfile
 msgid "Text file"
 msgstr "Besedilna datoteka"
-
-#. Where: formShotChanges.pas (TfrmShotChanges.btnRemoveClick) - window "Shot changes"
-#. What: message or text set by the code, group "ShotChangesStrings"
-#: proclocalize.lngscremoveall
-msgid "Remove all the shot changes?"
-msgstr "Odstranim vse spremembe kadrov?"
-
-#. Where: formShotChanges.pas (TfrmShotChanges.btnRemoveClick) - window "Shot changes"
-#. What: message or text set by the code, group "ShotChangesStrings"
-#: proclocalize.lngscremoveallinfo
-msgid "They will be removed from the list and from the timeline."
-msgstr "Odstranjene bodo s seznama in s časovnice."
 
 #. Where: procLocalize.pas (LocalizeCategory)
 #. What: message or text set by the code, group "ShortCutCategoryStrings"
@@ -2568,12 +2566,6 @@ msgstr "Izvozi oblikovanje?"
 msgid "No words were recognized in the audio, the texts could not be synchronized."
 msgstr ""
 
-#. Where: formAudioToText.pas (TfrmAudioToText.CheckEngineOptions) - window "Audio to text"
-#. What: message or text set by the code, group "CommonStrings"
-#: proclocalize.lngatprocess
-msgid "Process"
-msgstr ""
-
 #. Where: formAudioToText.pas (TfrmAudioToText.SyncTexts) - window "Audio to text"
 #. What: message or text set by the code, group "CommonStrings"
 #. Placeholders: %d are replaced at runtime, keep them (their order can change if they are numbered)
@@ -2616,18 +2608,17 @@ msgctxt "proclocalize.lngtranslated"
 msgid "Translated"
 msgstr "Prevedeno"
 
+#: proclocalize.lngtranslationfailed
+#, object-pascal-format
+msgid "Subtitle entries left unchanged because translation failed: %d."
+msgstr ""
+
 #. Where: procDialogs.pas (MsgSaveSubtitle)
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngtranslationfilechanged
 #, fuzzy
 msgid "Translation file has not been saved."
 msgstr "Datoteka {} je bila shranjena"
-
-#. Where: procDialogs.pas (MsgSaveProject)
-#. What: message or text set by the code, group "CommonStrings"
-#: proclocalize.lngprojectchanged
-msgid "Project has not been saved."
-msgstr "Projekt ni shranjen."
 
 #. Where: procConfig.pas (GetRandomTipString)
 #. What: message or text set by the code, group "TipStrings"
@@ -2673,6 +2664,20 @@ msgstr "neprepoznavna vrsta datoteke: %s"
 #: proclocalize.lngunabletoloadurl
 msgid "Unable to load the media from the URL."
 msgstr ""
+
+#. Where: formMain_Actions.inc (TfrmMain.actEntriesCaptionUpdate) - Main window
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngunmarkentries
+msgctxt "proclocalize.lngunmarkentries"
+msgid "Unmark entries"
+msgstr "Odznači vnose"
+
+#. Where: formMain_Actions.inc (TfrmMain.actEntriesCaptionUpdate) - Main window
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngunmarkentry
+msgctxt "proclocalize.lngunmarkentry"
+msgid "Unmark entry"
+msgstr "Odznači vnos"
 
 #. Where: formMain_Actions.inc (TfrmMain.actLoadMediaFromURLExecute) - Main window
 #. What: message or text set by the code, group "CommonStrings"
@@ -2999,8 +3004,12 @@ msgstr ""
 #. What: label
 #: tfrmabout.lbldonate.caption
 msgctxt "tfrmabout.lbldonate.caption"
-msgid "If you like this software,\nplease click here to make a donation."
-msgstr "Če vam je ta program všeč,\nkliknite tukaj za donacijo."
+msgid ""
+"If you like this software,\n"
+"please click here to make a donation."
+msgstr ""
+"Če vam je ta program všeč,\n"
+"kliknite tukaj za donacijo."
 
 #. Where: window "Actors"
 #. What: button
@@ -3232,7 +3241,7 @@ msgstr ""
 #. What: option button
 #: tfrmaudiototext.rbnsynctext.caption
 msgctxt "tfrmaudiototext.rbnsynctext.caption"
-msgid "Synchronize current text (only timings)"
+msgid "Synchronize the current texts (only timings)"
 msgstr ""
 
 #. Where: window "Audio to text model"
@@ -5288,7 +5297,8 @@ msgstr ""
 #. Where: title of the window "Import Blu-ray SUP / DVD" (formImportSUP.lfm)
 #: tfrmimportsup.caption
 #, fuzzy
-msgid "Import Blu-ray SUP"
+#| msgid "Import Blu-ray SUP"
+msgid "Import Blu-ray SUP / DVD"
 msgstr "prazen disk Blu-Ray"
 
 #. Where: window "Import Blu-ray SUP / DVD"
@@ -5544,6 +5554,7 @@ msgstr "Izreži"
 #. Where: Main window, toolbar "Main Entry"; menu Edit > Delete entries; context menu of the subtitle list
 #. What: command (category Edit, default shortcut Shift+Del)
 #: tfrmmain.actdeleteentry.caption
+msgctxt "tfrmmain.actdeleteentry.caption"
 msgid "Delete entries"
 msgstr "Izbriši vnose"
 
@@ -5557,6 +5568,7 @@ msgstr "Izbriši izbrane vnose"
 #. What: command (category Waveform)
 #: tfrmmain.actdeleteshotchange.caption
 #, fuzzy
+msgctxt "tfrmmain.actdeleteshotchange.caption"
 msgid "Delete shot change"
 msgstr "Izbriši spremembo kadra"
 
@@ -5594,6 +5606,7 @@ msgstr "Enakomerno razporedi odseke"
 #. Description: Splits each selected entry into one entry per line (an entry of one line longer than the characters per line of the profile is broken first), dividing its time between them.
 #: tfrmmain.actdivideentry.caption
 #, fuzzy
+msgctxt "tfrmmain.actdivideentry.caption"
 msgid "Divide entry"
 msgstr "Razdeli v"
 
@@ -5892,8 +5905,9 @@ msgstr "Podnapisi …"
 #. What: command (category File)
 #: tfrmmain.actimportsup.caption
 #, fuzzy
+#| msgid "Blu-ray SUP..."
 msgctxt "tfrmmain.actimportsup.caption"
-msgid "Blu-ray SUP..."
+msgid "Blu-ray SUP / DVD..."
 msgstr "prazen disk Blu-Ray"
 
 #. Where: Main window, menu of the transcription button
@@ -5907,7 +5921,9 @@ msgstr "trenutni čas"
 #. Where: Main window, toolbar "Main Entry"; menu Edit > Insert entry after; menu shown when a file is dropped; context menu of the subtitle list
 #. What: command (category Edit, default shortcut Ins)
 #: tfrmmain.actinsertentry.caption
-msgid "Insert entry after"
+#, fuzzy
+#| msgid "Insert entry after"
+msgid "Insert entry"
 msgstr "Vstavi vnos"
 
 #. Where: Main window, toolbar "Main Entry"; menu Edit > Insert entry after; menu shown when a file is dropped; context menu of the subtitle list
@@ -6070,6 +6086,7 @@ msgstr "Naloži prevod …"
 #. Where: Main window, menu Edit > Entries > Mark entry; context menu of the subtitle list
 #. What: command (category Entries, default shortcut Shift+Ctrl+M)
 #: tfrmmain.actmarkentry.caption
+msgctxt "tfrmmain.actmarkentry.caption"
 msgid "Mark entry"
 msgstr "Označi vnos"
 
@@ -7365,6 +7382,7 @@ msgstr "ZWJ _združevalnik nične širine"
 #. What: command (category Entries, default shortcut Shift+Ctrl+A)
 #: tfrmmain.actunmarkentry.caption
 #, fuzzy
+msgctxt "tfrmmain.actunmarkentry.caption"
 msgid "Unmark entry"
 msgstr "Vnos"
 
@@ -8218,6 +8236,12 @@ msgctxt "tfrmsettings.btnffmpeg.caption"
 msgid "..."
 msgstr "..."
 
+#: tfrmsettings.btnffmpegupdate.caption
+#, fuzzy
+msgctxt "tfrmsettings.btnffmpegupdate.caption"
+msgid "Update"
+msgstr "Posodobi"
+
 #. Where: window "Settings", page "Media player"
 #. What: button
 #: tfrmsettings.btnminus.caption
@@ -8323,12 +8347,6 @@ msgstr ""
 
 #. Where: window "Settings", page "Media player"
 #. What: checkbox
-#: tfrmsettings.chkshotchangepreview.caption
-msgid "Show the frame of a shot change when the mouse is over its line in the timeline"
-msgstr "Prikaži sličico menjave kadra, ko je miška nad njeno črto na časovnici"
-
-#. Where: window "Settings", page "Media player"
-#. What: checkbox
 #: tfrmsettings.chkautoplay.caption
 #, fuzzy
 msgid "Autoplay on media load"
@@ -8405,6 +8423,12 @@ msgstr "_Opozori pred označevanjem sporočilo kot vsiljena pošta"
 #, fuzzy
 msgid "Prompt when saving file with errors"
 msgstr "Pri odpiranju projektne datoteke (%1) so bile odkrite napake"
+
+#. Where: window "Settings", page "Media player"
+#. What: checkbox
+#: tfrmsettings.chkshotchangepreview.caption
+msgid "Show the frame of a shot change when the mouse is over its line in the timeline"
+msgstr "Prikaži sličico menjave kadra, ko je miška nad njeno črto na časovnici"
 
 #. Where: window "Settings", page "General"
 #. What: checkbox
@@ -8955,19 +8979,6 @@ msgstr "Zaznaj"
 
 #. Where: window "Shot changes"
 #. What: button
-#: tfrmshotchanges.btnremove.caption
-msgctxt "tfrmshotchanges.btnremove.caption"
-msgid "Remove"
-msgstr "Odstrani"
-
-#. Where: window "Shot changes"
-#. What: checkbox
-#: tfrmshotchanges.chkcrossfades.caption
-msgid "Detect crossfades and fades"
-msgstr "Zaznaj prelivanja in zatemnitve"
-
-#. Where: window "Shot changes"
-#. What: button
 #: tfrmshotchanges.btnexport.caption
 msgctxt "tfrmshotchanges.btnexport.caption"
 msgid "Export..."
@@ -8979,6 +8990,13 @@ msgstr "Izvozi ..."
 msgctxt "tfrmshotchanges.btnimport.caption"
 msgid "Import..."
 msgstr "Uvozi …"
+
+#. Where: window "Shot changes"
+#. What: button
+#: tfrmshotchanges.btnremove.caption
+msgctxt "tfrmshotchanges.btnremove.caption"
+msgid "Remove"
+msgstr "Odstrani"
 
 #. Where: title of the window "Shot changes" (formShotChanges.lfm)
 #: tfrmshotchanges.caption
@@ -8993,6 +9011,12 @@ msgstr "Spremembe"
 msgctxt "tfrmshotchanges.cbooffset.text"
 msgid "+"
 msgstr "+"
+
+#. Where: window "Shot changes"
+#. What: checkbox
+#: tfrmshotchanges.chkcrossfades.caption
+msgid "Detect crossfades and fades"
+msgstr "Zaznaj prelivanja in zatemnitve"
 
 #. Where: window "Shot changes"
 #. What: label
@@ -9360,6 +9384,42 @@ msgstr "Senca"
 #. What: label
 #: tfrmstyles.lblspacing.caption
 msgid "Spacing"
+msgstr ""
+
+#: tfrmstyles.rbnalign1.caption
+msgid "1"
+msgstr ""
+
+#: tfrmstyles.rbnalign2.caption
+msgid "2"
+msgstr ""
+
+#: tfrmstyles.rbnalign3.caption
+msgid "3"
+msgstr ""
+
+#: tfrmstyles.rbnalign4.caption
+msgid "4"
+msgstr ""
+
+#: tfrmstyles.rbnalign5.caption
+msgid "5"
+msgstr ""
+
+#: tfrmstyles.rbnalign6.caption
+msgid "6"
+msgstr ""
+
+#: tfrmstyles.rbnalign7.caption
+msgid "7"
+msgstr ""
+
+#: tfrmstyles.rbnalign8.caption
+msgid "8"
+msgstr ""
+
+#: tfrmstyles.rbnalign9.caption
+msgid "9"
 msgstr ""
 
 #. Where: window "Terminology"
