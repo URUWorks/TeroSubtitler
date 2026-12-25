@@ -10030,3 +10030,65 @@ msgstr "Server:"
 #: tfrmwaveextractor.chkvoicefilter.caption
 msgid "Voice filter (the dialogue stands out, slower)"
 msgstr "Filtro voce (risaltano i dialoghi, più lento)"
+
+#. Where: window "Settings", page "Tools"
+#. What: button
+#: tfrmsettings.btnffmpegupdate.caption
+msgctxt "tfrmsettings.btnffmpegupdate.caption"
+msgid "Update"
+msgstr "Aggiorna"
+
+#. Where: window "Styles"
+#. What: option button
+#: tfrmstyles.rbnalign1.caption
+msgctxt "tfrmstyles.rbnalign1.caption"
+msgid "1"
+msgstr ""
+
+#. Where: window "Styles"
+#. What: option button
+#: tfrmstyles.rbnalign2.caption
+msgid "2"
+msgstr ""
+
+#. Where: window "Styles"
+#. What: option button
+#: tfrmstyles.rbnalign3.caption
+msgid "3"
+msgstr ""
+
+#. Where: window "Styles"
+#. What: option button
+#: tfrmstyles.rbnalign4.caption
+msgid "4"
+msgstr ""
+
+#. Where: window "Styles"
+#. What: option button
+#: tfrmstyles.rbnalign5.caption
+msgid "5"
+msgstr ""
+
+#. Where: window "Styles"
+#. What: option button
+#: tfrmstyles.rbnalign6.caption
+msgid "6"
+msgstr ""
+
+#. Where: window "Styles"
+#. What: option button
+#: tfrmstyles.rbnalign7.caption
+msgid "7"
+msgstr ""
+
+#. Where: window "Styles"
+#. What: option button
+#: tfrmstyles.rbnalign8.caption
+msgid "8"
+msgstr ""
+
+#. Where: window "Styles"
+#. What: option button
+#: tfrmstyles.rbnalign9.caption
+msgid "9"
+msgstr ""
