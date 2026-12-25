@@ -46,6 +46,9 @@ implementation
 
 uses UWSubtitleAPI.Tags;
 
+const
+  IAUTHOR_WRAPS = '* Tero 256s wraps:';
+
 // -----------------------------------------------------------------------------
 
 function TUWIAuthor.Name: String;
@@ -97,11 +100,13 @@ var
   SecsStart, SecsEnd: Double;
   EndStr      : String;
   Text        : String;
+  Wraps       : Integer;
 begin
   Result := False;
 
   c := 0;
   u := 0;
+  Wraps := -1;
 
   with FormatSettings do
   begin
@@ -114,12 +119,22 @@ begin
     begin
       if (Pos('BMPFILE:', SubtitleFile[i]) = 0) and
          ((Pos('TIME:', SubtitleFile[i]) = 1) and ((Pos('DISABLE_OGT', SubtitleFile[i]) = 0))) or
-         (Pos('*', SubtitleFile[i]) = 1) then
+         ((Pos('*', SubtitleFile[i]) = 1) and (Pos(IAUTHOR_WRAPS, SubtitleFile[i]) <> 1)) then
         SubtitleFile.Delete(i);
     end;
 
     for i := 0 to SubtitleFile.Count-1 do
     begin
+      // Comentario que escribe Tero: cuantas vueltas de 256 s lleva el
+      // siguiente subtitulo. Sin el, una pausa de 256 s o mas no se puede
+      // reconstruir; con el, el tiempo es exacto. Otros programas lo ignoran
+      // porque empieza con '*'.
+      if Pos(IAUTHOR_WRAPS, SubtitleFile[i]) = 1 then
+      begin
+        Wraps := StrToIntDef(Trim(Copy(SubtitleFile[i], Length(IAUTHOR_WRAPS) + 1, MaxInt)), -1);
+        Continue;
+      end;
+
       if (Pos('BMPFILE:', SubtitleFile[i]) = 1) then
       begin
         Text := Trim(Copy(SubtitleFile[i], 9));
@@ -135,13 +150,16 @@ begin
           SecsStart := StrToFloatDef(Trim(Copy(SubtitleFile[i+1], 11, MaxInt)), -1);
           if SecsStart >= 0 then
           begin
+            if Wraps >= 0 then
+              c := Wraps;
             InitialTime := Round((SecsStart + 256.0 * c) * 1000);
-            if InitialTime < u then
+            if (Wraps < 0) and (InitialTime < u) then
             begin
               Inc(c);
               InitialTime := Round((SecsStart + 256.0 * c) * 1000);
             end;
             u := InitialTime;
+            Wraps := -1;
 
             FinalTime := InitialTime + 2000;
             if (i+2 < SubtitleFile.Count) and (Pos('TIME:', SubtitleFile[i+2]) = 1) then
@@ -188,18 +206,17 @@ begin
     DecimalSep       := DecimalSeparator;
     DecimalSeparator := '.';
   end;
-  c := 1;
-
   for i := FromItem to ToItem do
   begin
     // Antes: Subtitles.Text[i] := ... — se modificaba el documento ABIERTO al
     // guardar (sin undo) y además se escribía el texto con tags.
     Txt := RemoveTSTags(iff(SubtitleMode = smText, Subtitles.Text[i], Subtitles.Translation[i]));
 
-    sTime := Subtitles.InitialTime[i] / 1000;
-    if sTime > (256*c) Then inc(c);
-
-    sTime  := sTime - (256*(c-1));
+    // El formato escribe los tiempos modulo 256 s. Antes se avanzaba una
+    // sola vuelta por subtitulo (if sTime > 256*c then inc(c)), asi que una
+    // pausa de mas de 256 s dejaba mal ese subtitulo y todos los siguientes.
+    c := Subtitles.InitialTime[i] div 256000;
+    sTime := (Subtitles.InitialTime[i] - c * 256000) / 1000;
     tmpNum := LimitDecimals(sTime, 2);
 
     if Pos('.',tmpNum) = 0 then
@@ -207,6 +224,7 @@ begin
     if Length(Copy(tmpNum,Pos('.',tmpNum)+1,Length(tmpNum))) < 2 then
       tmpNum := tmpNum + '0';
 
+    StringList.Add(IAUTHOR_WRAPS + ' ' + IntToStr(c));
     StringList.Add('BMPFILE: ' + ReplaceEnters(Txt, LineEnding, ' '));
     StringList.Add('');
     StringList.Add('STARTTIME: ' + tmpNum);
@@ -238,8 +256,7 @@ begin
     StringList.Add(SysUtils.Format('TIME: %s ENABLE_OGT',[tmpNum]));
     StringList.Add('');
 
-    sTime := Subtitles.FinalTime[i] / 1000;
-    sTime := sTime - (256*(c-1));
+    sTime := (Subtitles.FinalTime[i] - c * 256000) / 1000;
 
     tmpNum := LimitDecimals(sTime, 2);
 
