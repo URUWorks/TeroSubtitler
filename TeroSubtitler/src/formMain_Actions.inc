@@ -2787,6 +2787,18 @@ end;
 
 // -----------------------------------------------------------------------------
 
+procedure TfrmMain.actImportFromVideoExecute(Sender: TObject);
+begin
+  // Stream extractor, with the video open in Tero: "Open in Tero" opens the
+  // subtitle track chosen
+  if FileExists(MPV.Core.FileName) then
+    ShowStreamExtractor(MPV.Core.FileName)
+  else
+    ShowStreamExtractor;
+end;
+
+// -----------------------------------------------------------------------------
+
 procedure TfrmMain.actImportPlainTextExecute(Sender: TObject);
 begin
   ImportPlainTextWithDialog;

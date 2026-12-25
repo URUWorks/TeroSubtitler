@@ -97,6 +97,7 @@ type
     actGoToCurrentEntryFinalTime: TAction;
     actDistributeEntriesEvenly: TAction;
     actImportSUP: TAction;
+    actImportFromVideo: TAction;
     actImportPlainText: TAction;
     actVideoOffset: TAction;
     actShowVideoToolbarVolume: TAction;
@@ -638,6 +639,7 @@ type
     mnuTranscriptionInsertTime: TMenuItem;
     MenuItem126: TMenuItem;
     mnuFileImportPlainText: TMenuItem;
+    mnuFileImportFromVideo: TMenuItem;
     MenuItem127: TMenuItem;
     MenuItem128: TMenuItem;
     MenuItem129: TMenuItem;
@@ -1366,6 +1368,7 @@ type
     procedure actExportCustomImageFormatExecute(Sender: TObject);
     procedure actExportSUPExecute(Sender: TObject);
     procedure actImportSUPExecute(Sender: TObject);
+    procedure actImportFromVideoExecute(Sender: TObject);
     procedure actImportPlainTextExecute(Sender: TObject);
     procedure actActorExecute(Sender: TObject);
     procedure actStylesExecute(Sender: TObject);
@@ -1510,7 +1513,7 @@ uses
   UWSystem.StrUtils, UWSubtitleAPI.TMX, UWSubtitleAPI.TBX, procThumbnails, procProjectFile,
   formCustomQuestionDlg, formCustomSelectDlg, formTranslationMemory, formTBX,
   libMPV.Client, procMacMediaKeys, procMacTextView, procConventions, FileUtil, Clipbrd, procCrashLog,
-  UWSystem.Process;
+  UWSystem.Process, procImportFromVideo;
 
 {$R *.lfm}
 

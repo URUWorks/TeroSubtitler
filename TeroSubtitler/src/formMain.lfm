@@ -1819,6 +1819,9 @@ object frmMain: TfrmMain
         object MenuItem290: TMenuItem
           Action = actImportSUP
         end
+        object mnuFileImportFromVideo: TMenuItem
+          Action = actImportFromVideo
+        end
       end
       object mnuFileExport: TMenuItem
         Caption = 'Export'
@@ -5278,6 +5281,12 @@ object frmMain: TfrmMain
       Category = 'File'
       Caption = 'Blu-ray SUP / DVD...'
       OnExecute = actImportSUPExecute
+    end
+    object actImportFromVideo: TAction
+      Category = 'File'
+      Caption = 'From video (MKV, MP4)...'
+      Hint = 'Open a subtitle track of a video in the stream extractor: text tracks are opened in the list, image ones (Blu-ray, DVD, DVB) in the OCR window'
+      OnExecute = actImportFromVideoExecute
     end
     object actImportPlainText: TAction
       Category = 'File'
