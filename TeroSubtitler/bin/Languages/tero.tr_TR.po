@@ -468,7 +468,7 @@ msgstr ""
 msgid "Hunspell dictionaries"
 msgstr ""
 
-#. Where: procFiles.pas (CheckFPSMismatchOnLoad)
+#. Where: procFiles.pas (CheckFPSMismatchOnLoad); procImportFromVideo.pas (OfferVideoSubtitles)
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngdontshowagain
 msgctxt "proclocalize.lngdontshowagain"
@@ -704,7 +704,7 @@ msgctxt "proclocalize.lngentrystartedat"
 msgid "Entry started at %s"
 msgstr "Giriş %s noktasında başladı"
 
-#. Where: formAudioToText.pas (TfrmAudioToText.btnGenerateClick) - window "Audio to text"; formShotChanges.pas (TfrmShotChanges.btnDetectClick) - window "Shot changes"; formShotChanges.pas (TfrmShotChanges.DetectNative) - window "Shot changes"; +1 more
+#. Where: formAudioToText.pas (TfrmAudioToText.btnGenerateClick) - window "Audio to text"; formShotChanges.pas (TfrmShotChanges.btnDetectClick) - window "Shot changes"; formShotChanges.pas (TfrmShotChanges.DetectNative) - window "Shot changes"; +2 more
 #. What: message or text set by the code, group "CommonStrings"
 #. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
 #: proclocalize.lngerrorexecuting
@@ -712,7 +712,7 @@ msgstr "Giriş %s noktasında başladı"
 msgid "Error executing “%s”."
 msgstr "“%s” yürütülürken hata oluştu."
 
-#. Where: formAudioToText.pas (TfrmAudioToText.btnGenerateClick) - window "Audio to text"; formGenerateBlankVideo.pas (TfrmGenerateBlankVideo.btnGenerateClick) - window "Generate blank video"; formGenerateVideo.pas (TfrmGenerateVideo.btnGenerateClick) - window "Generate video"; +5 more
+#. Where: formAudioToText.pas (TfrmAudioToText.btnGenerateClick) - window "Audio to text"; formGenerateBlankVideo.pas (TfrmGenerateBlankVideo.btnGenerateClick) - window "Generate blank video"; formGenerateVideo.pas (TfrmGenerateVideo.btnGenerateClick) - window "Generate video"; +6 more
 #. What: message or text set by the code, group "CommonStrings"
 #. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
 #: proclocalize.lngextractapperror
@@ -720,7 +720,7 @@ msgstr "“%s” yürütülürken hata oluştu."
 msgid "Unable to find “%s”. Check in settings if it is configured correctly."
 msgstr "“%s” bulunamadı. Ayarlardan doğru yapılandırılıp yapılandırılmadığını kontrol edin."
 
-#. Where: formAudioToText.pas (TfrmAudioToText.btnGenerateClick) - window "Audio to text"; formVideoDubbing.pas (TfrmVideoDubbing.GenerateAudioFile) - window "Video dubbing"; formWaveExtractor.pas (TfrmWaveExtractor.btnExtractClick) - window "Waveform extractor"
+#. Where: formAudioToText.pas (TfrmAudioToText.SeparateVoice) - window "Audio to text"; formAudioToText.pas (TfrmAudioToText.btnGenerateClick) - window "Audio to text"; formVideoDubbing.pas (TfrmVideoDubbing.GenerateAudioFile) - window "Video dubbing"; +1 more
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngextracting
 msgid "Extracting..."
