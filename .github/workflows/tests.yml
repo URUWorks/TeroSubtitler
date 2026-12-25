@@ -1,0 +1,65 @@
+---
+name: Tests
+
+# Tests of the SubtitleAPI without interface (TeroSubtitler/tests/subtitleapi):
+# every format is saved, detected and loaded again, and must give back the
+# same entries. Runs when the formats or the shared code change, on pull
+# requests too, and by hand. The formats that fail today are listed in
+# known-failures.txt, so it fails only for a new regression.
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'TeroSubtitler/subtitleapi/**'
+      - 'TeroSubtitler/common/**'
+      - 'TeroSubtitler/tests/**'
+      - '.github/workflows/tests.yml'
+  pull_request:
+    paths:
+      - 'TeroSubtitler/subtitleapi/**'
+      - 'TeroSubtitler/common/**'
+      - 'TeroSubtitler/tests/**'
+      - '.github/workflows/tests.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  subtitleapi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install Lazarus
+        run: |
+          sudo apt-get update >/dev/null
+          sudo apt-get install -y lazarus >/dev/null
+
+      # SubtitleAPI needs FPSpreadsheet (the Spreadsheet format), from the
+      # Online Package Manager as in make.pas
+      - name: Get FPSpreadsheet
+        run: |
+          mkdir -p "$RUNNER_TEMP/opm"
+          curl -fsSL -o "$RUNNER_TEMP/opm/fps.zip" https://packages.lazarus-ide.org/FPSpreadsheet.zip
+          unzip -q "$RUNNER_TEMP/opm/fps.zip" -d "$RUNNER_TEMP/opm"
+          lazbuild --add-package-link "$(find "$RUNNER_TEMP/opm" -name laz_fpspreadsheet.lpk | head -n 1)"
+
+      - name: Build
+        run: |
+          lazbuild --add-package-link TeroSubtitler/common/uwcommon.lpk
+          lazbuild --add-package-link TeroSubtitler/subtitleapi/subtitleapi.lpk
+          # nogui: it runs without a display
+          lazbuild --ws=nogui TeroSubtitler/tests/subtitleapi/roundtrip.lpi
+
+      - name: Round trip of every format
+        run: ./TeroSubtitler/tests/subtitleapi/roundtrip -v

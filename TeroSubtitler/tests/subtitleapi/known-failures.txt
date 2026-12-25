@@ -1,0 +1,5 @@
+# Formats that fail the round trip today, by the name of the format. CI fails
+# only for the others, so a new regression is caught. Remove a line when its
+# format is fixed (the test then says "ok" for it).
+
+# (none today)

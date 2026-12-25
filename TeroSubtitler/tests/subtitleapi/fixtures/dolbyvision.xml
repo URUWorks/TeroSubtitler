@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DolbyLabsMDF xmlns="http://www.dolby.com/schemas/dvmd/4_0_2" version="4.0.2">
+  <RevisionHistory>
+    <Revision>
+      <DateTime>2026-12-25T00:00:00Z</DateTime>
+      <Author>Tero tests</Author>
+      <Software>Tero</Software>
+    </Revision>
+  </RevisionHistory>
+  <Outputs>
+    <Output>
+      <UniqueID>00000000-0000-0000-0000-000000000001</UniqueID>
+      <Name>test</Name>
+      <CanvasAspectRatio>1.7777777</CanvasAspectRatio>
+      <ImageAspectRatio>1.7777777</ImageAspectRatio>
+      <Video>
+        <Track>
+          <Name>V1</Name>
+          <UniqueID>00000000-0000-0000-0000-000000000002</UniqueID>
+          <EditRate>24 1</EditRate>
+          <Shot>
+            <UniqueID>00000000-0000-0000-0000-000000000010</UniqueID>
+            <Record>
+              <In>0</In>
+              <Duration>48</Duration>
+            </Record>
+            <PluginNode>
+              <DVDynamicData>
+                <Level1 level="1">
+                  <ImageCharacter>0.0 0.1 0.5</ImageCharacter>
+                </Level1>
+              </DVDynamicData>
+            </PluginNode>
+          </Shot>
+          <Shot>
+            <UniqueID>00000000-0000-0000-0000-000000000011</UniqueID>
+            <Record>
+              <In>48</In>
+              <Duration>96</Duration>
+            </Record>
+            <PluginNode>
+              <DVDynamicData>
+                <Level1 level="1">
+                  <ImageCharacter>0.0 0.2 0.6</ImageCharacter>
+                </Level1>
+              </DVDynamicData>
+            </PluginNode>
+            <Frame>
+              <EditOffset>10</EditOffset>
+              <PluginNode>
+                <DVDynamicData>
+                  <Level1 level="1">
+                    <ImageCharacter>0.0 0.3 0.7</ImageCharacter>
+                  </Level1>
+                </DVDynamicData>
+              </PluginNode>
+            </Frame>
+          </Shot>
+          <Shot>
+            <UniqueID>00000000-0000-0000-0000-000000000012</UniqueID>
+            <Record>
+              <In>144</In>
+              <Duration>72</Duration>
+            </Record>
+            <PluginNode>
+              <DVDynamicData>
+                <Level1 level="1">
+                  <ImageCharacter>0.0 0.1 0.4</ImageCharacter>
+                </Level1>
+              </DVDynamicData>
+            </PluginNode>
+          </Shot>
+        </Track>
+      </Video>
+    </Output>
+  </Outputs>
+</DolbyLabsMDF>
