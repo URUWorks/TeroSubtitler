@@ -63,6 +63,8 @@ begin
   CheckFPSMismatchOnLoad;
   // opened a file in ms in frames mode: round its timings? (procFiles)
   CheckRoundTimesOnLoad;
+  // a video with subtitle tracks and no subtitle: open one? (procImportFromVideo)
+  OfferVideoSubtitles;
 end;
 
 // -----------------------------------------------------------------------------
