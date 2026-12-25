@@ -65,12 +65,12 @@ procedure ShowStatistics;
 procedure ShowCustomTextFormat;
 procedure ShowCustomImageFormat;
 procedure ShowExportSUP;
-procedure ShowImportSUP;
+procedure ShowImportSUP(const AFileName: String = ''; const ALanguage: String = ''; const ADeleteOnClose: Boolean = False);
 procedure ShowImportPlainText(const AFileName: String);
 procedure ShowImportSUPLanguages;
 procedure ShowGenerateVideo;
 procedure ShowGenerateBlankVideo;
-procedure ShowStreamExtractor;
+procedure ShowStreamExtractor(const AFileName: String = '');
 procedure ShowTTS;
 procedure ShowVideoDubbing;
 procedure ShowVideoOffset;
@@ -107,7 +107,7 @@ uses
   formRoundTime, formStatistics, formGenerateBlankVideo, formStreamExtractor,
   formPauses, formTTS, formVideoDubbing, formVideoOffset, formDolbyVision, formImportSUP, formImportPlainText,
   formImportSUPLanguages, LCLTranslator, procLocalize, procDialogs, SysUtils, Dialogs, procFiles,
-  UWSubtitleAPI, procVST;
+  UWSubtitleAPI, procVST, procImportFromVideo;
 
 // -----------------------------------------------------------------------------
 
@@ -825,10 +825,14 @@ end;
 
 // -----------------------------------------------------------------------------
 
-procedure ShowImportSUP;
+procedure ShowImportSUP(const AFileName: String = ''; const ALanguage: String = ''; const ADeleteOnClose: Boolean = False);
 begin
   if frmImportSUP = NIL then
   begin
+    // FormCreate opens it without asking
+    ImportSUPFileName := AFileName;
+    ImportSUPLanguage := ALanguage;
+    ImportSUPDeleteOnClose := ADeleteOnClose;
     frmImportSUP := TfrmImportSUP.Create(Application);
     ShowForm(frmImportSUP);
   end
@@ -897,12 +901,15 @@ end;
 
 // -----------------------------------------------------------------------------
 
-procedure ShowStreamExtractor;
+procedure ShowStreamExtractor(const AFileName: String = '');
 begin
   if frmStreamExtractor = NIL then
   begin
     frmStreamExtractor := TfrmStreamExtractor.Create(Application);
+    frmStreamExtractor.InitialFile := AFileName;
     ShowForm(frmStreamExtractor);
+    // "Open in Tero": the track extracted, once the window is closed
+    OpenPendingVideoSubtitle;
   end
   else
     frmStreamExtractor.BringToFront;
