@@ -368,7 +368,7 @@ The buttons under the video also let you change the **playback speed** and turn 
 
 ## The timeline {#the-timeline}
 
-The timeline shows the audio waveform, a time ruler, your entries as blue blocks and, when turned on, shot changes as vertical lines. If **Extract the waveform automatically when loading a video** is on (Settings › Media player), it appears as soon as you open a video. Otherwise use **Media › Extract waveform...** and pick the audio track. FFmpeg is needed for this.
+The timeline shows the audio waveform, a time ruler, your entries as blue blocks and, when turned on, shot changes as vertical lines. If **Extract the waveform automatically when loading a video** is on (Settings › Media player), it appears as soon as you open a video. Otherwise use **Media › Extract waveform...** and pick the audio track. FFmpeg is needed for this. Next to the track you can choose the **channel**: all of them mixed (the default), left, right or center. In a 5.1 film the center channel usually carries the dialogue, so its waveform shows the speech without the music. **Voice filter** cleans the audio before drawing it (noise reduction and only the band of the voice), so the dialogue stands out; it takes several times longer. The extractor remembers both choices, also for the automatic extraction.
 
 Toggle the timeline with **View › Timeline**. Its toolbar has play-selection, entry, zoom and shot-change buttons.
 
@@ -448,7 +448,7 @@ Models go from **tiny** (about 75 MB, fastest, least accurate) through **base**,
 
 ## Options {#options}
 
-- **Track**: the audio track to transcribe.
+- **Track**: the audio track to transcribe, and next to it the **channel**: all of them mixed, left, right or center. With a 5.1 track, the center channel usually has only the dialogue and gives fewer mistakes with music or effects.
 - **Language**: the spoken language, or **Auto-detect**.
 - **Add subtitles while transcribing**: entries appear in the list as they are recognised. **Load subtitles after transcription**: the list is filled at the end.
 - **Translate to English**: Whisper translates the speech into English instead of transcribing it.
@@ -457,6 +457,7 @@ Models go from **tiny** (about 75 MB, fastest, least accurate) through **base**,
 - **Synchronize the current texts (only timings)**: keep the texts you already have and only take the times from the audio. Use it to time a script you already have.
 - **Smart segmentation (using the conventions)**: rebuild the entries following the CPS, CPL and duration rules of the active convention profile, instead of Whisper's own segments.
 - **Include sounds (\[Music\], \[Applause\]...)**: keep sound descriptions in the output.
+- **Separate the voice from the music first (Demucs, slower)**: before transcribing, [Demucs](https://github.com/adefossez/demucs) takes the voice out of the music and effects, so noisy scenes are transcribed with fewer mistakes. Demucs is not included with Tero: install Python and then run `pip install demucs`. The first time, it downloads its model (about 80 MB). It is slow without an NVIDIA graphics card (or Apple Silicon). Tero looks for it in the PATH and in `~/.local/bin`. If it fails, the whole audio is transcribed as before.
 - **Identify the speakers in Actor (number, 0 = automatic)**: Tero works out who is speaking and writes *Speaker 1*, *Speaker 2* and so on in the Actor of each entry. Enter the number of speakers if you know it, or leave 0 to detect it automatically. It works with Faster-Whisper only, together with **Load subtitles after transcription** or **Smart segmentation**, and not with *Synchronize the current texts*. The speakers are added to the actor list in the editor, so you can pick them for other entries.
 
 Click **Generate**. A progress bar shows the work; long files take a while, especially with large models on the processor. When it finishes, review the text and timing; automatic transcription is a first draft, not a finished subtitle.
@@ -483,7 +484,16 @@ The find, replace, spell check, fix and quality tools let you choose the **Sourc
 
 ## Auto translate {#auto-translate}
 
-**Tools › Auto translate...** (<kbd>Ctrl+Shift+G</kbd>) translates with Google Translate. Choose the **source** and **translation** languages, the **Input** (text or translation) and **Output** column, and the scope (all, selected, or from the selected entry). An Internet connection is required. Always review machine translation.
+**Tools › Auto translate...** (<kbd>Ctrl+Shift+G</kbd>) translates the entries automatically. Choose the **Engine**, the **source** and **translation** languages, the **Input** (text or translation) and **Output** column, and the scope (all, selected, or from the selected entry). Always review machine translation.
+
+| Engine | What it needs |
+|---|---|
+| Google Translate | An Internet connection. One entry at a time, without context. |
+| OpenAI | An API key from OpenAI and a model, e.g. *gpt-4o-mini*. |
+| Ollama (local) | [Ollama](https://ollama.com) running on your computer and a model downloaded in it, e.g. `ollama pull llama3.1`. No key and no Internet: nothing leaves your computer. |
+| Other server (OpenAI compatible) | The address of any server with the OpenAI API (LM Studio, llama.cpp, OpenRouter...), its model and, if it asks for one, its key. |
+
+With a language model the entries are sent in groups of 20, so it translates with the context of the dialogue. It is asked to keep the tags, the line breaks and the characters per line of the active convention profile. The server, model and key are kept in Tero's settings file on your computer.
 
 ![Auto translate.](../images/dlg_translate.png)
 
