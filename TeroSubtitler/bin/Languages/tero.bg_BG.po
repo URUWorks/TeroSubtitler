@@ -470,7 +470,7 @@ msgstr ""
 msgid "Hunspell dictionaries"
 msgstr ""
 
-#. Where: procFiles.pas (CheckFPSMismatchOnLoad)
+#. Where: procFiles.pas (CheckFPSMismatchOnLoad); procImportFromVideo.pas (OfferVideoSubtitles)
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngdontshowagain
 msgctxt "proclocalize.lngdontshowagain"
@@ -706,7 +706,7 @@ msgctxt "proclocalize.lngentrystartedat"
 msgid "Entry started at %s"
 msgstr "Надписът започва с „%s“"
 
-#. Where: formAudioToText.pas (TfrmAudioToText.btnGenerateClick) - window "Audio to text"; formShotChanges.pas (TfrmShotChanges.btnDetectClick) - window "Shot changes"; formShotChanges.pas (TfrmShotChanges.DetectNative) - window "Shot changes"; +1 more
+#. Where: formAudioToText.pas (TfrmAudioToText.btnGenerateClick) - window "Audio to text"; formShotChanges.pas (TfrmShotChanges.btnDetectClick) - window "Shot changes"; formShotChanges.pas (TfrmShotChanges.DetectNative) - window "Shot changes"; +2 more
 #. What: message or text set by the code, group "CommonStrings"
 #. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
 #: proclocalize.lngerrorexecuting
@@ -714,7 +714,7 @@ msgstr "Надписът започва с „%s“"
 msgid "Error executing “%s”."
 msgstr "Грешка при изпълняване на“%s”."
 
-#. Where: formAudioToText.pas (TfrmAudioToText.btnGenerateClick) - window "Audio to text"; formGenerateBlankVideo.pas (TfrmGenerateBlankVideo.btnGenerateClick) - window "Generate blank video"; formGenerateVideo.pas (TfrmGenerateVideo.btnGenerateClick) - window "Generate video"; +5 more
+#. Where: formAudioToText.pas (TfrmAudioToText.btnGenerateClick) - window "Audio to text"; formGenerateBlankVideo.pas (TfrmGenerateBlankVideo.btnGenerateClick) - window "Generate blank video"; formGenerateVideo.pas (TfrmGenerateVideo.btnGenerateClick) - window "Generate video"; +6 more
 #. What: message or text set by the code, group "CommonStrings"
 #. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
 #: proclocalize.lngextractapperror
@@ -722,7 +722,7 @@ msgstr "Грешка при изпълняване на“%s”."
 msgid "Unable to find “%s”. Check in settings if it is configured correctly."
 msgstr "„%s“ не е намерено. Проверете в настройките, дали е настроено правилно."
 
-#. Where: formAudioToText.pas (TfrmAudioToText.btnGenerateClick) - window "Audio to text"; formVideoDubbing.pas (TfrmVideoDubbing.GenerateAudioFile) - window "Video dubbing"; formWaveExtractor.pas (TfrmWaveExtractor.btnExtractClick) - window "Waveform extractor"
+#. Where: formAudioToText.pas (TfrmAudioToText.SeparateVoice) - window "Audio to text"; formAudioToText.pas (TfrmAudioToText.btnGenerateClick) - window "Audio to text"; formVideoDubbing.pas (TfrmVideoDubbing.GenerateAudioFile) - window "Video dubbing"; +1 more
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngextracting
 msgid "Extracting..."
@@ -9909,3 +9909,178 @@ msgctxt "tfrmwizard.rdolayout2.caption"
 msgid "Vertical"
 msgstr "Отвесно"
 
+#. Where: formTranslate.pas (TfrmTranslate.TranslateWithAI) - window "Translate"
+#. What: message or text set by the code, group "CommonStrings"
+#. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
+#: proclocalize.lngaitranslationerror
+msgid "The server could not translate: %s"
+msgstr "Сървърът не можа да преведе: %s"
+
+#. Where: formTranslate.pas (TfrmTranslate.btnTranslateClick) - window "Translate"
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngaitranslationnomodel
+msgid "Write the model to use."
+msgstr "Въведете модела, който да се използва."
+
+#. Where: procAudioExtract.pas (FillComboWithChannelChoices)
+#. What: message or text set by the code, group "CommonStrings"
+#. Description: Uses only the center channel of the audio track (in 5.1 films it usually has the dialogue) for the waveform or the transcription.
+#: proclocalize.lngchannelcenter
+msgid "Center channel (dialogue)"
+msgstr "Централен канал (диалог)"
+
+#. Where: procAudioExtract.pas (FillComboWithChannelChoices)
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngchannelleft
+msgid "Left channel"
+msgstr "Ляв канал"
+
+#. Where: procAudioExtract.pas (FillComboWithChannelChoices)
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngchannelmix
+msgid "All channels (mixed)"
+msgstr "Всички канали (смесени)"
+
+#. Where: procAudioExtract.pas (FillComboWithChannelChoices)
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngchannelright
+msgid "Right channel"
+msgstr "Десен канал"
+
+#. Where: formAudioToText.pas (TfrmAudioToText.btnGenerateClick) - window "Audio to text"
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngdemucsfailed
+msgid "Demucs could not separate the voice, the whole audio is transcribed."
+msgstr "Demucs не успя да отдели гласа, транскрибира се цялото аудио."
+
+#. Where: formAudioToText.pas (TfrmAudioToText.chkDemucsChange) - window "Audio to text"
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngdemucsnotfound
+msgid "Demucs was not found. Install it with \"pip install demucs\" (it needs Python), then open this window again."
+msgstr "Demucs не е намерен. Инсталирайте го с \"pip install demucs\" (нужен е Python) и отворете този прозорец отново."
+
+#. Where: procImportFromVideo.pas (OfferVideoSubtitles)
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngvideosubtitlestitle
+msgid "The video has subtitle tracks"
+msgstr ""
+
+#. Where: procImportFromVideo.pas (OfferVideoSubtitles)
+#. What: message or text set by the code, group "CommonStrings"
+#. Placeholders: %d are replaced at runtime, keep them (their order can change if they are numbered)
+#. Description: Asked when a video with subtitle tracks is opened and there is no subtitle open: the tracks can be opened in the stream extractor. %d is the number of tracks.
+#: proclocalize.lngvideosubtitlesfound
+#, object-pascal-format
+msgid "The video has subtitle tracks that can be opened in Tero (%d). Open one in the stream extractor?"
+msgstr ""
+
+#. Where: procImportFromVideo.pas (OfferVideoSubtitles)
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngvideosubtitlesopen
+msgid "Show tracks"
+msgstr ""
+
+#. Where: procImportFromVideo.pas (OfferVideoSubtitles)
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngvideosubtitlesignore
+msgid "Not now"
+msgstr ""
+
+#. Where: formAudioToText.pas (TfrmAudioToText.SeparateVoice) - window "Audio to text"
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngseparatingvoice
+msgid "Separating the voice from the music (Demucs)..."
+msgstr "Отделяне на гласа от музиката (Demucs)..."
+
+#. Where: formTranslate.pas (TfrmTranslate.FormCreate) - window "Translate"
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngtranslateengineollama
+msgid "Ollama (local)"
+msgstr "Ollama (локално)"
+
+#. Where: formTranslate.pas (TfrmTranslate.FormCreate) - window "Translate"
+#. What: message or text set by the code, group "CommonStrings"
+#. Description: Another translation server that speaks the same API as OpenAI (LM Studio, llama.cpp, OpenRouter...).
+#: proclocalize.lngtranslateengineother
+msgid "Other server (OpenAI compatible)"
+msgstr "Друг сървър (съвместим с OpenAI)"
+
+#. Where: formTranslate.pas (TfrmTranslate.btnTranslateClick) - window "Translate"
+#. What: message or text set by the code, group "CommonStrings"
+#. Placeholders: %d are replaced at runtime, keep them (their order can change if they are numbered)
+#: proclocalize.lngtranslationfailed
+msgid "Subtitle entries left unchanged because translation failed: %d."
+msgstr "Записи, останали непроменени поради неуспешен превод: %d."
+
+#. Where: window "Audio to text"
+#. What: checkbox
+#. Description: Before transcribing, the external tool Demucs separates the voice from the music and effects, so the transcription has fewer errors in noisy scenes. It must be installed apart and is slow without a GPU.
+#: tfrmaudiototext.chkdemucs.caption
+msgid "Separate the voice from the music first (Demucs, slower)"
+msgstr "Първо отдели гласа от музиката (Demucs, по-бавно)"
+
+#. Where: Main window, menu File > Import > From video (MKV, MP4)...
+#. What: command (category File)
+#. Description: Opens the stream extractor with the video open in Tero, to open one of its subtitle tracks (MKV, MP4...) with Open in Tero.
+#: tfrmmain.actimportfromvideo.caption
+msgid "From video (MKV, MP4)..."
+msgstr ""
+
+#. Where: Main window, menu File > Import > From video (MKV, MP4)...
+#. What: tooltip of the command "From video (MKV, MP4)..." (category File)
+#: tfrmmain.actimportfromvideo.hint
+msgid "Open a subtitle track of a video in the stream extractor: text tracks are opened in the list, image ones (Blu-ray, DVD, DVB) in the OCR window"
+msgstr ""
+
+#. Where: window "Settings", page "General"
+#. What: checkbox
+#. Description: When a video with subtitle tracks (MKV, MP4...) is opened without a subtitle, offers to open one of them in the stream extractor.
+#: tfrmsettings.chkoffervideosubtitles.caption
+msgid "Offer to open the subtitle tracks of a video"
+msgstr ""
+
+#. Where: window "Stream extractor"
+#. What: tooltip of the button "Open in Tero"
+#: tfrmstreamextractor.btnopen.hint
+msgid "Opens the selected subtitle track in Tero: text tracks in the list, image ones (Blu-ray, DVD, DVB) in the OCR window"
+msgstr ""
+
+#. Where: window "Stream extractor"
+#. What: button
+#. Description: Extracts the selected subtitle track with FFmpeg and opens it in Tero: text tracks in the subtitle list, image ones (Blu-ray PGS, DVD VobSub, DVB) in the OCR window. Keep "Tero", it is the name of the application.
+#: tfrmstreamextractor.btnopen.caption
+msgid "Open in Tero"
+msgstr ""
+
+#. Where: window "Translate"
+#. What: label
+#: tfrmtranslate.lblapikey.caption
+msgid "API key (not needed for a local server):"
+msgstr "API ключ (не е нужен за локален сървър):"
+
+#. Where: window "Translate"
+#. What: label
+#: tfrmtranslate.lblengine.caption
+msgid "Engine:"
+msgstr "Механизъм:"
+
+#. Where: window "Translate"
+#. What: label
+#. Description: The name of the language model that translates, e.g. gpt-4o-mini or llama3.1.
+#: tfrmtranslate.lblmodel.caption
+msgid "Model:"
+msgstr "Модел:"
+
+#. Where: window "Translate"
+#. What: label
+#. Description: The address of the translation server's API, e.g. https://api.openai.com/v1 or http://localhost:11434/v1 for Ollama.
+#: tfrmtranslate.lblserver.caption
+msgid "Server:"
+msgstr "Сървър:"
+
+#. Where: window "Waveform extractor"
+#. What: checkbox
+#. Description: Cleans the audio before drawing the waveform (noise reduction and only the band of the voice), so the dialogue stands out from the music. Extracting takes several times longer.
+#: tfrmwaveextractor.chkvoicefilter.caption
+msgid "Voice filter (the dialogue stands out, slower)"
+msgstr "Гласов филтър (диалогът изпъква, по-бавно)"
