@@ -32,6 +32,8 @@ type
     btnExtract: TButton;
     btnClose: TButton;
     cboTrack: TComboBox;
+    cboChannel: TComboBox;
+    chkVoiceFilter: TCheckBox;
     lblStatus: TLabel;
     lblTimeElapsed: TLabel;
     lblTrack: TLabel;
@@ -39,6 +41,7 @@ type
     prbProgress: TProgressBar;
     procedure btnCloseClick(Sender: TObject);
     procedure btnExtractClick(Sender: TObject);
+    procedure cboTrackChange(Sender: TObject);
     procedure FormClose(Sender: TObject; var CloseAction: TCloseAction);
     procedure FormCreate(Sender: TObject);
     procedure FormShow(Sender: TObject);
@@ -59,7 +62,8 @@ implementation
 
 uses
   procTypes, procWorkspace, procConfig, procDialogs, UWSystem.Process,
-  UWSystem.TimeUtils, StrUtils, formMain, MPVPlayer, MPVPlayer.Core, procFiles;
+  UWSystem.TimeUtils, StrUtils, formMain, MPVPlayer, MPVPlayer.Core, procFiles,
+  procAudioExtract, Math;
 
 {$R *.lfm}
 
@@ -72,8 +76,20 @@ uses
 procedure TfrmWaveExtractor.FormCreate(Sender: TObject);
 begin
   FillComboWithAudioStreams(cboTrack);
+  FillComboWithChannelChoices(cboChannel, Tools.AudioChannel);
+  chkVoiceFilter.Checked := Tools.WaveformVoiceFilter;
+  cboTrackChange(NIL);
   btnExtract.Enabled := (cboTrack.Items.Count > 0);
   CancelExtraction := False;
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure TfrmWaveExtractor.cboTrackChange(Sender: TObject);
+begin
+  // a mono track has one channel only
+  cboChannel.Enabled := (cboTrack.Items.Count > 0) and
+    (AudioTrackLayout(cboTrack.ItemIndex) <> 'mono');
 end;
 
 // -----------------------------------------------------------------------------
@@ -191,7 +207,7 @@ procedure TfrmWaveExtractor.btnExtractClick(Sender: TObject);
 var
   s, AInput: String;
   p: Boolean;
-  i, ATrack: Integer;
+  ATrack: Integer;
   AParamArray: TStringArray;
   Downloaded: String;
 begin
@@ -204,6 +220,8 @@ begin
     btnExtract.Enabled     := False;
     btnClose.Caption       := lngbtnCancel;
     cboTrack.Enabled       := False;
+    cboChannel.Enabled     := False;
+    chkVoiceFilter.Enabled := False;
     lblWait.Visible        := True;
     lblStatus.Visible      := True;
     lblTimeElapsed.Visible := True;
@@ -258,9 +276,12 @@ begin
       else
         s := WaveformsFolder + ChangeFileExt(ExtractFileName(AInput), '.wav');
 
-      AParamArray := Tools.FFmpeg_ParamsForAudioExtract.Split(' ');
-      for i := 0 to High(AParamArray) do
-        AParamArray[i] := StringsReplace(AParamArray[i], ['%input', '%output', '%trackid'], [AInput, s, ATrack.ToString], []);
+      // the channel and the voice filter, kept for the next time (also for
+      // the auto extraction and for Audio to text)
+      Tools.AudioChannel        := cboChannel.ItemIndex;
+      Tools.WaveformVoiceFilter := chkVoiceFilter.Checked;
+      AParamArray := AudioExtractParams(Tools.FFmpeg_ParamsForAudioExtract, AInput, s, ATrack,
+        AudioExtractFilter(TAudioChannel(Max(cboChannel.ItemIndex, 0)), AudioTrackLayout(cboTrack.ItemIndex), chkVoiceFilter.Checked));
 
       ExecuteApp(GetExtractAppFile, AParamArray, True, True, @ProcessCB);
 
@@ -297,6 +318,8 @@ begin
       btnExtract.Enabled     := True;
       btnClose.Caption       := lngbtnClose;
       cboTrack.Enabled       := True;
+      chkVoiceFilter.Enabled := True;
+      cboTrackChange(NIL);
       Close;
     end;
   end

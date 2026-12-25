@@ -1,12 +1,12 @@
 object frmWaveExtractor: TfrmWaveExtractor
   Left = 235
-  Height = 169
+  Height = 199
   Top = 114
   Width = 481
   BorderIcons = []
   BorderStyle = bsSingle
   Caption = 'Waveform extractor'
-  ClientHeight = 169
+  ClientHeight = 199
   ClientWidth = 481
   OnClose = FormClose
   OnCreate = FormCreate
@@ -18,7 +18,7 @@ object frmWaveExtractor: TfrmWaveExtractor
     AnchorSideRight.Control = btnClose
     Left = 286
     Height = 26
-    Top = 135
+    Top = 165
     Width = 91
     Anchors = [akTop, akRight]
     BorderSpacing.Right = 5
@@ -34,7 +34,7 @@ object frmWaveExtractor: TfrmWaveExtractor
     AnchorSideBottom.Side = asrBottom
     Left = 382
     Height = 26
-    Top = 135
+    Top = 165
     Width = 91
     Anchors = [akRight, akBottom]
     BorderSpacing.Right = 8
@@ -53,21 +53,47 @@ object frmWaveExtractor: TfrmWaveExtractor
     ParentColor = False
   end
   object cboTrack: TComboBox
-    AnchorSideRight.Control = btnClose
-    AnchorSideRight.Side = asrBottom
+    AnchorSideRight.Control = cboChannel
     Left = 64
     Height = 23
     Top = 8
-    Width = 409
+    Width = 203
     Anchors = [akTop, akLeft, akRight]
+    BorderSpacing.Right = 6
     ItemHeight = 15
     Style = csDropDownList
     TabOrder = 0
+    OnChange = cboTrackChange
+  end
+  object cboChannel: TComboBox
+    AnchorSideTop.Control = cboTrack
+    AnchorSideRight.Control = btnClose
+    AnchorSideRight.Side = asrBottom
+    Left = 273
+    Height = 23
+    Top = 8
+    Width = 200
+    Anchors = [akTop, akRight]
+    ItemHeight = 15
+    Style = csDropDownList
+    TabOrder = 4
+  end
+  object chkVoiceFilter: TCheckBox
+    AnchorSideLeft.Control = cboTrack
+    AnchorSideTop.Control = cboTrack
+    AnchorSideTop.Side = asrBottom
+    Left = 64
+    Height = 19
+    Top = 37
+    Width = 300
+    BorderSpacing.Top = 6
+    Caption = 'Voice filter (the dialogue stands out, slower)'
+    TabOrder = 5
   end
   object lblWait: TLabel
     Left = 8
     Height = 32
-    Top = 52
+    Top = 70
     Width = 465
     Alignment = taCenter
     AutoSize = False
@@ -80,7 +106,7 @@ object frmWaveExtractor: TfrmWaveExtractor
   object lblStatus: TLabel
     Left = 8
     Height = 40
-    Top = 84
+    Top = 104
     Width = 465
     Alignment = taCenter
     AutoSize = False
@@ -94,7 +120,7 @@ object frmWaveExtractor: TfrmWaveExtractor
     AnchorSideRight.Control = lblTimeElapsed
     Left = 8
     Height = 8
-    Top = 144
+    Top = 174
     Width = 204
     Anchors = [akTop, akLeft, akRight]
     BorderSpacing.Right = 6
@@ -108,7 +134,7 @@ object frmWaveExtractor: TfrmWaveExtractor
     AnchorSideRight.Control = btnExtract
     Left = 218
     Height = 17
-    Top = 140
+    Top = 170
     Width = 63
     Alignment = taRightJustify
     Anchors = [akTop, akRight]

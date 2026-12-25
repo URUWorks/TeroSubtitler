@@ -2,5 +2,6 @@
 {"hash":147852866,"name":"tfrmwaveextractor.caption","sourcebytes":[87,97,118,101,102,111,114,109,32,101,120,116,114,97,99,116,111,114],"value":"Waveform extractor"},
 {"hash":142524606,"name":"tfrmwaveextractor.btnextract.caption","sourcebytes":[69,120,116,114,97,99,116,46,46,46],"value":"Extract..."},
 {"hash":4863637,"name":"tfrmwaveextractor.btnclose.caption","sourcebytes":[67,108,111,115,101],"value":"Close"},
-{"hash":95975914,"name":"tfrmwaveextractor.lbltrack.caption","sourcebytes":[84,114,97,99,107,58],"value":"Track:"}
+{"hash":95975914,"name":"tfrmwaveextractor.lbltrack.caption","sourcebytes":[84,114,97,99,107,58],"value":"Track:"},
+{"hash":92525865,"name":"tfrmwaveextractor.chkvoicefilter.caption","sourcebytes":[86,111,105,99,101,32,102,105,108,116,101,114,32,40,116,104,101,32,100,105,97,108,111,103,117,101,32,115,116,97,110,100,115,32,111,117,116,44,32,115,108,111,119,101,114,41],"value":"Voice filter (the dialogue stands out, slower)"}
 ]}

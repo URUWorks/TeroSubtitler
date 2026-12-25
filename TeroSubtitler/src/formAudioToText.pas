@@ -39,6 +39,7 @@ type
     cboLanguage: TComboBox;
     cboEngine: TComboBox;
     cboTrack: TComboBox;
+    cboChannel: TComboBox;
     cboModel: TComboBox;
     cboModel1: TComboBox;
     lblLanguage: TLabel;
@@ -63,6 +64,7 @@ type
     rbnSmartSegment: TUWRadioButton;
     chkMaxLineCount: TUWCheckBox;
     chkSounds: TUWCheckBox;
+    chkDemucs: TUWCheckBox;
     chkSpeakers: TUWCheckBox;
     spnSpeakers: TSpinEdit;
     procedure btnCloseClick(Sender: TObject);
@@ -70,6 +72,8 @@ type
     procedure btnGenerateClick(Sender: TObject);
     procedure btnModelClick(Sender: TObject);
     procedure cboEngineSelect(Sender: TObject);
+    procedure cboTrackChange(Sender: TObject);
+    procedure chkDemucsChange(Sender: TObject);
     procedure cboLanguageSelect(Sender: TObject);
     procedure FormClose(Sender: TObject; var CloseAction: TCloseAction);
     procedure FormCreate(Sender: TObject);
@@ -81,6 +85,7 @@ type
     FMultilingual: Boolean;
     FSpeakers: Boolean;
     FUseMaxLineLength: Boolean;
+    function SeparateVoice(const AWave: String): Boolean;
     procedure RefreshModelsList;
     procedure SetControlsEnabled(const AValue: Boolean);
     procedure OpenFolderClick(Sender: TObject);
@@ -110,6 +115,7 @@ implementation
 
 uses
   procWorkspace, procConfig, procDialogs, procTypes, UWSystem.TimeUtils,
+  procAudioExtract, Math, FileUtil,
   formMain, UWSystem.Process, procFiles, procForms, StrUtils,
   procSubtitle, procVST, UWSubtitleAPI.Formats, UWSystem.SysUtils,
   UWSystem.ThreadProcess, UWSubtitleAPI, UWSubtitleAPI.Tags,
@@ -265,6 +271,11 @@ begin
   FillComboWithWhisperEngines(cboEngine, Integer(Tools.WhisperEngine));
   FillComboWithWhisperLanguages(cboLanguage, 0);
   FillComboWithAudioStreams(cboTrack);
+  FillComboWithChannelChoices(cboChannel, Tools.AudioChannel);
+  cboTrackChange(NIL);
+  // only checked when demucs is there (see chkDemucsChange)
+  chkDemucs.Checked := Tools.DemucsVoice and (FindDemucs <> '');
+  chkDemucs.OnChange := @chkDemucsChange;
   cboLanguage.Items[0] := lngDetect;
   btnGenerate.Enabled := (cboTrack.Items.Count > 0);
   CancelProcess := False;
@@ -277,6 +288,27 @@ begin
   {$IFNDEF WINDOWS}
   PrepareCustomControls(Self);
   {$ENDIF}
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure TfrmAudioToText.cboTrackChange(Sender: TObject);
+begin
+  // a mono track has one channel only
+  cboChannel.Enabled := (cboTrack.Items.Count > 0) and
+    (AudioTrackLayout(cboTrack.ItemIndex) <> 'mono');
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure TfrmAudioToText.chkDemucsChange(Sender: TObject);
+begin
+  if chkDemucs.Checked and (FindDemucs = '') then
+  begin
+    chkDemucs.Checked := False;
+    ShowErrorMessageDialog(lngDemucsNotFound);
+  end;
+  Tools.DemucsVoice := chkDemucs.Checked;
 end;
 
 // -----------------------------------------------------------------------------
@@ -373,6 +405,54 @@ procedure ProcessCB(const TimeElapsed: Double; var Cancel: Boolean);
 begin
   frmAudioToText.lblTimeElapsed.Caption := TimeToString(Trunc(TimeElapsed)*1000, 'mm:ss');
   Cancel := CancelProcess;
+end;
+
+// -----------------------------------------------------------------------------
+
+// Demucs separates the voice of the track (the channel chosen) and AWave, the
+// audio for whisper, is replaced by it. False if it failed or was cancelled:
+// AWave stays the whole audio
+function TfrmAudioToText.SeparateVoice(const AWave: String): Boolean;
+var
+  ADir, AInput, AVocals, ADemucs, AFilter, ALayout: String;
+  AParamArray: TStringArray;
+begin
+  Result := False;
+  ADemucs := FindDemucs;
+  if ADemucs = '' then Exit;
+
+  ADir := ChangeFileExt(AWave, '') + '_demucs';
+  AInput := ConcatPaths([ADir, 'audio.wav']);
+  AVocals := DemucsVocalsFile(ADir);
+  if not ForceDirectories(ADir) then Exit;
+  try
+    lblStatus.Caption := lngSeparatingVoice;
+    Application.ProcessMessages;
+
+    // the track again, at the quality demucs was trained with
+    ALayout := AudioTrackLayout(cboTrack.ItemIndex);
+    AFilter := AudioExtractFilter(TAudioChannel(Max(cboChannel.ItemIndex, 0)), ALayout, False);
+    AParamArray := AudioExtractParams(DEMUCS_ffParams, frmMain.MPV.Core.FileName, AInput, cboTrack.ItemIndex, AFilter);
+    if AFilter.IsEmpty then
+      AParamArray := Concat(['-ac', '2'], AParamArray); // a 5.1 to stereo
+    if not ExecuteApp(GetExtractAppFile, AParamArray, True, True, @ProcessCB) or
+      CancelProcess or not FileExists(AInput) then Exit;
+
+    if not ExecuteApp(ADemucs, DemucsParams(AInput, ADir), True, True, @ProcessCB) or
+      CancelProcess or not FileExists(AVocals) then Exit;
+
+    // the voice, as whisper wants it
+    AParamArray := AudioExtractParams(DEMUCS_VoiceToWhisper, AVocals, AWave + '.voice.wav', 0, '');
+    if not ExecuteApp(GetExtractAppFile, AParamArray, True, True, @ProcessCB) or
+      CancelProcess or not FileExists(AWave + '.voice.wav') then Exit;
+
+    DeleteFile(AWave);
+    Result := RenameFile(AWave + '.voice.wav', AWave);
+  finally
+    if FileExists(AWave + '.voice.wav') then DeleteFile(AWave + '.voice.wav');
+    DeleteDirectory(ADir, False);
+    lblStatus.Caption := lngExtracting;
+  end;
 end;
 
 // -----------------------------------------------------------------------------
@@ -514,13 +594,21 @@ begin
 
       // extract wave file, ffmpeg -i input.mp3 -ar 16000 -ac 1 -c:a pcm_s16le output.wav
       s := ChangeFileExt(GetTempFileName, '.wav');
-      AParamArray := WHISPER_ffParams.Split(' ');
-      for i := 0 to High(AParamArray) do
-        AParamArray[i] := StringsReplace(AParamArray[i], ['%input', '%output', '%trackid'], [frmMain.MPV.Core.FileName, s, cboTrack.ItemIndex.ToString], []);
+      // only the channel of the dialogue (#408), e.g. the center one of a 5.1:
+      // whisper hears less music and effects. Kept for the next time
+      Tools.AudioChannel := cboChannel.ItemIndex;
+      AParamArray := AudioExtractParams(WHISPER_ffParams, frmMain.MPV.Core.FileName, s, cboTrack.ItemIndex,
+        AudioExtractFilter(TAudioChannel(Max(cboChannel.ItemIndex, 0)), AudioTrackLayout(cboTrack.ItemIndex), False));
 
       if ExecuteApp(GetExtractAppFile, AParamArray, True, True, @ProcessCB) then
       begin
         SetLength(AParamArray, 0);
+
+        // the voice alone, without the music and the effects (Demucs). If it
+        // fails, the whole audio as before
+        if chkDemucs.Checked and not CancelProcess and FileExists(s) then
+          if not SeparateVoice(s) and not CancelProcess then
+            ShowErrorMessageDialog(lngDemucsFailed);
 
         // cancelled while extracting the audio: the wave is cut, it was
         // transcribed anyway (and cancelled at once, with an error)
@@ -825,6 +913,11 @@ begin
   btnEngine.Enabled   := AValue;
   btnModel.Enabled    := AValue;
   cboTrack.Enabled    := AValue;
+  chkDemucs.Enabled   := AValue;
+  if AValue then
+    cboTrackChange(NIL)
+  else
+    cboChannel.Enabled := False;
   cboEngine.Enabled   := AValue;
   cboLanguage.Enabled := AValue;
   cboModel.Enabled    := AValue;
