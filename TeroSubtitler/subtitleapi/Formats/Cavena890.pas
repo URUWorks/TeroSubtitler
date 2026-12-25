@@ -147,7 +147,43 @@ function FixText(const Bytes: TBytes; const Start: Integer; const TextLength: In
   end;
 
 var
-  Encoding   : TEncoding;
+  Encoding : TEncoding;
+
+  // Decodifica bytes de Cavena. En las paginas de codigos de un byte, los
+  // bytes que no tienen caracter (en 1252: $81, $8D, $8F, $90 y $9D) salen
+  // como "?" en Linux y macOS, y entonces el codigo de color $81 reemplazaba
+  // todos los "?" del texto. Aca esos bytes pasan a ser el caracter de
+  // control U+0080..U+009F, como en Windows, y los codigos de control ya no
+  // coinciden con "?".
+  function Dec(const B: TBytes): String;
+  var
+    U, C : UnicodeString;
+    One  : TBytes;
+    K    : Integer;
+  begin
+    if LangID in [LangIdChineseTraditional, LangIdChineseSimplified] then
+    begin
+      U := Encoding.GetString(B);
+      // Un byte suelto de una pagina de dos bytes no es un caracter: que no
+      // coincida con nada del texto (U+FFFF no es un caracter valido).
+      if (U = '?') and not ((Length(B) = 1) and (B[0] = $3F)) then
+        U := WideChar($FFFF);
+      Exit(UTF8Encode(U));
+    end;
+    U := '';
+    SetLength(One, 1);
+    for K := 0 to Length(B) - 1 do
+    begin
+      One[0] := B[K];
+      C := Encoding.GetString(One);
+      if (C = '?') and (B[K] <> $3F) then
+        C := WideChar(B[K]);
+      U := U + C;
+    end;
+    Result := UTF8Encode(U);
+  end;
+
+var
   BChar      : TBytes;
   LocalBytes : TBytes;
   I          : Integer;
@@ -227,35 +263,35 @@ begin
       begin
         SetLength(BChar, 1);
         BChar[0] := LocalBytes[I];
-        Result := Result + Encoding.GetString(BChar);
+        Result := Result + Dec(BChar);
       end;
     end;
   end
   else
   begin
     // Proceso Estándar Occidental
-    Result := RemoveNull(Encoding.GetString(LocalBytes));
+    Result := RemoveNull(Dec(LocalBytes));
   end;
 
   // Limpieza de bytes sueltos
   SetLength(BChar, 1);
-  BChar[0] := $00; Result := Result.Replace(Encoding.GetString(BChar), '', [rfReplaceAll, rfIgnoreCase]);
-  BChar[0] := $7F; Result := Result.Replace(Encoding.GetString(BChar), '', [rfReplaceAll, rfIgnoreCase]);
-  BChar[0] := $BE; Result := Result.Replace(Encoding.GetString(BChar), '', [rfReplaceAll, rfIgnoreCase]);
+  BChar[0] := $00; Result := Result.Replace(Dec(BChar), '', [rfReplaceAll, rfIgnoreCase]);
+  BChar[0] := $7F; Result := Result.Replace(Dec(BChar), '', [rfReplaceAll, rfIgnoreCase]);
+  BChar[0] := $BE; Result := Result.Replace(Dec(BChar), '', [rfReplaceAll, rfIgnoreCase]);
 
   // CAVENA SDH
-  BChar[0] := $1D; Result := Result.Replace(Encoding.GetString(BChar), '[');
-  BChar[0] := $1B; Result := Result.Replace(Encoding.GetString(BChar), ']');
+  BChar[0] := $1D; Result := Result.Replace(Dec(BChar), '[');
+  BChar[0] := $1B; Result := Result.Replace(Dec(BChar), ']');
 
   // Mapeo Cavena original (Letras Nórdicas)
   if LangID in [LangIdDanish, LangIdSwedish] then
   begin
-    BChar[0] := $1C; Result := Result.Replace(Encoding.GetString(BChar), 'ø');
-    BChar[0] := $1E; Result := Result.Replace(Encoding.GetString(BChar), 'Æ');
-    BChar[0] := $1F; Result := Result.Replace(Encoding.GetString(BChar), 'Ø');
-    BChar[0] := $5B; Result := Result.Replace(Encoding.GetString(BChar), 'Æ');
-    BChar[0] := $5C; Result := Result.Replace(Encoding.GetString(BChar), 'Ø');
-    BChar[0] := $5D; Result := Result.Replace(Encoding.GetString(BChar), 'Å');
+    BChar[0] := $1C; Result := Result.Replace(Dec(BChar), 'ø');
+    BChar[0] := $1E; Result := Result.Replace(Dec(BChar), 'Æ');
+    BChar[0] := $1F; Result := Result.Replace(Dec(BChar), 'Ø');
+    BChar[0] := $5B; Result := Result.Replace(Dec(BChar), 'Æ');
+    BChar[0] := $5C; Result := Result.Replace(Dec(BChar), 'Ø');
+    BChar[0] := $5D; Result := Result.Replace(Dec(BChar), 'Å');
   end
   else
   begin
@@ -264,41 +300,41 @@ begin
 
   // Mapeo de acentos extendidos
   SetLength(BChar, 2);
-  BChar[0] := $86; BChar[1] := $41; Result := Result.Replace(Encoding.GetString(BChar), 'Ä');
-  BChar[1] := $61; Result := Result.Replace(Encoding.GetString(BChar), 'ä');
-  BChar[1] := $4F; Result := Result.Replace(Encoding.GetString(BChar), 'Ö');
-  BChar[1] := $6F; Result := Result.Replace(Encoding.GetString(BChar), 'ö');
-  BChar[0] := $8C; BChar[1] := $61; Result := Result.Replace(Encoding.GetString(BChar), 'å');
-  BChar[1] := $41; Result := Result.Replace(Encoding.GetString(BChar), 'Å');
-  BChar[0] := $81; BChar[1] := $65; Result := Result.Replace(Encoding.GetString(BChar), 'è');
-  BChar[0] := $82; BChar[1] := $65; Result := Result.Replace(Encoding.GetString(BChar), 'é');
-  BChar[1] := $45; Result := Result.Replace(Encoding.GetString(BChar), 'É');
-  BChar[0] := $81; BChar[1] := $45; Result := Result.Replace(Encoding.GetString(BChar), 'È');
-  BChar[0] := $82; BChar[1] := $69; Result := Result.Replace(Encoding.GetString(BChar), 'í');
-  BChar[1] := $49; Result := Result.Replace(Encoding.GetString(BChar), 'Í');
-  BChar[1] := $75; Result := Result.Replace(Encoding.GetString(BChar), 'ó');
-  BChar[1] := $55; Result := Result.Replace(Encoding.GetString(BChar), 'Ó');
+  BChar[0] := $86; BChar[1] := $41; Result := Result.Replace(Dec(BChar), 'Ä');
+  BChar[1] := $61; Result := Result.Replace(Dec(BChar), 'ä');
+  BChar[1] := $4F; Result := Result.Replace(Dec(BChar), 'Ö');
+  BChar[1] := $6F; Result := Result.Replace(Dec(BChar), 'ö');
+  BChar[0] := $8C; BChar[1] := $61; Result := Result.Replace(Dec(BChar), 'å');
+  BChar[1] := $41; Result := Result.Replace(Dec(BChar), 'Å');
+  BChar[0] := $81; BChar[1] := $65; Result := Result.Replace(Dec(BChar), 'è');
+  BChar[0] := $82; BChar[1] := $65; Result := Result.Replace(Dec(BChar), 'é');
+  BChar[1] := $45; Result := Result.Replace(Dec(BChar), 'É');
+  BChar[0] := $81; BChar[1] := $45; Result := Result.Replace(Dec(BChar), 'È');
+  BChar[0] := $82; BChar[1] := $69; Result := Result.Replace(Dec(BChar), 'í');
+  BChar[1] := $49; Result := Result.Replace(Dec(BChar), 'Í');
+  BChar[1] := $75; Result := Result.Replace(Dec(BChar), 'ó');
+  BChar[1] := $55; Result := Result.Replace(Dec(BChar), 'Ó');
 
   // Códigos de control (SOLO idiomas no nórdicos)
   if not (LangID in [LangIdDanish, LangIdSwedish]) then
   begin
     SetLength(BChar, 1);
 
-    BChar[0] := $88; Result := Result.Replace(Encoding.GetString(BChar), '{\i1}');
-    BChar[0] := $98; Result := Result.Replace(Encoding.GetString(BChar), '{\i0}');
+    BChar[0] := $88; Result := Result.Replace(Dec(BChar), '{\i1}');
+    BChar[0] := $98; Result := Result.Replace(Dec(BChar), '{\i0}');
 
-    BChar[0] := $1C; Result := Result.Replace(Encoding.GetString(BChar), '{\be1}');
-    BChar[0] := $1D; Result := Result.Replace(Encoding.GetString(BChar), '{\be0}');
+    BChar[0] := $1C; Result := Result.Replace(Dec(BChar), '{\be1}');
+    BChar[0] := $1D; Result := Result.Replace(Dec(BChar), '{\be0}');
 
-    BChar[0] := $81; Result := Result.Replace(Encoding.GetString(BChar), '{\c&H0000FF&}');
-    BChar[0] := $82; Result := Result.Replace(Encoding.GetString(BChar), '{\c&H00FF00&}');
-    BChar[0] := $83; Result := Result.Replace(Encoding.GetString(BChar), '{\c&H00FFFF&}');
-    BChar[0] := $84; Result := Result.Replace(Encoding.GetString(BChar), '{\c&HFF0000&}');
-    BChar[0] := $85; Result := Result.Replace(Encoding.GetString(BChar), '{\c&HFF00FF&}');
-    BChar[0] := $86; Result := Result.Replace(Encoding.GetString(BChar), '{\c&HFFFF00&}');
-    BChar[0] := $87; Result := Result.Replace(Encoding.GetString(BChar), '{\c&HFFFFFF&}');
-    BChar[0] := $89; Result := Result.Replace(Encoding.GetString(BChar), '{\flash1}');
-    BChar[0] := $8A; Result := Result.Replace(Encoding.GetString(BChar), '{\flash0}');
+    BChar[0] := $81; Result := Result.Replace(Dec(BChar), '{\c&H0000FF&}');
+    BChar[0] := $82; Result := Result.Replace(Dec(BChar), '{\c&H00FF00&}');
+    BChar[0] := $83; Result := Result.Replace(Dec(BChar), '{\c&H00FFFF&}');
+    BChar[0] := $84; Result := Result.Replace(Dec(BChar), '{\c&HFF0000&}');
+    BChar[0] := $85; Result := Result.Replace(Dec(BChar), '{\c&HFF00FF&}');
+    BChar[0] := $86; Result := Result.Replace(Dec(BChar), '{\c&HFFFF00&}');
+    BChar[0] := $87; Result := Result.Replace(Dec(BChar), '{\c&HFFFFFF&}');
+    BChar[0] := $89; Result := Result.Replace(Dec(BChar), '{\flash1}');
+    BChar[0] := $8A; Result := Result.Replace(Dec(BChar), '{\flash0}');
   end;
 
   // Fix de Apóstrofes ("I?d" -> "I'd")
