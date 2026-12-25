@@ -49,7 +49,6 @@ type
     procedure SetCrop(const ARect: TRect);
     procedure DoReadySync;
     procedure DoCancelledTerminate(Sender: TObject);
-    procedure RunAndWait(const AProcess: TProcess);
     function GetInput: String;
   protected
     procedure Execute; override;
@@ -241,18 +240,6 @@ end;
 
 // -----------------------------------------------------------------------------
 
-procedure TGenerateThumbnails.RunAndWait(const AProcess: TProcess);
-begin
-  // wait without spinning a core at 100%
-  AProcess.Execute;
-  while AProcess.Running and not Terminated do
-    Sleep(10);
-  if AProcess.Running then
-    AProcess.Terminate(0);
-end;
-
-// -----------------------------------------------------------------------------
-
 // What ffmpeg opens: the file, or for media from an url the copy that yt-dlp
 // downloads (see DownloadLock). A direct link to a video file is read as is,
 // and so is any url if yt-dlp is not there or the download fails
@@ -342,88 +329,170 @@ end;
 // -----------------------------------------------------------------------------
 
 procedure TGenerateThumbnails.Execute;
+type
+  TSlot = record
+    Proc  : TProcess;
+    Index : Integer; // of FTimes, -1 = free
+    Tmp   : String;
+    Final : String;
+  end;
 var
-  AProcess : TProcess;
   AParamArray : TStringArray;
-  i, x : Integer;
-  s, tmp, n, AInput : String;
+  Slots : array of TSlot;
+  i, Next, Busy : Integer;
+  s, n, AInput : String;
+
+  procedure Deliver(const AIndex: Integer; const AFile: String);
+  begin
+    if FileExists(AFile) then
+    begin
+      FCurTime := FTimes[AIndex];
+      FCurFile := AFile;
+      Synchronize(@DoReadySync);
+    end;
+  end;
+
+  procedure KillAll;
+  var
+    k: Integer;
+  begin
+    for k := 0 to High(Slots) do
+      if Slots[k].Index >= 0 then
+      begin
+        try
+          if Slots[k].Proc.Running then Slots[k].Proc.Terminate(0);
+        except
+        end;
+        if FileExists(Slots[k].Tmp) then DeleteFile(Slots[k].Tmp);
+        Slots[k].Index := -1;
+      end;
+  end;
+
+  // the slot's ffmpeg ended: keep its thumbnail (renamed from the temporary
+  // name) and give it to the main thread
+  procedure Finish(var ASlot: TSlot);
+  var
+    AIndex: Integer;
+  begin
+    AIndex := ASlot.Index;
+    ASlot.Index := -1;
+    Dec(Busy);
+    if ASlot.Proc.ExitStatus <> 0 then
+    begin
+      if FileExists(ASlot.Tmp) then DeleteFile(ASlot.Tmp);
+    end
+    else if FileExists(ASlot.Tmp) then
+    begin
+      if FileExists(ASlot.Final) then DeleteFile(ASlot.Final);
+      if not RenameFile(ASlot.Tmp, ASlot.Final) then DeleteFile(ASlot.Tmp);
+    end;
+    Deliver(AIndex, ASlot.Final);
+  end;
+
+  procedure Launch(var ASlot: TSlot; const AIndex: Integer; const AFinal: String; const ABase: String);
+  var
+    k: Integer;
+  begin
+    // ffmpeg writes to a temporary name that is renamed when it ends well:
+    // a ffmpeg killed when the thread is cancelled (another video, the scene
+    // changes edited, Auto-crop...) used to leave a cut .bmp in the cache,
+    // loaded as a valid thumbnail afterwards. The name is of this thread and
+    // slot: a cancelled thread can still have its ffmpeg writing the same
+    // thumbnail and in Windows the file is locked (#506)
+    ASlot.Final := AFinal;
+    ASlot.Tmp   := ConcatPaths([FTempDir, ABase + '_part' +
+      IntToHex(PtrUInt(Self), SizeOf(Pointer)*2) + '_' + IntToStr(AIndex mod 100) + '.bmp']);
+    ASlot.Proc.Parameters.Clear;
+    for k := 0 to High(AParamArray) do
+    begin
+      if AParamArray[k] = '%timestr' then
+        ASlot.Proc.Parameters.Add(Max(FTimes[AIndex] - FVideoOffset + FOffsetMS, 0).ToString + 'ms')
+      else if AParamArray[k].Contains('%input') then
+        ASlot.Proc.Parameters.Add(AInput)
+      else if AParamArray[k].Contains('%output') then
+        ASlot.Proc.Parameters.Add(ASlot.Tmp)
+      else if not FCrop.IsEmpty and AParamArray[k].StartsWith('scale=') then
+        ASlot.Proc.Parameters.Add(FCrop + ',' + AParamArray[k]) // crop before scale
+      else
+        ASlot.Proc.Parameters.Add(AParamArray[k]);
+    end;
+    try
+      ASlot.Proc.Execute;
+      ASlot.Index := AIndex;
+      Inc(Busy);
+    except
+      // ffmpeg could not be started: nothing to wait for
+      ASlot.Index := -1;
+    end;
+  end;
+
 begin
   if Length(FTimes) = 0 then Exit;
   AInput := ''; // the input of ffmpeg, only looked for if a thumbnail is missing
+  AParamArray := FFMPEG_Thumbnail.Split(' ');
 
-  AProcess := TProcess.Create(NIL);
+  // several ffmpeg at a time: each one only seeks and decodes one frame, so
+  // most of its time is opening the file and seeking, not using the cpu.
+  // Half the cores, 2 to 4 (the player keeps playing meanwhile)
+  SetLength(Slots, EnsureRange(TThread.ProcessorCount div 2, 2, 4));
+  for i := 0 to High(Slots) do
+  begin
+    Slots[i].Proc := TProcess.Create(NIL);
+    Slots[i].Proc.ShowWindow := swoHide;
+    Slots[i].Proc.Executable := Tools.FFmpeg;
+    Slots[i].Index := -1;
+  end;
+  Busy := 0;
+
   try
-    AProcess.ShowWindow := swoHide;
-    AProcess.Executable := Tools.FFmpeg;
-    AParamArray := FFMPEG_Thumbnail.Split(' ');
-
     if not DirectoryExists(FTempDir) then
       CreateDir(FTempDir);
 
     try
-      for i := 0 to High(FTimes) do
+      Next := 0;
+      while (Next <= High(FTimes)) or (Busy > 0) do
       begin
         if Terminated then Exit;
 
-        // named by time, a cache (see ThumbnailBaseName)
-        n := ThumbnailBaseName(FTimes[i], FVideoOffset, FCrop);
-        s := ConcatPaths([FTempDir, n + '.bmp']);
-        // ffmpeg writes to a temporary name that is renamed when it ends well:
-        // a ffmpeg killed when the thread is cancelled (another video, the
-        // scene changes edited, Auto-crop...) used to leave a cut .bmp in the
-        // cache, loaded as a valid thumbnail afterwards
-        // The name is of this thread: a cancelled thread can still have its
-        // ffmpeg writing the same thumbnail and in Windows the file is locked,
-        // so the new one failed and the thumbnail didn't appear (#506)
-        tmp := ConcatPaths([FTempDir, n + '_part' +
-          IntToHex(PtrUInt(Self), SizeOf(Pointer)*2) + '.bmp']);
+        // collect the ended ones
+        for i := 0 to High(Slots) do
+          if (Slots[i].Index >= 0) and not Slots[i].Proc.Running then
+            Finish(Slots[i]);
 
-        if not FileExists(s) then
+        // fill the free slots, in order of time. The cached ones are given
+        // right away
+        for i := 0 to High(Slots) do
         begin
-          if AInput.IsEmpty then
+          while (Slots[i].Index < 0) and (Next <= High(FTimes)) do
           begin
-            AInput := GetInput;
             if Terminated then Exit;
-          end;
-          AProcess.Parameters.Clear;
-          for x := 0 to High(AParamArray) do
-          begin
-            if AParamArray[x] = '%timestr' then
-              AProcess.Parameters.Add(Max(FTimes[i] - FVideoOffset + FOffsetMS, 0).ToString + 'ms')
-            else if AParamArray[x].Contains('%input') then
-              AProcess.Parameters.Add(AInput)
-            else if AParamArray[x].Contains('%output') then
-              AProcess.Parameters.Add(tmp)
-            else if not FCrop.IsEmpty and AParamArray[x].StartsWith('scale=') then
-              AProcess.Parameters.Add(FCrop + ',' + AParamArray[x]) // crop before scale
+            // named by time, a cache (see ThumbnailBaseName)
+            n := ThumbnailBaseName(FTimes[Next], FVideoOffset, FCrop);
+            s := ConcatPaths([FTempDir, n + '.bmp']);
+            if FileExists(s) then
+              Deliver(Next, s)
             else
-              AProcess.Parameters.Add(AParamArray[x]);
-          end;
-
-          RunAndWait(AProcess);
-          if Terminated or (AProcess.ExitStatus <> 0) then
-          begin
-            if FileExists(tmp) then DeleteFile(tmp);
-            if Terminated then Exit;
-          end
-          else if FileExists(tmp) then
-          begin
-            if FileExists(s) then DeleteFile(s);
-            if not RenameFile(tmp, s) then DeleteFile(tmp);
+            begin
+              if AInput.IsEmpty then
+              begin
+                AInput := GetInput;
+                if Terminated then Exit;
+              end;
+              Launch(Slots[i], Next, s, n);
+            end;
+            Inc(Next);
           end;
         end;
 
-        if FileExists(s) then
-        begin
-          FCurTime := FTimes[i];
-          FCurFile := s;
-          Synchronize(@DoReadySync);
-        end;
+        // wait without spinning a core at 100%
+        if Busy > 0 then Sleep(10);
       end;
     except
     end;
   finally
-    AProcess.Free;
+    KillAll;
+    for i := 0 to High(Slots) do
+      Slots[i].Proc.Free;
   end;
 end;
 
