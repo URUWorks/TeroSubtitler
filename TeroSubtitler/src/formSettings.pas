@@ -63,6 +63,7 @@ type
     cboDefaultFileEncoding: TComboBox;
     chkPromptForInputFPS: TUWCheckBox;
     chkWarnFPSMismatch: TUWCheckBox;
+    chkOfferVideoSubtitles: TUWCheckBox;
     chkPromptForInputEncoding: TUWCheckBox;
     chkPromptForSaveWithErrors: TUWCheckBox;
     chkHIRoundBrackets: TUWCheckBox;
@@ -409,6 +410,7 @@ begin
     chkPromptForDeleteSubtitles.Checked := AskForDeleteLines;
     chkPromptForInputFPS.Checked        := AskForInputFPS;
     chkWarnFPSMismatch.Checked          := WarnFPSMismatch;
+    chkOfferVideoSubtitles.Checked      := OfferVideoSubtitles;
     chkPromptForInputEncoding.Checked   := AskForInputEncoding;
     chkPromptForSaveWithErrors.Checked  := CheckErrorsBeforeSave;
     chkHIRoundBrackets.Checked          := HIRoundBrackets;
@@ -564,6 +566,7 @@ begin
     AskForDeleteLines   := chkPromptForDeleteSubtitles.Checked;
     AskForInputFPS      := chkPromptForInputFPS.Checked;
     WarnFPSMismatch     := chkWarnFPSMismatch.Checked;
+    OfferVideoSubtitles := chkOfferVideoSubtitles.Checked;
     AskForInputEncoding := chkPromptForInputEncoding.Checked;
     CheckErrorsBeforeSave := chkPromptForSaveWithErrors.Checked;
     HIRoundBrackets := chkHIRoundBrackets.Checked;

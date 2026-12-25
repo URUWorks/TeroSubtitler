@@ -455,6 +455,18 @@ object frmSettings: TfrmSettings
       Caption = 'Warn if subtitle and video FPS don''t match'
       TabOrder = 25
     end
+    object chkOfferVideoSubtitles: TUWCheckBox
+      AnchorSideTop.Control = chkWarnFPSMismatch
+      AnchorSideTop.Side = asrBottom
+      Left = 435
+      Height = 24
+      Top = 534
+      Width = 22
+      AutoSize = False
+      BorderSpacing.Top = 2
+      Caption = 'Offer to open the subtitle tracks of a video'
+      TabOrder = 26
+    end
   end
   object lyoConventions: TUWLayout
     Left = -635
