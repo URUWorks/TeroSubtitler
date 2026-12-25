@@ -45,7 +45,7 @@ type
 
 implementation
 
-uses UWSubtitleAPI.Tags;
+uses Math, UWSubtitleAPI.Tags, UWSystem.StrUtils;
 
 const
   ATimeFormat = 'hh:mm:ss:ff';
@@ -157,6 +157,62 @@ end;
 
 // -----------------------------------------------------------------------------
 
+// Other formats with two timecodes at the start of the line, that Encore
+// (spaces or tabs, text on the same line) also accepts. Formats are tried in
+// order and Encore is before them, so they were detected as Encore.
+
+// Mac DVD Studio Pro: "hh:mm:ss:ff<tab>hh:mm:ss:ff<tab>text"
+function IsMacDVDStudioProLine(const S: String): Boolean;
+begin
+  Result := TimeInFormat(Copy(S, 1, 11), ATimeFormat) and
+            TimeInFormat(Copy(S, 13, 11), ATimeFormat) and
+            (Pos(#9, S) = 12) and (StringCount(#9, S) = 2);
+end;
+
+// FAB Subtitler: "hh:mm:ss:ff  hh:mm:ss:ff" alone, the text in the next lines
+function IsFABSubtitlerLine(const S: String): Boolean;
+begin
+  Result := TimeInFormat(Copy(S, 1, 11), ATimeFormat) and
+            TimeInFormat(Copy(S, 14, 11), ATimeFormat) and
+            (Pos('  ', S) = 12) and (Length(TrimRight(S)) = 24);
+end;
+
+// DVD Subtitle System: "hh:mm:ss:zz hh:mm:ss:zz text//text", with hundredths
+// of a second. One line can't tell it from Encore: the file can, by a value
+// of 30 or more (no frame rate has so many frames) or a "//" line break.
+function IsDVDSubtitleSystemFile(const SubtitleFile: TUWStringList): Boolean;
+const
+  MaxRows = 1000;
+var
+  i, p: Integer;
+  S, Txt: String;
+begin
+  Result := False;
+  for i := 0 to Min(SubtitleFile.Count, MaxRows) - 1 do
+  begin
+    S := SubtitleFile[i];
+    if not (TimeInFormat(Copy(S, 1, 11), 'hh:mm:ss:zz') and
+            TimeInFormat(Copy(S, 13, 11), 'hh:mm:ss:zz') and
+            (Pos(' ', S, 12) = 12) and (Pos(' ', S, 24) = 24)) then
+      Continue;
+
+    if (StrToIntDef(Copy(S, 10, 2), 0) >= 30) or (StrToIntDef(Copy(S, 22, 2), 0) >= 30) then
+      Exit(True);
+
+    // "//" not of an address (http://)
+    Txt := Copy(S, 25, MaxInt);
+    p := Pos('//', Txt);
+    while p > 0 do
+    begin
+      if (p = 1) or (Txt[p-1] <> ':') then
+        Exit(True);
+      p := Pos('//', Txt, p + 2);
+    end;
+  end;
+end;
+
+// -----------------------------------------------------------------------------
+
 function TUWAdobeEncoreDVD.IsMine(const SubtitleFile: TUWStringList; const Row: Integer): Boolean;
 var
   NormLine: String;
@@ -164,12 +220,16 @@ begin
   if (Row < 0) or (Row >= SubtitleFile.Count) then
     Exit(False);
 
+  if IsMacDVDStudioProLine(SubtitleFile[Row]) or IsFABSubtitlerLine(SubtitleFile[Row]) then
+    Exit(False);
+
   if not TryParseEncoreLine(SubtitleFile[Row], NormLine) then
     Exit(False);
 
   Result := (StrToIntDef(Copy(NormLine, 10, 2), 0) < 30) and
             (StrToIntDef(Copy(NormLine, 22, 2), 0) < 30) and
-            (not IsInteger(Copy(NormLine, 25, 2)));
+            (not IsInteger(Copy(NormLine, 25, 2))) and
+            not IsDVDSubtitleSystemFile(SubtitleFile);
 end;
 
 // -----------------------------------------------------------------------------
