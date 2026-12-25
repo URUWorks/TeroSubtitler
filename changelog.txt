@@ -291,6 +291,8 @@
 - changed: Audio to text: the button says Process when synchronizing or segmenting the current entries
 - changed: Notes... (was Add note...) also edits and deletes the note of an entry (Delete note)
 - changed: Inserting an entry (list or timeline) moves the focus to the text box; Esc goes back
+- improved: Shot change thumbnails are generated several at a time (2 to 4 ffmpeg, half the cores)
+- improved: The waveform is extracted the same way in every platform; the voice filter (until now in Windows only, and always on) is an option of the Waveform extractor, off by default
 - improved: Import Blu-ray SUP now also imports DVD subtitles: VobSub (.idx + .sub) and unencrypted DVDs (.ifo / .vob), with OCR
 - improved: Menu items and buttons are greyed out when they can't be used
 - improved: [macOS] The application menu says "About Tero Subtitler"
@@ -341,8 +343,10 @@
 - improved: Autobreak is greyed out when no line is longer than the CPL or it can't break it (one long word)
 - improved: Divide entry/entries in the context menu of the list
 - improved: Remove leading hyphens is greyed out when no selected entry starts with a hyphen
-- added: Audio channel selection #408
-- added: Add translation via ChatGPT #328
+- added: Choose the audio channel (all mixed, left, right or center) for the waveform and for Audio to text, e.g. the dialogue of a 5.1 #408
+- added: Translate with a language model: OpenAI, Ollama (local) or any server with the OpenAI API, in groups of entries for context, keeping tags, line breaks and the characters per line #328
+- added: Audio to text can separate the voice from the music first with Demucs (installed apart, "pip install demucs")
+- added: [SubtitleAPI] Round trip tests of every format (TeroSubtitler/tests/subtitleapi), run by GitHub Actions
 - added: A message when the download of a Tesseract language completes
 - added: Shot changes built-in detection (frame exact cuts, dissolves and fades, ignoring flashes and camera motion)
 - added: [Windows] Whisper.cpp download for ARM64
