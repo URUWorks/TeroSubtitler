@@ -27,7 +27,7 @@ program roundtrip;
 uses
   {$IFDEF UNIX}cthreads,{$ENDIF}
   Classes, SysUtils, RegExpr, Interfaces,
-  UWSubtitleAPI, UWSubtitleAPI.Formats, UWSubtitleAPI.TimeCode,
+  UWSubtitleAPI, UWSubtitleAPI.Formats, UWSubtitleAPI.TimeCode, UWSubtitleAPI.Tags,
   UWSystem.TimeUtils;
 
 type
@@ -292,6 +292,48 @@ end;
 
 // -----------------------------------------------------------------------------
 
+// the <font> tags of SubRip and the other formats with HTML tags: the color is
+// read however it is written, and the text around it doesn't change
+function TestFontTags(out AReason: String): Boolean;
+const
+  Tests: array[0..14] of array[0..1] of String = (
+    ('<font color="#FFFF00">a</font>',                 '{\c&00FFFF&}a{\c}'),
+    ('<font color="FFFF00">a</font>',                  '{\c&00FFFF&}a{\c}'),
+    ('<font color=#FFFF00>a</font>',                   '{\c&00FFFF&}a{\c}'),
+    ('<font color=''#FFFF00''>a</font>',               '{\c&00FFFF&}a{\c}'),
+    ('<FONT COLOR="#FF0">a</FONT>',                    '{\c&00FFFF&}a{\c}'),
+    ('<font color="yellow">a</font>',                  '{\c&00FFFF&}a{\c}'),
+    ('<font color="white">a</font>',                   '{\c&FFFFFF&}a{\c}'),
+    ('This is <font color="red">RED</font>.',          'This is {\c&0000FF&}RED{\c}.'),
+    ('<font color="#FFFF00" face="Arial">a</font>',    '{\c&00FFFF&}a{\c}'),
+    ('<font face="Arial" size="20" color=blue>a</font>', '{\c&FF0000&}a{\c}'),
+    // without color: removed with its </font>, not the one of the color
+    ('<font face="Arial">a</font>',                    'a'),
+    ('<font size="8">a <font color="red">b</font> c</font>', 'a {\c&0000FF&}b{\c} c'),
+    // not a color, or not a tag: the same text
+    ('<font color="unknown">a</font>',                 '<font color="unknown">a</font>'),
+    ('a < b, <font',                                   'a < b, <font'),
+    ('Ñ <font color="lime">é</font> ñ',                'Ñ {\c&00FF00&}é{\c} ñ')
+  );
+var
+  i: Integer;
+  s: String;
+begin
+  AReason := '';
+  for i := 0 to High(Tests) do
+  begin
+    s := HTMLTagsToTS(Tests[i][0]);
+    if s <> Tests[i][1] then
+    begin
+      AReason := Format('%s: "%s", expected "%s"', [Tests[i][0], s, Tests[i][1]]);
+      Exit(False);
+    end;
+  end;
+  Result := True;
+end;
+
+// -----------------------------------------------------------------------------
+
 var
   F: TUWSubtitleFormats;
   Reason, TempDir: String;
@@ -344,6 +386,14 @@ begin
   finally
     Known.Free;
   end;
+
+  if not TestFontTags(Reason) then
+  begin
+    Inc(Failed);
+    WriteLn('FAIL  <font> tags: ', Reason);
+  end
+  else if Verbose then
+    WriteLn('ok    <font> tags');
 
   WriteLn(Format('%d formats passed (%d with warnings), %d failed', [Passed, Warned, Failed]));
   if Failed > 0 then Halt(1);

@@ -1,4 +1,5 @@
 1.0.2.4 (??.12.2026)
+- fixed: [SubtitleAPI] SubRip (and other formats with HTML tags): the color of a <font> tag was lost, or mixed with the text, when it was a name (red), was not the first attribute or the only one, or had single or no quotes
 - fixed: [SubtitleAPI] DVD Subtitle System, FAB Subtitler and MAC DVD Studio Pro files were detected as Adobe Encore DVD
 - fixed: [SubtitleAPI] Cavena 890: in Linux and macOS every "?" of the text was read as the code of red
 - fixed: [SubtitleAPI] I-Author: a gap of more than 256 s between two entries moved the times of that entry and the next ones
