@@ -334,6 +334,77 @@ end;
 
 // -----------------------------------------------------------------------------
 
+// the tags of ASS when saving as SubRip: several can be in one block, and the
+// ones that SubRip doesn't have are removed. In a file that was not ASS they
+// are kept
+function TestOverrideTags(const ATempDir: String; out AReason: String): Boolean;
+const
+  Tests: array[0..8] of array[0..2] of String = ( // text, from ASS, from others
+    ('{\i1}a{\i0} b',                 '<i>a</i> b',             '<i>a</i> b'),
+    ('{\b1\i1}a{\b0\i0} b',           '<b><i>a</b></i> b',      '<b><i>a</b></i> b'),
+    ('{\i1\pos(10,20)}a',            '<i>a',                   '<i>{\pos(10,20)}a'),
+    ('{\an8\i1}a',                   '<i>a',                   '{\an8}<i>a'),
+    ('{\bord2\c&00FFFF&}a{\c}',      '<font color="#FFFF00">a</font>', '{\bord2}<font color="#FFFF00">a</font>'),
+    ('{\fad(200,200)}a',             'a',                      '{\fad(200,200)}a'),
+    ('{\k20}a{\k30}b',               'ab',                     '{\k20}a{\k30}b'),
+    // the ones of an animation are not of the text
+    ('{\t(0,500,\c&00FFFF&\i1)}a',   'a',                      '{\t(0,500,\c&00FFFF&\i1)}a'),
+    // not tags: the same text
+    ('{a} {\i1 {\b1}b {\i1',          '{a} {\i1 <b>b {\i1',      '{a} {\i1 <b>b {\i1')
+  );
+var
+  Src, Dst: TUWSubtitles;
+  Lines   : TStringList;
+  FPSInfo : TFPSInfo;
+  FileName: String;
+  i       : Integer;
+
+  // text of each entry of the SRT file: number, times, text and a blank line
+  function Check(const AColumn: Integer): Boolean;
+  var
+    i: Integer;
+  begin
+    Lines.LoadFromFile(FileName + '.srt');
+    for i := 0 to High(Tests) do
+      if (Lines.Count <= i*4+2) or (Lines[i*4+2] <> Tests[i][AColumn]) then
+      begin
+        AReason := Format('%s, expected "%s", saved: %s', [Tests[i][0], Tests[i][AColumn], Lines.CommaText]);
+        Exit(False);
+      end;
+    Result := True;
+  end;
+
+begin
+  AReason  := '';
+  Result   := False;
+  FileName := ConcatPaths([ATempDir, 'tags']);
+  FPSInfo.FPS  := FPS;
+  FPSInfo.Mode := Default(TTimecodeMode);
+  Src   := TUWSubtitles.Create;
+  Dst   := TUWSubtitles.Create;
+  Lines := TStringList.Create;
+  try
+    for i := 0 to High(Tests) do
+      Src.Add(1000 + i*2000, 2000 + i*2000, Tests[i][0], '');
+
+    Src.SaveToFile(FileName + '.ass', FPSInfo, TEncoding.UTF8, sfAdvancedSubStationAlpha, smText);
+    Dst.LoadFromFile(FileName + '.ass', TEncoding.UTF8, FPSInfo, sfAdvancedSubStationAlpha);
+    Dst.SaveToFile(FileName + '.srt', FPSInfo, TEncoding.UTF8, sfSubRip, smText);
+    if not Check(1) then Exit;
+
+    Src.SaveToFile(FileName + '.srt', FPSInfo, TEncoding.UTF8, sfSubRip, smText);
+    Result := Check(2);
+  finally
+    Src.Free;
+    Dst.Free;
+    Lines.Free;
+    DeleteFile(FileName + '.ass');
+    DeleteFile(FileName + '.srt');
+  end;
+end;
+
+// -----------------------------------------------------------------------------
+
 var
   F: TUWSubtitleFormats;
   Reason, TempDir: String;
@@ -394,6 +465,14 @@ begin
   end
   else if Verbose then
     WriteLn('ok    <font> tags');
+
+  if not TestOverrideTags(TempDir, Reason) then
+  begin
+    Inc(Failed);
+    WriteLn('FAIL  tags of ASS in SubRip: ', Reason);
+  end
+  else if Verbose then
+    WriteLn('ok    tags of ASS in SubRip');
 
   WriteLn(Format('%d formats passed (%d with warnings), %d failed', [Passed, Warned, Failed]));
   if Failed > 0 then Halt(1);
