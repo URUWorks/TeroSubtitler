@@ -45,7 +45,7 @@ function TSTagsToSTL(const Text: String): String;
 
 implementation
 
-uses UWSystem.StrUtils, UWSystem.SysUtils, RegExpr;
+uses Classes, UWSystem.StrUtils, UWSystem.SysUtils, UWSubtitleAPI.Utils, RegExpr;
 
 // -----------------------------------------------------------------------------
 
@@ -185,22 +185,89 @@ end;
 
 // -----------------------------------------------------------------------------
 
-function HTMLTagsToTS(const Text: String): String;
+// color of a <font> tag: a name or hex, with or without the '#' -> BGR of the
+// TS tag, '' if it can't be read
+function HTMLColorToBGR(const AColor: String): String;
 var
-  hasColorTag: Boolean;
+  s: String;
 begin
-  Result := Text;
-  if Result.IsEmpty then Exit;
+  s := Trim(AColor);
+  if (s <> '') and (s[1] = '#') then Delete(s, 1, 1);
 
-  hasColorTag := Pos('<font color="', Result) > 0;
-  Result := ReplaceString(Result, 'color="#', 'color="');
-  if Pos('<font ', Result) > 0 then
+  Result := TTMLColorToBGR(s); // yellow, rgb(255,255,0)
+  if Result = '' then
   begin
-    Result := ReplaceRegExpr('<font color="(.*?|var)">', Result, '{\\c&$1&}', True);
-    Result := ReplaceRegExpr('<font (.*?)>', Result, '', True);
-    Result := ReplaceHTMLTagColor(Result);
-    Result := ReplaceString(Result, '</font>', iff(hasColorTag, '{\c}', ''));
+    if Length(s) = 3 then // #ff0
+      s := s[1] + s[1] + s[2] + s[2] + s[3] + s[3];
+    Result := TTMLColorToBGR('#' + s);
   end;
+end;
+
+// -----------------------------------------------------------------------------
+
+// <font ...> -> {\c&BBGGRR&} and its </font> -> {\c}. The color can be anywhere
+// in the tag, with any quotes or none: <font face="Arial" color=yellow>.
+// A tag without color has no equivalent and is removed, and one with a color
+// that can't be read is kept as it is, so it isn't lost when saving
+function HTMLFontTagsToTS(const Text: String): String;
+var
+  Tags, Attr : TRegExpr;
+  Closing    : TStringList; // what to write for the </font> of each open tag
+  Color      : String;
+  Last       : Integer;
+begin
+  if Pos('font', LowerCase(Text)) = 0 then Exit(Text);
+
+  Result  := '';
+  Last    := 1;
+  Closing := TStringList.Create;
+  Tags    := TRegExpr.Create('(?i)<(/?)font(\s[^<>]*)?>');
+  Attr    := TRegExpr.Create('(?i)\scolor\s*=\s*("[^"]*"|''[^'']*''|[^\s"'']+)');
+  try
+    if Tags.Exec(Text) then
+      repeat
+        Result := Result + Copy(Text, Last, Tags.MatchPos[0] - Last);
+        Last   := Tags.MatchPos[0] + Tags.MatchLen[0];
+
+        if Tags.Match[1] <> '' then
+        begin
+          if Closing.Count > 0 then
+          begin
+            Result := Result + Closing[Closing.Count-1];
+            Closing.Delete(Closing.Count-1);
+          end;
+        end
+        else if not Attr.Exec(Tags.Match[2]) then
+          Closing.Add('')
+        else
+        begin
+          Color := HTMLColorToBGR(Attr.Match[1].Trim(['"', '''']));
+          if Color <> '' then
+          begin
+            Result := Result + '{\c&' + Color + '&}';
+            Closing.Add('{\c}');
+          end
+          else
+          begin
+            Result := Result + Tags.Match[0];
+            Closing.Add('</font>');
+          end;
+        end;
+      until not Tags.ExecNext;
+    Result := Result + Copy(Text, Last, MaxInt);
+  finally
+    Attr.Free;
+    Tags.Free;
+    Closing.Free;
+  end;
+end;
+
+// -----------------------------------------------------------------------------
+
+function HTMLTagsToTS(const Text: String): String;
+begin
+  Result := HTMLFontTagsToTS(Text);
+  if Result.IsEmpty then Exit;
   Result := ReplaceString(Result, '<b>', '{\b1}');
   Result := ReplaceString(Result, '<i>', '{\i1}');
   Result := ReplaceString(Result, '<u>', '{\u1}');
