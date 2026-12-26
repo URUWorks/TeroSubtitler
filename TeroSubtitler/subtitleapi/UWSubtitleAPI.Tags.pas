@@ -28,7 +28,8 @@ uses
 
 function RemoveTSTags(const Text: String): String;
 function EscapeNonTagBraces(const Text: String): String;
-function TSTagsToHTML(const Text: String): String;
+function SplitTSTags(const Text: String; const RemoveOther: Boolean = False): String;
+function TSTagsToHTML(const Text: String; const RemoveOther: Boolean = False): String;
 function HTMLTagsToTS(const Text: String): String;
 function TSTagsToMicroDVD(const Text: String): String;
 function MicroDVDTagsToTS(const Text: String): String;
@@ -136,6 +137,71 @@ end;
 
 //------------------------------------------------------------------------------
 
+// ASS writes several tags in one block, {\b1\i1\pos(10,20)}, and the functions
+// below look for each one in its own: {\b1}{\i1}{\pos(10,20)}. RemoveOther also
+// removes the tags that are not bold, italic, underline, strikeout or color
+function SplitTSTags(const Text: String; const RemoveOther: Boolean = False): String;
+
+  function SplitBlock(const Block: String): String;
+  var
+    i, Start, Depth: Integer;
+    Tag: String;
+    Found: Boolean;
+  begin
+    Result := '';
+    Found  := False;
+    Start  := 1;
+    Depth  := 0;
+    for i := 2 to Length(Block)+1 do
+    begin
+      if i <= Length(Block) then
+      begin
+        // a tag goes up to the next one, but \t(\i1) is only one
+        if Block[i] = '(' then Inc(Depth)
+        else if (Block[i] = ')') and (Depth > 0) then Dec(Depth);
+        if (Block[i] <> '\') or (Depth > 0) then Continue;
+      end;
+
+      Tag   := Trim(Copy(Block, Start, i-Start));
+      Start := i;
+      if ((Length(Tag) = 3) and (Tag[2] in ['b', 'i', 'u', 's']) and (Tag[3] in ['0', '1'])) or
+        (Tag = '\c') or ((Length(Tag) = 10) and Tag.StartsWith('\c&') and Tag.EndsWith('&')) then
+        Found := True
+      else if RemoveOther then
+        Continue;
+      Result := Result + '{' + Tag + '}';
+    end;
+    // nothing to convert: the same block
+    if not Found and not RemoveOther then Result := '{' + Block + '}';
+  end;
+
+var
+  a, b, n, Last: Integer;
+begin
+  a := Pos('{\', Text);
+  if a = 0 then Exit(Text);
+
+  Result := '';
+  Last   := 1;
+  while a > 0 do
+  begin
+    b := Pos('}', Text, a);
+    if b = 0 then Break; // not closed, it's text
+    n := Pos('{\', Text, a+1);
+    if (n > 0) and (n < b) then // the same, the block is the next one
+    begin
+      a := n;
+      Continue;
+    end;
+    Result := Result + Copy(Text, Last, a-Last) + SplitBlock(Copy(Text, a+1, b-a-1));
+    Last   := b+1;
+    a      := Pos('{\', Text, Last);
+  end;
+  Result := Result + Copy(Text, Last, MaxInt);
+end;
+
+//------------------------------------------------------------------------------
+
 function ReplaceHTMLTagColor(const Text: String): String;
 var
   a, b, x : Integer;
@@ -165,9 +231,9 @@ end;
 
 //------------------------------------------------------------------------------
 
-function TSTagsToHTML(const Text: String): String;
+function TSTagsToHTML(const Text: String; const RemoveOther: Boolean = False): String;
 begin
-  Result := Text;
+  Result := SplitTSTags(Text, RemoveOther);
   if Result.IsEmpty then Exit;
 
   Result := ReplaceHTMLTagColor(Result);

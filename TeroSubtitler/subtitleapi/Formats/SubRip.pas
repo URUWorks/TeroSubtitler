@@ -288,7 +288,9 @@ begin
     end;
 
     StringList.Add(TimeToString(Subtitles.InitialTime[i], 'hh:mm:ss,zzz') + ' --> ' + TimeToString(Subtitles.FinalTime[i], 'hh:mm:ss,zzz') + XY);
-    Text := TSTagsToHTML(iff(SubtitleMode = smText, Subtitles.Text[i], Subtitles.Translation[i]));
+    // from ASS, the tags without equivalent (\pos, \fad...) are removed. In a file
+    // that was already SRT they are kept, some players read them
+    Text := TSTagsToHTML(iff(SubtitleMode = smText, Subtitles.Text[i], Subtitles.Translation[i]), Subtitles.ExtraInfoType = eiSSA);
     StringList.Add(Text);
     StringList.Add('');
   end;

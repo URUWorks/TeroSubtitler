@@ -1216,7 +1216,7 @@ begin
 
       // '&', '<' y '>' escapados; los tags sin equivalente se quitan y las
       // líneas vacías también (una línea en blanco termina el cue)
-      Text := TSTagsToHTML(TSToTags(VTTEscapeText(iff(SubtitleMode = smText, Subtitles.Text[i], Subtitles.Translation[i]))));
+      Text := TSTagsToHTML(TSToTags(SplitTSTags(VTTEscapeText(iff(SubtitleMode = smText, Subtitles.Text[i], Subtitles.Translation[i])))));
       Text := Rx.Replace(Text, '', False);
 
       Lines.Text := Text;
