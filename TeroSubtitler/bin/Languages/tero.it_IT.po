@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Tero Subtitler - IT - 24.12.2026\n"
+"Project-Id-Version: Tero Subtitler - IT - 27.12.2026\n"
 "POT-Creation-Date: \n"
 "PO-Revision-Date: \n"
 "Last-Translator: bovirus <bovirus@gmail.com>\n"
@@ -9909,7 +9909,7 @@ msgstr "Demucs non è stato trovato. Installalo con \"pip install demucs\" (rich
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngvideosubtitlestitle
 msgid "The video has subtitle tracks"
-msgstr ""
+msgstr "Il video ha tracce sottotitoli"
 
 #. Where: procImportFromVideo.pas (OfferVideoSubtitles)
 #. What: message or text set by the code, group "CommonStrings"
@@ -9918,19 +9918,19 @@ msgstr ""
 #: proclocalize.lngvideosubtitlesfound
 #, object-pascal-format
 msgid "The video has subtitle tracks that can be opened in Tero (%d). Open one in the stream extractor?"
-msgstr ""
+msgstr "Il video ha tracce sottotitoli che possono essere aperte in Tero (%d). Vuoi aprirne una nell'estrattore stream?"
 
 #. Where: procImportFromVideo.pas (OfferVideoSubtitles)
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngvideosubtitlesopen
 msgid "Show tracks"
-msgstr ""
+msgstr "Viusalizza tracce"
 
 #. Where: procImportFromVideo.pas (OfferVideoSubtitles)
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngvideosubtitlesignore
 msgid "Not now"
-msgstr ""
+msgstr "Non ora"
 
 #. Where: formAudioToText.pas (TfrmAudioToText.SeparateVoice) - window "Audio to text"
 #. What: message or text set by the code, group "CommonStrings"
@@ -9970,33 +9970,33 @@ msgstr "Separa prima la voce dalla musica (Demucs, più lento)"
 #. Description: Opens the stream extractor with the video open in Tero, to open one of its subtitle tracks (MKV, MP4...) with Open in Tero.
 #: tfrmmain.actimportfromvideo.caption
 msgid "From video (MKV, MP4)..."
-msgstr ""
+msgstr "Dal video (MKV, MP4)..."
 
 #. Where: Main window, menu File > Import > From video (MKV, MP4)...
 #. What: tooltip of the command "From video (MKV, MP4)..." (category File)
 #: tfrmmain.actimportfromvideo.hint
 msgid "Open a subtitle track of a video in the stream extractor: text tracks are opened in the list, image ones (Blu-ray, DVD, DVB) in the OCR window"
-msgstr ""
+msgstr "Apri una traccia sottotitoli di un video nell'estrattore stream: le tracce testo vengono aperte nell'elenco, quelle immagine (Blu-ray, DVD, DVB) nella finestra OCR"
 
 #. Where: window "Settings", page "General"
 #. What: checkbox
 #. Description: When a video with subtitle tracks (MKV, MP4...) is opened without a subtitle, offers to open one of them in the stream extractor.
 #: tfrmsettings.chkoffervideosubtitles.caption
 msgid "Offer to open the subtitle tracks of a video"
-msgstr ""
+msgstr "Offri di aprire le tracce sottotitoli di un video"
 
 #. Where: window "Stream extractor"
 #. What: tooltip of the button "Open in Tero"
 #: tfrmstreamextractor.btnopen.hint
 msgid "Opens the selected subtitle track in Tero: text tracks in the list, image ones (Blu-ray, DVD, DVB) in the OCR window"
-msgstr ""
+msgstr "Apri la traccia sottotitoli selezionata in Tero: tracce testo nell'elenco, tracce immagini (Blu-ray, DVD, DVB) nella finestra OCR"
 
 #. Where: window "Stream extractor"
 #. What: button
 #. Description: Extracts the selected subtitle track with FFmpeg and opens it in Tero: text tracks in the subtitle list, image ones (Blu-ray PGS, DVD VobSub, DVB) in the OCR window. Keep "Tero", it is the name of the application.
 #: tfrmstreamextractor.btnopen.caption
 msgid "Open in Tero"
-msgstr ""
+msgstr "Apri in Tero"
 
 #. Where: window "Translate"
 #. What: label
@@ -10043,52 +10043,52 @@ msgstr "Aggiorna"
 #: tfrmstyles.rbnalign1.caption
 msgctxt "tfrmstyles.rbnalign1.caption"
 msgid "1"
-msgstr ""
+msgstr "1"
 
 #. Where: window "Styles"
 #. What: option button
 #: tfrmstyles.rbnalign2.caption
 msgid "2"
-msgstr ""
+msgstr "2"
 
 #. Where: window "Styles"
 #. What: option button
 #: tfrmstyles.rbnalign3.caption
 msgid "3"
-msgstr ""
+msgstr "3"
 
 #. Where: window "Styles"
 #. What: option button
 #: tfrmstyles.rbnalign4.caption
 msgid "4"
-msgstr ""
+msgstr "4"
 
 #. Where: window "Styles"
 #. What: option button
 #: tfrmstyles.rbnalign5.caption
 msgid "5"
-msgstr ""
+msgstr "5"
 
 #. Where: window "Styles"
 #. What: option button
 #: tfrmstyles.rbnalign6.caption
 msgid "6"
-msgstr ""
+msgstr "6"
 
 #. Where: window "Styles"
 #. What: option button
 #: tfrmstyles.rbnalign7.caption
 msgid "7"
-msgstr ""
+msgstr "7"
 
 #. Where: window "Styles"
 #. What: option button
 #: tfrmstyles.rbnalign8.caption
 msgid "8"
-msgstr ""
+msgstr "8"
 
 #. Where: window "Styles"
 #. What: option button
 #: tfrmstyles.rbnalign9.caption
 msgid "9"
-msgstr ""
+msgstr "9"
