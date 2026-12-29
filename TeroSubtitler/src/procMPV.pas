@@ -48,6 +48,7 @@ procedure MPVSetAudioFilters;
 procedure MPVSetFilters;
 procedure MPVSetVideoAspectRatio(const AValue: TMPVPlayerVideoAspectRatio);
 procedure MPVCycleVideoAspectRatio;
+procedure MPVSetSeekOffsetForFormat;
 procedure MPVSetPanAndScan(const AValue: Boolean);
 // Video > Safe area: the frames of the action safe and title safe areas
 // over the video, from Workspace/MPVOptions.SafeArea (saNone...)
@@ -705,6 +706,9 @@ begin
       ar16_9  : Result := actVAR169;
       ar185_1 : Result := actVAR1851;
       ar235_1 : Result := actVAR2351;
+      ar166_1 : Result := actVAR1661;
+      ar175_1 : Result := actVAR1751;
+      ar239_1 : Result := actVAR2391;
     else
       Result := actVARDefault;
     end;
@@ -722,6 +726,9 @@ begin
     actVAR169.Checked := False;
     actVAR1851.Checked := False;
     actVAR2351.Checked := False;
+    actVAR1661.Checked := False;
+    actVAR1751.Checked := False;
+    actVAR2391.Checked := False;
   end;
 end;
 
@@ -735,6 +742,31 @@ begin
     MPV.SetVideoAspectRatio(AValue);
     VARtoAction(MPV.AspectRatio).Checked := True;
   end;
+end;
+
+// -----------------------------------------------------------------------------
+
+// MPEG program and transport streams (.dat of a VCD, .mpg, .vob, .ts, .m2ts...)
+// and the bare MPEG video streams: the demuxer seeks by bytes and lands after
+// the target, on the next keyframe, so the exact seek (hr-seek) of a frame
+// step had nothing to decode before it and the picture only changed every
+// GOP (12 or 13 frames; tester list of 29/12). Seeking 1 s earlier is enough
+// for their GOPs. The other formats seek to the keyframe before the target
+// and keep it at 0 (each step decodes less)
+procedure MPVSetSeekOffsetForFormat;
+var
+  Fmt: String;
+begin
+  with frmMain.MPV.Core do
+    if Initialized then
+    begin
+      Fmt := LowerCase(mpv_get_property_string_('file-format'));
+      if (Fmt = 'mpeg') or (Fmt = 'mpegts') or (Fmt = 'mpegtsraw') or (Fmt = 'mpegvideo') or
+        (Fmt = 'h264') or (Fmt = 'hevc') or (Fmt = 'vc1') or (Fmt = 'cavsvideo') or (Fmt = 'm4v') then
+        mpv_set_property_string_('hr-seek-demuxer-offset', '1')
+      else
+        mpv_set_property_string_('hr-seek-demuxer-offset', '0');
+    end;
 end;
 
 // -----------------------------------------------------------------------------
