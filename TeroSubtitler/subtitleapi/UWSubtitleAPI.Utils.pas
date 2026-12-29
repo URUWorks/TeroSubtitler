@@ -397,7 +397,7 @@ begin
   Ext := LowerCase(ExtractFileExt(AFileName));
 
   // 1. Verificación rápida por extensión
-  if (Ext = '.xls') or (Ext = '.xlsx') or (Ext = '.ods') or (Ext = '.890') or (Ext = '.cap') then
+  if (Ext = '.xls') or (Ext = '.xlsx') or (Ext = '.ods') or (Ext = '.890') or (Ext = '.cap') or (Ext = '.pac') then
     Exit(True);
 
   // 2. Verificación profunda por Firma Binaria (Magic Numbers)
