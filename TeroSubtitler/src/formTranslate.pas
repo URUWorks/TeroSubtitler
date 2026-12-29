@@ -63,9 +63,14 @@ type
   private
     FFailedCount: Integer;
     FEngine: Integer; // the one shown, to keep its server and model
+    FAIKey, FDeepLKey: String; // the key of the engine not shown
+    FKeyOfDeepL: Boolean; // edtAPIKey has the key of DeepL
+    FAIKeyCaption: String; // of lblAPIKey, translated
+    FAIKeySpacing: Integer; // its space over it, under the server
+    function Engine: Integer;
     procedure EnableControls(const AValue: Boolean);
     procedure SaveAISettings;
-    procedure TranslateWithAI(const ASelLoop: Integer);
+    procedure TranslateWithAI(const ASelLoop: Integer; const ADeepL: Boolean);
   public
 
   end;
@@ -84,10 +89,14 @@ uses
   procSubtitle, procTranslateAI;
 
 const
+  // the values of Tools.TranslateEngine
   engGoogle = 0;
   engOpenAI = 1;
   engOllama = 2;
-  // 3: another server, its fields as written
+  engOther  = 3; // another server, its fields as written
+  engDeepL  = 4;
+  // and their order in cboEngine
+  EngineOrder: array[0..4] of Integer = (engGoogle, engDeepL, engOpenAI, engOllama, engOther);
 
 var
   AIIndexes : array of Integer; // the entries to translate, in order
@@ -102,6 +111,8 @@ var
 // -----------------------------------------------------------------------------
 
 procedure TfrmTranslate.FormCreate(Sender: TObject);
+var
+  i: Integer;
 begin
   FillComboWithGoogleLanguages(cboSourceLanguage);
   FillComboWithGoogleLanguages(cboTranslationLanguage, 109);
@@ -120,17 +131,32 @@ begin
   // #328: a language model, through the API of OpenAI that Ollama and most
   // servers also give
   cboEngine.Items.Add('Google Translate');
+  cboEngine.Items.Add('DeepL');
   cboEngine.Items.Add('OpenAI');
   cboEngine.Items.Add(lngTranslateEngineOllama);
   cboEngine.Items.Add(lngTranslateEngineOther);
-  if (Tools.TranslateEngine >= 0) and (Tools.TranslateEngine < cboEngine.Items.Count) then
-    cboEngine.ItemIndex := Tools.TranslateEngine
+  cboEngine.ItemIndex := 0;
+  for i := 0 to High(EngineOrder) do
+    if EngineOrder[i] = Tools.TranslateEngine then cboEngine.ItemIndex := i;
+  if Engine = engDeepL then
+    FEngine := engOpenAI
   else
-    cboEngine.ItemIndex := engGoogle;
-  FEngine := cboEngine.ItemIndex;
+    FEngine := Engine;
   edtServer.Text := Tools.AITranslateURL;
   edtModel.Text  := Tools.AITranslateModel;
-  edtAPIKey.Text := Tools.AITranslateKey;
+  FAIKey    := Tools.AITranslateKey;
+  FDeepLKey := Tools.DeepLKey;
+  FKeyOfDeepL := Engine = engDeepL;
+  if FKeyOfDeepL then
+    edtAPIKey.Text := FDeepLKey
+  else
+    edtAPIKey.Text := FAIKey;
+  // its height by what is shown (DeepL: only the key); autosize takes away
+  // the space over the first row, it goes outside
+  pnlAI.BorderSpacing.Top := lblServer.Top;
+  pnlAI.AutoSize := True;
+  FAIKeyCaption := lblAPIKey.Caption;
+  FAIKeySpacing := lblAPIKey.BorderSpacing.Top;
   cboEngineSelect(NIL);
 
   if (frmMain.VST.SelectedCount = 1) then
@@ -185,14 +211,29 @@ end;
 
 // -----------------------------------------------------------------------------
 
+function TfrmTranslate.Engine: Integer;
+begin
+  if (cboEngine.ItemIndex >= 0) and (cboEngine.ItemIndex <= High(EngineOrder)) then
+    Result := EngineOrder[cboEngine.ItemIndex]
+  else
+    Result := engGoogle;
+end;
+
+// -----------------------------------------------------------------------------
+
 procedure TfrmTranslate.SaveAISettings;
 begin
-  Tools.TranslateEngine := cboEngine.ItemIndex;
-  if cboEngine.ItemIndex <> engGoogle then
+  Tools.TranslateEngine := Engine;
+  if FKeyOfDeepL then
+    FDeepLKey := Trim(edtAPIKey.Text)
+  else if Engine <> engGoogle then
+    FAIKey := Trim(edtAPIKey.Text);
+  Tools.DeepLKey := FDeepLKey;
+  if (Engine <> engGoogle) and (Engine <> engDeepL) then
   begin
     Tools.AITranslateURL   := Trim(edtServer.Text);
     Tools.AITranslateModel := Trim(edtModel.Text);
-    Tools.AITranslateKey   := Trim(edtAPIKey.Text);
+    Tools.AITranslateKey   := FAIKey;
   end;
 end;
 
@@ -202,10 +243,44 @@ procedure TfrmTranslate.cboEngineSelect(Sender: TObject);
 var
   IsAI: Boolean;
 begin
-  IsAI := cboEngine.ItemIndex <> engGoogle;
+  IsAI := Engine <> engGoogle;
+  // each one its key: the one of DeepL is not of a model
+  if (Engine = engDeepL) <> FKeyOfDeepL then
+  begin
+    if FKeyOfDeepL then
+    begin
+      FDeepLKey := Trim(edtAPIKey.Text);
+      edtAPIKey.Text := FAIKey;
+    end
+    else
+    begin
+      FAIKey := Trim(edtAPIKey.Text);
+      edtAPIKey.Text := FDeepLKey;
+    end;
+    FKeyOfDeepL := Engine = engDeepL;
+  end;
+  // DeepL: only the key, without a server nor a model
+  lblServer.Visible := Engine <> engDeepL;
+  edtServer.Visible := lblServer.Visible;
+  lblModel.Visible  := lblServer.Visible;
+  edtModel.Visible  := lblServer.Visible;
+  if Engine = engDeepL then
+  begin
+    lblAPIKey.Caption := lngDeepLAPIKey;
+    lblAPIKey.AnchorSideTop.Control := pnlAI;
+    lblAPIKey.AnchorSideTop.Side := asrTop;
+    lblAPIKey.BorderSpacing.Top := 0;
+  end
+  else
+  begin
+    lblAPIKey.Caption := FAIKeyCaption;
+    lblAPIKey.AnchorSideTop.Control := edtServer;
+    lblAPIKey.AnchorSideTop.Side := asrBottom;
+    lblAPIKey.BorderSpacing.Top := FAIKeySpacing;
+  end;
   // the defaults of the server chosen, when the fields are of the other one
   // (or empty). Other: what was written stays
-  case cboEngine.ItemIndex of
+  case Engine of
     engOpenAI:
       begin
         if (edtServer.Text = '') or (edtServer.Text = AIDefaultOllamaURL) then
@@ -221,7 +296,7 @@ begin
           edtModel.Text := AIDefaultOllamaModel;
       end;
   end;
-  if cboEngine.ItemIndex <> engGoogle then FEngine := cboEngine.ItemIndex;
+  if (Engine <> engGoogle) and (Engine <> engDeepL) then FEngine := Engine;
 
   pnlAI.Visible := IsAI;
   if IsAI then
@@ -307,7 +382,7 @@ end;
 
 // -----------------------------------------------------------------------------
 
-procedure TfrmTranslate.TranslateWithAI(const ASelLoop: Integer);
+procedure TfrmTranslate.TranslateWithAI(const ASelLoop: Integer; const ADeepL: Boolean);
 var
   ASettings: TAITranslateSettings;
   Job: IAITranslateJob;
@@ -331,6 +406,8 @@ begin
   else
     ASettings.Source := GoogleCultureInfo[cboSourceLanguage.ItemIndex].DisplayName;
   ASettings.Target := GoogleCultureInfo[cboTranslationLanguage.ItemIndex+1].DisplayName;
+  ASettings.SourceCode := GoogleCultureInfo[Max(0, cboSourceLanguage.ItemIndex)].CultureName;
+  ASettings.TargetCode := GoogleCultureInfo[cboTranslationLanguage.ItemIndex+1].CultureName;
 
   AError := '';
   Done := 0;
@@ -340,13 +417,19 @@ begin
   b := 0;
   while (b <= High(AIIndexes)) and not CancelTranslation do
   begin
-    n := Min(AIBatchSize, Length(AIIndexes) - b);
+    if ADeepL then
+      n := Min(DeepLBatchSize, Length(AIIndexes) - b)
+    else
+      n := Min(AIBatchSize, Length(AIIndexes) - b);
     SetLength(Texts, n);
     for i := 0 to n-1 do
       with Subtitles.ItemPointer[AIIndexes[b+i]]^ do
         if cboInput.ItemIndex = 0 then Texts[i] := Text else Texts[i] := Translation;
 
-    Job := AITranslateStart(ASettings, Texts);
+    if ADeepL then
+      Job := DeepLTranslateStart(ASettings, Texts)
+    else
+      Job := AITranslateStart(ASettings, Texts);
     while not Job.Done do
     begin
       Application.ProcessMessages;
@@ -419,9 +502,14 @@ begin
   else
     SelLoop := dlSelected;
 
-  if cboEngine.ItemIndex <> engGoogle then
+  if Engine <> engGoogle then
   begin
-    if Trim(edtModel.Text) = '' then
+    if (Engine = engDeepL) and (Trim(edtAPIKey.Text) = '') then
+    begin
+      ShowErrorMessageDialog(lngDeepLNoKey);
+      Exit;
+    end
+    else if (Engine <> engDeepL) and (Trim(edtModel.Text) = '') then
     begin
       ShowErrorMessageDialog(lngAITranslationNoModel);
       Exit;
@@ -432,7 +520,7 @@ begin
     FFailedCount := 0;
     EnableControls(False);
     try
-      TranslateWithAI(Integer(SelLoop));
+      TranslateWithAI(Integer(SelLoop), Engine = engDeepL);
     finally
       EnableControls(True);
     end;
