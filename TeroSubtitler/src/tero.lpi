@@ -679,6 +679,17 @@
         <ResourceBaseClass Value="Form"/>
       </Unit>
       <Unit>
+        <Filename Value="formAudioSync.pas"/>
+        <IsPartOfProject Value="True"/>
+        <ComponentName Value="frmAudioSync"/>
+        <HasResources Value="True"/>
+        <ResourceBaseClass Value="Form"/>
+      </Unit>
+      <Unit>
+        <Filename Value="procAudioSync.pas"/>
+        <IsPartOfProject Value="True"/>
+      </Unit>
+      <Unit>
         <Filename Value="formAudioToText.pas"/>
         <IsPartOfProject Value="True"/>
         <ComponentName Value="frmAudioToText"/>
@@ -824,6 +835,10 @@
         <IsPartOfProject Value="True"/>
       </Unit>
       <Unit>
+        <Filename Value="procTextEditMenu.pas"/>
+        <IsPartOfProject Value="True"/>
+      </Unit>
+      <Unit>
         <Filename Value="procAudioExtract.pas"/>
         <IsPartOfProject Value="True"/>
       </Unit>
@@ -832,9 +847,31 @@
         <IsPartOfProject Value="True"/>
       </Unit>
       <Unit>
+        <Filename Value="formAIReview.pas"/>
+        <IsPartOfProject Value="True"/>
+        <ComponentName Value="frmAIReview"/>
+        <HasResources Value="True"/>
+        <ResourceBaseClass Value="Form"/>
+      </Unit>
+      <Unit>
+        <Filename Value="procTextDiff.pas"/>
+        <IsPartOfProject Value="True"/>
+      </Unit>
+      <Unit>
+        <Filename Value="procImageSubtitles.pas"/>
+        <IsPartOfProject Value="True"/>
+      </Unit>
+      <Unit>
         <Filename Value="formStreamExtractor.pas"/>
         <IsPartOfProject Value="True"/>
         <ComponentName Value="frmStreamExtractor"/>
+        <HasResources Value="True"/>
+        <ResourceBaseClass Value="Form"/>
+      </Unit>
+      <Unit>
+        <Filename Value="formEmbedSubtitles.pas"/>
+        <IsPartOfProject Value="True"/>
+        <ComponentName Value="frmEmbedSubtitles"/>
         <HasResources Value="True"/>
         <ResourceBaseClass Value="Form"/>
       </Unit>
@@ -879,6 +916,17 @@
         <ComponentName Value="frmImportSUP"/>
         <HasResources Value="True"/>
         <ResourceBaseClass Value="Form"/>
+      </Unit>
+      <Unit>
+        <Filename Value="formVideoOCR.pas"/>
+        <IsPartOfProject Value="True"/>
+        <ComponentName Value="frmVideoOCR"/>
+        <HasResources Value="True"/>
+        <ResourceBaseClass Value="Form"/>
+      </Unit>
+      <Unit>
+        <Filename Value="procVideoOCR.pas"/>
+        <IsPartOfProject Value="True"/>
       </Unit>
       <Unit>
         <Filename Value="formImportSUPLanguages.pas"/>
