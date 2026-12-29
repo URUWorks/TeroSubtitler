@@ -28,7 +28,8 @@ unit procProjectFile;
 //    with the SMPTE mode, still read).
 //    Since version 2 also "waveform.peak" (the waveform of the video, so it's
 //    not extracted again) and the [State] of the work: video offset, player
-//    (aspect ratio, volume, audio track, filters), timeline and view.
+//    (aspect ratio, volume, audio track, filters), timeline and view. With the
+//    .peak, its "waveform.spectrogram" if there is one (older versions skip it).
 //  - .stp: the old projects (only the ini), still opened.
 // The format is detected by the content, not by the extension.
 
@@ -155,6 +156,7 @@ const
 
   ProjectVersion  = 2;
   WaveformName    = 'waveform.peak';
+  SpectrogramName = 'waveform.spectrogram';
   MaxWaveSize     = 256 * 1024 * 1024; // a .peak is small, a .wav isn't saved
   ProjectIniName  = 'project.ini';
   ShotChangesName = 'shotchanges.txt';
@@ -604,6 +606,7 @@ var
   fs       : TFileStream;
   sr       : TSearchRec;
   n, tmp   : String;
+  SpecFile : String;
   img      : TFPMemoryImage;
   rd       : TFPReaderBMP;
   wr       : TFPWriterJPEG;
@@ -651,6 +654,30 @@ begin
       end;
     except
       // only a cache: the project is saved without it
+    end;
+
+    // and its spectrogram (next to the .peak, made with it)
+    if FHasWave then
+    begin
+      SpecFile := ChangeFileExt(FWaveFile, '.spectrogram');
+      if FileExists(SpecFile) and (GetFileSize64(SpecFile) > 0) and (GetFileSize64(SpecFile) <= MaxWaveSize) then
+      try
+        ms := TMemoryStream.Create;
+        try
+          fs := TFileStream.Create(SpecFile, fmOpenRead or fmShareDenyNone);
+          try
+            ms.CopyFrom(fs, 0);
+          finally
+            fs.Free;
+          end;
+          AddEntry(SpectrogramName, ms);
+          ms := NIL;
+        finally
+          ms.Free;
+        end;
+      except
+        // only a cache too
+      end;
     end;
 
     // the thumbnails of the cache (jpg, ~10 times smaller than the bmp)
@@ -850,16 +877,26 @@ end;
 
 procedure TProjectFile.DoDoneWaveStream(Sender: TObject; var AStream: TStream; AItem: TFullZipFileEntry);
 var
-  tmp: String;
+  tmp, dst: String;
+  IsPeak: Boolean;
 begin
   try
-    if not SameText(AItem.ArchiveFileName, WaveformName) then Exit;
-    tmp := FRestoreDir + '.part';
+    IsPeak := SameText(AItem.ArchiveFileName, WaveformName);
+    if IsPeak then
+      dst := FRestoreDir
+    else if SameText(AItem.ArchiveFileName, SpectrogramName) then
+      dst := ChangeFileExt(FRestoreDir, '.spectrogram')
+    else
+      Exit;
+    tmp := dst + '.part';
     try
       AStream.Position := 0;
       TMemoryStream(AStream).SaveToFile(tmp);
-      if RenameFile(tmp, FRestoreDir) then
-        FRestored := 1
+      if FileExists(dst) and not IsPeak then DeleteFile(dst);
+      if RenameFile(tmp, dst) then
+      begin
+        if IsPeak then FRestored := 1;
+      end
       else
         DeleteFile(tmp);
     except
@@ -893,6 +930,7 @@ begin
       uz.OnCreateStream := @DoCreateStream;
       uz.OnDoneStream := @DoDoneWaveStream;
       sl.Add(WaveformName);
+      sl.Add(SpectrogramName);
       uz.UnZipFiles(sl);
     except
     end;
