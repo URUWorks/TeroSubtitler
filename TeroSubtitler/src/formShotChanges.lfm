@@ -166,12 +166,13 @@ object frmShotChanges: TfrmShotChanges
   object prbExtracting: TProgressBar
     AnchorSideTop.Control = btnApply
     AnchorSideTop.Side = asrCenter
-    AnchorSideRight.Control = cboOffset
+    AnchorSideRight.Control = lblIdle
     Left = 10
     Height = 10
     Top = 571
     Width = 240
     Anchors = [akTop, akLeft, akRight]
+    BorderSpacing.Right = 6
     Style = pbstMarquee
     TabOrder = 14
     Visible = False
