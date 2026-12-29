@@ -132,6 +132,7 @@ type
     InitialTime,
     FinalTime   : TUWTimeCode;
     Marked      : Boolean;
+    Forced      : Boolean; // a forced subtitle: shown also with the subtitles off (signs, a foreign language...)
     ErrorType   : TSubtitleErrorTypeSet;
     Align       : TSubtitleHAlign;
     VAlign      : TSubtitleVAlign;
@@ -361,20 +362,26 @@ uses UWSystem.StrUtils, UWSystem.SysUtils, UWSystem.Encoding, UWSystem.FileUtils
   DVDSubtitle,
   DVDSubtitleSystem,
   EBU,
+  EBUTTD,
   FABSubtitler,
   GPACTTXT,
   IAuthor,
+  IMSC11,
   InscriberCG,
   ITunesTimedText,
   JACOSub,
   KaraokeLyricsLRC,
   KaraokeLyricsVKT,
   MacDVDStudioPro,
+  MacCaptionMCC,
   MacSUB,
   MicroDVD,
   MPlayer,
   MPlayer2,
   NetflixTimedText,
+  PAC,
+  SAMI,
+  ScenaristSCC,
   SoftNI,
   Spreadsheet,
   SpruceSubtitleFile,
@@ -943,20 +950,26 @@ begin
   AList.Add( TUWSubtitleCustomFormat(TUWDVDSubtitleSystem.Create(AShouldWriteBOM)) );
   AList.Add( TUWSubtitleCustomFormat(TUWDVDSubtitle.Create(AShouldWriteBOM)) );
   AList.Add( TUWSubtitleCustomFormat(TUWEBU.Create(AShouldWriteBOM)) ); // binary
+  AList.Add( TUWSubtitleCustomFormat(TUWEBUTTD.Create(False)) ); // UTF-8 without BOM
   AList.Add( TUWSubtitleCustomFormat(TUWFABSubtitler.Create(AShouldWriteBOM)) );
   AList.Add( TUWSubtitleCustomFormat(TUWGPACTTXT.Create(AShouldWriteBOM)) );
   AList.Add( TUWSubtitleCustomFormat(TUWIAuthor.Create(AShouldWriteBOM)) );
+  AList.Add( TUWSubtitleCustomFormat(TUWIMSC11.Create(False)) ); // UTF-8 without BOM
   AList.Add( TUWSubtitleCustomFormat(TUWInscriberCG.Create(AShouldWriteBOM)) );
   AList.Add( TUWSubtitleCustomFormat(TUWITunesTimedText.Create(False)) ); //"Important: The iTT file must not contain a byte-order mark (BOM)."
   AList.Add( TUWSubtitleCustomFormat(TUWJACOSub.Create(AShouldWriteBOM)) );
   AList.Add( TUWSubtitleCustomFormat(TUWKaraokeLyricsLRC.Create(AShouldWriteBOM)) );
   AList.Add( TUWSubtitleCustomFormat(TUWKaraokeLyricsVKT.Create(AShouldWriteBOM)) );
   AList.Add( TUWSubtitleCustomFormat(TUWMacDVDStudioPro.Create(AShouldWriteBOM)) );
+  AList.Add( TUWSubtitleCustomFormat(TUWMacCaptionMCC.Create(False)) ); // ASCII
   AList.Add( TUWSubtitleCustomFormat(TUWMacSUB.Create(AShouldWriteBOM)) );
   AList.Add( TUWSubtitleCustomFormat(TUWMicroDVD.Create(AShouldWriteBOM)) );
   AList.Add( TUWSubtitleCustomFormat(TUWMPlayer.Create(AShouldWriteBOM)) );
   AList.Add( TUWSubtitleCustomFormat(TUWMPlayer2.Create(AShouldWriteBOM)) );
   AList.Add( TUWSubtitleCustomFormat(TUWNetflixTimedText.Create(AShouldWriteBOM)) );
+  AList.Add( TUWSubtitleCustomFormat(TUWPAC.Create(AShouldWriteBOM)) ); // binary
+  AList.Add( TUWSubtitleCustomFormat(TUWSAMI.Create(AShouldWriteBOM)) );
+  AList.Add( TUWSubtitleCustomFormat(TUWScenaristSCC.Create(False)) ); // ASCII
   AList.Add( TUWSubtitleCustomFormat(TUWSoftNI.Create(AShouldWriteBOM)) );
   AList.Add( TUWSubtitleCustomFormat(TUWSpreadsheet.Create(AShouldWriteBOM)) ); // binary
   AList.Add( TUWSubtitleCustomFormat(TUWSpruceSubtitleFile.Create(True)) );  // must contain BOM?
@@ -1552,6 +1565,7 @@ begin
       InitialTime  := AInitialTime;
       FinalTime    := AFinalTime;
       Marked       := False;
+      Forced       := False;
       ErrorType    := [];
       Align        := shaNone;
       VAlign       := svaBottom;
@@ -2424,6 +2438,7 @@ begin
     InitialTime := 0;
     FinalTime   := 0;
     Marked      := False;
+    Forced      := False;
     ErrorType   := [];
     Align       := shaNone;
     VAlign      := svaBottom;
