@@ -263,6 +263,46 @@
         <Filename Value="Formats\WebVTT.pas"/>
         <UnitName Value="WebVTT"/>
       </Item>
+      <Item>
+        <Filename Value="Formats\ClosedCaptions.pas"/>
+        <UnitName Value="ClosedCaptions"/>
+      </Item>
+      <Item>
+        <Filename Value="Formats\ClosedCaptions.CEA608.pas"/>
+        <UnitName Value="ClosedCaptions.CEA608"/>
+      </Item>
+      <Item>
+        <Filename Value="Formats\ClosedCaptions.CEA708.pas"/>
+        <UnitName Value="ClosedCaptions.CEA708"/>
+      </Item>
+      <Item>
+        <Filename Value="Formats\MacCaptionMCC.pas"/>
+        <UnitName Value="MacCaptionMCC"/>
+      </Item>
+      <Item>
+        <Filename Value="Formats\ScenaristSCC.pas"/>
+        <UnitName Value="ScenaristSCC"/>
+      </Item>
+      <Item>
+        <Filename Value="Formats\TTMLProfiles.pas"/>
+        <UnitName Value="TTMLProfiles"/>
+      </Item>
+      <Item>
+        <Filename Value="Formats\EBUTTD.pas"/>
+        <UnitName Value="EBUTTD"/>
+      </Item>
+      <Item>
+        <Filename Value="Formats\IMSC11.pas"/>
+        <UnitName Value="IMSC11"/>
+      </Item>
+      <Item>
+        <Filename Value="Formats\PAC.pas"/>
+        <UnitName Value="PAC"/>
+      </Item>
+      <Item>
+        <Filename Value="Formats\SAMI.pas"/>
+        <UnitName Value="SAMI"/>
+      </Item>
     </Files>
     <RequiredPkgs>
       <Item>
