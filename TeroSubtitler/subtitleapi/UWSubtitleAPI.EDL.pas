@@ -69,6 +69,9 @@ type
     FFPS       : Single;
     FID        : Integer;
     FFSettings : TFormatSettings;
+    FMediaDuration : Cardinal; // ms, duration of the video (for the XML)
+    FVideoWidth,
+    FVideoHeight   : Integer;  // frame size of the video (for the XML)
   public
     constructor Create(const AFileName: String; const ATitle: String; const AFPS: Single; const AFormatSettings: TFormatSettings; const AFCM: TFCM = fcmNONDROPFRAME);
     destructor Destroy; override;
@@ -87,6 +90,9 @@ type
     property Items          : TEDLList         read FList;
     property Header         : THeader          read FHeader    write FHeader;
     property FormatSettings : TFormatSettings  read FFSettings write FFSettings;
+    property MediaDuration  : Cardinal         read FMediaDuration write FMediaDuration;
+    property VideoWidth     : Integer          read FVideoWidth    write FVideoWidth;
+    property VideoHeight    : Integer          read FVideoHeight   write FVideoHeight;
   end;
 
 // -----------------------------------------------------------------------------
@@ -132,6 +138,9 @@ begin
 
   FFPS       := AFPS;
   FID        := 0;
+  FMediaDuration := 0;
+  FVideoWidth    := 0;
+  FVideoHeight   := 0;
   FChanged   := False;
   FFileName  := AFileName;
   FFSettings := AFormatSettings; //SysUtils.FormatSettings;
@@ -481,7 +490,7 @@ begin
   if FList.Count = 0 then Exit;
 
   if AFileName.ToLower.EndsWith('.xml') then // XML
-    SaveToFileXML(AFileName)
+    Result := SaveToFileXML(AFileName)
   else
   begin
     SL := TStringList.Create;
@@ -519,79 +528,191 @@ end;
 
 // -----------------------------------------------------------------------------
 
+// "file://localhost/..." url of a local file, as Final Cut Pro writes it
+
+function FileNameToPathURL(const AFileName: String): String;
+const
+  Hex = '0123456789ABCDEF';
+var
+  s : String;
+  i : Integer;
+  c : Char;
+begin
+  s := StringReplace(AFileName, '\', '/', [rfReplaceAll]);
+  if not s.StartsWith('/') then s := '/' + s; // C:/... (Windows)
+  Result := '';
+  for i := 1 to Length(s) do // byte by byte (UTF-8)
+  begin
+    c := s[i];
+    if c in ['A'..'Z', 'a'..'z', '0'..'9', '-', '_', '.', '~', '/', ':'] then
+      Result := Result + c
+    else
+      Result := Result + '%' + Hex[(Ord(c) shr 4) + 1] + Hex[(Ord(c) and $F) + 1];
+  end;
+  Result := 'file://localhost' + Result;
+end;
+
+// -----------------------------------------------------------------------------
+
+// Final Cut Pro 7 XML (xmeml version 5): a sequence with one clip for each
+// shot (from one shot change to the next) of the same video file. Final Cut
+// Pro needs name, duration, rate, start, end, in and out in each clipitem
+// ("Required element duration not found..."), and the first clipitem defines
+// the file, the next ones only reference it by its id. LoadFromFile reads
+// the <start> of each clip, so the shot changes come back as they were.
+
 function TEDL.SaveToFileXML(const AFileName: String): Boolean;
 var
-  XmlDoc : TXMLDocument;
-  Root, Element, Node, SubNode, XNode : TDOMNode;
-  i : Integer;
+  XmlDoc   : TXMLDocument;
+  Root, Element, Media, Track, Clip, FileNode, Node, VideoNode : TDOMNode;
+  i, cStart, cEnd, Total : Integer;
+  Starts, Ends : array of Integer;
+  ClipName, FileTitle, NTSC : String;
+
+  function AddText(const AParent: TDOMNode; const AName, AText: String): TDOMNode;
+  begin
+    Result := XmlDoc.CreateElement(AName);
+    Result.TextContent := AText;
+    AParent.AppendChild(Result);
+  end;
+
+  procedure AddRate(const AParent: TDOMNode);
+  var
+    R : TDOMNode;
+  begin
+    // timebase is the rounded rate, ntsc TRUE for the 1000/1001 rates
+    // (23.976 = 24 ntsc, 29.97 = 30 ntsc)
+    R := XmlDoc.CreateElement('rate');
+    AddText(R, 'timebase', Round(FFPS).ToString);
+    AddText(R, 'ntsc', NTSC);
+    AParent.AppendChild(R);
+  end;
+
+  procedure AddSize(const AParent: TDOMNode);
+  var
+    R : TDOMNode;
+  begin
+    // the frame size, when it is known
+    if (FVideoWidth <= 0) or (FVideoHeight <= 0) then Exit;
+    R := XmlDoc.CreateElement('samplecharacteristics');
+    AddText(R, 'width', FVideoWidth.ToString);
+    AddText(R, 'height', FVideoHeight.ToString);
+    AParent.AppendChild(R);
+  end;
+
 begin
   Result := False;
   if FList.Count = 0 then Exit;
 
+  if Abs(Round(FFPS) - FFPS) > 0.001 then
+    NTSC := 'TRUE'
+  else
+    NTSC := 'FALSE';
+
+  // the shots, in frames: [ClipIn, ClipOut) of each item and the last one
+  // from the last shot change to the end of the video
+  SetLength(Starts, 0);
+  SetLength(Ends, 0);
+  for i := 0 to FList.Count-1 do
+  begin
+    cStart := TimeToFrames(FList.Items[i]^.ClipIn, FFPS);
+    cEnd   := TimeToFrames(FList.Items[i]^.ClipOut, FFPS);
+    if (Length(Ends) > 0) and (cStart < Ends[High(Ends)]) then
+      cStart := Ends[High(Ends)];
+    if cEnd > cStart then
+    begin
+      SetLength(Starts, Length(Starts)+1);
+      SetLength(Ends, Length(Ends)+1);
+      Starts[High(Starts)] := cStart;
+      Ends[High(Ends)]     := cEnd;
+    end;
+  end;
+  if Length(Ends) = 0 then Exit;
+
+  Total := TimeToFrames(FMediaDuration, FFPS);
+  if Total <= Ends[High(Ends)] then // unknown duration: a last clip of 1 frame
+    Total := Ends[High(Ends)] + 1;
+  SetLength(Starts, Length(Starts)+1);
+  SetLength(Ends, Length(Ends)+1);
+  Starts[High(Starts)] := Ends[High(Ends)-1];
+  Ends[High(Ends)]     := Total;
+
+  FileTitle := ExtractFileName(FHeader.Title);
+  if FileTitle = '' then FileTitle := ChangeFileExt(ExtractFileName(AFileName), '');
+  ClipName := FileTitle;
+
   XmlDoc := TXMLDocument.Create;
   try
-//    XmlDoc.AppendChild(XmlDoc.CreateComment('!DOCTYPE xmeml'));
-
     Root := XmlDoc.CreateElement('xmeml');
-      TDOMElement(Root).SetAttribute('version', '5');
-      XmlDoc.Appendchild(Root);
-    Root := XmlDoc.DocumentElement;
+    TDOMElement(Root).SetAttribute('version', '5');
+    XmlDoc.AppendChild(Root);
 
     Element := XmlDoc.CreateElement('sequence');
-      TDOMElement(Element).SetAttribute('id', 'Sequence 1 ');
-//      Node := XmlDoc.CreateElement('uuid');
-//      Node.TextContent := '';
-//      Element.AppendChild(Node);
-      Node := XmlDoc.CreateElement('updatebehavior');
-      Node.TextContent := 'add';
-      Element.AppendChild(Node);
-      Node := XmlDoc.CreateElement('name');
-      Node.TextContent := 'Sequence 1';
-      Element.AppendChild(Node);
-//      Node := XmlDoc.CreateElement('duration');
-//      Node.TextContent := '';
-//      Element.AppendChild(Node);
-      Node := XmlDoc.CreateElement('in');
-      Node.TextContent := '-1';
-      Element.AppendChild(Node);
-      Node := XmlDoc.CreateElement('out');
-      Node.TextContent := '-1';
-      Element.AppendChild(Node);
-      Node := XmlDoc.CreateElement('ismasterclip');
-      Node.TextContent := 'FALSE';
-      Element.AppendChild(Node);
-      // the frame rate of the "start" frames: timebase is the rounded one,
-      // ntsc TRUE for the 1000/1001 rates (23.976 = 24 ntsc, 29.97 = 30 ntsc).
-      // Without the timebase the editors (and LoadFromFile) can't know it
-      Node := XmlDoc.CreateElement('rate');
-        SubNode := XmlDoc.CreateElement('timebase');
-        SubNode.TextContent := Round(FFPS).ToString;
-      Node.AppendChild(SubNode);
-        SubNode := XmlDoc.CreateElement('ntsc');
-        if Abs(Round(FFPS) - FFPS) > 0.001 then
-          SubNode.TextContent := 'TRUE'
-        else
-          SubNode.TextContent := 'FALSE';
-      Node.AppendChild(SubNode);
-      Element.AppendChild(Node);
-      Node := XmlDoc.CreateElement('media');
-      Element.AppendChild(Node);
-      SubNode := XmlDoc.CreateElement('video');
-      Node.AppendChild(SubNode);
-      Node := XmlDoc.CreateElement('track'); // Node = TRACK
-      SubNode.AppendChild(Node);
-      //
+    TDOMElement(Element).SetAttribute('id', 'sequence-1');
     Root.AppendChild(Element);
+    AddText(Element, 'updatebehavior', 'add');
+    AddText(Element, 'name', ChangeFileExt(FileTitle, ''));
+    AddText(Element, 'duration', Total.ToString);
+    AddRate(Element);
+    AddText(Element, 'in', '-1');
+    AddText(Element, 'out', '-1');
+    Node := XmlDoc.CreateElement('timecode');
+    AddRate(Node);
+    AddText(Node, 'string', '00:00:00:00');
+    AddText(Node, 'frame', '0');
+    AddText(Node, 'displayformat', 'NDF');
+    Element.AppendChild(Node);
 
-    for i := 0 to FList.Count-1 do
-      with FList.Items[i]^ do
+    Media := XmlDoc.CreateElement('media');
+    Element.AppendChild(Media);
+    Node := XmlDoc.CreateElement('video');
+    Media.AppendChild(Node);
+    if (FVideoWidth > 0) and (FVideoHeight > 0) then
+    begin
+      Clip := XmlDoc.CreateElement('format');
+      AddSize(Clip);
+      Node.AppendChild(Clip);
+    end;
+    Track := XmlDoc.CreateElement('track');
+    Node.AppendChild(Track);
+
+    for i := 0 to High(Starts) do
+    begin
+      Clip := XmlDoc.CreateElement('clipitem');
+      TDOMElement(Clip).SetAttribute('id', 'clipitem-' + (i+1).ToString);
+      Track.AppendChild(Clip);
+      AddText(Clip, 'name', ClipName);
+      AddText(Clip, 'duration', Total.ToString); // of the source (the file)
+      AddRate(Clip);
+      AddText(Clip, 'start', Starts[i].ToString); // in the sequence
+      AddText(Clip, 'end', Ends[i].ToString);
+      AddText(Clip, 'in', Starts[i].ToString); // in the file
+      AddText(Clip, 'out', Ends[i].ToString);
+
+      FileNode := XmlDoc.CreateElement('file');
+      TDOMElement(FileNode).SetAttribute('id', 'file-1');
+      Clip.AppendChild(FileNode);
+      if i = 0 then // the definition, the next clips only use its id
       begin
-        SubNode := XmlDoc.CreateElement('clipitem');
-          XNode := XmlDoc.CreateElement('start');
-          XNode.TextContent := TimeToFrames(ClipOut, FFPS).ToString;
-        SubNode.AppendChild(XNode);
-        Node.AppendChild(SubNode);
+        AddText(FileNode, 'name', FileTitle);
+        if FHeader.Title <> '' then
+          AddText(FileNode, 'pathurl', FileNameToPathURL(FHeader.Title));
+        AddRate(FileNode);
+        AddText(FileNode, 'duration', Total.ToString);
+        Node := XmlDoc.CreateElement('timecode');
+        AddRate(Node);
+        AddText(Node, 'string', '00:00:00:00');
+        AddText(Node, 'frame', '0');
+        AddText(Node, 'displayformat', 'NDF');
+        FileNode.AppendChild(Node);
+        Node := XmlDoc.CreateElement('media');
+        VideoNode := XmlDoc.CreateElement('video');
+        AddSize(VideoNode);
+        Node.AppendChild(VideoNode);
+        FileNode.AppendChild(Node);
       end;
+    end;
+
     try
       WriteXML(XmlDoc, AFileName);
       Result := True;
