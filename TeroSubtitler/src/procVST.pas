@@ -66,7 +66,7 @@ procedure VSTFindPrevious(const CaseSensitive: Boolean = False; const WholeWord:
 procedure VSTFindNext(const CaseSensitive: Boolean = False; const WholeWord: Boolean = False; const RE: Boolean = False);
 procedure VSTDoLoop(const AVST: TLazVirtualStringTree; Proc: TVSTDoLoopProc; const Selection: TVSTDoLoopSelection = dlSelected; const Refresh: Boolean = True; const IncrementUndo: Boolean = False; const CBProc: TVSTDoLoopProcCB = NIL; const AFrom: Integer = 0; const ATo: Integer = 0);
 procedure VSTMoveEntry(const AVST: TLazVirtualStringTree; const Refresh: Boolean = True; const IncrementUndo: Boolean = False; const CBProc: TVSTDoLoopProcCB = NIL; const AFrom: Integer = 0; const ATo: Integer = 0);
-function VSTShiftSelectedTimes(const AVST: TLazVirtualStringTree; const ATag, ADelta: Integer; const ABlock: Boolean): Boolean;
+function VSTShiftSelectedTimes(const AVST: TLazVirtualStringTree; const ATag, ADelta: Integer; const ABlock: Boolean; const AFree: Boolean = False): Boolean;
 
 procedure VSTAdjustSubtitles(const AdjSub: TAdjustSubtitles);
 procedure VSTSort(const AVST: TLazVirtualStringTree);
@@ -1375,14 +1375,56 @@ end;
 // entry can't move (below zero, or the start reaching its end) nothing changes
 // and False is returned, so going in the other direction always restores the
 // previous state. One undo step for each change.
-function VSTShiftSelectedTimes(const AVST: TLazVirtualStringTree; const ATag, ADelta: Integer; const ABlock: Boolean): Boolean;
+// Moves the selected entries (ABlock) or their starts/ends by ADelta. They
+// stop at the minimum pause of the convention with the entries that don't
+// move with them, as when they are dragged together in the timeline (tester
+// list of 29/12: shifting several entries went inside the pause, while one
+// entry with Alt pushes its neighbour). AFree (Alt/Option): no limit.
+
+function VSTShiftSelectedTimes(const AVST: TLazVirtualStringTree; const ATag, ADelta: Integer; const ABlock: Boolean; const AFree: Boolean = False): Boolean;
 var
   Item   : PUWSubtitleItem;
   Run    : PVirtualNode;
   it, ft : Integer;
+  Delta, Gap, Limit : Integer;
+  MovesStart, MovesEnd : Boolean;
 begin
   Result := (ADelta = 0);
   if Result then Exit;
+
+  Delta := ADelta;
+  if not AFree then
+  begin
+    Gap        := GetDefPause;
+    MovesStart := ABlock or (ATag = TAG_CONTROL_INITIALTIME);
+    MovesEnd   := ABlock or (ATag = TAG_CONTROL_FINALTIME);
+    Run := AVST.GetFirstSelected;
+    while Assigned(Run) do
+    begin
+      Item := Subtitles.ItemPointer[Run^.Index];
+      if Assigned(Item) then
+      begin
+        // the previous entry stays where it is when it isn't selected, or
+        // when only the starts move (its end doesn't)
+        if (Delta < 0) and MovesStart and Subtitles.ValidIndex(Run^.Index-1) and
+          (not ABlock or not Assigned(Run^.PrevSibling) or not AVST.Selected[Run^.PrevSibling]) then
+        begin
+          Limit := Subtitles.ItemPointer[Run^.Index-1]^.FinalTime + Gap - Item^.InitialTime;
+          // (already inside the pause: it can't get closer)
+          Delta := Max(Delta, Min(Limit, 0));
+        end;
+        if (Delta > 0) and MovesEnd and Subtitles.ValidIndex(Run^.Index+1) and
+          (not ABlock or not Assigned(Run^.NextSibling) or not AVST.Selected[Run^.NextSibling]) then
+        begin
+          Limit := Subtitles.ItemPointer[Run^.Index+1]^.InitialTime - Gap - Item^.FinalTime;
+          Delta := Min(Delta, Max(Limit, 0));
+        end;
+      end;
+      Run := AVST.GetNextSelected(Run);
+    end;
+    // up to the pause, it can't move more
+    if Delta = 0 then Exit;
+  end;
 
   // check every selected entry first
   Run := AVST.GetFirstSelected;
@@ -1395,16 +1437,16 @@ begin
       ft := Item^.FinalTime;
       if ABlock then
       begin
-        if (it + ADelta < 0) or (ft + ADelta < 0) then Exit;
+        if (it + Delta < 0) or (ft + Delta < 0) then Exit;
       end
       else if ATag = TAG_CONTROL_INITIALTIME then
       begin
         // an entry already wrong (start >= end) can still be fixed
-        if (it + ADelta < 0) or ((ADelta > 0) and (it + ADelta >= ft)) then Exit;
+        if (it + Delta < 0) or ((Delta > 0) and (it + Delta >= ft)) then Exit;
       end
       else if ATag = TAG_CONTROL_FINALTIME then
       begin
-        if (ft + ADelta < 0) or ((ADelta < 0) and (ft + ADelta <= it)) then Exit;
+        if (ft + Delta < 0) or ((Delta < 0) and (ft + Delta <= it)) then Exit;
       end
       else
         Exit;
@@ -1422,11 +1464,11 @@ begin
       it := Item^.InitialTime;
       ft := Item^.FinalTime;
       if ABlock then
-        SetSubtitleTimes(Run^.Index, it + ADelta, ft + ADelta, False, False)
+        SetSubtitleTimes(Run^.Index, it + Delta, ft + Delta, False, False)
       else if ATag = TAG_CONTROL_INITIALTIME then
-        SetSubtitleTime(Run^.Index, it + ADelta, ATag, False, False)
+        SetSubtitleTime(Run^.Index, it + Delta, ATag, False, False)
       else
-        SetSubtitleTime(Run^.Index, ft + ADelta, ATag, False, False);
+        SetSubtitleTime(Run^.Index, ft + Delta, ATag, False, False);
     end;
     Run := AVST.GetNextSelected(Run);
   end;
