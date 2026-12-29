@@ -197,6 +197,10 @@ begin
   if (Column = 0) and Subtitles[Node^.Index].Marked then
     VSTPaintCell(TargetCanvas, Rect(CellRect.Left, CellRect.Top, CellRect.Left+3, CellRect.Bottom), clBlue);
 
+  // forced: the other side of the cell
+  if (Column = 0) and Subtitles[Node^.Index].Forced then
+    VSTPaintCell(TargetCanvas, Rect(CellRect.Right-3, CellRect.Top, CellRect.Right, CellRect.Bottom), ForcedEntryColor);
+
   // validate icon
   if (Column = 5) and Workspace.TranslatorMode and TMX.Ready then
     VSTDrawValidateIcon(TargetCanvas, CellRect, CellRect.Right-18, 2, Node^.Index);
@@ -551,6 +555,9 @@ begin
   // marked
   if Subtitles[Node^.Index].Marked then
     VSTPaintCell(TargetCanvas, Rect(CellRect.Left, CellRect.Top+3, CellRect.Left+3, CellRect.Bottom-3), clBlue);
+  // forced
+  if Subtitles[Node^.Index].Forced then
+    VSTPaintCell(TargetCanvas, Rect(CellRect.Left+4, CellRect.Top+3, CellRect.Left+7, CellRect.Bottom-3), ForcedEntryColor);
   // #
   if actShowColumnNumber.Checked then
   begin
@@ -698,7 +705,60 @@ begin
     finally
       VSTEndUpdate(VST);
     end;
+    SelectFocusedEntryInWAVE;
   end;
+end;
+
+// -----------------------------------------------------------------------------
+
+// one entry selected in the list: selected in the timeline too, which only a
+// double click did (several are shown by UpdateWAVEMultiSelection). The
+// timeline only scrolls to it if it's out of view, as with the keys (tester
+// list of 26/12)
+procedure TfrmMain.SelectFocusedEntryInWAVE;
+var
+  idx: Integer;
+begin
+  if (VST.SelectedCount <> 1) or not WAVE.IsTimeLineEnabled or WAVE.IsMouseDown then Exit;
+
+  idx := VSTFocusedNode(VST);
+  if not Subtitles.ValidIndex(idx) or (WAVE.SelectedItem = Subtitles.ItemPointer[idx]) then Exit;
+
+  WAVE.SelectSubtitle(idx, True, not WAVE.IsTimeInView(Subtitles[idx].InitialTime));
+end;
+
+// -----------------------------------------------------------------------------
+
+// a horizontal line as wide as the widest line of AText, in the font of the
+// hints (the hint of the list is plain text: no bold, no drawn line)
+function HintSeparator(const AText: String): String;
+const
+  LineChar = #$E2#$94#$80; // U+2500, box drawings light horizontal
+var
+  bmp: TBitmap;
+  sl: TStringList;
+  i, w, cw: Integer;
+begin
+  Result := '';
+  w := 0;
+  cw := 0;
+  bmp := TBitmap.Create;
+  sl := TStringList.Create;
+  try
+    sl.Text := AText;
+    bmp.SetSize(1, 1);
+    bmp.Canvas.Font := Screen.HintFont;
+    for i := 0 to sl.Count-1 do
+      w := Max(w, bmp.Canvas.TextWidth(sl[i]));
+    cw := bmp.Canvas.TextWidth(LineChar);
+  finally
+    sl.Free;
+    bmp.Free;
+  end;
+
+  if cw <= 0 then cw := 8;
+  for i := 1 to EnsureRange(w div cw, 8, 200) do
+    Result += LineChar;
 end;
 
 // -----------------------------------------------------------------------------
@@ -720,6 +780,7 @@ begin
   HintText := '';
   with Subtitles[Node^.Index] do
   begin
+    if Forced then SetHintText(lngForcedEntry);
     if ErrorType <> [] then
     begin
       if etBadValues           in ErrorType then SetHintText(lngasBadValues);
@@ -744,8 +805,15 @@ begin
       if etOCR                 in ErrorType then SetHintText(lngasOCR);
     end;
 
+    // the note apart from the errors of the validation: under a line, with
+    // its title (only an empty line separated them, tester list of 26/12)
     if not Notes.IsEmpty then
-      SetHintText(sLineBreak+Notes);
+    begin
+      if HintText <> '' then
+        SetHintText(HintSeparator(HintText + sLineBreak + lngNotes + ':' +
+          sLineBreak + Notes));
+      SetHintText(lngNotes + ':' + sLineBreak + Notes);
+    end;
   end;
 end;
 
