@@ -285,6 +285,9 @@ begin
   MPV.Core.ShowOverlayText('');
   MPVSetFilters;
   MPVSetPanAndScan(actPanAndScan.Checked);
+  MPVSetSeekOffsetForFormat;
+  // an audio file has no frame rate: its frame steps at the project's one
+  MPV.Core.DefaultFPS := Workspace.FPS.OutputFPS.FPS;
   // a new file: the overlay is sent again
   MPVUpdateSafeArea(True);
   MPVQueueSafeAreaUpdate;
