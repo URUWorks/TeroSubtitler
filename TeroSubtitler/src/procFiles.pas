@@ -265,7 +265,8 @@ var
   // the subtitle opened has its own fps (EBU STL, TTML, iTT, Dolby Vision,
   // D-Cinema, a project...): once there is a video it's compared
   // with the video's (see CheckFPSMismatchOnLoad). Not with SubRip, WebVTT
-  // and the others in ms: their fps is the one we chose to open them
+  // and the others in ms: their fps is the one we chose to open them. A new
+  // subtitle too: with the fps chosen for it (NewSubtitle)
   FPSMismatchPending: Boolean = False;
   FPSMismatchFileFPS: Double = 0;
   FPSMismatchNominal: Boolean = False; // written rounded (STL30 for 29.97)
@@ -488,6 +489,16 @@ begin
             ItemIndex := formCustomSelectDlg.ExecuteDialog('', lngSelectFPSToUse, Items, ItemIndex, True);
             frmMain.cboInputFPSSelect(NIL);
           end;
+
+        // the fps chosen is the one of the new subtitle: it's compared with
+        // the video's when one is loaded, like the fps written in a file
+        // (CheckFPSMismatchOnVideoLoad). Before, it was never kept, so a new
+        // subtitle at 29.97 with a 23.976 video had no warning
+        FPSMismatchFileFPS      := Workspace.FPS.InputFPS.FPS;
+        FPSMismatchNominal      := False;
+        FPSMismatchInputFPS     := Workspace.FPS.InputFPS.FPS;
+        FPSMismatchCheckedVideo := '';
+        FPSMismatchPending      := False;
 
         EnableWorkArea;
         if InsertEmptySubtitle then VSTInsertEntries(VST);
@@ -876,11 +887,19 @@ begin
   end;
 end;
 
+// nothing written in the subtitle yet (a new one: only its empty entry, if
+// it's not deleted): there are no timings to convert, only its fps to change
+function SubtitleHasNoWork: Boolean;
+begin
+  Result := (Subtitles.Count = 0) or ((Subtitles.Count = 1) and
+    Subtitles[0].Text.IsEmpty and Subtitles[0].Translation.IsEmpty);
+end;
+
 procedure CheckFPSMismatchOnLoad;
 var
   VideoFPS: Double;
   i, Index: Integer;
-  DontShow: Boolean;
+  DontShow, NoWork: Boolean;
 begin
   if not FPSMismatchPending then Exit;
   if (Subtitles.Count = 0) or not frmMain.MPV.Core.IsMediaLoaded then Exit; // waits for the video
@@ -919,13 +938,26 @@ begin
   // once each time the subtitle is opened (before, once per subtitle and
   // video in the session: opened again, after a project with them, nothing)
   DontShow := False;
-  if ShowQuestionDialogWithCheck(lngFPSMismatchTitle, Format(lngFPSMismatch,
-    [SingleToStr(FPSMismatchFileFPS, FormatSettings), SingleToStr(DefFPSList[Index].FPS, FormatSettings)]),
-    ProgramName, lngFPSMismatchConvert, lngFPSMismatchIgnore, lngDontShowAgain, DontShow) = mrYes then
+  // a new subtitle with nothing in it yet: only its fps is changed to the
+  // video's (its empty entry keeps its times, they are not timings to keep
+  // in sync)
+  NoWork := SubtitleHasNoWork;
+  if NoWork then
+    i := ShowQuestionDialogWithCheck(lngFPSMismatchTitle, Format(lngFPSMismatchNoTimes,
+      [SingleToStr(FPSMismatchFileFPS, FormatSettings), SingleToStr(DefFPSList[Index].FPS, FormatSettings)]),
+      ProgramName, Format(lngFPSMismatchUse, [SingleToStr(DefFPSList[Index].FPS, FormatSettings)]),
+      lngFPSMismatchIgnore, lngDontShowAgain, DontShow)
+  else
+    i := ShowQuestionDialogWithCheck(lngFPSMismatchTitle, Format(lngFPSMismatch,
+      [SingleToStr(FPSMismatchFileFPS, FormatSettings), SingleToStr(DefFPSList[Index].FPS, FormatSettings)]),
+      ProgramName, lngFPSMismatchConvert, lngFPSMismatchIgnore, lngDontShowAgain, DontShow);
+
+  if i = mrYes then
   begin
     FPSMismatchFrom := FPSMismatchFileFPS;
     FPSMismatchTo   := DefFPSList[Index].FPS;
-    VSTDoLoop(frmMain.VST, @ApplyFPSMismatchConvert, dlAll, True, True);
+    if not NoWork then
+      VSTDoLoop(frmMain.VST, @ApplyFPSMismatchConvert, dlAll, True, True);
     // the subtitle is at the rate of the video now (another video is
     // compared with it)
     FPSMismatchFileFPS := FPSMismatchTo;
