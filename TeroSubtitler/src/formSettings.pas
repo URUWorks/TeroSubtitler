@@ -589,6 +589,14 @@ begin
     frmMain.MPV.Core.UseHWDec   := chkUseHWDec.Checked;
     PreviewFrameOnDrag     := chkPreviewFrameOnDrag.Checked;
     AutoExtractWaveform    := chkAutoExtractWaveform.Checked;
+    // turned on: the row of thumbnails is hidden, the frame is shown over
+    // the line of the shot change instead (tester list of 26/12)
+    if chkShotChangePreview.Checked and not ShotChangePreview and
+      frmMain.actShowThumbnails.Checked then
+    begin
+      frmMain.actShowThumbnails.Checked := False;
+      frmMain.actShowThumbnailsExecute(NIL);
+    end;
     ShotChangePreview      := chkShotChangePreview.Checked;
     SeekTime               := spnSeekTime.Value;
     FrameStep              := spnFrameStep.Value;
