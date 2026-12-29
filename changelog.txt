@@ -1,4 +1,9 @@
 1.0.2.4 (??.12.2026)
+- fixed: Frame steps in MPEG videos (.dat of a VCD, .mpg, .vob, .ts, .m2ts, .m2v) only changed the picture every 12 or 13 frames
+- fixed: An audio file was stepped frame by frame (and shown) at 23.976 FPS whatever the FPS of the project
+- fixed: Shot changes exported as XML could not be imported in Final Cut Pro 7 ("Required element duration not found"): each clip now has its name, duration, in and out, and the video file
+- fixed: Opening another media could close Tero with a range check error (the encoding preview read the whole file); more video and audio extensions are recognized when a file is dropped (.mxf, .ts, .m2ts, .mts, .m2v, .m1a, .3gp, .dts, .thd...) and listed in Media > Open
+- fixed: OCR of DVD and Blu-ray subtitles: curly quotes and apostrophes (’ ‘ ” “) were read as straight ones; upright words with letters like N, U, J or F (and a lone "y") were taken as italic; words joined when the space between them is very narrow (condensed fonts: "SUSARTES", "YA SU") are now read apart
 - fixed: OCR of DVD and Blu-ray subtitles: a "t" at the start of a line could be read as a music note, a note joined to its stem by a gap of one pixel was not recognized, and a note at the end of a line ("♪ text ♪") was read as a letter
 - fixed: Applying the detected shot changes with the thumbnails shown could still hang (macOS): the detection thread was waited for twice
 - fixed: Insert shot change was enabled (and added a second one) where there was already a shot change in that frame
@@ -423,7 +428,7 @@
 - added: The frame of a shot change is shown when the mouse is over its line in the timeline (Settings > Media player, on by default)
 - added: Audio to text: a third engine, "Custom command", runs any command that reads the audio (WAV) and writes an SRT file, such as a script for FunASR or SenseVoice (#476); the command line is set with the button next to the engine (%input, %output and %lang are replaced), the entries are loaded as the command wrote them, and a command that ends without writing the file is reported as no speech detected
 - added: Show spectrogram (in View and in the menu of the timeline): the frequencies of the audio over time under the waveform, which stays on top translucent; it is made when the audio is extracted, saved next to the waveform and in projects
-- added: Media > Hardcoded subtitles (OCR) (also in File > Import): finds the subtitles that are part of the image of the open video, with their times to the frame, and reads them with Tesseract in the OCR window, with italics and music notes; the area of the frame and the brightness of the text are checked first in a preview
+- added: File > Import > Hardcoded subtitles (OCR): finds the subtitles that are part of the image of the open video, with their times to the frame, and reads them with Tesseract in the OCR window, with italics and music notes; the area of the frame and the brightness of the text are checked first in a preview
 - added: [SubtitleAPI] EBU-TT-D and IMSC 1.1 Text, the TTML profiles of broadcast and streaming: read with their styles (by reference or inline), regions and alignment, and saved with italics, bold, underline, strikeout, color, position (top, middle, bottom) and alignment
 - added: [SubtitleAPI] SAMI (.smi): read (the first language of the file) and saved with the tags, line breaks and alignment
 - added: [SubtitleAPI] PAC (Screen Electronics): read and saved with italics, position and alignment, in the Latin code page (the letters of other scripts are saved in UTF-8)
@@ -436,6 +441,7 @@
 - added: Sync with audio (Edit > Timings and Media): finds how early or late all the entries are, and a subtitle made for another frame rate (25, 24, 23.976 fps), by comparing them with the voice of the media, without transcribing it (like ffsubsync)
 - added: Tools > Review with AI: a language model (OpenAI, Ollama or another compatible server, the same as Auto translate) fixes the spelling, the grammar and the punctuation; each change is shown before and after, with the words that change marked, and can be unchecked or edited before applying it (one undo for all)
 - added: Media > Audio channel (also in the menu of the video): listen to only the left or the right channel of a stereo track, in both speakers (e.g. a different language on each side)
+- added: Media > Aspect ratio: 1.66:1, 1.75:1 and 2.39:1
 
 1.0.2.3 (18.09.2026)
 - fixed: Corrupted undo/redo stack when changing input/output FPS
