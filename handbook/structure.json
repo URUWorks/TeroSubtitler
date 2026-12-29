@@ -59,6 +59,7 @@
         "create-subtitles-from-audio",
         "translate-subtitles",
         "burn-subtitles-into-video",
+        "add-subtitle-tracks-to-video",
         "check-netflix-guidelines",
         "snap-to-shot-changes",
         "batch-convert-subtitles",
