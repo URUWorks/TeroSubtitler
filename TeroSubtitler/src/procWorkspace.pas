@@ -824,9 +824,11 @@ begin
     mnuVideoPlayback.Enabled := actMediaPlay.Enabled;
     mnuVideoSubtitles.Enabled := actMediaPlay.Enabled;
     mnuVideoAspectRatio.Enabled := actMediaPlay.Enabled;
+    mnuVideoSafeArea.Enabled := actMediaPlay.Enabled;
     mnuVideoVideoFilters.Enabled := actMediaPlay.Enabled;
 
     mnuVideoAudioStream.Enabled := MediaAudioEnabled;
+    mnuVideoAudioChannel.Enabled := MediaAudioEnabled;
     mnuVideoAudioFilters.Enabled := MediaAudioEnabled;
     actAudioFilterDialoguEnhance.Enabled := MediaAudioEnabled;
     actAudioFilterSpeechNormalizer.Enabled := MediaAudioEnabled;
