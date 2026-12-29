@@ -1,0 +1,21 @@
+{"version":1,"strings":[
+{"hash":46491817,"name":"tfrmaireview.caption","sourcebytes":[82,101,118,105,101,119,32,119,105,116,104,32,65,73],"value":"Review with AI"},
+{"hash":206439626,"name":"tfrmaireview.lblengine.caption","sourcebytes":[69,110,103,105,110,101,58],"value":"Engine:"},
+{"hash":164219914,"name":"tfrmaireview.lblserver.caption","sourcebytes":[83,101,114,118,101,114,58],"value":"Server:"},
+{"hash":88452090,"name":"tfrmaireview.lblmodel.caption","sourcebytes":[77,111,100,101,108,58],"value":"Model:"},
+{"hash":10006602,"name":"tfrmaireview.lblapikey.caption","sourcebytes":[65,80,73,32,107,101,121,32,40,110,111,116,32,110,101,101,100,101,100,32,102,111,114,32,97,32,108,111,99,97,108,32,115,101,114,118,101,114,41,58],"value":"API key (not needed for a local server):"},
+{"hash":82521866,"name":"tfrmaireview.lbllanguage.caption","sourcebytes":[76,97,110,103,117,97,103,101,58],"value":"Language:"},
+{"hash":147651834,"name":"tfrmaireview.lblinput.caption","sourcebytes":[82,101,118,105,101,119,58],"value":"Review:"},
+{"hash":94004874,"name":"tfrmaireview.lblscope.caption","sourcebytes":[83,99,111,112,101,58],"value":"Scope:"},
+{"hash":202613155,"name":"tfrmaireview.rbnallthesubtitles.caption","sourcebytes":[65,108,108,32,101,110,116,114,105,101,115],"value":"All entries"},
+{"hash":30803705,"name":"tfrmaireview.rbnfromtheselectedsubtitle.caption","sourcebytes":[70,114,111,109,32,115,101,108,101,99,116,101,100,32,101,110,116,114,121],"value":"From selected entry"},
+{"hash":32810371,"name":"tfrmaireview.rbnonlyselectedsubtitles.caption","sourcebytes":[83,101,108,101,99,116,101,100,32,101,110,116,114,105,101,115],"value":"Selected entries"},
+{"hash":93114311,"name":"tfrmaireview.btnreview.caption","sourcebytes":[82,101,118,105,101,119],"value":"Review"},
+{"hash":146630858,"name":"tfrmaireview.lblbefore.caption","sourcebytes":[66,101,102,111,114,101,58],"value":"Before:"},
+{"hash":29257050,"name":"tfrmaireview.lblafter.caption","sourcebytes":[65,102,116,101,114,32,40,105,116,32,99,97,110,32,98,101,32,101,100,105,116,101,100,41,58],"value":"After (it can be edited):"},
+{"hash":4749113,"name":"tfrmaireview.btnapply.caption","sourcebytes":[65,112,112,108,121],"value":"Apply"},
+{"hash":4863637,"name":"tfrmaireview.btnclose.caption","sourcebytes":[67,108,111,115,101],"value":"Close"},
+{"hash":195296268,"name":"tfrmaireview.mnuselectall.caption","sourcebytes":[83,101,108,101,99,116,32,97,108,108],"value":"Select all"},
+{"hash":252378124,"name":"tfrmaireview.mnudeselectall.caption","sourcebytes":[68,101,115,101,108,101,99,116,32,97,108,108],"value":"Deselect all"},
+{"hash":237622494,"name":"tfrmaireview.mnuinvertselection.caption","sourcebytes":[73,110,118,101,114,116,32,115,101,108,101,99,116,105,111,110],"value":"Invert selection"}
+]}

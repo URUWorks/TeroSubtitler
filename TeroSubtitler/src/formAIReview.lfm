@@ -1,0 +1,333 @@
+object frmAIReview: TfrmAIReview
+  Left = 260
+  Height = 700
+  Top = 120
+  Width = 1100
+  BorderIcons = []
+  Caption = 'Review with AI'
+  ClientHeight = 700
+  ClientWidth = 1100
+  Constraints.MinHeight = 500
+  Constraints.MinWidth = 1100
+  DesignTimePPI = 120
+  Position = poMainFormCenter
+  LCLVersion = '4.6.0.0'
+  OnClose = FormClose
+  OnCreate = FormCreate
+  OnShow = FormShow
+  object lyoTop: TUWLayout
+    Left = 0
+    Height = 190
+    Top = 0
+    Width = 1100
+    Align = alTop
+    ClientHeight = 190
+    ClientWidth = 1100
+    TabOrder = 0
+    object lblEngine: TLabel
+      Left = 10
+      Height = 20
+      Top = 10
+      Width = 50
+      Caption = 'Engine:'
+      ParentColor = False
+    end
+    object cboEngine: TComboBox
+      Left = 10
+      Height = 28
+      Top = 36
+      Width = 230
+      ItemHeight = 20
+      ReadOnly = True
+      Style = csDropDownList
+      TabOrder = 0
+      OnSelect = cboEngineSelect
+    end
+    object lblServer: TLabel
+      Left = 250
+      Height = 20
+      Top = 10
+      Width = 50
+      Caption = 'Server:'
+      ParentColor = False
+    end
+    object edtServer: TEdit
+      Left = 250
+      Height = 28
+      Top = 36
+      Width = 290
+      TabOrder = 1
+    end
+    object lblModel: TLabel
+      Left = 550
+      Height = 20
+      Top = 10
+      Width = 50
+      Caption = 'Model:'
+      ParentColor = False
+    end
+    object edtModel: TEdit
+      Left = 550
+      Height = 28
+      Top = 36
+      Width = 200
+      TabOrder = 2
+    end
+    object lblAPIKey: TLabel
+      Left = 760
+      Height = 20
+      Top = 10
+      Width = 330
+      Caption = 'API key (not needed for a local server):'
+      ParentColor = False
+    end
+    object edtAPIKey: TEdit
+      Left = 760
+      Height = 28
+      Top = 36
+      Width = 330
+      Anchors = [akTop, akLeft, akRight]
+      EchoMode = emPassword
+      PasswordChar = '*'
+      TabOrder = 3
+    end
+    object lblLanguage: TLabel
+      Left = 10
+      Height = 20
+      Top = 76
+      Width = 70
+      Caption = 'Language:'
+      ParentColor = False
+    end
+    object cboLanguage: TComboBox
+      Left = 10
+      Height = 28
+      Top = 102
+      Width = 230
+      DropDownCount = 20
+      ItemHeight = 20
+      ReadOnly = True
+      Style = csDropDownList
+      TabOrder = 4
+    end
+    object lblInput: TLabel
+      Left = 250
+      Height = 20
+      Top = 76
+      Width = 50
+      Caption = 'Review:'
+      ParentColor = False
+    end
+    object cboInput: TComboBox
+      Left = 250
+      Height = 28
+      Top = 102
+      Width = 290
+      ItemHeight = 20
+      ReadOnly = True
+      Style = csDropDownList
+      TabOrder = 5
+    end
+    object lblScope: TLabel
+      Left = 550
+      Height = 20
+      Top = 76
+      Width = 44
+      Caption = 'Scope:'
+      ParentColor = False
+    end
+    object rbnAllTheSubtitles: TUWRadioButton
+      Left = 550
+      Height = 24
+      Top = 102
+      Width = 22
+      AutoSize = False
+      Caption = 'All entries'
+      TabOrder = 6
+      TabStop = False
+    end
+    object rbnFromTheSelectedSubtitle: TUWRadioButton
+      Left = 550
+      Height = 24
+      Top = 128
+      Width = 22
+      AutoSize = False
+      Caption = 'From selected entry'
+      TabOrder = 7
+      TabStop = False
+    end
+    object rbnOnlySelectedSubtitles: TUWRadioButton
+      Left = 550
+      Height = 24
+      Top = 154
+      Width = 22
+      AutoSize = False
+      Caption = 'Selected entries'
+      TabOrder = 8
+      TabStop = False
+    end
+    object btnReview: TButton
+      Left = 976
+      Height = 32
+      Top = 100
+      Width = 114
+      Anchors = [akTop, akRight]
+      Caption = 'Review'
+      Default = True
+      TabOrder = 9
+      OnClick = btnReviewClick
+    end
+    object prbReview: TProgressBar
+      Left = 760
+      Height = 10
+      Top = 150
+      Width = 330
+      Anchors = [akTop, akLeft, akRight]
+      ParentColor = False
+      TabOrder = 10
+      Visible = False
+    end
+  end
+  object VST: TLazVirtualStringTree
+    Left = 10
+    Height = 281
+    Top = 190
+    Width = 1080
+    Align = alClient
+    BorderSpacing.Left = 10
+    BorderSpacing.Right = 10
+    Header.AutoSizeIndex = 0
+    Header.Columns = <>
+    Header.MainColumn = -1
+    Header.Options = [hoColumnResize, hoOwnerDraw, hoShowSortGlyphs, hoVisible]
+    PopupMenu = PopupMenuSelect
+    TabOrder = 1
+    TreeOptions.MiscOptions = [toCheckSupport, toFullRepaintOnResize, toInitOnSave, toWheelPanning, toFullRowDrag]
+    TreeOptions.PaintOptions = [toHideFocusRect, toThemeAware, toUseBlendedImages]
+    TreeOptions.SelectionOptions = [toFullRowSelect, toSimpleDrawSelection]
+    TreeOptions.StringOptions = []
+    OnAdvancedHeaderDraw = VSTAdvancedHeaderDraw
+    OnChecked = VSTChecked
+    OnDrawText = VSTDrawText
+    OnFocusChanged = VSTFocusChanged
+    OnGetText = VSTGetText
+    OnHeaderDrawQueryElements = VSTHeaderDrawQueryElements
+    OnInitNode = VSTInitNode
+    OnResize = VSTResize
+  end
+  object Splitter1: TSplitter
+    Cursor = crVSplit
+    Left = 0
+    Height = 7
+    Top = 471
+    Width = 1100
+    Align = alBottom
+    ResizeAnchor = akBottom
+  end
+  object lyoDetail: TUWLayout
+    Left = 0
+    Height = 170
+    Top = 478
+    Width = 1100
+    Align = alBottom
+    ClientHeight = 170
+    ClientWidth = 1100
+    Constraints.MinHeight = 80
+    TabOrder = 2
+    OnResize = lyoDetailResize
+    object lblBefore: TLabel
+      Left = 10
+      Height = 20
+      Top = 4
+      Width = 50
+      Caption = 'Before:'
+      ParentColor = False
+    end
+    object mmoBefore: TMemo
+      Left = 10
+      Height = 138
+      Top = 28
+      Width = 530
+      Anchors = [akTop, akLeft, akBottom]
+      ReadOnly = True
+      ScrollBars = ssAutoVertical
+      TabOrder = 0
+    end
+    object lblAfter: TLabel
+      Left = 550
+      Height = 20
+      Top = 4
+      Width = 200
+      Caption = 'After (it can be edited):'
+      ParentColor = False
+    end
+    object mmoAfter: TMemo
+      Left = 550
+      Height = 138
+      Top = 28
+      Width = 530
+      Anchors = [akTop, akLeft, akBottom]
+      ScrollBars = ssAutoVertical
+      TabOrder = 1
+      OnChange = mmoAfterChange
+    end
+  end
+  object lyoBottom: TUWLayout
+    Left = 0
+    Height = 52
+    Top = 648
+    Width = 1100
+    Align = alBottom
+    ClientHeight = 52
+    ClientWidth = 1100
+    TabOrder = 3
+    object lblSummary: TLabel
+      AnchorSideTop.Control = btnApply
+      AnchorSideTop.Side = asrCenter
+      Left = 10
+      Height = 20
+      Top = 16
+      Width = 1
+      ParentColor = False
+    end
+    object btnApply: TButton
+      AnchorSideRight.Control = btnClose
+      Left = 856
+      Height = 32
+      Top = 10
+      Width = 114
+      Anchors = [akTop, akRight]
+      BorderSpacing.Right = 6
+      Caption = 'Apply'
+      TabOrder = 0
+      OnClick = btnApplyClick
+    end
+    object btnClose: TButton
+      Left = 976
+      Height = 32
+      Top = 10
+      Width = 114
+      Anchors = [akTop, akRight]
+      Cancel = True
+      Caption = 'Close'
+      TabOrder = 1
+      OnClick = btnCloseClick
+    end
+  end
+  object PopupMenuSelect: TPopupMenu
+    Left = 540
+    Top = 300
+    object mnuSelectAll: TMenuItem
+      Caption = 'Select all'
+      OnClick = mnuSelectAllClick
+    end
+    object mnuDeSelectAll: TMenuItem
+      Caption = 'Deselect all'
+      OnClick = mnuDeSelectAllClick
+    end
+    object mnuInvertSelection: TMenuItem
+      Caption = 'Invert selection'
+      OnClick = mnuInvertSelectionClick
+    end
+  end
+end
