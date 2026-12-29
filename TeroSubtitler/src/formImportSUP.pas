@@ -540,6 +540,7 @@ type
 
 const
   OCR_PAD = 20; // tesseract misses text touching the border of the image
+  OCR_SPACES_SCALE = 1.75; // the second reading, for the spaces (FixOCRSpaces)
   MUSIC_NOTE = #$E2#$99#$AA; // ♪
 
 // -----------------------------------------------------------------------------
@@ -617,11 +618,66 @@ end;
 
 // -----------------------------------------------------------------------------
 
+// The same, larger (bilinear, then black or white): see FixOCRSpaces
+function SaveInkForOCRScaled(const AInk: TInkMask; const AScale: Double; const AFileName: String): Boolean;
+var
+  dst: TBGRABitmap;
+  x, y, w, h, dw, dh, x0, y0: Integer;
+  fx, fy, ax, ay, v: Double;
+  p: PBGRAPixel;
+
+  function Px(const AX, AY: Integer): Double; inline;
+  begin
+    if (AY >= 0) and (AY < h) and (AX >= 0) and (AX < w) and AInk[AY][AX] then
+      Result := 1
+    else
+      Result := 0;
+  end;
+
+begin
+  Result := False;
+  h := Length(AInk);
+  if h = 0 then Exit;
+  w := Length(AInk[0]);
+  dw := Round((w + OCR_PAD*2) * AScale);
+  dh := Round((h + OCR_PAD*2) * AScale);
+
+  dst := TBGRABitmap.Create(dw, dh, BGRAWhite);
+  try
+    for y := 0 to dh-1 do
+    begin
+      p := dst.ScanLine[y];
+      fy := (y + 0.5) / AScale - 0.5 - OCR_PAD;
+      y0 := Floor(fy);
+      ay := fy - y0;
+      for x := 0 to dw-1 do
+      begin
+        fx := (x + 0.5) / AScale - 0.5 - OCR_PAD;
+        x0 := Floor(fx);
+        ax := fx - x0;
+        v := (Px(x0, y0) * (1-ax) + Px(x0+1, y0) * ax) * (1-ay) +
+             (Px(x0, y0+1) * (1-ax) + Px(x0+1, y0+1) * ax) * ay;
+        if v >= 0.5 then p^ := BGRABlack;
+        Inc(p);
+      end;
+    end;
+    dst.InvalidateBitmap;
+    dst.SaveToFile(AFileName);
+    Result := FileExists(AFileName);
+  finally
+    dst.Free;
+  end;
+end;
+
+// -----------------------------------------------------------------------------
+
 // Tesseract 4/5 doesn't report italics. The strokes are straightened shearing
 // the rows: the sum of squares of the column projection grows when vertical
 // strokes pile up in fewer columns. Italic text gets better leaning it one
-// way, upright text doesn't (letters like A, V or W are symmetric), so the
-// result is the best of one side over the best of the other: > 1 is italic
+// way, upright text is best as it is (letters like A, V or W are symmetric),
+// so the result is the best of one side over the best of the other side and
+// no shear at all: > 1 is italic. Without the "no shear" upright text with
+// N, U, J or F gave up to 1.11 and was taken as italic
 function ItalicScore(const AInk: TInkMask; const ALeft, ATop, AWidth, AHeight: Integer): Double;
 var
   x1, y1, x2, y2, k: Integer;
@@ -660,8 +716,8 @@ begin
 
   // italic fonts lean about 10-15 degrees
   pos := 0;
-  neg := 0;
-  for k := 2 to 5 do
+  neg := ShearScore(0);
+  for k := 1 to 5 do
   begin
     pos := Max(pos, ShearScore(k * 0.05));
     neg := Max(neg, ShearScore(-k * 0.05));
@@ -673,7 +729,7 @@ end;
 
 // The words of the "tsv" output of tesseract (-c tessedit_create_tsv=1):
 // level page block par line word left top width height conf text
-function ParseTesseractTSV(const AOutput: String; out AWords: TOCRWords): Boolean;
+function ParseTesseractTSV(const AOutput: String; out AWords: TOCRWords; const AScale: Double = 1): Boolean;
 var
   sl: TStringList;
   f: TStringArray;
@@ -705,10 +761,11 @@ begin
       n := Length(AWords);
       SetLength(AWords, n+1);
       AWords[n].Line   := line;
-      AWords[n].Left   := StrToIntDef(f[6], 0) - OCR_PAD;
-      AWords[n].Top    := StrToIntDef(f[7], 0) - OCR_PAD;
-      AWords[n].Width  := StrToIntDef(f[8], 0);
-      AWords[n].Height := StrToIntDef(f[9], 0);
+      // the boxes of a larger image (SaveInkForOCRScaled) back to AInk
+      AWords[n].Left   := Round(StrToIntDef(f[6], 0) / AScale) - OCR_PAD;
+      AWords[n].Top    := Round(StrToIntDef(f[7], 0) / AScale) - OCR_PAD;
+      AWords[n].Width  := Round(StrToIntDef(f[8], 0) / AScale);
+      AWords[n].Height := Round(StrToIntDef(f[9], 0) / AScale);
       AWords[n].Text   := Trim(f[11]);
       AWords[n].Italic := -1;
     end;
@@ -972,18 +1029,19 @@ begin
     if (s = '|') or ((Length(s) = 2) and (s[1] = '|') and (s[2] in [',', '.', '!', '?', ';', ':'])) or
       s.StartsWith('|''') or s.StartsWith('|’') then
       s := 'I' + Copy(s, 2, MaxInt)
-    // 1'm, 1'll...
-    else if (Length(s) > 2) and (s[1] = '1') and (s[2] in ['''']) and (s[3] in ['a'..'z']) then
+    // 1'm, 1'll... (1’m with the curly one, see FixOCRQuotes)
+    else if ((Length(s) > 2) and (s[1] = '1') and (s[2] in ['''']) and (s[3] in ['a'..'z'])) or
+      ((Length(s) > 4) and s.StartsWith('1’') and (s[5] in ['a'..'z'])) then
       s := 'I' + Copy(s, 2, MaxInt)
     // "couldn't 1?", "am 1."
     else if (Length(s) = 2) and (s[1] = '1') and (s[2] in ['?', '.', '!', ',']) and (i > 0) and
-      (LowerCase(AWords[i-1]).EndsWith('n''t') or MatchStr(LowerCase(AWords[i-1]),
+      (LowerCase(AWords[i-1]).EndsWith('n''t') or LowerCase(AWords[i-1]).EndsWith('n’t') or MatchStr(LowerCase(AWords[i-1]),
       ['am', 'was', 'can', 'could', 'should', 'would', 'will', 'did', 'do', 'have', 'shall', 'may'])) then
       s := 'I' + s[2]
     else if s = '1' then
     begin
       nxt := '';
-      if i < High(AWords) then nxt := LowerCase(AWords[i+1].TrimRight(['.', ',', '!', '?', ';', ':']));
+      if i < High(AWords) then nxt := StringReplace(LowerCase(AWords[i+1].TrimRight(['.', ',', '!', '?', ';', ':'])), '’', '''', [rfReplaceAll]);
       for k := 0 to High(IWords) do
         if nxt = IWords[k] then
         begin
@@ -1025,6 +1083,291 @@ end;
 
 // -----------------------------------------------------------------------------
 
+// Tesseract reads the curly quotes (’ ‘ ” “) of most subtitle fonts as
+// straight ones. They are told by their shape: the small marks at the top of
+// the word, one for each ' and two for each ", taken from left to right. A
+// straight one is a bar or a wedge (the middle of its rows doesn't move), a
+// closing one is a "9" (the tail goes down to the left) and an opening one a
+// "6" (it goes up to the right). If the marks found aren't as many as the
+// quotes of the text, or one isn't clear, the text stays as it is
+procedure FixOCRQuotes(var AWord: TOCRWord; const AInk: TInkMask);
+type
+  TQuoteComp = record
+    X1, Y1, X2, Y2: Integer;
+    Kind: Integer; // 0 straight, 1 closing, 2 opening, -1 not sure
+  end;
+var
+  u, res: UnicodeString;
+  i, k, need, x, y, bx1, by1, bx2, by2, bh, sp, dx, dy, px, py, cnt: Integer;
+  seen: array of array of Boolean;
+  stack, pts: array of TPoint;
+  comps: array of TQuoteComp;
+  c: TQuoteComp;
+
+  function IsSingle(const C: WideChar): Boolean; inline;
+  begin
+    Result := (C = '''') or (C = #$2019) or (C = #$2018) or (C = '`') or (C = #$B4);
+  end;
+
+  function IsDouble(const C: WideChar): Boolean; inline;
+  begin
+    Result := (C = '"') or (C = #$201C) or (C = #$201D);
+  end;
+
+  function Classify: Integer;
+  var
+    rows, j, n, imx, imn: Integer;
+    sums, cnts: array of Integer;
+    cen: array of Double;
+    mx, mn: Double;
+    closing, opening: Boolean;
+  begin
+    rows := c.Y2 - c.Y1 + 1;
+    sums := NIL;
+    cnts := NIL;
+    SetLength(sums, rows);
+    SetLength(cnts, rows);
+    for j := 0 to cnt-1 do
+    begin
+      Inc(sums[pts[j].Y - c.Y1], pts[j].X);
+      Inc(cnts[pts[j].Y - c.Y1]);
+    end;
+    cen := NIL;
+    SetLength(cen, rows);
+    for j := 0 to rows-1 do
+      if cnts[j] > 0 then
+        cen[j] := sums[j] / cnts[j]
+      else if j > 0 then
+        cen[j] := cen[j-1]
+      else
+        cen[j] := (c.X1 + c.X2) / 2;
+    mx := cen[0]; mn := cen[0]; imx := 0; imn := 0;
+    for j := 1 to rows-1 do
+    begin
+      if cen[j] > mx then begin mx := cen[j]; imx := j; end;
+      if cen[j] <= mn then begin mn := cen[j]; imn := j; end;
+    end;
+    n := rows - 1;
+    if mx - mn <= 0.5 then
+      Exit(0);
+    // a "9": the bottom left of the widest part, which isn't the top row
+    closing := (cen[n] <= mx - 1) and (imx > 0);
+    // a "6": the top right of the narrowest part, which isn't the bottom row
+    opening := (cen[0] >= mn + 1) and (imn < n);
+    if closing and not opening then
+      Result := 1
+    else if opening and not closing then
+      Result := 2
+    else
+      Result := -1;
+  end;
+
+begin
+  if Length(AInk) = 0 then Exit;
+  u := UTF8Decode(AWord.Text);
+  need := 0;
+  for i := 1 to Length(u) do
+    if IsSingle(u[i]) then
+      Inc(need)
+    else if IsDouble(u[i]) then
+      Inc(need, 2);
+  if need = 0 then Exit;
+
+  bx1 := Max(0, AWord.Left);
+  by1 := Max(0, AWord.Top);
+  bx2 := Min(Length(AInk[0])-1, AWord.Left + AWord.Width - 1);
+  by2 := Min(Length(AInk)-1, AWord.Top + AWord.Height - 1);
+  if (bx2 < bx1) or (by2 < by1) then Exit;
+  bh := by2 - by1 + 1;
+
+  seen := NIL;
+  SetLength(seen, bh, bx2 - bx1 + 1);
+  stack := NIL;
+  pts := NIL;
+  comps := NIL;
+  // column by column: the marks come from left to right
+  for x := bx1 to bx2 do
+    for y := by1 to by2 do
+      if AInk[y][x] and not seen[y-by1][x-bx1] then
+      begin
+        SetLength(stack, 64);
+        sp := 0;
+        stack[0] := Point(x, y);
+        seen[y-by1][x-bx1] := True;
+        cnt := 0;
+        c.X1 := x; c.X2 := x; c.Y1 := y; c.Y2 := y;
+        while sp >= 0 do
+        begin
+          px := stack[sp].X;
+          py := stack[sp].Y;
+          Dec(sp);
+          if cnt >= Length(pts) then SetLength(pts, cnt * 2 + 64);
+          pts[cnt] := Point(px, py);
+          Inc(cnt);
+          if px < c.X1 then c.X1 := px;
+          if px > c.X2 then c.X2 := px;
+          if py < c.Y1 then c.Y1 := py;
+          if py > c.Y2 then c.Y2 := py;
+          for dy := -1 to 1 do
+            for dx := -1 to 1 do
+              if InRange(py+dy, by1, by2) and InRange(px+dx, bx1, bx2) and
+                AInk[py+dy][px+dx] and not seen[py+dy-by1][px+dx-bx1] then
+              begin
+                seen[py+dy-by1][px+dx-bx1] := True;
+                Inc(sp);
+                if sp > High(stack) then SetLength(stack, Length(stack) * 2);
+                stack[sp] := Point(px+dx, py+dy);
+              end;
+        end;
+        // small, taller than wide (not the dot of an i) and in the top half
+        if (c.Y2 - c.Y1 + 1 >= 3) and (c.Y2 - c.Y1 + 1 >= 1.5 * (c.X2 - c.X1 + 1)) and
+          (c.Y2 - c.Y1 + 1 <= 0.6 * bh) and (c.Y2 < by1 + 0.55 * bh) then
+        begin
+          c.Kind := Classify;
+          SetLength(comps, Length(comps)+1);
+          comps[High(comps)] := c;
+        end;
+      end;
+  if Length(comps) <> need then Exit;
+
+  res := '';
+  k := 0;
+  for i := 1 to Length(u) do
+    if IsSingle(u[i]) then
+    begin
+      case comps[k].Kind of
+        0: res := res + '''';
+        1: res := res + #$2019;
+        2: res := res + #$2018;
+      else
+        res := res + u[i];
+      end;
+      Inc(k);
+    end
+    else if IsDouble(u[i]) then
+    begin
+      if comps[k].Kind <> comps[k+1].Kind then
+        res := res + u[i]
+      else
+        case comps[k].Kind of
+          0: res := res + '"';
+          1: res := res + #$201D;
+          2: res := res + #$201C;
+        else
+          res := res + u[i];
+        end;
+      Inc(k, 2);
+    end
+    else
+      res := res + u[i];
+  AWord.Text := UTF8Encode(res);
+end;
+
+// -----------------------------------------------------------------------------
+
+// Tesseract joins words when the space between them is almost as narrow as
+// the one between letters ("SUSARTES", "YA SU", "LAACTRIZ" in condensed
+// fonts). Read again larger, it sees them better, but it loses accents of
+// capitals: the spaces of the larger reading are taken where its letters are
+// the same (accents apart) and it only splits words, the text stays the one
+// of the first reading
+function SameOCRLetters(const A, B: UnicodeString): Boolean;
+
+  function IsLetter(const C: WideChar): Boolean; inline;
+  begin
+    Result := ((C >= 'A') and (C <= 'Z')) or ((C >= 'a') and (C <= 'z')) or (C >= #$C0);
+  end;
+
+var
+  i: Integer;
+begin
+  Result := Length(A) = Length(B);
+  if not Result then Exit;
+  for i := 1 to Length(A) do
+    if (A[i] <> B[i]) and not (((A[i] >= #$C0) or (B[i] >= #$C0)) and IsLetter(A[i]) and IsLetter(B[i])) then
+      Exit(False);
+end;
+
+procedure FixOCRSpaces(var AWords: TOCRWords; const AWords2: TOCRWords);
+var
+  res: TOCRWords;
+  i, i2, j, first, last, f2, l2, line, p, n: Integer;
+  a, b: UnicodeString;
+  cuts: array of Boolean;
+  ok: Boolean;
+  w: TOCRWord;
+begin
+  if (Length(AWords) = 0) or (Length(AWords2) = 0) or
+    (AWords2[High(AWords2)].Line <> AWords[High(AWords)].Line) then Exit;
+
+  res := NIL;
+  i := 0;
+  i2 := 0;
+  while i <= High(AWords) do
+  begin
+    first := i;
+    line := AWords[i].Line;
+    while (i <= High(AWords)) and (AWords[i].Line = line) do Inc(i);
+    last := i - 1;
+    while (i2 <= High(AWords2)) and (AWords2[i2].Line < line) do Inc(i2);
+    f2 := i2;
+    while (i2 <= High(AWords2)) and (AWords2[i2].Line = line) do Inc(i2);
+    l2 := i2 - 1;
+
+    ok := (l2 - f2) > (last - first);
+    if ok then
+    begin
+      a := '';
+      for j := first to last do a := a + UTF8Decode(AWords[j].Text);
+      b := '';
+      for j := f2 to l2 do b := b + UTF8Decode(AWords2[j].Text);
+      ok := SameOCRLetters(a, b);
+    end;
+    if ok then
+    begin
+      // the ends of the words of the first reading are ends in the second one too
+      cuts := NIL;
+      SetLength(cuts, Length(a) + 1);
+      p := 0;
+      for j := f2 to l2 do
+      begin
+        Inc(p, Length(UTF8Decode(AWords2[j].Text)));
+        cuts[p] := True;
+      end;
+      p := 0;
+      for j := first to last do
+      begin
+        Inc(p, Length(UTF8Decode(AWords[j].Text)));
+        if not cuts[p] then ok := False;
+      end;
+    end;
+
+    if ok then
+    begin
+      p := 1;
+      for j := f2 to l2 do
+      begin
+        n := Length(UTF8Decode(AWords2[j].Text));
+        w := AWords2[j];
+        w.Text := UTF8Encode(Copy(a, p, n));
+        w.Italic := -1;
+        Inc(p, n);
+        SetLength(res, Length(res)+1);
+        res[High(res)] := w;
+      end;
+    end
+    else
+      for j := first to last do
+      begin
+        SetLength(res, Length(res)+1);
+        res[High(res)] := AWords[j];
+      end;
+  end;
+  AWords := res;
+end;
+
+// -----------------------------------------------------------------------------
+
 // The text of the words, with italics where they are: a word is italic or not
 // by its own score when it's clear, otherwise like the words next to it in
 // its line. A line almost all italic is italic, and the whole entry too
@@ -1041,20 +1384,28 @@ begin
   if Length(AWords) = 0 then Exit;
 
   for i := 0 to High(AWords) do
+    FixOCRQuotes(AWords[i], AInk);
+
+  for i := 0 to High(AWords) do
     with AWords[i] do
     begin
       sc := ItalicScore(AInk, Left, Top, Width, Height);
       letters := 0;
       for j := 1 to Length(Text) do
         if Text[j] in ['A'..'Z', 'a'..'z', '0'..'9'] then Inc(letters);
-      // short words ("a", "of", "-") have too few strokes to be sure
-      if letters <= 2 then
+      // short words ("of", "-") have too few strokes to be sure, and a single
+      // letter ("y", "a", "I") or none ("-", "|") is decided by its neighbours
+      // (an upright "y" gave 1.22)
+      if letters <= 1 then
+        Italic := -1
+      else if letters = 2 then
       begin
-        if sc >= 1.12 then Italic := 1 else if sc <= 0.90 then Italic := 0 else Italic := -1;
+        if sc >= 1.20 then Italic := 1 else if sc <= 0.95 then Italic := 0 else Italic := -1;
       end
       else
       begin
-        if sc >= 1.05 then Italic := 1 else if sc <= 1.03 then Italic := 0 else Italic := -1;
+        // upright text is up to 1.00, italic from 1.05 (bold italic) to 2
+        if sc >= 1.08 then Italic := 1 else if sc <= 1.02 then Italic := 0 else Italic := -1;
       end;
     end;
 
@@ -1167,7 +1518,7 @@ end;
 procedure TfrmImportSUP.btnOCRClick(Sender: TObject);
 var
   c, r: Integer;
-  s, lang, txt: String;
+  s, lang, txt, saved: String;
   bmp: TBGRABitmap;
   ink: TInkMask;
   words, words2: TOCRWords;
@@ -1299,6 +1650,15 @@ begin
                   (words2[High(words2)].Line = words[High(words)].Line) then
                   words := words2;
               end;
+              // the spaces of a larger reading (see FixOCRSpaces); if it
+              // fails the first reading is used as it is
+              if (r = 0) and SaveInkForOCRScaled(ink, OCR_SPACES_SCALE, s) then
+              begin
+                saved := TessOutput;
+                if (RunTesseract(s) = 0) and ParseTesseractTSV(TessOutput, words2, OCR_SPACES_SCALE) then
+                  FixOCRSpaces(words, words2);
+                TessOutput := saved;
+              end;
               if r = 0 then
                 txt := BuildOCRText(words, ink, notes, noteEnds);
             end
@@ -1306,7 +1666,7 @@ begin
             begin
               // an old tesseract without tsv: the text, italic or not as a whole
               txt := FixOCRText(Trim(TessOutput));
-              if (txt <> '') and (ItalicScore(ink, 0, 0, Length(ink[0]), Length(ink)) >= 1.05) then
+              if (txt <> '') and (ItalicScore(ink, 0, 0, Length(ink[0]), Length(ink)) >= 1.08) then
                 txt := '{\i1}' + txt + '{\i0}';
             end;
           end;
