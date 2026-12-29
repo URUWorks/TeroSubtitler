@@ -1,0 +1,257 @@
+object frmAudioSync: TfrmAudioSync
+  Left = 235
+  Height = 352
+  Top = 114
+  Width = 521
+  BorderIcons = [biSystemMenu]
+  BorderStyle = bsSingle
+  Caption = 'Sync with audio'
+  ClientHeight = 352
+  ClientWidth = 521
+  OnClose = FormClose
+  OnCloseQuery = FormCloseQuery
+  OnCreate = FormCreate
+  OnShow = FormShow
+  Position = poMainFormCenter
+  LCLVersion = '3.2.0.0'
+  object lblInfo: TLabel
+    AnchorSideLeft.Control = Owner
+    AnchorSideTop.Control = Owner
+    AnchorSideRight.Control = Owner
+    AnchorSideRight.Side = asrBottom
+    Left = 8
+    Height = 30
+    Top = 8
+    Width = 505
+    Anchors = [akTop, akLeft, akRight]
+    BorderSpacing.Left = 8
+    BorderSpacing.Top = 8
+    BorderSpacing.Right = 8
+    Caption = 'Moves all the entries to match the voice of the media, without transcribing it. It also finds a subtitle made for another frame rate.'
+    ParentColor = False
+    WordWrap = True
+  end
+  object lblTrack: TLabel
+    AnchorSideLeft.Control = Owner
+    AnchorSideTop.Control = cboTrack
+    AnchorSideTop.Side = asrCenter
+    Left = 8
+    Height = 15
+    Top = 54
+    Width = 30
+    BorderSpacing.Left = 8
+    Caption = 'Track:'
+    ParentColor = False
+  end
+  object cboTrack: TComboBox
+    AnchorSideTop.Control = lblInfo
+    AnchorSideTop.Side = asrBottom
+    AnchorSideRight.Control = cboChannel
+    Left = 120
+    Height = 23
+    Top = 50
+    Width = 186
+    Anchors = [akTop, akLeft, akRight]
+    BorderSpacing.Top = 12
+    BorderSpacing.Right = 6
+    ItemHeight = 15
+    Style = csDropDownList
+    TabOrder = 0
+    OnChange = cboTrackChange
+  end
+  object cboChannel: TComboBox
+    AnchorSideTop.Control = cboTrack
+    AnchorSideRight.Control = Owner
+    AnchorSideRight.Side = asrBottom
+    Left = 312
+    Height = 23
+    Top = 50
+    Width = 201
+    Anchors = [akTop, akRight]
+    BorderSpacing.Right = 8
+    ItemHeight = 15
+    Style = csDropDownList
+    TabOrder = 1
+  end
+  object chkVoiceFilter: TCheckBox
+    AnchorSideLeft.Control = cboTrack
+    AnchorSideTop.Control = cboTrack
+    AnchorSideTop.Side = asrBottom
+    Left = 120
+    Height = 19
+    Top = 79
+    Width = 300
+    BorderSpacing.Top = 6
+    Caption = 'Voice filter (better with loud music, slower)'
+    TabOrder = 2
+  end
+  object lblMaxOffset: TLabel
+    AnchorSideLeft.Control = Owner
+    AnchorSideTop.Control = spnMaxOffset
+    AnchorSideTop.Side = asrCenter
+    Left = 8
+    Height = 15
+    Top = 110
+    Width = 90
+    BorderSpacing.Left = 8
+    Caption = 'Maximum offset:'
+    ParentColor = False
+  end
+  object spnMaxOffset: TSpinEdit
+    AnchorSideLeft.Control = cboTrack
+    AnchorSideTop.Control = chkVoiceFilter
+    AnchorSideTop.Side = asrBottom
+    Left = 120
+    Height = 23
+    Top = 106
+    Width = 70
+    BorderSpacing.Top = 8
+    MaxValue = 3600
+    MinValue = 1
+    TabOrder = 3
+    Value = 60
+  end
+  object lblSeconds: TLabel
+    AnchorSideLeft.Control = spnMaxOffset
+    AnchorSideLeft.Side = asrBottom
+    AnchorSideTop.Control = spnMaxOffset
+    AnchorSideTop.Side = asrCenter
+    Left = 196
+    Height = 15
+    Top = 110
+    Width = 43
+    BorderSpacing.Left = 6
+    Caption = 'seconds'
+    ParentColor = False
+  end
+  object chkFPS: TCheckBox
+    AnchorSideLeft.Control = cboTrack
+    AnchorSideTop.Control = spnMaxOffset
+    AnchorSideTop.Side = asrBottom
+    Left = 120
+    Height = 19
+    Top = 137
+    Width = 300
+    BorderSpacing.Top = 8
+    Caption = 'Detect a different frame rate (23.976, 24, 25 fps)'
+    Checked = True
+    State = cbChecked
+    TabOrder = 4
+  end
+  object lblStatus: TLabel
+    AnchorSideLeft.Control = Owner
+    AnchorSideTop.Control = chkFPS
+    AnchorSideTop.Side = asrBottom
+    AnchorSideRight.Control = Owner
+    AnchorSideRight.Side = asrBottom
+    Left = 8
+    Height = 18
+    Top = 168
+    Width = 505
+    Alignment = taCenter
+    Anchors = [akTop, akLeft, akRight]
+    AutoSize = False
+    BorderSpacing.Left = 8
+    BorderSpacing.Top = 12
+    BorderSpacing.Right = 8
+    Font.Style = [fsBold]
+    ParentColor = False
+    ParentFont = False
+  end
+  object lblResult: TLabel
+    AnchorSideLeft.Control = Owner
+    AnchorSideTop.Control = lblStatus
+    AnchorSideTop.Side = asrBottom
+    AnchorSideRight.Control = Owner
+    AnchorSideRight.Side = asrBottom
+    AnchorSideBottom.Control = btnClose
+    Left = 8
+    Height = 118
+    Top = 190
+    Width = 505
+    Anchors = [akTop, akLeft, akRight, akBottom]
+    AutoSize = False
+    BorderSpacing.Left = 8
+    BorderSpacing.Top = 4
+    BorderSpacing.Right = 8
+    BorderSpacing.Bottom = 10
+    ParentColor = False
+    WordWrap = True
+  end
+  object btnClose: TButton
+    AnchorSideRight.Control = Owner
+    AnchorSideRight.Side = asrBottom
+    AnchorSideBottom.Control = Owner
+    AnchorSideBottom.Side = asrBottom
+    Left = 422
+    Height = 26
+    Top = 318
+    Width = 91
+    Anchors = [akRight, akBottom]
+    BorderSpacing.Right = 8
+    BorderSpacing.Bottom = 8
+    Cancel = True
+    Caption = 'Close'
+    TabOrder = 7
+    OnClick = btnCloseClick
+  end
+  object btnApply: TButton
+    AnchorSideTop.Control = btnClose
+    AnchorSideRight.Control = btnClose
+    Left = 326
+    Height = 26
+    Top = 318
+    Width = 91
+    Anchors = [akTop, akRight]
+    BorderSpacing.Right = 5
+    Caption = 'Apply'
+    TabOrder = 6
+    OnClick = btnApplyClick
+  end
+  object btnAnalyze: TButton
+    AnchorSideTop.Control = btnClose
+    AnchorSideRight.Control = btnApply
+    Left = 230
+    Height = 26
+    Top = 318
+    Width = 91
+    Anchors = [akTop, akRight]
+    BorderSpacing.Right = 5
+    Caption = 'Analyze'
+    Default = True
+    TabOrder = 5
+    OnClick = btnAnalyzeClick
+  end
+  object prbProgress: TProgressBar
+    AnchorSideLeft.Control = Owner
+    AnchorSideTop.Control = btnClose
+    AnchorSideTop.Side = asrCenter
+    AnchorSideRight.Control = lblTimeElapsed
+    Left = 8
+    Height = 8
+    Top = 327
+    Width = 148
+    Anchors = [akTop, akLeft, akRight]
+    BorderSpacing.Left = 8
+    BorderSpacing.Right = 6
+    TabOrder = 8
+    Visible = False
+  end
+  object lblTimeElapsed: TLabel
+    AnchorSideTop.Control = btnClose
+    AnchorSideTop.Side = asrCenter
+    AnchorSideRight.Control = btnAnalyze
+    Left = 162
+    Height = 17
+    Top = 322
+    Width = 63
+    Alignment = taRightJustify
+    Anchors = [akTop, akRight]
+    AutoSize = False
+    BorderSpacing.Right = 5
+    Font.Style = [fsBold]
+    ParentColor = False
+    ParentFont = False
+    Visible = False
+  end
+end

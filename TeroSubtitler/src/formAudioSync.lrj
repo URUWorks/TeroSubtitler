@@ -1,0 +1,12 @@
+{"version":1,"strings":[
+{"hash":239018335,"name":"tfrmaudiosync.caption","sourcebytes":[83,121,110,99,32,119,105,116,104,32,97,117,100,105,111],"value":"Sync with audio"},
+{"hash":112116430,"name":"tfrmaudiosync.lblinfo.caption","sourcebytes":[77,111,118,101,115,32,97,108,108,32,116,104,101,32,101,110,116,114,105,101,115,32,116,111,32,109,97,116,99,104,32,116,104,101,32,118,111,105,99,101,32,111,102,32,116,104,101,32,109,101,100,105,97,44,32,119,105,116,104,111,117,116,32,116,114,97,110,115,99,114,105,98,105,110,103,32,105,116,46,32,73,116,32,97,108,115,111,32,102,105,110,100,115,32,97,32,115,117,98,116,105,116,108,101,32,109,97,100,101,32,102,111,114,32,97,110,111,116,104,101,114,32,102,114,97,109,101,32,114,97,116,101,46],"value":"Moves all the entries to match the voice of the media, without transcribing it. It also finds a subtitle made for another frame rate."},
+{"hash":95975914,"name":"tfrmaudiosync.lbltrack.caption","sourcebytes":[84,114,97,99,107,58],"value":"Track:"},
+{"hash":150116089,"name":"tfrmaudiosync.chkvoicefilter.caption","sourcebytes":[86,111,105,99,101,32,102,105,108,116,101,114,32,40,98,101,116,116,101,114,32,119,105,116,104,32,108,111,117,100,32,109,117,115,105,99,44,32,115,108,111,119,101,114,41],"value":"Voice filter (better with loud music, slower)"},
+{"hash":180973706,"name":"tfrmaudiosync.lblmaxoffset.caption","sourcebytes":[77,97,120,105,109,117,109,32,111,102,102,115,101,116,58],"value":"Maximum offset:"},
+{"hash":163210435,"name":"tfrmaudiosync.lblseconds.caption","sourcebytes":[115,101,99,111,110,100,115],"value":"seconds"},
+{"hash":140852809,"name":"tfrmaudiosync.chkfps.caption","sourcebytes":[68,101,116,101,99,116,32,97,32,100,105,102,102,101,114,101,110,116,32,102,114,97,109,101,32,114,97,116,101,32,40,50,51,46,57,55,54,44,32,50,52,44,32,50,53,32,102,112,115,41],"value":"Detect a different frame rate (23.976, 24, 25 fps)"},
+{"hash":4863637,"name":"tfrmaudiosync.btnclose.caption","sourcebytes":[67,108,111,115,101],"value":"Close"},
+{"hash":4749113,"name":"tfrmaudiosync.btnapply.caption","sourcebytes":[65,112,112,108,121],"value":"Apply"},
+{"hash":138953029,"name":"tfrmaudiosync.btnanalyze.caption","sourcebytes":[65,110,97,108,121,122,101],"value":"Analyze"}
+]}
