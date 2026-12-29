@@ -45,7 +45,7 @@ procedure CheckFPSMismatchOnVideoLoad;
 procedure ImportSubtitle(const FileName: String; const AFormat: TUWSubtitleFormats = sfInvalid; const AEncoding: TEncoding = NIL; const AFPS: Single = -1);
 procedure SaveSubtitle(const FileName: String; const Format: TUWSubtitleFormats; const SubtitleMode: TSubtitleMode; const AEncoding: TEncoding = NIL; const AFPS: Single = -1);
 procedure SaveSubtitleAutoBackup;
-procedure SaveMarkedSubtitle(const FileName: String; const Format: TUWSubtitleFormats; const SubtitleMode: TSubtitleMode; const AEncoding: TEncoding = NIL; const AFPS: Single = -1);
+procedure SaveMarkedSubtitle(const FileName: String; const Format: TUWSubtitleFormats; const SubtitleMode: TSubtitleMode; const AEncoding: TEncoding = NIL; const AFPS: Single = -1; const AForced: Boolean = False);
 procedure SaveTextOnlySubtitle(const FileName: String; const Format: TUWSubtitleFormats; const SubtitleMode: TSubtitleMode; const Formatted: Boolean; const AEncoding: TEncoding = NIL; const AFPS: Single = -1);
 function LoadVideo(const FileName: String; const Pos: Int64 = 0): Boolean;
 procedure LocateMissingMedia;
@@ -67,7 +67,7 @@ procedure ReadTimingsFromFileWithDialog;
 procedure ReadTextsFromFileWithDialog;
 procedure ImportSubtitleWithDialog;
 procedure ImportPlainTextWithDialog;
-procedure ExportMarkedSubtitleWithDialog(const SubtitleMode: TSubtitleMode = smText);
+procedure ExportMarkedSubtitleWithDialog(const SubtitleMode: TSubtitleMode = smText; const AForced: Boolean = False);
 procedure ExportTextOnlySubtitleWithDialog(const SubtitleMode: TSubtitleMode = smText);
 
 { Project files }
@@ -1040,9 +1040,10 @@ begin
     end;
   end;
 
-  if AppOptions.AskForInputFPS and Subtitles.GetFormatInfoFromFile(FileName, _Format, _TimeBase) and ((_TimeBase = stbMedia) and (_Format <> sfSoftNI) and (_Format <> sfDolbyVision)) and (AFPS = -1) and // not chosen in our file dialog
+  if AppOptions.AskForInputFPS and Subtitles.GetFormatInfoFromFile(FileName, _Format, _TimeBase) and ((_TimeBase = stbMedia) and (_Format <> sfSoftNI) and (_Format <> sfDolbyVision) and
+    (_Format <> sfScenaristSCC) and (_Format <> sfMacCaptionMCC)) and (AFPS = -1) and // not chosen in our file dialog
     (not IsBinary or SameText(ExtractFileExt(FileName), '.890') or SameText(ExtractFileExt(FileName), '.cap') or
-    SameText(ExtractFileExt(FileName), '.asc')) then
+    SameText(ExtractFileExt(FileName), '.asc') or SameText(ExtractFileExt(FileName), '.pac')) then
   begin
     with frmMain.cboInputFPS do
     begin
@@ -1379,7 +1380,7 @@ var
 
 begin
   Result := False;
-  if not (AFormat in [sfITunesTimedText, sfNetflixTimedText, sfEBU]) then Exit(True);
+  if not (AFormat in [sfITunesTimedText, sfNetflixTimedText, sfEBU, sfScenaristSCC, sfMacCaptionMCC, sfPAC]) then Exit(True);
 
   if AFormat = sfITunesTimedText then
   begin
@@ -1401,6 +1402,9 @@ begin
   //   (StripNonItalicTSFormatting quita negrita, subrayado, tachado y color)
   // - EBU STL: sin negrita ni tachado (no tienen código teletexto), y el
   //   máximo de caracteres por fila (MNC) de las propiedades del formato
+  // - SCC y MCC (CEA-608/708): arriba o abajo, solo cursiva y subrayado (el
+  //   608 no tiene negrita, tachado ni otro color en pop-on de Tero)
+  // - PAC: solo cursiva ('<' y '>'); la posición y la alineación se guardan
   MaxChars := 0;
   if AFormat = sfEBU then
     MaxChars := StrToIntDef(Trim(String(Subtitles.FormatProperties^.EBU.MaxNumberDisplayableChars)), 0);
@@ -1415,10 +1419,15 @@ begin
     Txt := iff(SubtitleMode = smText, Subtitles[i].Text, Subtitles[i].Translation);
 
     // iTT y Netflix: dos líneas como máximo
-    if (AFormat <> sfEBU) and (LineCount(Txt, LineEnding) > 2) then
+    if (AFormat in [sfITunesTimedText, sfNetflixTimedText]) and (LineCount(Txt, LineEnding) > 2) then
       AddIdx(BR, i);
 
-    if AFormat <> sfEBU then
+    if AFormat in [sfScenaristSCC, sfMacCaptionMCC] then
+    begin
+      if Subtitles[i].VAlign = svaCenter then
+        AddIdx(W[swMiddleToBottom], i);
+    end
+    else if not (AFormat in [sfEBU, sfPAC]) then
     begin
       if Subtitles[i].VAlign = svaCenter then
         if AFormat = sfITunesTimedText then
@@ -1433,6 +1442,9 @@ begin
       sfITunesTimedText  : Lost := SpecTagsUsed(Txt) * [stStrikeout];
       sfNetflixTimedText : Lost := SpecTagsUsed(Txt);
       sfEBU              : Lost := SpecTagsUsed(Txt) * [stBold, stStrikeout];
+      sfScenaristSCC,
+      sfMacCaptionMCC    : Lost := SpecTagsUsed(Txt) * [stBold, stStrikeout, stColor];
+      sfPAC              : Lost := SpecTagsUsed(Txt) * [stBold, stUnderline, stStrikeout, stColor];
     else
       Lost := [];
     end;
@@ -1484,6 +1496,9 @@ begin
     case AFormat of
       sfITunesTimedText  : SpecName := 'iTunes Timed Text (iTT)';
       sfNetflixTimedText : SpecName := 'Netflix Timed Text';
+      sfScenaristSCC     : SpecName := 'Scenarist SCC (CEA-608)';
+      sfMacCaptionMCC    : SpecName := 'MacCaption MCC (CEA-608/708)';
+      sfPAC              : SpecName := 'PAC (Screen Electronics)';
     else
       SpecName := 'EBU STL';
     end;
@@ -1660,7 +1675,7 @@ end;
 
 // -----------------------------------------------------------------------------
 
-procedure SaveMarkedSubtitle(const FileName: String; const Format: TUWSubtitleFormats; const SubtitleMode: TSubtitleMode; const AEncoding: TEncoding = NIL; const AFPS: Single = -1);
+procedure SaveMarkedSubtitle(const FileName: String; const Format: TUWSubtitleFormats; const SubtitleMode: TSubtitleMode; const AEncoding: TEncoding = NIL; const AFPS: Single = -1; const AForced: Boolean = False);
 var
   _FPS      : TFPSInfo;
   _Encoding : TEncoding;
@@ -1683,8 +1698,9 @@ begin
     // copy the values, Subs owns (and disposes) its own pointer
     Subs.FormatProperties^ := Subtitles.FormatProperties^;
 
+    // AForced: the forced entries instead of the marked ones
     for i := 0 to Subtitles.Count-1 do
-      if Subtitles[i].Marked then
+      if (not AForced and Subtitles[i].Marked) or (AForced and Subtitles[i].Forced) then
         Subs.Add(Subtitles[i]);
 
     if Subs.Count > 0 then
@@ -2371,13 +2387,18 @@ end;
 
 // -----------------------------------------------------------------------------
 
-procedure ExportMarkedSubtitleWithDialog(const SubtitleMode: TSubtitleMode = smText);
+procedure ExportMarkedSubtitleWithDialog(const SubtitleMode: TSubtitleMode = smText; const AForced: Boolean = False);
 var
   SD : TSaveDialog;
   CD : TfrmCustomFileDlg;
   s  : String;
 begin
-  if GetSubtitleMarkedCount = 0 then
+  if AForced and (GetSubtitleForcedCount = 0) then
+  begin
+    ShowErrorMessageDialog(lngNoEntriesForced);
+    Exit;
+  end
+  else if not AForced and (GetSubtitleMarkedCount = 0) then
   begin
     ShowErrorMessageDialog(lngNoEntriesMarked);
     Exit;
@@ -2392,7 +2413,7 @@ begin
       begin
         s := EnsureSaveFileExt(CD.FileName, GetSubtitleFormatExt(CD.Format), Subtitles.FillDialogFilter(''));
         if not s.IsEmpty then
-          SaveMarkedSubtitle(s, CD.Format, SubtitleMode, CD.Encoding, CD.FPS);
+          SaveMarkedSubtitle(s, CD.Format, SubtitleMode, CD.Encoding, CD.FPS, AForced);
       end;
     finally
       CD.Free;
@@ -2412,7 +2433,7 @@ begin
       begin
         s := EnsureSaveFileExt(SD.FileName, GetSubtitleFormatExt(TUWSubtitleFormats(SD.FilterIndex)), SD.Filter);
         if not s.IsEmpty then
-          SaveMarkedSubtitle(s, TUWSubtitleFormats(SD.FilterIndex), SubtitleMode);
+          SaveMarkedSubtitle(s, TUWSubtitleFormats(SD.FilterIndex), SubtitleMode, NIL, -1, AForced);
       end;
     finally
       SD.Free;
@@ -2796,6 +2817,12 @@ begin
       // ones of the project were restored to the cache before it was opened)
       if st.IndexOfName('Thumbnails') >= 0 then
         actShowThumbnails.Checked := st.Values['Thumbnails'] = '1';
+      // with the frame of the shot change shown over its line (Settings >
+      // Media player) the row of thumbnails is not needed: hidden, even if
+      // the project was saved with it (tester list of 26/12). They can still
+      // be shown from View or the menu of the timeline
+      if MPVOptions.ShotChangePreview then
+        actShowThumbnails.Checked := False;
       if actShowThumbnails.Checked <> WAVE.DrawThumbnail then
         actShowThumbnailsExecute(NIL)
       else if CropChanged and WAVE.DrawThumbnail then
