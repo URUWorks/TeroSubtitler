@@ -47,6 +47,7 @@ procedure VSTSelectNode(const AVST: TLazVirtualStringTree; const ANode: PVirtual
 procedure VSTSelectNodes(const AVST: TLazVirtualStringTree; const AIdxs: TIntegerDynArray; const AClear: Boolean); overload;
 procedure VSTSelectNodes(const AVST: TLazVirtualStringTree; const AFrom, ATo: Integer; const AClear: Boolean); overload;
 procedure VSTMarkEntries(const AVST: TLazVirtualStringTree; const Value: Boolean = True);
+procedure VSTForceEntries(const AVST: TLazVirtualStringTree; const Value: Boolean = True);
 procedure VSTJumpToNextMarkedEntry(const AVST: TLazVirtualStringTree; const AForward: Boolean = True);
 procedure VSTJumpToNextEmptyEntry(const AVST: TLazVirtualStringTree; const AForward: Boolean = True);
 procedure VSTJumpToNextNoteEntry(const AVST: TLazVirtualStringTree; const AForward: Boolean = True);
@@ -391,6 +392,33 @@ begin
       end;
       Invalidate;
       UndoInstance.IncrementUndoGroup;
+    end;
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure VSTForceEntries(const AVST: TLazVirtualStringTree; const Value: Boolean = True);
+var
+  Run : PVirtualNode;
+  Changed : Boolean;
+begin
+  Changed := False;
+  with AVST do
+    if SelectedCount > 0 then
+    begin
+      Run := GetFirstSelected;
+      while Assigned(Run) do
+      begin
+        if Subtitles[Run^.Index].Forced <> Value then
+        begin
+          UndoInstance.AddUndo(utSubtitleChange, Run^.Index, Subtitles[Run^.Index], False);
+          Subtitles.ItemPointer[Run^.Index]^.Forced := Value;
+          Changed := True;
+        end;
+        Run := GetNextSelected(Run);
+      end;
+      Invalidate;
+      if Changed then UndoInstance.IncrementUndoGroup;
     end;
 end;
 
