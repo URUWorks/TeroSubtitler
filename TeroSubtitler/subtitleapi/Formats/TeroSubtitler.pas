@@ -179,6 +179,8 @@ begin
 
                 if Node.Attributes.GetNamedItem('marked') <> NIL then
                   Marked := StrToBoolDef(Node.Attributes.GetNamedItem('marked').NodeValue, False);
+                if Node.Attributes.GetNamedItem('forced') <> NIL then
+                  Forced := StrToBoolDef(Node.Attributes.GetNamedItem('forced').NodeValue, False);
                 if Node.Attributes.GetNamedItem('notes') <> NIL then
                   Notes  := Node.Attributes.GetNamedItem('notes').NodeValue;
                 if Node.Attributes.GetNamedItem('actor') <> NIL then
@@ -281,6 +283,8 @@ begin
         TDOMElement(Element).SetAttribute('valign', Integer(Subtitles[i].VAlign).ToString);
       if Subtitles[i].Marked then
         TDOMElement(Element).SetAttribute('marked', Subtitles[i].Marked.ToString);
+      if Subtitles[i].Forced then
+        TDOMElement(Element).SetAttribute('forced', Subtitles[i].Forced.ToString);
       if not Subtitles[i].Notes.IsEmpty then
         TDOMElement(Element).SetAttribute('notes', Subtitles[i].Notes);
       if not Subtitles[i].Actor.IsEmpty then
