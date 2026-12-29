@@ -7626,14 +7626,14 @@ msgstr ""
 msgid "Information..."
 msgstr ""
 
-#. Where: Main window, menu File > Import > Hardcoded subtitles (OCR)...; menu Media > Hardcoded subtitles (OCR)...
+#. Where: Main window, menu File > Import > Hardcoded subtitles (OCR)...
 #. What: command (category Video)
 #. Description: Finds the subtitles that are part of the image of the open video (burned in, not a separate track) and reads them with OCR (Tesseract), like the subtitles of a Blu-ray or a DVD.
 #: tfrmmain.actvideoocr.caption
 msgid "Hardcoded subtitles (OCR)..."
 msgstr ""
 
-#. Where: Main window, menu File > Import > Hardcoded subtitles (OCR)...; menu Media > Hardcoded subtitles (OCR)...
+#. Where: Main window, menu File > Import > Hardcoded subtitles (OCR)...
 #. What: tooltip of the command "Hardcoded subtitles (OCR)..." (category Video)
 #: tfrmmain.actvideoocr.hint
 msgid "Read with OCR the subtitles that are part of the image of the video"
