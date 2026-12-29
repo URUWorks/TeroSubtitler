@@ -1,0 +1,301 @@
+object frmEmbedSubtitles: TfrmEmbedSubtitles
+  Left = 240
+  Height = 470
+  Top = 118
+  Width = 860
+  BorderIcons = []
+  BorderStyle = bsSingle
+  Caption = 'Video with subtitle tracks'
+  ClientHeight = 470
+  ClientWidth = 860
+  DesignTimePPI = 120
+  Position = poMainFormCenter
+  LCLVersion = '4.2.0.0'
+  OnClose = FormClose
+  OnCloseQuery = FormCloseQuery
+  OnCreate = FormCreate
+  OnShow = FormShow
+  object lblVideo: TLabel
+    AnchorSideLeft.Control = Owner
+    AnchorSideTop.Control = edtVideo
+    AnchorSideTop.Side = asrCenter
+    Left = 10
+    Height = 20
+    Top = 14
+    Width = 38
+    BorderSpacing.Left = 10
+    Caption = 'Video'
+  end
+  object edtVideo: TEdit
+    AnchorSideTop.Control = btnVideo
+    AnchorSideRight.Control = btnVideo
+    Left = 150
+    Height = 28
+    Top = 10
+    Width = 499
+    Anchors = [akTop, akLeft, akRight]
+    BorderSpacing.Right = 6
+    ReadOnly = True
+    TabOrder = 0
+  end
+  object btnVideo: TButton
+    AnchorSideTop.Control = Owner
+    AnchorSideRight.Control = Owner
+    AnchorSideRight.Side = asrBottom
+    Left = 655
+    Height = 29
+    Top = 10
+    Width = 60
+    Anchors = [akTop, akRight]
+    BorderSpacing.Top = 10
+    BorderSpacing.Right = 10
+    Caption = '...'
+    TabOrder = 1
+    OnClick = btnVideoClick
+  end
+  object VST: TLazVirtualStringTree
+    AnchorSideLeft.Control = Owner
+    AnchorSideTop.Control = btnVideo
+    AnchorSideTop.Side = asrBottom
+    AnchorSideRight.Control = Owner
+    AnchorSideRight.Side = asrBottom
+    Left = 10
+    Height = 190
+    Top = 49
+    Width = 705
+    Anchors = [akTop, akLeft, akRight]
+    BorderSpacing.Left = 10
+    BorderSpacing.Top = 10
+    BorderSpacing.Right = 10
+    Header.AutoSizeIndex = 0
+    Header.Columns = <>
+    Header.MainColumn = -1
+    Header.Options = [hoColumnResize, hoOwnerDraw, hoShowSortGlyphs, hoVisible]
+    TabOrder = 2
+    TreeOptions.MiscOptions = [toCheckSupport, toFullRepaintOnResize, toInitOnSave, toWheelPanning]
+    TreeOptions.PaintOptions = [toHideFocusRect, toThemeAware, toUseBlendedImages]
+    TreeOptions.SelectionOptions = [toFullRowSelect, toSimpleDrawSelection]
+    TreeOptions.StringOptions = []
+    OnAdvancedHeaderDraw = VSTAdvancedHeaderDraw
+    OnChecked = VSTChecked
+    OnFocusChanged = VSTFocusChanged
+    OnGetText = VSTGetText
+    OnPaintText = VSTPaintText
+    OnHeaderDrawQueryElements = VSTHeaderDrawQueryElements
+    OnInitNode = VSTInitNode
+    OnResize = VSTResize
+  end
+  object btnAdd: TButton
+    AnchorSideLeft.Control = VST
+    AnchorSideTop.Control = VST
+    AnchorSideTop.Side = asrBottom
+    Left = 10
+    Height = 32
+    Hint = 'Adds a subtitle file as a new track: any format Tero opens, or Blu-ray (.sup) and VobSub (.idx + .sub) images'
+    Top = 247
+    Width = 114
+    AutoSize = True
+    BorderSpacing.Top = 8
+    Caption = 'Add file...'
+    Constraints.MinWidth = 114
+    ParentShowHint = False
+    ShowHint = True
+    TabOrder = 3
+    OnClick = btnAddClick
+  end
+  object btnRemove: TButton
+    AnchorSideLeft.Control = btnAdd
+    AnchorSideLeft.Side = asrBottom
+    AnchorSideTop.Control = btnAdd
+    Left = 130
+    Height = 32
+    Top = 247
+    Width = 114
+    AutoSize = True
+    BorderSpacing.Left = 6
+    Caption = 'Remove'
+    Constraints.MinWidth = 114
+    Enabled = False
+    TabOrder = 4
+    OnClick = btnRemoveClick
+  end
+  object lblLanguage: TLabel
+    AnchorSideLeft.Control = VST
+    AnchorSideTop.Control = cboLanguage
+    AnchorSideTop.Side = asrCenter
+    Left = 10
+    Height = 20
+    Top = 297
+    Width = 66
+    Caption = 'Language'
+  end
+  object cboLanguage: TComboBox
+    AnchorSideTop.Control = btnAdd
+    AnchorSideTop.Side = asrBottom
+    Left = 150
+    Height = 28
+    Top = 293
+    Width = 250
+    AutoComplete = True
+    AutoCompleteText = [cbactEnabled, cbactEndOfLineComplete, cbactSearchAscending]
+    BorderSpacing.Top = 14
+    DropDownCount = 16
+    ItemHeight = 20
+    Style = csDropDownList
+    TabOrder = 5
+    OnChange = cboLanguageChange
+  end
+  object lblTitle: TLabel
+    AnchorSideLeft.Control = cboLanguage
+    AnchorSideLeft.Side = asrBottom
+    AnchorSideTop.Control = cboLanguage
+    AnchorSideTop.Side = asrCenter
+    Left = 420
+    Height = 20
+    Top = 297
+    Width = 30
+    BorderSpacing.Left = 20
+    Caption = 'Title'
+  end
+  object edtTitle: TEdit
+    AnchorSideLeft.Control = lblTitle
+    AnchorSideLeft.Side = asrBottom
+    AnchorSideTop.Control = cboLanguage
+    AnchorSideRight.Control = VST
+    AnchorSideRight.Side = asrBottom
+    Left = 456
+    Height = 28
+    Hint = 'The name of the track that players show, for example "Signs" or "SDH"'
+    Top = 293
+    Width = 259
+    Anchors = [akTop, akLeft, akRight]
+    BorderSpacing.Left = 6
+    ParentShowHint = False
+    ShowHint = True
+    TabOrder = 6
+    OnChange = edtTitleChange
+  end
+  object chkDefault: TCheckBox
+    AnchorSideLeft.Control = cboLanguage
+    AnchorSideTop.Control = cboLanguage
+    AnchorSideTop.Side = asrBottom
+    Left = 150
+    Height = 24
+    Hint = 'Players turn this track on when the video is opened. Only one track can be the default one'
+    Top = 331
+    Width = 107
+    BorderSpacing.Top = 10
+    Caption = 'Default track'
+    ParentShowHint = False
+    ShowHint = True
+    TabOrder = 7
+    OnChange = chkDefaultChange
+  end
+  object chkForced: TCheckBox
+    AnchorSideLeft.Control = chkDefault
+    AnchorSideLeft.Side = asrBottom
+    AnchorSideTop.Control = chkDefault
+    Left = 277
+    Height = 24
+    Hint = 'For signs and dialogue in another language: players show it even when subtitles are off'
+    Top = 331
+    Width = 69
+    BorderSpacing.Left = 20
+    Caption = 'Forced'
+    ParentShowHint = False
+    ShowHint = True
+    TabOrder = 8
+    OnChange = chkForcedChange
+  end
+  object lblFormat: TLabel
+    AnchorSideLeft.Control = VST
+    AnchorSideTop.Control = cboFormat
+    AnchorSideTop.Side = asrCenter
+    Left = 10
+    Height = 20
+    Top = 373
+    Width = 54
+    Caption = 'Save as'
+  end
+  object cboFormat: TComboBox
+    AnchorSideLeft.Control = cboLanguage
+    AnchorSideTop.Control = chkDefault
+    AnchorSideTop.Side = asrBottom
+    Left = 150
+    Height = 28
+    Hint = 'The video and the audio are copied as they are, without re-encoding. Matroska keeps the ASS styles and the image subtitles; MP4 and MOV only keep the text'
+    Top = 369
+    Width = 250
+    BorderSpacing.Top = 14
+    ItemHeight = 20
+    ParentShowHint = False
+    ShowHint = True
+    Style = csDropDownList
+    TabOrder = 9
+    OnChange = cboFormatChange
+  end
+  object lblState: TLabel
+    AnchorSideLeft.Control = VST
+    AnchorSideTop.Control = btnClose
+    AnchorSideTop.Side = asrCenter
+    AnchorSideRight.Control = btnCreate
+    Left = 10
+    Height = 20
+    Top = 434
+    Width = 459
+    Anchors = [akTop, akLeft, akRight]
+    AutoSize = False
+    BorderSpacing.Right = 12
+    ParentColor = False
+    WordWrap = False
+  end
+  object prbProgress: TProgressBar
+    AnchorSideLeft.Control = VST
+    AnchorSideTop.Control = btnClose
+    AnchorSideTop.Side = asrCenter
+    AnchorSideRight.Control = btnCreate
+    Left = 10
+    Height = 20
+    Top = 434
+    Width = 459
+    Anchors = [akTop, akLeft, akRight]
+    BorderSpacing.Right = 12
+    TabOrder = 12
+    Visible = False
+  end
+  object btnCreate: TButton
+    AnchorSideRight.Control = btnClose
+    AnchorSideBottom.Control = btnClose
+    AnchorSideBottom.Side = asrBottom
+    Left = 481
+    Height = 32
+    Top = 428
+    Width = 114
+    Anchors = [akRight, akBottom]
+    AutoSize = True
+    BorderSpacing.Right = 6
+    Caption = 'Save...'
+    Constraints.MinWidth = 114
+    Default = True
+    Enabled = False
+    TabOrder = 10
+    OnClick = btnCreateClick
+  end
+  object btnClose: TButton
+    AnchorSideRight.Control = Owner
+    AnchorSideRight.Side = asrBottom
+    AnchorSideBottom.Control = Owner
+    AnchorSideBottom.Side = asrBottom
+    Left = 601
+    Height = 32
+    Top = 428
+    Width = 114
+    Anchors = [akRight, akBottom]
+    BorderSpacing.Right = 10
+    BorderSpacing.Bottom = 10
+    Cancel = True
+    Caption = 'Close'
+    TabOrder = 11
+    OnClick = btnCloseClick
+  end
+end
