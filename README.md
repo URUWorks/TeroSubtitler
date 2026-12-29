@@ -73,7 +73,7 @@ Open source OCR engine, used to import Blu-ray SUP subtitles.
 
 ## Compiling
 
-Tero Subtitler is built with [Lazarus](https://www.lazarus-ide.org/) **5.0** and FPC **3.2.4** (the nightly builds use Lazarus 5.0RC1 with FPC 3.2.4RC2; FPC 3.2.2 also works on Linux). The [Nightly workflow](.github/workflows/nightly.yml) is the reference: it builds every platform from scratch.
+Tero Subtitler is built with [Lazarus](https://www.lazarus-ide.org/) **5.0** and FPC **3.2.4** (the nightly builds use Lazarus 5.0RC2 with FPC 3.2.4; FPC 3.2.2 also works on Linux). The [Nightly workflow](.github/workflows/nightly.yml) is the reference: it builds every platform from scratch.
 
 ### 1. Get the sources, with the submodules
 
