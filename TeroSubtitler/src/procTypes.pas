@@ -118,11 +118,13 @@ const
     (FPS: 120.0;  Mode: tcNDF)
   );
 
-  TVideoExts : array[0..22] of String =
+  // (a video with another extension was opened as a subtitle when dropped)
+  TVideoExts : array[0..34] of String =
   (
     '.avi', '.mp4', '.mpg', '.mpeg', '.mkv', '.webm', '.flv', '.ogv', '.ogg',
     '.mov', '.qt', '.wmv', '.rm', '.rmvb', '.asf', '.m4v', '.m4p', '.mpv',
-    '.mpe', '.nsv', '.divx', '.vob', '.dat'
+    '.mpe', '.nsv', '.divx', '.vob', '.dat', '.mxf', '.ts', '.m2ts', '.mts',
+    '.m2t', '.m2v', '.m1v', '.3gp', '.3g2', '.f4v', '.dv', '.y4m'
   );
 
   TVideoWebExts : array[0..2] of String =
@@ -130,10 +132,11 @@ const
     '.mp4', '.ogg', '.webm'
   );
 
-  TAudioExts : array[0..14] of String =
+  TAudioExts : array[0..25] of String =
   (
     '.mp3', '.aac', '.flac', '.ac3', '.wma', '.ogg', '.mpa', '.m4a', '.m4b',
-    '.ape', '.aiff', '.mka', '.opus', '.adts', '.wav'
+    '.ape', '.aiff', '.mka', '.opus', '.adts', '.wav', '.eac3', '.dts', '.aif',
+    '.caf', '.wv', '.mp2', '.amr', '.m1a', '.m2a', '.oga', '.thd'
   );
 
   TWaveformAudioExts : array[0..1] of String =
