@@ -230,6 +230,33 @@ end;
 
 //------------------------------------------------------------------------------
 
+function TUWWaveformDisplayer.SceneChangeInFrame(const ATimeMS: Integer): Boolean;
+var
+  I, HalfFrame : Integer;
+begin
+  // a shot change in the same frame as ATimeMS: within half a frame, whatever
+  // the zoom (FindSceneChangeIndexAt also takes a few pixels). Insert shot
+  // change is not offered there (tester list of 26/12)
+  Result := False;
+  if Length(FSceneChangeList) = 0 then Exit;
+
+  if (FFPS > 0) then
+    HalfFrame := Max(1, Trunc(500 / FFPS))
+  else
+    HalfFrame := 20;
+
+  I := GetNextSceneChangeIndex(ATimeMS);
+  // I is the first one >= ATimeMS, I-1 the last one < ATimeMS
+  if (I >= 0) and (I <= High(FSceneChangeList)) and
+    (FSceneChangeList[I] - ATimeMS <= HalfFrame) then
+    Exit(True);
+  if (I > 0) and (I-1 <= High(FSceneChangeList)) and
+    (ATimeMS - FSceneChangeList[I-1] <= HalfFrame) then
+    Exit(True);
+end;
+
+//------------------------------------------------------------------------------
+
 function TUWWaveformDisplayer.ContainsSceneChange(const AStart, AStop: Integer): Boolean;
 var
   I : Integer;
