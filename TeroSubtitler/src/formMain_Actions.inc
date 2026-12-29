@@ -1592,7 +1592,7 @@ begin
       b := FocIdx > 0
     else if A = actSelectCurrentToEnd then
       b := (FocIdx >= 0) and (FocIdx < Integer(VST.RootNodeCount)-1)
-    else if (A = actTranslate) or (A = actSpellCheck) or (A = actTTS) or
+    else if (A = actTranslate) or (A = actSpellCheck) or (A = actAIReview) or (A = actTTS) or
       (A = actExportTextOnly) or (A = actExportCustomTextFormat) or
       (A = actExportCustomImageFormat) or (A = actExportSUP) then
       // nothing to export without text (they were enabled in an empty
@@ -1677,6 +1677,48 @@ begin
         Break;
       end;
   (Sender as TAction).Enabled := b;
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure TfrmMain.actExportForcedSubtitlesUpdate(Sender: TObject);
+var
+  i: Integer;
+  b: Boolean;
+begin
+  b := False;
+  if ActionsByValEnabled(Sender as TAction) then
+    for i := 0 to Subtitles.Count-1 do
+      if Subtitles[i].Forced then
+      begin
+        b := True;
+        Break;
+      end;
+  (Sender as TAction).Enabled := b;
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure TfrmMain.actForcedEntryUpdate(Sender: TObject);
+var
+  Run: PVirtualNode;
+  AllForced: Boolean;
+begin
+  AllForced := VST.SelectedCount > 0;
+  actForcedEntry.Enabled := ActionsByValEnabled(actForcedEntry) and (Subtitles.Count > 0) and (VST.SelectedCount > 0);
+  if actForcedEntry.Enabled then
+  begin
+    Run := VST.GetFirstSelected;
+    while Assigned(Run) and AllForced do
+    begin
+      if Subtitles.ValidIndex(Run^.Index) and not Subtitles[Run^.Index].Forced then
+        AllForced := False;
+      Run := VST.GetNextSelected(Run);
+    end;
+  end
+  else
+    AllForced := False;
+  actForcedEntry.Checked := AllForced;
 end;
 
 // -----------------------------------------------------------------------------
@@ -2217,6 +2259,13 @@ end;
 
 // -----------------------------------------------------------------------------
 
+procedure TfrmMain.actAIReviewExecute(Sender: TObject);
+begin
+  ShowAIReview;
+end;
+
+// -----------------------------------------------------------------------------
+
 procedure TfrmMain.actInsertCurrentTimeExecute(Sender: TObject);
 begin
   if (Workspace.ViewMode = vmTranscription) and (MPV.Core.GetMediaLenInMs > 0) and
@@ -2271,6 +2320,13 @@ end;
 
 // -----------------------------------------------------------------------------
 
+procedure TfrmMain.actAudioSyncExecute(Sender: TObject);
+begin
+  ShowAudioSync;
+end;
+
+// -----------------------------------------------------------------------------
+
 procedure TfrmMain.actBatchConvertExecute(Sender: TObject);
 begin
   ShowBatchConvert;
@@ -2305,13 +2361,24 @@ var
 begin
   OldList := Copy(WAVE.GetSceneChangeList);
   with WAVE do
-    if IsTimeLineEnabled then
+    // not a second one in the same frame (by the shortcut too)
+    if IsTimeLineEnabled and not SceneChangeInFrame(CursorPosMS) then
     begin
       InsertSceneChange(CursorPosMS);
       // to the cache of the video: they are loaded again with it
       SaveShotChangesCache;
       UndoInstance.AddUndoShotChanges(OldList);
     end;
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure TfrmMain.actInsertShotChangeUpdate(Sender: TObject);
+begin
+  // greyed out when there is already a shot change in the frame of the
+  // cursor (tester list of 26/12)
+  actInsertShotChange.Enabled := WAVE.IsTimeLineEnabled and
+    not WAVE.SceneChangeInFrame(WAVE.CursorPosMS);
 end;
 
 // -----------------------------------------------------------------------------
@@ -2461,6 +2528,14 @@ end;
 
 // -----------------------------------------------------------------------------
 
+procedure TfrmMain.actShowSpectrogramExecute(Sender: TObject);
+begin
+  // under the wave, which is drawn translucent over it
+  WAVE.ShowSpectrogram := actShowSpectrogram.Checked;
+end;
+
+// -----------------------------------------------------------------------------
+
 // the thumbnails are a cache in the temp folder: delete the ones of this video
 // and generate them again
 procedure TfrmMain.actRegenerateThumbnailsExecute(Sender: TObject);
@@ -2522,6 +2597,27 @@ begin
     ExportMarkedSubtitleWithDialog(smTranslation)
   else
     ExportMarkedSubtitleWithDialog;
+end;
+
+// -----------------------------------------------------------------------------
+
+// File > Export > Forced subtitles only: the entries marked as forced, for
+// the file of forced subtitles a delivery asks apart
+procedure TfrmMain.actExportForcedSubtitlesExecute(Sender: TObject);
+begin
+  if Workspace.TranslatorMode then
+    ExportMarkedSubtitleWithDialog(smTranslation, True)
+  else
+    ExportMarkedSubtitleWithDialog(smText, True);
+end;
+
+// -----------------------------------------------------------------------------
+
+// Entries > Forced subtitle: checked when all the selected entries are
+// forced; then it takes the mark away, if not it puts it on all of them
+procedure TfrmMain.actForcedEntryExecute(Sender: TObject);
+begin
+  VSTForceEntries(VST, not actForcedEntry.Checked);
 end;
 
 // -----------------------------------------------------------------------------
@@ -2787,6 +2883,13 @@ end;
 
 // -----------------------------------------------------------------------------
 
+procedure TfrmMain.actVideoOCRExecute(Sender: TObject);
+begin
+  ShowVideoOCR;
+end;
+
+// -----------------------------------------------------------------------------
+
 procedure TfrmMain.actImportFromVideoExecute(Sender: TObject);
 begin
   // Stream extractor, with the video open in Tero: "Open in Tero" opens the
@@ -2985,6 +3088,13 @@ end;
 
 // -----------------------------------------------------------------------------
 
+procedure TfrmMain.actEmbedSubtitlesExecute(Sender: TObject);
+begin
+  ShowEmbedSubtitles;
+end;
+
+// -----------------------------------------------------------------------------
+
 procedure TfrmMain.actGenerateBlankVideoExecute(Sender: TObject);
 begin
   ShowGenerateBlankVideo;
@@ -3134,6 +3244,30 @@ end;
 
 procedure TfrmMain.actAudioFilterSurroundExecute(Sender: TObject);
 begin
+  MPVSetAudioFilters;
+end;
+
+// -----------------------------------------------------------------------------
+
+// Video > Safe area: the frames over the video, to see that the text and
+// the important picture stay inside them
+procedure TfrmMain.actSafeAreaExecute(Sender: TObject);
+begin
+  if actSafeAreaEBU.Checked then
+    MPVOptions.SafeArea := saEBU
+  else if actSafeAreaClassic.Checked then
+    MPVOptions.SafeArea := saClassic
+  else
+    MPVOptions.SafeArea := saNone;
+  MPVUpdateSafeArea;
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure TfrmMain.actAudioChannelExecute(Sender: TObject);
+begin
+  // Media > Audio channel: listen to only one channel of a stereo track
+  // (e.g. a different language on each side)
   MPVSetAudioFilters;
 end;
 
