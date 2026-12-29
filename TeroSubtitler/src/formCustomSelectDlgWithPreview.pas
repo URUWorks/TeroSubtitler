@@ -55,7 +55,7 @@ var
 implementation
 
 uses
-  procTypes, procWorkspace, UWSystem.Encoding;
+  procTypes, procWorkspace, UWSystem.Encoding, Math;
 
 {$R *.lfm}
 
@@ -98,19 +98,31 @@ end;
 // -----------------------------------------------------------------------------
 
 procedure TfrmCustomSelectDlgWithPreview.ReadFileBuffer(const AFileName: String);
+const
+  MaxPreviewSize = 256 * 1024; // the preview only needs the start of the file
 var
   Stream : TStream;
-  Size   : Integer;
+  Size   : Int64;
 begin
+  SetLength(PrevBuffer, 0);
   if AFileName.IsEmpty or not FileExists(AFileName) then Exit;
 
-  Stream := TFileStream.Create(AFileName, fmOpenRead or fmShareDenyWrite);
+  // the whole file was read: an empty file (PrevBuffer[0]) or a big one (a
+  // video of more than 2 GB, its size in an Integer) gave a range check error
   try
-    Size := Stream.Size - Stream.Position;
-    SetLength(PrevBuffer, Size);
-    Stream.Read(PrevBuffer[0], Size);
-  finally
-    Stream.Free;
+    Stream := TFileStream.Create(AFileName, fmOpenRead or fmShareDenyWrite);
+    try
+      Size := Min(Stream.Size - Stream.Position, MaxPreviewSize);
+      if Size > 0 then
+      begin
+        SetLength(PrevBuffer, Size);
+        SetLength(PrevBuffer, Stream.Read(PrevBuffer[0], Size));
+      end;
+    finally
+      Stream.Free;
+    end;
+  except
+    SetLength(PrevBuffer, 0);
   end;
 
   lstItemsSelectionChange(NIL, False);
