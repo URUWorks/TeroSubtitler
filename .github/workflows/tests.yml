@@ -6,6 +6,7 @@ name: Tests
 # same entries. Runs when the formats or the shared code change, on pull
 # requests too, and by hand. The formats that fail today are listed in
 # known-failures.txt, so it fails only for a new regression.
+# Also the automatic sync with the audio (TeroSubtitler/tests/audiosync).
 
 on:
   push:
@@ -13,12 +14,14 @@ on:
       - main
     paths:
       - 'TeroSubtitler/subtitleapi/**'
+      - 'TeroSubtitler/src/procAudioSync.pas'
       - 'TeroSubtitler/common/**'
       - 'TeroSubtitler/tests/**'
       - '.github/workflows/tests.yml'
   pull_request:
     paths:
       - 'TeroSubtitler/subtitleapi/**'
+      - 'TeroSubtitler/src/procAudioSync.pas'
       - 'TeroSubtitler/common/**'
       - 'TeroSubtitler/tests/**'
       - '.github/workflows/tests.yml'
@@ -63,3 +66,24 @@ jobs:
 
       - name: Round trip of every format
         run: ./TeroSubtitler/tests/subtitleapi/roundtrip -v
+
+  audiosync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install Free Pascal
+        run: |
+          sudo apt-get update >/dev/null
+          sudo apt-get install -y fpc >/dev/null
+
+      # a synthetic dialogue moved and stretched by known amounts
+      - name: Sync with audio
+        run: |
+          cd TeroSubtitler/tests/audiosync
+          mkdir -p lib
+          fpc -O2 -Fu../../src -FUlib audiosync.lpr
+          ./audiosync
