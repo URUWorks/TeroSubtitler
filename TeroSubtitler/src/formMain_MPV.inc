@@ -31,6 +31,7 @@ begin
   MPVUpdateMediaTitle(True);
   MPVOptions.EndTime := 0;
   SetStatusBarText('');
+  MPVUpdateSafeArea; // without video: away
 
   // This runs inside the mpv event thread Synchronize: a modal dialog here
   // blocks that thread, and closing the media meanwhile (it waits for the
@@ -284,6 +285,9 @@ begin
   MPV.Core.ShowOverlayText('');
   MPVSetFilters;
   MPVSetPanAndScan(actPanAndScan.Checked);
+  // a new file: the overlay is sent again
+  MPVUpdateSafeArea(True);
+  MPVQueueSafeAreaUpdate;
   // the crop is kept if the same file is reloaded, removed with another one
   actVARAutoCrop.Checked := (not MPV.Core.VideoCrop.IsEmpty);
 
@@ -388,9 +392,19 @@ end;
 
 // -----------------------------------------------------------------------------
 
+// the safe area follows the size of the video in the window
+procedure TfrmMain.MPVResize(Sender: TObject);
+begin
+  MPVQueueSafeAreaUpdate;
+end;
+
+// -----------------------------------------------------------------------------
+
 procedure TfrmMain.MPVTracksReconfigured(Sender: TObject);
 begin
   UpdateMediaAudioControls;
+  // the size of the video can change (another stream, a crop...)
+  MPVQueueSafeAreaUpdate;
   FillMenuWithAudioStreams(mnuVideoAudioStream);
 
   // the fps of the video can be known only now, not when the file was
