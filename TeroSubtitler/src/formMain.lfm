@@ -2634,14 +2634,23 @@ object frmMain: TfrmMain
         object MenuItem219: TMenuItem
           Action = actVAR43
         end
+        object mnuVideoAR1661: TMenuItem
+          Action = actVAR1661
+        end
         object MenuItem220: TMenuItem
           Action = actVAR169
+        end
+        object mnuVideoAR1751: TMenuItem
+          Action = actVAR1751
         end
         object MenuItem217: TMenuItem
           Action = actVAR1851
         end
         object MenuItem221: TMenuItem
           Action = actVAR2351
+        end
+        object mnuVideoAR2391: TMenuItem
+          Action = actVAR2391
         end
         object Separator38: TMenuItem
           Caption = '-'
@@ -2772,9 +2781,6 @@ object frmMain: TfrmMain
       end
       object MenuItem8: TMenuItem
         Action = actShotChanges
-      end
-      object mnuVideoOCR: TMenuItem
-        Action = actVideoOCR
       end
       object mnuVideoDolbyVision: TMenuItem
         Action = actDolbyVision
@@ -5084,6 +5090,24 @@ object frmMain: TfrmMain
       Category = 'Video'
       Caption = '2.35:1'
       OnExecute = actVAR2351Execute
+    end
+    object actVAR1661: TAction
+      Tag = 4
+      Category = 'Video'
+      Caption = '1.66:1'
+      OnExecute = actVAR1661Execute
+    end
+    object actVAR1751: TAction
+      Tag = 4
+      Category = 'Video'
+      Caption = '1.75:1'
+      OnExecute = actVAR1751Execute
+    end
+    object actVAR2391: TAction
+      Tag = 4
+      Category = 'Video'
+      Caption = '2.39:1'
+      OnExecute = actVAR2391Execute
     end
     object actVARAutoCrop: TAction
       Tag = 4

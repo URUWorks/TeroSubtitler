@@ -104,7 +104,6 @@ type
     actDistributeEntriesEvenly: TAction;
     actImportSUP: TAction;
     actVideoOCR: TAction;
-    mnuVideoOCR: TMenuItem;
     mnuFileImportVideoOCR: TMenuItem;
     actImportFromVideo: TAction;
     actImportPlainText: TAction;
@@ -155,6 +154,12 @@ type
     actVAR1851: TAction;
     actVARCycle: TAction;
     actVAR2351: TAction;
+    actVAR1661: TAction;
+    actVAR1751: TAction;
+    actVAR2391: TAction;
+    mnuVideoAR1661: TMenuItem;
+    mnuVideoAR1751: TMenuItem;
+    mnuVideoAR2391: TMenuItem;
     actVARAutoCrop: TAction;
     actVAR169: TAction;
     actVAR43: TAction;
@@ -1470,6 +1475,9 @@ type
     procedure actVAR169Execute(Sender: TObject);
     procedure actVAR1851Execute(Sender: TObject);
     procedure actVAR2351Execute(Sender: TObject);
+    procedure actVAR1661Execute(Sender: TObject);
+    procedure actVAR1751Execute(Sender: TObject);
+    procedure actVAR2391Execute(Sender: TObject);
     procedure actVARAutoCropExecute(Sender: TObject);
     procedure actVARCycleExecute(Sender: TObject);
     procedure actPanAndScanExecute(Sender: TObject);
@@ -2058,7 +2066,7 @@ begin
 
         if Delta = 0 then Exit; // e.g. the second change event of the arrow keys
 
-        if not VSTShiftSelectedTimes(VST, Tag, Delta, Block) then
+        if not VSTShiftSelectedTimes(VST, Tag, Delta, Block, ssAlt in GetKeyShiftState) then
         begin
           // some entry can't move further: nothing changed, show it again
           DoBeep;
