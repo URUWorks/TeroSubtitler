@@ -362,7 +362,7 @@ The buttons under the video also let you change the **playback speed** and turn 
 
 ## Picture and sound options {#picture-and-sound-options}
 
-- **Aspect ratio**: Default, 4:3, 16:9, 1.85:1, 2.35:1, **Auto-crop** (removes black bars detected in the current frame) and **Pan-and-scan**.
+- **Aspect ratio**: Default, 4:3, 1.66:1, 16:9, 1.75:1, 1.85:1, 2.35:1, 2.39:1, **Auto-crop** (removes black bars detected in the current frame) and **Pan-and-scan**.
 - **Audio stream**: choose the audio track when the video has several.
 - **Audio channel**: Both channels, Left channel only or Right channel only. With one of the sides, it is heard in both speakers: useful when a stereo track has a different language (or the dialogue and the music) on each side. It is also in the menu of the video.
 - **Audio filters**: Dialogue enhance, Speech normalizer and Surround, useful to hear quiet dialogue.

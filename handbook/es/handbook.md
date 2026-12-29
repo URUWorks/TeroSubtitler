@@ -362,7 +362,7 @@ Los botones bajo el vídeo permiten además cambiar la **velocidad de reproducci
 
 ## Opciones de imagen y sonido {#picture-and-sound-options}
 
-- **Relación de aspecto**: Predeterminada, 4:3, 16:9, 1.85:1, 2.35:1, **Recorte automático** (quita las barras negras detectadas en el fotograma actual) y **Barrido panorámico**.
+- **Relación de aspecto**: Predeterminada, 4:3, 1.66:1, 16:9, 1.75:1, 1.85:1, 2.35:1, 2.39:1, **Recorte automático** (quita las barras negras detectadas en el fotograma actual) y **Barrido panorámico**.
 - **Pista de audio**: elige la pista de audio cuando el vídeo tiene varias.
 - **Canal de audio**: Ambos canales, Solo el canal izquierdo o Solo el canal derecho. Con uno de los lados, se oye por los dos altavoces: útil cuando una pista estéreo tiene un idioma distinto (o los diálogos y la música) en cada lado. También está en el menú del vídeo.
 - **Filtros de audio**: realce de diálogos, normalizador de voz y envolvente, útiles para oír diálogos bajos.
