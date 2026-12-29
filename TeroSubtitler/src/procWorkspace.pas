@@ -1242,6 +1242,11 @@ begin
           TimecodeMode := Workspace.FPS.OutputFPS.Mode;
         end;
 
+    // the frame steps of an audio file (no frame rate of its own) at the
+    // rate of the project, not 23.976 (tester list of 29/12)
+    if Assigned(MPV) and Assigned(MPV.Core) then
+      MPV.Core.DefaultFPS := Workspace.FPS.OutputFPS.FPS;
+
     with WAVE do
     begin
       FPS := Workspace.FPS.OutputFPS.FPS;
