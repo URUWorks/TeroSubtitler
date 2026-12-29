@@ -39,6 +39,13 @@ end;
 
 //------------------------------------------------------------------------------
 
+function TUWWaveformDisplayer.IsSpectrogramLoaded: Boolean;
+begin
+  Result := FPeakDataLoaded and SpectrogramLoaded(FSpectrogram);
+end;
+
+//------------------------------------------------------------------------------
+
 procedure TUWWaveformDisplayer.ClearPeakData;
 begin
   FPeakDataLoaded := False;
@@ -46,6 +53,7 @@ begin
   FPeakTabSize    := 0;
   FSamplesPerPeak := 0;
   FillByte(FWaveFormat, SizeOf(FWaveFormat), 0);
+  ClearSpectrogram(FSpectrogram);
 end;
 
 //------------------------------------------------------------------------------
@@ -63,100 +71,142 @@ var
   MaxAbsoluteValue       : Integer;
   NormFactor             : Double;
   ReadSize               : Integer;
+  Spec                   : TSpectrogramBuilder;
+  Ch, Frames, f, c       : Integer;
+  Mono                   : Single;
 begin
   if Assigned(FOnPeakCreation) then FOnPeakCreation(Self, pcetStart, 0);
 
-  FSamplesPerPeak := WAVFile.SamplesPerSecond div 100;
-  FPeakTabSize := Ceil((WAVFile.SamplesCount / FSamplesPerPeak) / WAVFile.Channels);
-  SetLength(FPeakTab, FPeakTabSize);
+  // the spectrogram is made with the same reading (the .wav is deleted
+  // once it's loaded)
+  ClearSpectrogram(FSpectrogram);
+  Ch   := Max(1, WAVFile.Channels);
+  Spec := TSpectrogramBuilder.Create(WAVFile.SamplesPerSecond, WAVFile.SamplesCount div Ch);
+  try
+    FSamplesPerPeak := WAVFile.SamplesPerSecond div 100;
+    FPeakTabSize := Ceil((WAVFile.SamplesCount / FSamplesPerPeak) / WAVFile.Channels);
+    SetLength(FPeakTab, FPeakTabSize);
 
-  PeakMaxMax := -32768;
-  PeakMinMin := 32767;
+    PeakMaxMax := -32768;
+    PeakMinMin := 32767;
 
-  if WAVFile.BitsPerSample = 8 then
-  begin
-    SetLength(Buffer8, FSamplesPerPeak * WAVFile.Channels);
-    for i := 0 to FPeakTabSize - 1 do
+    if WAVFile.BitsPerSample = 8 then
     begin
-      ReadSize := WAVFile.Read(@Buffer8[0], Length(Buffer8));
-      if ReadSize <= 0 then Break;
-
-      PeakMax8 := 0;
-      PeakMin8 := 255;
-      for j := 0 to ReadSize - 1 do
+      SetLength(Buffer8, FSamplesPerPeak * WAVFile.Channels);
+      for i := 0 to FPeakTabSize - 1 do
       begin
-        if Buffer8[j] > PeakMax8 then PeakMax8 := Buffer8[j];
-        if Buffer8[j] < PeakMin8 then PeakMin8 := Buffer8[j];
+        ReadSize := WAVFile.Read(@Buffer8[0], Length(Buffer8));
+        if ReadSize <= 0 then Break;
+
+        PeakMax8 := 0;
+        PeakMin8 := 255;
+        for j := 0 to ReadSize - 1 do
+        begin
+          if Buffer8[j] > PeakMax8 then PeakMax8 := Buffer8[j];
+          if Buffer8[j] < PeakMin8 then PeakMin8 := Buffer8[j];
+        end;
+
+        Frames := ReadSize div Ch;
+        for f := 0 to Frames - 1 do
+        begin
+          Mono := 0;
+          for c := 0 to Ch - 1 do
+            Mono := Mono + (Buffer8[f * Ch + c] - 128);
+          Spec.Feed(Mono / (128.0 * Ch));
+        end;
+
+        PeakMax := (PeakMax8 - 128) shl 8;
+        PeakMin := (PeakMin8 - 128) shl 8;
+
+        FPeakTab[i].Max := PeakMax;
+        FPeakTab[i].Min := PeakMin;
+
+        if PeakMax > PeakMaxMax then PeakMaxMax := PeakMax;
+        if PeakMin < PeakMinMin then PeakMinMin := PeakMin;
+
+        if Assigned(FOnPeakCreation) then
+          FOnPeakCreation(Self, pcetProgress, (i * 100) div FPeakTabSize);
       end;
-
-      PeakMax := (PeakMax8 - 128) shl 8;
-      PeakMin := (PeakMin8 - 128) shl 8;
-
-      FPeakTab[i].Max := PeakMax;
-      FPeakTab[i].Min := PeakMin;
-
-      if PeakMax > PeakMaxMax then PeakMaxMax := PeakMax;
-      if PeakMin < PeakMinMin then PeakMinMin := PeakMin;
-
-      if Assigned(FOnPeakCreation) then
-        FOnPeakCreation(Self, pcetProgress, (i * 100) div FPeakTabSize);
-    end;
-  end
-  else if WAVFile.BitsPerSample = 16 then
-  begin
-    SetLength(Buffer16, FSamplesPerPeak * WAVFile.Channels);
-    for i := 0 to FPeakTabSize - 1 do
+    end
+    else if WAVFile.BitsPerSample = 16 then
     begin
-      ReadSize := WAVFile.Read(@Buffer16[0], Length(Buffer16) * SizeOf(SmallInt));
-      if ReadSize <= 0 then Break;
-
-      PeakMax := -32768;
-      PeakMin := 32767;
-      for j := 0 to (ReadSize div SizeOf(SmallInt)) - 1 do
+      SetLength(Buffer16, FSamplesPerPeak * WAVFile.Channels);
+      for i := 0 to FPeakTabSize - 1 do
       begin
-        if Buffer16[j] > PeakMax then PeakMax := Buffer16[j];
-        if Buffer16[j] < PeakMin then PeakMin := Buffer16[j];
+        ReadSize := WAVFile.Read(@Buffer16[0], Length(Buffer16) * SizeOf(SmallInt));
+        if ReadSize <= 0 then Break;
+
+        PeakMax := -32768;
+        PeakMin := 32767;
+        for j := 0 to (ReadSize div SizeOf(SmallInt)) - 1 do
+        begin
+          if Buffer16[j] > PeakMax then PeakMax := Buffer16[j];
+          if Buffer16[j] < PeakMin then PeakMin := Buffer16[j];
+        end;
+
+        Frames := (ReadSize div SizeOf(SmallInt)) div Ch;
+        for f := 0 to Frames - 1 do
+        begin
+          Mono := 0;
+          for c := 0 to Ch - 1 do
+            Mono := Mono + Buffer16[f * Ch + c];
+          Spec.Feed(Mono / (32768.0 * Ch));
+        end;
+
+        FPeakTab[i].Max := PeakMax;
+        FPeakTab[i].Min := PeakMin;
+
+        if PeakMax > PeakMaxMax then PeakMaxMax := PeakMax;
+        if PeakMin < PeakMinMin then PeakMinMin := PeakMin;
+
+        if Assigned(FOnPeakCreation) then
+          FOnPeakCreation(Self, pcetProgress, (i * 100) div FPeakTabSize);
       end;
-
-      FPeakTab[i].Max := PeakMax;
-      FPeakTab[i].Min := PeakMin;
-
-      if PeakMax > PeakMaxMax then PeakMaxMax := PeakMax;
-      if PeakMin < PeakMinMin then PeakMinMin := PeakMin;
-
-      if Assigned(FOnPeakCreation) then
-        FOnPeakCreation(Self, pcetProgress, (i * 100) div FPeakTabSize);
-    end;
-  end
-  else if WAVFile.BitsPerSample = 32 then
-  begin
-    SetLength(Buffer32, FSamplesPerPeak * WAVFile.Channels);
-    for i := 0 to FPeakTabSize - 1 do
+    end
+    else if WAVFile.BitsPerSample = 32 then
     begin
-      ReadSize := WAVFile.Read(@Buffer32[0], Length(Buffer32) * SizeOf(Single));
-      if ReadSize <= 0 then Break;
-
-      PeakMax32 := -1.0;
-      PeakMin32 := 1.0;
-      for j := 0 to (ReadSize div SizeOf(Single)) - 1 do
+      SetLength(Buffer32, FSamplesPerPeak * WAVFile.Channels);
+      for i := 0 to FPeakTabSize - 1 do
       begin
-        if Buffer32[j] > PeakMax32 then PeakMax32 := Buffer32[j];
-        if Buffer32[j] < PeakMin32 then PeakMin32 := Buffer32[j];
+        ReadSize := WAVFile.Read(@Buffer32[0], Length(Buffer32) * SizeOf(Single));
+        if ReadSize <= 0 then Break;
+
+        PeakMax32 := -1.0;
+        PeakMin32 := 1.0;
+        for j := 0 to (ReadSize div SizeOf(Single)) - 1 do
+        begin
+          if Buffer32[j] > PeakMax32 then PeakMax32 := Buffer32[j];
+          if Buffer32[j] < PeakMin32 then PeakMin32 := Buffer32[j];
+        end;
+
+        Frames := (ReadSize div SizeOf(Single)) div Ch;
+        for f := 0 to Frames - 1 do
+        begin
+          Mono := 0;
+          for c := 0 to Ch - 1 do
+            Mono := Mono + Buffer32[f * Ch + c];
+          Spec.Feed(Mono / Ch);
+        end;
+
+        PeakMax := Single2SmallInt(PeakMax32);
+        PeakMin := Single2SmallInt(PeakMin32);
+
+        FPeakTab[i].Max := PeakMax;
+        FPeakTab[i].Min := PeakMin;
+
+        if PeakMax > PeakMaxMax then PeakMaxMax := PeakMax;
+        if PeakMin < PeakMinMin then PeakMinMin := PeakMin;
+
+        if Assigned(FOnPeakCreation) then
+          FOnPeakCreation(Self, pcetProgress, (i * 100) div FPeakTabSize);
       end;
-
-      PeakMax := Single2SmallInt(PeakMax32);
-      PeakMin := Single2SmallInt(PeakMin32);
-
-      FPeakTab[i].Max := PeakMax;
-      FPeakTab[i].Min := PeakMin;
-
-      if PeakMax > PeakMaxMax then PeakMaxMax := PeakMax;
-      if PeakMin < PeakMinMin then PeakMinMin := PeakMin;
-
-      if Assigned(FOnPeakCreation) then
-        FOnPeakCreation(Self, pcetProgress, (i * 100) div FPeakTabSize);
     end;
+
+    Spec.Finish(FSpectrogram);
+  finally
+    Spec.Free;
   end;
+  FSpecTop := SpectrogramTopValue(FSpectrogram);
 
   MaxAbsoluteValue := Max(Abs(PeakMaxMax), Abs(PeakMinMin));
   if MaxAbsoluteValue > 0 then

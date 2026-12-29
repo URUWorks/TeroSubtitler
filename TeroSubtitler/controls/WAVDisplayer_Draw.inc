@@ -87,9 +87,19 @@ var
   {$ENDIF}
   PointIdx             : Integer;
   ScaleFactorY         : Double;
+  {$IFDEF USEBGRABITMAP}
+  WaveColor            : TBGRAPixel;
+  EdgeColor            : TBGRAPixel;
+  PrevTop, PrevBot     : Integer;
+  WaveMode             : TDrawMode;
+  SpecShown            : Boolean;
+  {$ENDIF}
 begin
   {$IFDEF USEBGRABITMAP}
   ABitmap.Fill(CustomColors.Background);
+  // the spectrogram under the grid and the wave
+  SpecShown := FShowSpectrogram and IsSpectrogramLoaded;
+  if SpecShown then DrawSpectrogram(ABitmap);
   {$ELSE}
   ABitmap.Canvas.Brush.Color := CustomColors.Background;
   ABitmap.Canvas.FillRect(ABitmap.Canvas.ClipRect);
@@ -136,6 +146,22 @@ begin
   CurrentPeakPos := (x1_update * PeaksPerPixelScaled) + StartPositionInPeaks;
   PointIdx := 0;
 
+  {$IFDEF USEBGRABITMAP}
+  // over the spectrogram the wave is a faint fill with its outline, both
+  // are seen
+  WaveColor := CustomColors.Waveform;
+  WaveMode  := dmSet;
+  EdgeColor := CustomColors.Waveform;
+  PrevTop   := -1;
+  PrevBot   := -1;
+  if SpecShown then
+  begin
+    WaveColor.alpha := 40;
+    EdgeColor.alpha := 200;
+    WaveMode := dmDrawWithTransparency;
+  end;
+  {$ENDIF}
+
   for x := x1_update to x2_update - 1 do
   begin
     x_scaled := Round(CurrentPeakPos);
@@ -177,7 +203,17 @@ begin
     {$IFDEF USEBGRABITMAP}
     // a vertical line per column: the same shape as the filled polygon,
     // ~15x faster than BGRABitmap Polygon
-    ABitmap.VertLine(x, Middle - y1, Middle - y2, CustomColors.Waveform, dmSet);
+    ABitmap.VertLine(x, Middle - y1, Middle - y2, WaveColor, WaveMode);
+    if SpecShown then
+    begin
+      // the outline, joined to the one of the previous column
+      if PrevTop < 0 then PrevTop := Middle - y1;
+      if PrevBot < 0 then PrevBot := Middle - y2;
+      ABitmap.VertLine(x, Min(PrevTop, Middle - y1), Max(PrevTop, Middle - y1), EdgeColor, dmDrawWithTransparency);
+      ABitmap.VertLine(x, Min(PrevBot, Middle - y2), Max(PrevBot, Middle - y2), EdgeColor, dmDrawWithTransparency);
+      PrevTop := Middle - y1;
+      PrevBot := Middle - y2;
+    end;
     {$ELSE}
     // Guardar puntos en el array
     // Parte superior (indice 0 hacia adelante)
@@ -210,10 +246,190 @@ begin
     Brush.Style := bsClear;
 
     // Zero line
-    Pen.Color := CustomColors.Waveform;
-    Line(0, Middle, Width, Middle);
+    {$IFDEF USEBGRABITMAP}
+    if not SpecShown then
+    {$ENDIF}
+    begin
+      Pen.Color := CustomColors.Waveform;
+      Line(0, Middle, Width, Middle);
+    end;
+  end;
+
+  // the spectrogram is on, but this audio has none (its .peak was made by an
+  // older version and the wave file is no longer there)
+  if FShowSpectrogram and not IsSpectrogramLoaded and not FSpectrogramMissing.IsEmpty then
+    DoTextOut(ABitmap, UIScale(6), GetWAVECanvasY + UIScale(4), FSpectrogramMissing);
+end;
+
+// -----------------------------------------------------------------------------
+
+{ Spectrogram }
+
+// -----------------------------------------------------------------------------
+
+{$IFDEF USEBGRABITMAP}
+procedure TUWWaveformDisplayer.PrepareSpectrogramPalette;
+const
+  // dark violet, red, orange, light yellow (like "inferno"): the loud parts
+  // are bright on any theme
+  Stops: array[0..5] of array[0..3] of Integer = (
+    (  0,   0,   0,   4),
+    ( 50,  40,  11,  84),
+    (100, 101,  21, 110),
+    (150, 188,  55,  84),
+    (205, 249, 142,   9),
+    (255, 252, 255, 164));
+var
+  i, s : Integer;
+  f    : Double;
+begin
+  for i := 0 to 255 do
+  begin
+    s := 0;
+    while (s < High(Stops) - 1) and (i > Stops[s + 1][0]) do Inc(s);
+    f := (i - Stops[s][0]) / (Stops[s + 1][0] - Stops[s][0]);
+    FSpecPalette[i] := BGRA(
+      Round(Stops[s][1] + (Stops[s + 1][1] - Stops[s][1]) * f),
+      Round(Stops[s][2] + (Stops[s + 1][2] - Stops[s][2]) * f),
+      Round(Stops[s][3] + (Stops[s + 1][3] - Stops[s][3]) * f));
   end;
 end;
+
+// -----------------------------------------------------------------------------
+
+procedure TUWWaveformDisplayer.DrawSpectrogram(const ABitmap: TBGRABitmap);
+const
+  ShownRangeDB = 80; // dB below the loudest part that are shown
+  MaxColsPerPixel = 8; // columns looked at for a pixel (zoomed out)
+var
+  YTop, H, W   : Integer;
+  x, y, b, k   : Integer;
+  Cols, Bins   : Integer;
+  ColsPerMs    : Double;
+  MsPerPixel   : Double;
+  StartMs      : Double;
+  c0, c1, cpos : Double;
+  f            : Double;
+  ci, cn, step : Integer;
+  fr, b0       : Integer;
+  v, Lo, Range : Integer;
+  ColVals      : array of Byte;
+  HasCol       : array of Boolean;
+  RowBin       : array of Integer;
+  RowFrac      : array of Integer;
+  Map          : array[0..255] of TBGRAPixel;
+  Src, Src2    : PByte;
+  Dst          : PByte;
+  P            : PBGRAPixel;
+begin
+  YTop  := GetWAVECanvasY;
+  H    := Min(GetWAVECanvasHeight, ABitmap.Height - YTop);
+  W    := Min(Width, ABitmap.Width);
+  Cols := FSpectrogram.Cols;
+  Bins := FSpectrogram.Bins;
+  if (H < 2) or (W <= 0) or (YTop < 0) or (Cols <= 0) or (Bins < 2) or (FPageSizeMS <= 0) then Exit;
+
+  // the values shown: from ShownRangeDB below the loudest part to it
+  Range := Max(1, Round(ShownRangeDB * 255 / SpectrogramRangeDB));
+  Lo    := FSpecTop - Range;
+  for v := 0 to 255 do
+    Map[v] := FSpecPalette[EnsureRange(((v - Lo) * 255) div Range, 0, 255)];
+
+  ColsPerMs  := FSpectrogram.SampleRate / FSpectrogram.Hop / 1000.0;
+  MsPerPixel := FPageSizeMS / W;
+  // the timeline is in entry time, the audio starts at the video offset
+  StartMs    := FPositionMS - FOffsetMs;
+
+  // the values of each pixel column (Bins of each)
+  SetLength(ColVals, W * Bins);
+  SetLength(HasCol, W);
+  for x := 0 to W - 1 do
+  begin
+    c0 := (StartMs + x * MsPerPixel) * ColsPerMs;
+    c1 := c0 + MsPerPixel * ColsPerMs;
+    Dst := @ColVals[x * Bins];
+    HasCol[x] := False;
+
+    if (c1 - c0) <= 1.0 then
+    begin
+      // zoomed in: between the two nearest columns
+      cpos := (c0 + c1) / 2;
+      if (cpos < -0.5) or (cpos > Cols - 0.5) then Continue;
+      ci := Floor(cpos);
+      f  := cpos - ci;
+      if ci < 0 then
+      begin
+        ci := 0;
+        f  := 0;
+      end
+      else if ci >= Cols - 1 then
+      begin
+        ci := Cols - 1;
+        f  := 0;
+      end;
+      Src := @FSpectrogram.Data[Int64(ci) * Bins];
+      if f > 0 then
+      begin
+        fr   := Round(f * 256);
+        Src2 := Src + Bins;
+        for b := 0 to Bins - 1 do
+          Dst[b] := (Src[b] * (256 - fr) + Src2[b] * fr) shr 8;
+      end
+      else
+        Move(Src^, Dst^, Bins);
+      HasCol[x] := True;
+    end
+    else
+    begin
+      // zoomed out: the loudest of the columns of the pixel
+      ci := Floor(c0);
+      cn := Ceil(c1);
+      if (cn <= 0) or (ci >= Cols) then Continue;
+      ci := Max(ci, 0);
+      cn := Min(cn, Cols);
+      if cn <= ci then Continue;
+      step := Max(1, (cn - ci) div MaxColsPerPixel);
+      FillChar(Dst^, Bins, 0);
+      k := ci;
+      while k < cn do
+      begin
+        Src := @FSpectrogram.Data[Int64(k) * Bins];
+        for b := 0 to Bins - 1 do
+          if Src[b] > Dst[b] then Dst[b] := Src[b];
+        Inc(k, step);
+      end;
+      HasCol[x] := True;
+    end;
+  end;
+
+  // the band of each row (the lowest at the bottom)
+  SetLength(RowBin, H);
+  SetLength(RowFrac, H);
+  for y := 0 to H - 1 do
+  begin
+    f := (H - 1 - y) * (Bins - 1) / (H - 1);
+    RowBin[y]  := Min(Trunc(f), Bins - 2);
+    RowFrac[y] := Round((f - RowBin[y]) * 256);
+  end;
+
+  for y := 0 to H - 1 do
+  begin
+    P  := ABitmap.ScanLine[YTop + y];
+    b0 := RowBin[y];
+    fr := RowFrac[y];
+    for x := 0 to W - 1 do
+    begin
+      if HasCol[x] then
+      begin
+        Src := @ColVals[x * Bins + b0];
+        v := (Src[0] * (256 - fr) + Src[1] * fr) shr 8;
+        P[x] := Map[v];
+      end;
+    end;
+  end;
+  ABitmap.InvalidateBitmap;
+end;
+{$ENDIF}
 
 // -----------------------------------------------------------------------------
 

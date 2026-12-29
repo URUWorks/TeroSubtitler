@@ -38,7 +38,7 @@ interface
 uses
   Classes, Types, SysUtils, Controls, Graphics, Math, LazarusPackageIntf,
   LResources, ExtCtrls, UWSystem.TimeUtils,
-  WAVDisplayer.WaveFile, WAVDisplayer.ScrollBar,
+  WAVDisplayer.WaveFile, WAVDisplayer.ScrollBar, WAVDisplayer.Spectrogram,
   UWSubtitleAPI, UWSubtitleAPI.Tags
   {$IFDEF USEBGRABITMAP}
   , BGRABitmap, BGRABitmapTypes
@@ -134,6 +134,16 @@ type
     FWaveFormat      : TWaveFormatEx;
 
     FSilentZones     : TZonesList;
+
+    // spectrogram of the audio (see WAVDisplayer.Spectrogram), drawn under
+    // the wave when FShowSpectrogram
+    FSpectrogram        : TSpectrogramData;
+    FSpecTop            : Integer; // value shown with the brightest color
+    FShowSpectrogram    : Boolean;
+    FSpectrogramMissing : String;  // text when there's no spectrogram for the audio
+    {$IFDEF USEBGRABITMAP}
+    FSpecPalette        : array[0..255] of TBGRAPixel;
+    {$ENDIF}
 
     FSubtitles       : TUWSubtitles;
 
@@ -332,6 +342,12 @@ type
     procedure DrawAlphaRect(const ABitmap:{$IFDEF USEBGRABITMAP}TBGRABitmap{$ELSE}TBitmap{$ENDIF}; const x1, x2 : Integer; const y1, y2 : Integer; const AColor: {$IFDEF USEBGRABITMAP}TBGRAPixel{$ELSE}TColor{$ENDIF});
     procedure DrawAlphaRectByTimes(const ABitmap:{$IFDEF USEBGRABITMAP}TBGRABitmap{$ELSE}TBitmap{$ENDIF}; const t1, t2 : Integer; const y1, y2 : Integer; const AColor: {$IFDEF USEBGRABITMAP}TBGRAPixel{$ELSE}TColor{$ENDIF});
     procedure DrawWave(const ABitmap: {$IFDEF USEBGRABITMAP}TBGRABitmap{$ELSE}TBitmap{$ENDIF});
+    {$IFDEF USEBGRABITMAP}
+    procedure PrepareSpectrogramPalette;
+    procedure DrawSpectrogram(const ABitmap: TBGRABitmap);
+    {$ENDIF}
+    procedure SetShowSpectrogram(const AValue: Boolean);
+    procedure SetSpectrogramMissing(const AText: String);
     procedure DrawTimeLine(const ABitmap: {$IFDEF USEBGRABITMAP}TBGRABitmap{$ELSE}TBitmap{$ENDIF});
     procedure DrawItemsCanvas(const ACompleteDraw: Boolean = False);
     function GetItemBorderColor(const AStart: Boolean): {$IFDEF USEBGRABITMAP}TBGRAPixel{$ELSE}TColor{$ENDIF};
@@ -379,6 +395,9 @@ type
     constructor Create(AOwner: TComponent); override;
     destructor Destroy; override;
     function IsPeakDataLoaded: Boolean;
+    // the spectrogram of the loaded audio exists (a .peak made by an older
+    // version, or from a wav that was deleted, has none)
+    function IsSpectrogramLoaded: Boolean;
     function LoadWaveFromFile(const FileName: String): Boolean;
     procedure GenerateDummyPeakTab(const LengthMS: Cardinal);
     procedure Close;
@@ -417,6 +436,7 @@ type
     function GetNextSceneChange(const ATimeMS: Integer): Integer;
     function GetPreviousSceneChange(const ATimeMS: Integer): Integer;
     function FindSceneChangeIndexAt(const ATimeMS: Integer): Integer;
+    function SceneChangeInFrame(const ATimeMS: Integer): Boolean;
     function ContainsSceneChange(const AStart, AStop: Integer): Boolean;
     // how many shot changes DeleteSceneChange would delete
     function CountSceneChanges(const AStart, AStop: Integer): Integer;
@@ -462,6 +482,9 @@ type
     property SilentZones                   : TZonesList                   read FSilentZones;
     property SavePeakToFile                : Boolean                      read FSavePeakToFile               write FSavePeakToFile;
     property StretchThumbnails             : Boolean                      read FStretchThumbnails            write FStretchThumbnails;
+    // the spectrogram of the audio under the wave (the wave is drawn translucent)
+    property ShowSpectrogram               : Boolean                      read FShowSpectrogram              write SetShowSpectrogram;
+    property SpectrogramMissingText        : String                       read FSpectrogramMissing           write SetSpectrogramMissing;
     property OnCustomDrawSubtitleItem      : TCustomDrawSubtitleEvent     read FOnCustomDrawSubtitleItem     write FOnCustomDrawSubtitleItem;
     property OnCursorChange                : TNotifyEvent                 read FOnCursorChange               write FOnCursorChange;
     property OnPlayCursorChange            : TNotifyEvent                 read FOnPlayCursorChange           write FOnPlayCursorChange;
@@ -635,6 +658,14 @@ begin
   FDefaultThumbnail := TBitmap.Create;
   FDefaultThumbnail.OnChange := @DefaultThumbnailChange;
   StretchThumbnails := False;
+
+  ClearSpectrogram(FSpectrogram);
+  FSpecTop            := 255;
+  FShowSpectrogram    := False;
+  FSpectrogramMissing := '';
+  {$IFDEF USEBGRABITMAP}
+  PrepareSpectrogramPalette;
+  {$ENDIF}
   {$IFDEF USEBGRABITMAP}
   FThumbCache        := NIL;
   FDefaultThumbCache := NIL;
@@ -2534,6 +2565,7 @@ end;
 function TUWWaveformDisplayer.LoadWaveFromFile(const FileName: String): Boolean;
 var
   PeakFileName    : String;
+  SpecFileName    : String;
   PeakFS          : TFileStream;
   PeakFileIDRead  : String;
   PeakFileVerRead : Cardinal;
@@ -2568,6 +2600,12 @@ const
     end;
   end;
 
+  procedure SaveSpectrogram;
+  begin
+    if SpectrogramLoaded(FSpectrogram) then
+      SaveSpectrogramFile(SpecFileName, FSpectrogram);
+  end;
+
 begin
   Result := False;
   ClearPeakData;
@@ -2576,6 +2614,7 @@ begin
 
   // Search for a "peak" file with the same name
   PeakFileName := ChangeFileExt(FileName, '.peak');
+  SpecFileName := ChangeFileExt(FileName, '.spectrogram');
   if FileExists(PeakFileName) then
   begin
     // Load peak file. Validate signature, version and size: a damaged file
@@ -2631,6 +2670,17 @@ begin
     // rewrite normalized data, once the file is no longer open for reading
     if Normalized and not CreatePeakFile then
       SavePeakFile;
+
+    // its spectrogram, if it was saved with it
+    if not CreatePeakFile then
+    begin
+      if LoadSpectrogramFile(SpecFileName, FSpectrogram) then
+        FSpecTop := SpectrogramTopValue(FSpectrogram)
+      // a .peak of an older version, without spectrogram: made again if the
+      // wave file is still there
+      else if not SameText(ExtractFileExt(FileName), '.peak') and FileExists(FileName) then
+        CreatePeakFile := True;
+    end;
   end;
 
   if CreatePeakFile then
@@ -2657,7 +2707,11 @@ begin
     // Create the "peak" file
     CreatePeakTab(WAVFile);
     // Save it
-    if FSavePeakToFile then SavePeakFile;
+    if FSavePeakToFile then
+    begin
+      SavePeakFile;
+      SaveSpectrogram;
+    end;
 
     WAVFile.Close;
     WAVFile.Free;
@@ -3269,6 +3323,26 @@ begin
     UpdateView([uvfSelection]);
 
   SetMinBlankAt(-1);
+end;
+
+//------------------------------------------------------------------------------
+
+procedure TUWWaveformDisplayer.SetShowSpectrogram(const AValue: Boolean);
+begin
+  if FShowSpectrogram = AValue then Exit;
+  FShowSpectrogram := AValue;
+  // the wave layer and the entries over it
+  if IsTimeLineEnabled then
+    UpdateView([uvfPosition, uvfSubtitle]);
+end;
+
+//------------------------------------------------------------------------------
+
+procedure TUWWaveformDisplayer.SetSpectrogramMissing(const AText: String);
+begin
+  FSpectrogramMissing := AText;
+  if FShowSpectrogram and FPeakDataLoaded and not IsSpectrogramLoaded then
+    UpdateView([uvfPosition, uvfSubtitle]);
 end;
 
 //------------------------------------------------------------------------------
