@@ -1456,7 +1456,14 @@ begin
         FDetector.Cancel;
       Sleep(30);
     end;
-    FDetector.WaitFor;
+    // not FDetector.WaitFor: its results are already set (under its lock)
+    // when it stops running, and the thread is waited for when the detector
+    // is freed (closing the window, Remove all) or started again. Waiting
+    // here too joined the thread twice and, in macOS, the second join could
+    // wait for the thumbnail thread started by Apply (its thread id reused),
+    // which was waiting for the main thread in Synchronize: a hang applying
+    // the detected shot changes with the thumbnails shown (tester lists of
+    // 18/12 and 26/12, UW_MPVPlayer has the same fix in TMPVSceneDetector)
   finally
     prbExtracting.Style := pbstMarquee;
   end;
