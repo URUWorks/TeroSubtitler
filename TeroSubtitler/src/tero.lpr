@@ -47,7 +47,7 @@ uses
   formCustomSelectDlgWithPreview, formTTS, formVideoDubbing, formImportSUP,
   formVideoOCR, procVideoOCR,
   formImportSUPLanguages, procMacOpenFiles, procMacMediaKeys, procMacMenuKeys,
-  procMacSystemMenus, procMacTextView, procMacAdjustSizeFix,
+  procMacSystemMenus, procMacTextView, procMacAdjustSizeFix, procMacWindowPath,
   procCrashLog, procSingleInstance, procSystemBrowser;
 
 {$R *.res}
@@ -81,6 +81,9 @@ begin
   // a form freed with an AdjustSize of LCL Cocoa still queued (access
   // violation with legacy scroll bars, Lazarus 5)
   MacAdjustSizeFixInstall;
+  // the path menu of the title bar only in the main window (LCL Cocoa gives
+  // every window the one of the app)
+  MacWindowPathInstall;
   {$ENDIF}
   Application.ShowMainForm := False;
   Application.CreateForm(TfrmMain, frmMain);
