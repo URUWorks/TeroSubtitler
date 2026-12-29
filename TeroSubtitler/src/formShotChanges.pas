@@ -598,7 +598,8 @@ begin
   FDetector := NIL;
   FFillingMemo := False;
 
-  btnDetect.Enabled := frmMain.MPV.Core.IsMediaLoaded;
+  // an audio file can have a list (imported, edited), but nothing to detect
+  btnDetect.Enabled := frmMain.MPV.Core.IsMediaLoaded and MPVHasPicture;
 
   with frmMain.WAVE do
     if Length(GetSceneChangeList) > 0 then
@@ -1217,7 +1218,7 @@ begin
   lblIdle.Visible := not AValue;
   mmoTimes.Enabled := AValue;
   btnImport.Enabled := AValue;
-  btnDetect.Enabled := AValue;
+  btnDetect.Enabled := AValue and frmMain.MPV.Core.IsMediaLoaded and MPVHasPicture;
   cboDetectApp.Enabled := AValue;
   cboTimeCodeImport.Enabled := AValue;
   cboTimeCodeExport.Enabled := AValue;

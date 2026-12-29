@@ -64,6 +64,8 @@ function BuildSafeAreaASS(const AVideoRect: TRect; const AAction, ATitle: Double
 procedure MPVAutoCrop(const AValue: Boolean);
 procedure MPVShowVideoInformation;
 function MPVHasAudioTrack: Boolean;
+// a video track that is not the cover of an audio file (False: an audio file)
+function MPVHasPicture: Boolean;
 
 // Video offset (Media > Video offset): the time of the first frame of the
 // video. The entries, the timeline and the time shown are in entry time
@@ -925,6 +927,30 @@ begin
         Free;
       end;
     end;
+end;
+
+// -----------------------------------------------------------------------------
+
+// the cover of an audio file is a video track for mpv ("albumart"): the
+// aspect ratio, the safe area, the video filters, screenshots and the shot
+// change detection don't apply to it. True when it can't be known (mpv not
+// ready), as MPVHasAudioTrack
+function MPVHasPicture: Boolean;
+var
+  i, n: Integer;
+begin
+  Result := True;
+  with frmMain do
+  begin
+    if not MPV.Core.IsMediaLoaded then Exit;
+    n := MPV.Core.mpv_get_property_int64('track-list/count');
+    if n <= 0 then Exit;
+    for i := 0 to n-1 do
+      if (MPV.Core.mpv_get_property_string_(Format('track-list/%d/type', [i])) = 'video') and
+        not MPV.Core.mpv_get_property_boolean(Format('track-list/%d/albumart', [i])) then
+        Exit;
+  end;
+  Result := False;
 end;
 
 // -----------------------------------------------------------------------------

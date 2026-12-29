@@ -805,7 +805,8 @@ end;
 
 procedure UpdateMediaAudioControls;
 var
-  HasAudio, MediaAudioEnabled: Boolean;
+  HasAudio, MediaAudioEnabled, HasPicture, MediaVideoEnabled: Boolean;
+  i: Integer;
 begin
   with frmMain do
   begin
@@ -823,9 +824,20 @@ begin
 
     mnuVideoPlayback.Enabled := actMediaPlay.Enabled;
     mnuVideoSubtitles.Enabled := actMediaPlay.Enabled;
-    mnuVideoAspectRatio.Enabled := actMediaPlay.Enabled;
-    mnuVideoSafeArea.Enabled := actMediaPlay.Enabled;
-    mnuVideoVideoFilters.Enabled := actMediaPlay.Enabled;
+
+    // what needs a picture: not with an audio file (with or without cover)
+    HasPicture := not MPV.Core.Initialized or MPVHasPicture;
+    MediaVideoEnabled := actMediaPlay.Enabled and HasPicture;
+    mnuVideoAspectRatio.Enabled := MediaVideoEnabled;
+    mnuVideoSafeArea.Enabled := MediaVideoEnabled;
+    mnuVideoVideoFilters.Enabled := MediaVideoEnabled;
+    for i := 0 to ActionList.ActionCount-1 do
+      with TAction(ActionList[i]) do
+        if Name.StartsWith('actVAR') or Name.StartsWith('actVideoFilter') or Name.StartsWith('actSafeArea') then
+          Enabled := MediaVideoEnabled;
+    actPanAndScan.Enabled := MediaVideoEnabled;
+    actScreenshotToFile.Enabled := MediaVideoEnabled;
+    actVideoDubbing.Enabled := MediaVideoEnabled;
 
     mnuVideoAudioStream.Enabled := MediaAudioEnabled;
     mnuVideoAudioChannel.Enabled := MediaAudioEnabled;
