@@ -91,6 +91,7 @@ procedure SetAlignTo(const AAlign: TSubtitleHAlign);
 procedure SetVAlignTo(const AVAlign: TSubtitleVAlign);
 
 function GetSubtitleMarkedCount: Integer;
+function GetSubtitleForcedCount: Integer;
 
 // -----------------------------------------------------------------------------
 
@@ -1531,6 +1532,19 @@ begin
 
   for i := 0 to Subtitles.Count-1 do
     if Subtitles[i].Marked then
+      Inc(Result);
+end;
+
+// -----------------------------------------------------------------------------
+
+function GetSubtitleForcedCount: Integer;
+var
+  i: Integer;
+begin
+  Result := 0;
+
+  for i := 0 to Subtitles.Count-1 do
+    if Subtitles[i].Forced then
       Inc(Result);
 end;
 
