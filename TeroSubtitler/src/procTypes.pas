@@ -38,6 +38,13 @@ const
   // the commit this build comes from: the workflows (nightly, release) set the
   // TERO_COMMIT environment variable for the compiler; empty in local builds
   BuildCommit       = {$I %TERO_COMMIT%};
+  // Video > Safe area (MPVOptions.SafeArea)
+  saNone    = 0;
+  saEBU     = 1; // EBU R 95: action 93%, title 90%
+  saClassic = 2; // action 90%, title 80%
+
+  // the mark of the forced entries in the list (orange, seen in both themes)
+  ForcedEntryColor  = TColor($0080FF);
   UWDonateURL       = 'https://www.paypal.me/URUWorks';
   RootCfg           = 'tero';
 
@@ -439,6 +446,7 @@ type
     PreviewFrameOnDrag     : Boolean; // seek the video while dragging an entry in the timeline
     AutoExtractWaveform    : Boolean; // extract the waveform when a video without one is loaded
     ShotChangePreview      : Boolean; // the frame of the shot change under the mouse, in the timeline
+    SafeArea               : Integer; // Video > Safe area: saNone, saEBU, saClassic
     SubtitleToShow         : TSubtitleMode;
     SeekTime               : Integer;
     FrameStep              : Byte;
@@ -466,7 +474,9 @@ type
 
   { TTools }
 
-  TWhisperEngine = (WhisperCPP, FasterWhisper);
+  // CustomEngine: any command the user sets (FunASR, SenseVoice...), it gets
+  // the wave and writes an srt (#476)
+  TWhisperEngine = (WhisperCPP, FasterWhisper, CustomEngine);
 
   TTools = record
     FFmpeg                       : String;
@@ -477,10 +487,11 @@ type
     WaveformVoiceFilter          : Boolean; // the voice filter when extracting the waveform
     Demucs                       : String;  // demucs executable, '' = looked for (see FindDemucs)
     DemucsVoice                  : Boolean; // Audio to text: separate the voice first
-    TranslateEngine              : Integer; // Translate window: 0 Google, 1 OpenAI, 2 Ollama, 3 other (OpenAI compatible) #328
+    TranslateEngine              : Integer; // Translate window: 0 Google, 1 OpenAI, 2 Ollama, 3 other (OpenAI compatible) #328, 4 DeepL
     AITranslateURL               : String;
     AITranslateModel             : String;
     AITranslateKey               : String;
+    DeepLKey                     : String; // Translate window, DeepL engine
 
     PySceneDetect        : String;
     PySceneDetect_Params : String;
@@ -492,6 +503,10 @@ type
     FasterWhisper            : String;
     FasterWhisper_Params     : String;
     FasterWhisper_Additional : String;
+
+    // the command line of the custom engine: the app (in quotes if it has
+    // spaces) and its params, with %input, %output and %lang
+    CustomEngine : String;
 
     YTDLP : String;
     YTDLP_Cookies : String; // browser for --cookies-from-browser, '' = none
