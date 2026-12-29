@@ -1,6 +1,8 @@
 {
   "_readme": "Descriptions for translators, written by po_context.py as '#. Description: ...' in tero.pot and tero.*.po. Key: the '#:' identifier of the entry (lower case). Write in English, one or two short sentences: what the feature does, not where it is (the script adds that). Keys starting with '_' are ignored.",
 
+  "tfrmmain.actexportsup.caption": "Exports the subtitles as images, for Blu-ray (SUP, or BDN XML with one PNG per entry) or DVD (VobSub .idx and .sub). Blu-ray, BDN and VobSub are format names.",
+  "tfrmmain.mnuvideoaudiochannel.caption": "Which channel of a stereo audio track is heard while playing: both, or only one of them in both speakers (e.g. a different language on each side).",
   "proclocalize.lngvideosubtitlesfound": "Asked when a video with subtitle tracks is opened and there is no subtitle open: the tracks can be opened in the stream extractor. %d is the number of tracks.",
   "tfrmsettings.chkoffervideosubtitles.caption": "When a video with subtitle tracks (MKV, MP4...) is opened without a subtitle, offers to open one of them in the stream extractor.",
   "tfrmmain.actimportfromvideo.caption": "Opens the stream extractor with the video open in Tero, to open one of its subtitle tracks (MKV, MP4...) with Open in Tero.",
@@ -66,5 +68,38 @@
   "proclocalize.lngchannelcenter": "Uses only the center channel of the audio track (in 5.1 films it usually has the dialogue) for the waveform or the transcription.",
   "proclocalize.lngtranslateengineother": "Another translation server that speaks the same API as OpenAI (LM Studio, llama.cpp, OpenRouter...).",
   "tfrmtranslate.lblserver.caption": "The address of the translation server's API, e.g. https://api.openai.com/v1 or http://localhost:11434/v1 for Ollama.",
-  "tfrmtranslate.lblmodel.caption": "The name of the language model that translates, e.g. gpt-4o-mini or llama3.1."
+  "tfrmtranslate.lblmodel.caption": "The name of the language model that translates, e.g. gpt-4o-mini or llama3.1.",
+
+  "tfrmmain.actaireview.caption": "Opens a window where a language model (OpenAI, Ollama or another compatible server) fixes the spelling, the grammar and the punctuation of the entries. Each change is shown before and after, and can be accepted, unchecked or edited before applying it.",
+  "tfrmaireview.caption": "Window where a language model fixes the spelling, the grammar and the punctuation of the entries, change by change.",
+  "tfrmaireview.lbllanguage.caption": "The language the subtitles are written in, so the model reviews them with its rules. Auto-detect lets the model decide.",
+  "tfrmaireview.lblinput.caption": "Which text of the entries is reviewed: the text or the translation.",
+  "tfrmaireview.btnreview.caption": "Sends the entries to the language model to review them. Nothing changes until Apply is pressed.",
+  "tfrmaireview.lblafter.caption": "The text corrected by the model, that will be applied. It can be changed by hand.",
+  "proclocalize.lngairbefore": "Column with the text of the entry as it is now.",
+  "proclocalize.lngairafter": "Column with the text corrected by the language model.",
+  "proclocalize.lngairsummary": "Shown under the list of changes: the entries the model reviewed, the changes it suggested and how many are checked to apply.",
+  "proclocalize.lngairnoerrors": "Shown when the language model reviewed the entries and suggested no change.",
+
+  "tfrmmain.actvideoocr.caption": "Finds the subtitles that are part of the image of the open video (burned in, not a separate track) and reads them with OCR (Tesseract), like the subtitles of a Blu-ray or a DVD.",
+  "tfrmvideoocr.lblbrightness.caption": "How light (0 to 255) a pixel must be to be taken as part of the text. Lower it for yellow or grey subtitles.",
+  "tfrmvideoocr.lblstep.caption": "How many frames of the video are looked at: every frame gives exact times, fewer frames are faster.",
+  "tfrmmain.actembedsubtitles.caption": "Saves a copy of the video with the subtitles inside as tracks (soft subtitles) that the viewer can turn on and off. The video and the audio are not re-encoded.",
+  "tfrmembedsubtitles.caption": "Window that adds subtitles to a copy of the video as tracks, without re-encoding it.",
+  "tfrmembedsubtitles.chkforced.caption": "Marks the subtitle track as forced: players show it even when subtitles are turned off (signs, dialogue in another language).",
+  "tfrmembedsubtitles.chkdefault.caption": "Marks the subtitle track as the default one: players turn it on when the video is opened.",
+  "proclocalize.lngesforced": "Column header: whether the track is a forced subtitle track (shown even with subtitles off).",
+  "proclocalize.lngesdefault": "Column header: whether the track is the default subtitle track of the video.",
+  "proclocalize.lngesvideotrack": "A subtitle track that the video already has; %d is the number of the stream in the file.",
+  "tfrmembedsubtitles.lblformat.caption": "Label of the list with the container of the new video: Matroska, MP4 or MOV.",
+  "tfrmmain.actforcedentry.caption": "Marks the selected entries as forced subtitles, or takes the mark away: the ones a player shows also with the subtitles turned off (signs, dialogue in another language). They are marked with an orange bar in the list.",
+  "tfrmmain.actexportforcedsubtitles.caption": "Saves only the entries marked as forced subtitles, in the format chosen, for a delivery that asks for the forced subtitles in a file of their own.",
+  "tfrmmain.mnuvideosafearea.caption": "Draws the action safe and title safe areas over the video (in yellow and white), to check that the text and the important picture stay inside them. Off, EBU R 95 (93% and 90%) or the classic ones (90% and 80%).",
+  "proclocalize.lngdeeplapikey": "Label of the API key in the Translate window when the engine is DeepL. \":fx\" is the end of the free keys of DeepL: keep it as it is.",
+  "proclocalize.lngforcedentry": "Shown in the tooltip of an entry of the list marked as forced subtitle (shown also with the subtitles turned off).",
+  "tfrmmain.actshowspectrogram.caption": "Shows the spectrogram of the audio (its frequencies over time, the loud ones brighter) under the waveform of the timeline. The waveform stays on top, translucent.",
+  "proclocalize.lngasspectrogrammissing": "Shown in the timeline when the spectrogram is on but the audio was loaded from a waveform made by an older version, which has no spectrogram.",
+  "proclocalize.lngcustomengine": "Name of the third transcription engine in the Audio to text window: a command chosen by the user (e.g. a script for FunASR or SenseVoice) that reads the audio and writes an SRT file.",
+  "proclocalize.lngcustomenginecommand": "Prompt of the box where the command line of the custom engine is written. The three %s are replaced by %input, %output and %lang, keep them in this order.",
+  "proclocalize.lngcustomenginenooutput": "Shown when the custom transcription command ended without errors but wrote no subtitle file, which usually means the audio has no speech."
 }
