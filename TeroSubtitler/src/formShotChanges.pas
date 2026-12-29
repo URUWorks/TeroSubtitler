@@ -1152,6 +1152,13 @@ begin
         begin
           edl := TEDL.Create('', frmMain.MPV.Core.FileName, GetFPS, FormatSettings);
           try
+            // the XML of Final Cut Pro needs the duration of the video
+            if frmMain.MPV.Core.IsMediaLoaded then
+            begin
+              edl.MediaDuration := Max(0, frmMain.MPV.Core.GetMediaLenInMs);
+              edl.VideoWidth    := frmMain.MPV.Core.GetVideoWidth;
+              edl.VideoHeight   := frmMain.MPV.Core.GetVideoHeight;
+            end;
             x := 0;
             c := 0;
             for i := 0 to mmoTimes.Lines.Count-1 do
@@ -1240,7 +1247,7 @@ end;
 
 procedure RunAppTime_CB(const TimeElapsed: Double; var Cancel: Boolean);
 begin
-  frmShotChanges.lblIdle.Caption := TimeToString(Trunc(TimeElapsed)*1000, 'mm:ss');
+  frmShotChanges.lblIdle.Caption := Format(lngElapsedTime, [TimeToString(Trunc(TimeElapsed)*1000, 'mm:ss')]);
   Cancel := frmShotChanges.FCancel;
 end;
 
@@ -1449,8 +1456,9 @@ begin
     while FDetector.IsRunning do
     begin
       prbExtracting.Position := Round(FDetector.GetProgress * 1000);
-      lblIdle.Caption := TimeToString(((GetTickCount64 - t0) div 1000) * 1000, 'mm:ss') +
-        Format('  %d%%', [Round(FDetector.GetProgress * 100)]);
+      // the time it has been detecting, not the position in the video
+      lblIdle.Caption := Format(lngElapsedTime, [TimeToString(((GetTickCount64 - t0) div 1000) * 1000, 'mm:ss')]) +
+        Format(' (%d%%)', [Round(FDetector.GetProgress * 100)]);
       Application.ProcessMessages;
       if FCancel then
         FDetector.Cancel;
@@ -1485,7 +1493,7 @@ end;
 
 procedure TfrmShotChanges.RunApp_CB(Sender, Context: TObject; Status: TRunCommandEventCode; const Message: String);
 begin
-  lblIdle.Caption := TimeToString(Trunc(FTimeElapsed)*1000, 'mm:ss');
+  lblIdle.Caption := Format(lngElapsedTime, [TimeToString(Trunc(FTimeElapsed)*1000, 'mm:ss')]);
   Sleep(100);
   FTimeElapsed += 0.1;
 
