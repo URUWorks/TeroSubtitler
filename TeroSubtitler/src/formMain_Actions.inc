@@ -1214,14 +1214,32 @@ end;
 
 procedure TfrmMain.actShiftTimeMoreExecute(Sender: TObject);
 begin
-  VSTDoLoop(VST, @ApplyShiftTimeMore, dlSelected, True, True);
+  // the selected entries together, up to the minimum pause with the ones
+  // that don't move (Alt/Option: without limit), see VSTShiftSelectedTimes
+  if (VST.SelectedCount = 0) or (AppOptions.ShiftTimeMS = 0) then Exit;
+  if VSTShiftSelectedTimes(VST, TAG_CONTROL_INITIALTIME, Integer(AppOptions.ShiftTimeMS), True, ssAlt in GetKeyShiftState) then
+  begin
+    DoAutoCheckErrors;
+    UpdateValues(True);
+  end
+  else
+    DoBeep;
 end;
 
 // -----------------------------------------------------------------------------
 
 procedure TfrmMain.actShiftTimeLessExecute(Sender: TObject);
 begin
-  VSTDoLoop(VST, @ApplyShiftTimeLess, dlSelected, True, True);
+  // the selected entries together, up to the minimum pause with the ones
+  // that don't move (Alt/Option: without limit), see VSTShiftSelectedTimes
+  if (VST.SelectedCount = 0) or (AppOptions.ShiftTimeMS = 0) then Exit;
+  if VSTShiftSelectedTimes(VST, TAG_CONTROL_INITIALTIME, -Integer(AppOptions.ShiftTimeMS), True, ssAlt in GetKeyShiftState) then
+  begin
+    DoAutoCheckErrors;
+    UpdateValues(True);
+  end
+  else
+    DoBeep;
 end;
 
 // -----------------------------------------------------------------------------
@@ -3325,6 +3343,27 @@ end;
 procedure TfrmMain.actVAR2351Execute(Sender: TObject);
 begin
   MPVSetVideoAspectRatio(ar235_1);
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure TfrmMain.actVAR1661Execute(Sender: TObject);
+begin
+  MPVSetVideoAspectRatio(ar166_1);
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure TfrmMain.actVAR1751Execute(Sender: TObject);
+begin
+  MPVSetVideoAspectRatio(ar175_1);
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure TfrmMain.actVAR2391Execute(Sender: TObject);
+begin
+  MPVSetVideoAspectRatio(ar239_1);
 end;
 
 // -----------------------------------------------------------------------------
