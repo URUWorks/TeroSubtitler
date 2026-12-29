@@ -68,6 +68,20 @@ resourcestring
   lngYTDLPSystemBrowserNotFound = 'Your default browser couldn''t be found, its cookies won''t be used. yt-dlp can take them from: %s.';
   lngYTDLPSystemBrowserNotSupported = 'Your default browser (%s) can''t be used for the cookies, they won''t be used. yt-dlp can take them from: %s.';
   lngYTDLPCookiesChooseHint = 'Choose one of them in Settings > Tools > "Browser cookies" and try again.';
+  lngAudioSyncDetectingVoice = 'Looking for the voice in the audio...';
+  lngAudioSyncMatching = 'Comparing the entries with the voice...';
+  lngAudioSyncInSync = 'The entries are already in sync with the audio.';
+  lngAudioSyncOffset = 'Offset: %s s';
+  lngAudioSyncSameSpeed = 'Speed: the same as the media';
+  lngAudioSyncSpeed = 'Speed: the subtitle is for %s fps and the media is %s fps';
+  lngAudioSyncConfidence = 'Confidence: %s (%d%% of the time matches)';
+  lngAudioSyncHigh = 'high';
+  lngAudioSyncMedium = 'medium';
+  lngAudioSyncLow = 'low';
+  lngAudioSyncLowWarning = 'The entries and the voice match little, the result may be wrong: check it in the video after applying it (it can be undone).';
+  lngAudioSyncNoVoice = 'No voice was found in the audio.';
+  lngAudioSyncFailed = 'The audio of the media could not be read.';
+  lngAudioSyncNoEntries = 'There are no entries with times to compare with the audio.';
   lngYTDLPCookiesSignIn = 'The cookies of %s were used but the site still asks for a signed in session. Sign in to the site in that browser and try again.';
   lngYTDLPCookiesFailed = 'yt-dlp couldn''t read the cookies of %s. Check that the browser is installed and that you have signed in to the site, or choose another browser in Settings > Tools > "Browser cookies".';
   lngYTDLPCookiesChromiumWindows = 'On Windows, %s encrypts its cookies and locks them while it''s open, so yt-dlp often can''t read them. Close the browser completely (also from the notification area) and try again, or use Firefox.';
@@ -83,6 +97,8 @@ resourcestring
   lngWriteDenieded = 'Write denied. Please check folder permissions.';
   lngBackupSaved = 'Backup saved.';
   lngNoEntriesMarked = 'There are no marked entries.';
+  lngNoEntriesForced = 'There are no forced entries.';
+  lngForcedEntry = 'Forced subtitle';
   lngDeleteEntry = 'Delete entry';
   lngDeleteEntries = 'Delete entries';
   lngDivideEntry = 'Divide entry';
@@ -139,6 +155,14 @@ resourcestring
   lngTranslateEngineOllama = 'Ollama (local)';
   lngAITranslationError = 'The server could not translate: %s';
   lngAITranslationNoModel = 'Write the model to use.';
+  lngDeepLAPIKey = 'DeepL API key (the free ones end with ":fx"):';
+  lngDeepLNoKey = 'Write your DeepL API key. You can get one, also free, at deepl.com.';
+  lngairBefore = 'Before';
+  lngairAfter = 'After';
+  lngairSummary = 'Entries reviewed: %d. Changes suggested: %d (%d to apply).';
+  lngairError = 'The server could not review the entries: %s';
+  lngairNotReviewed = 'Entries not reviewed because the server did not answer: %d.';
+  lngairNoErrors = 'The model found no errors in the entries reviewed.';
   lngFailedToDownload = 'No content downloaded, missing file or no Internet connection.';
   lngDownloadCanceled = 'Download canceled by user.';
   lngDownloadFailedFile = 'Could not download “%s”.';
@@ -176,6 +200,9 @@ resourcestring
   lngTextSyncResult = 'Synchronized %d entries (%d of %d words found in the audio).';
   lngatProcess = 'Process';
   lngTextSyncNoWords = 'No words were recognized in the audio, the texts could not be synchronized.';
+  lngCustomEngine = 'Custom command';
+  lngCustomEngineCommand = 'Command (%s: WAV, %s: SRT, %s: language):';
+  lngCustomEngineNoOutput = 'The command finished without writing a subtitle file. Maybe no speech was detected in the audio.';
   lngPlainTextEachLine = 'Line';
   lngPlainTextEachParagraph = 'Paragraph (separated by a blank line)';
   lngPlainTextAutomatic = 'Sentence (smart segmentation, using the conventions)';
@@ -260,12 +287,28 @@ resourcestring
   lngasMaxLines = 'Maximum number of lines exceeded';
   lngasOCR = 'OCR error';
   lngasWaveformText = 'Click here to use timeline';
+  lngasSpectrogramMissing = 'No spectrogram for this audio: extract the audio again to see it';
   lngasVideoLen = '%s (%s FPS)';
   lngasVideoLenSMPTE = '%s (%s FPS/SMPTE)';
   lngasReadingVideoFile = 'Reading media file...';
   lngasLoadingVideoFromURL = 'Loading media from URL (yt-dlp)... %s';
   lngasCheckingURL = 'Checking the URL with yt-dlp...';
   lngasCustom = 'Custom';
+
+  //VideoOCRStrings
+  lngVideoOCRTitle = 'Hardcoded subtitles (OCR)';
+  lngVideoOCRBottomQuarter = 'Bottom quarter of the frame';
+  lngVideoOCRBottomThird = 'Bottom third of the frame';
+  lngVideoOCRBottomHalf = 'Bottom half of the frame';
+  lngVideoOCRTopThird = 'Top third of the frame';
+  lngVideoOCRWholeFrame = 'Whole frame';
+  lngVideoOCREveryFrame = 'Every frame (exact times)';
+  lngVideoOCREvery2Frames = 'Every 2 frames';
+  lngVideoOCREvery4Frames = 'Every 4 frames (faster)';
+  lngVideoOCRTextFound = 'Text found in this frame (in green).';
+  lngVideoOCRNoTextFound = 'No text found in this frame. Choose a frame with a subtitle, or lower the brightness if the subtitle is not white.';
+  lngVideoOCRNothingFound = 'No hardcoded subtitles were found. Check the search area and the brightness in the preview, on a frame with a subtitle.';
+  lngVideoOCRReadError = 'The video could not be read (%s).';
 
   //Dolby Vision metadata
   lngDoViNotLoaded = 'Open a Dolby Vision XML to use this tool.';
@@ -491,6 +534,21 @@ resourcestring
   lngseCodec = 'Format';
   lngseOutput = 'Output';
   lngseAnalyzingFile = 'Analyzing file...';
+
+  //EmbedSubtitles
+  lngesTrack = 'Track';
+  lngesTitle = 'Title';
+  lngesDefault = 'Default';
+  lngesForced = 'Forced';
+  lngesVideoTrack = 'Existing track #%d';
+  lngesTeroSubtitle = 'Subtitle open in Tero';
+  lngesTeroTranslation = 'Translation open in Tero';
+  lngesImageNotInMP4 = 'MP4 and MOV can only hold text subtitles. Image tracks (Blu-ray, DVD, DVB) need Matroska.';
+  lngesImageTracksUnchecked = 'The image tracks were unchecked: MP4 and MOV can only hold text subtitles.';
+  lngesVobSubFiles = 'The .sub file of %s was not found: VobSub needs the .idx and the .sub.';
+  lngesCantReadFile = 'The subtitle file %s could not be read.';
+  lngesSameFile = 'Choose another name: the new video can''t replace the one it is made from.';
+  lngesFailed = 'The subtitles could not be added to the video.';
 
   //TimeExpanderStrings/CompareStrings
   lngteExpand = 'Expand';
@@ -976,6 +1034,7 @@ begin
   // the form (or its original texts) sets again the one of the .lfm, and at
   // startup it was assigned before loading the language: in english (#506)
   frmMain.WAVE.EmptyText := lngasWaveformText;
+  frmMain.WAVE.SpectrogramMissingText := lngasSpectrogramMissing;
 
   // the translation also sets again the caption of the main form from the
   // .lfm ("tero"): the window title is rebuilt here, after each change of
