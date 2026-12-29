@@ -295,6 +295,7 @@ begin
       begin
         if FileExists(s) then DeleteFile(s);
         if FileExists(ChangeFileExt(s, '.peak')) then DeleteFile(ChangeFileExt(s, '.peak'));
+        if FileExists(ChangeFileExt(s, '.spectrogram')) then DeleteFile(ChangeFileExt(s, '.spectrogram'));
       end
       else if FileExists(s) and frmMain.WAVE.LoadWaveFromFile(s) then
       begin
