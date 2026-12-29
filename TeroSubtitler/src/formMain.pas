@@ -68,6 +68,8 @@ type
     actCenterWaveform: TAction;
     actDetectSilentZones: TAction;
     actExportMarkedSubtitles: TAction;
+    actExportForcedSubtitles: TAction;
+    actForcedEntry: TAction;
     actImportSubtitles: TAction;
     actExportTextOnly: TAction;
     actAddQuotationMarks: TAction;
@@ -83,9 +85,13 @@ type
     actExportSUP: TAction;
     actCopyVideoPosToClipboard: TAction;
     actGenerateVideo: TAction;
+    actEmbedSubtitles: TAction;
     actAudioFilterDialoguEnhance: TAction;
     actAudioFilterSurround: TAction;
     actAudioFilterSpeechNormalizer: TAction;
+    actAudioChannelBoth: TAction;
+    actAudioChannelLeft: TAction;
+    actAudioChannelRight: TAction;
     actFocusInitialTime: TAction;
     actFocusFinalTime: TAction;
     actCharacterMap: TAction;
@@ -97,6 +103,9 @@ type
     actGoToCurrentEntryFinalTime: TAction;
     actDistributeEntriesEvenly: TAction;
     actImportSUP: TAction;
+    actVideoOCR: TAction;
+    mnuVideoOCR: TMenuItem;
+    mnuFileImportVideoOCR: TMenuItem;
     actImportFromVideo: TAction;
     actImportPlainText: TAction;
     actVideoOffset: TAction;
@@ -123,6 +132,7 @@ type
     actShowWaveformToolbarEntry: TAction;
     actShowWaveformToolbarControls: TAction;
     actShowThumbnails: TAction;
+    actShowSpectrogram: TAction;
     actRegenerateThumbnails: TAction;
     actVideoInformation: TAction;
     actPanAndScan: TAction;
@@ -195,6 +205,7 @@ type
     actSelectCurrentToBeginning: TAction;
     actSelectCurrentToEnd: TAction;
     actShiftTimes: TAction;
+    actAudioSync: TAction;
     actShowToolbarFile: TAction;
     actShowToolbarEncoding: TAction;
     actShowToolbarFormat: TAction;
@@ -225,6 +236,7 @@ type
     actTranslationMemoryClose: TAction;
     actTranslationMemory: TAction;
     actSpellCheck: TAction;
+    actAIReview: TAction;
     actValidateTM: TAction;
     actTM1: TAction;
     actTM2: TAction;
@@ -509,12 +521,25 @@ type
     MenuItem266: TMenuItem;
     mnuVideoPopupAR: TMenuItem;
     mnuVideoPopupAS: TMenuItem;
+    mnuVideoPopupAC: TMenuItem;
+    mnuVideoPopupSA: TMenuItem;
+    mnuVideoSafeArea: TMenuItem;
+    mnuVideoSafeAreaNone: TMenuItem;
+    mnuVideoSafeAreaEBU: TMenuItem;
+    mnuVideoSafeAreaClassic: TMenuItem;
+    actSafeAreaNone: TAction;
+    actSafeAreaEBU: TAction;
+    actSafeAreaClassic: TAction;
     mnuVideoPopupAF: TMenuItem;
     mnuVideoPopupVF: TMenuItem;
     MenuItem56: TMenuItem;
     mnuVSTVideo: TMenuItem;
     mnuTextEffects: TMenuItem;
+    mnuWAVEShowThumbnails: TMenuItem;
+    mnuWAVEShowSpectrogram: TMenuItem;
     mnuWAVERegenerateThumbnails: TMenuItem;
+    mnuViewShowThumbnails: TMenuItem;
+    mnuViewShowSpectrogram: TMenuItem;
     popCoolBarWaveform: TPopupMenu;
     popCoolBarEditor: TPopupMenu;
     popCoolBarVideo: TPopupMenu;
@@ -546,6 +571,9 @@ type
     MenuItem145: TMenuItem;
     MenuItem146: TMenuItem;
     MenuItem147: TMenuItem;
+    mnuFileExportForced: TMenuItem;
+    mnuEditForced: TMenuItem;
+    mnuVSTForced: TMenuItem;
     MenuItem148: TMenuItem;
     MenuItem149: TMenuItem;
     MenuItem150: TMenuItem;
@@ -616,6 +644,8 @@ type
     MenuItem52: TMenuItem;
     MenuItem69: TMenuItem;
     MenuItem70: TMenuItem;
+    mnuAudioSyncTimings: TMenuItem;
+    mnuAudioSyncVideo: TMenuItem;
     mnuSelect: TMenuItem;
     mnuViewToolbars: TMenuItem;
     mnuVideoVolume: TMenuItem;
@@ -658,6 +688,7 @@ type
     mnuToolsTMSaveCopy: TMenuItem;
     mnuToolsTMOpenFolder: TMenuItem;
     MenuItem116: TMenuItem;
+    mnuToolsAIReview: TMenuItem;
     MenuItem117: TMenuItem;
     MenuItem118: TMenuItem;
     MenuItem119: TMenuItem;
@@ -758,6 +789,10 @@ type
     mnuEditTimings: TMenuItem;
     mnuVideoPlayback: TMenuItem;
     mnuVideoAudioStream: TMenuItem;
+    mnuVideoAudioChannel: TMenuItem;
+    mnuVideoAudioChannelBoth: TMenuItem;
+    mnuVideoAudioChannelLeft: TMenuItem;
+    mnuVideoAudioChannelRight: TMenuItem;
     mnuVideoSubtitles: TMenuItem;
     MenuItem32: TMenuItem;
     popLoopCount: TPopupMenu;
@@ -1073,6 +1108,7 @@ type
     procedure VSTChange(Sender: TBaseVirtualTree; Node: PVirtualNode);
     procedure VSTSelectionChanged(Data: PtrInt);
     procedure UpdateWAVEMultiSelection;
+    procedure SelectFocusedEntryInWAVE;
     procedure GoToNextShotChange(const APrevious: Boolean = False);
     procedure DetectDialogSegments;
     procedure GenerateThumbnails;
@@ -1235,6 +1271,7 @@ type
     procedure actTimeExpanderExecute(Sender: TObject);
     procedure actSetDelayExecute(Sender: TObject);
     procedure actShiftTimesExecute(Sender: TObject);
+    procedure actAudioSyncExecute(Sender: TObject);
     procedure actShiftTimeMoreExecute(Sender: TObject);
     procedure actShiftTimeLessExecute(Sender: TObject);
     procedure actConvertCaseExecute(Sender: TObject);
@@ -1264,6 +1301,8 @@ type
     procedure actEntryStateUpdate(Sender: TObject);
     procedure actExtendLengthUpdate(Sender: TObject);
     procedure actExportMarkedSubtitlesUpdate(Sender: TObject);
+    procedure actExportForcedSubtitlesUpdate(Sender: TObject);
+    procedure actForcedEntryUpdate(Sender: TObject);
     procedure actEntriesCaptionUpdate(Sender: TObject);
     procedure mnuEditTextsClick(Sender: TObject);
     function CanRemoveLeadingHyphens: Boolean;
@@ -1304,6 +1343,7 @@ type
     procedure actTM3Execute(Sender: TObject);
     procedure actValidateTMExecute(Sender: TObject);
     procedure actSpellCheckExecute(Sender: TObject);
+    procedure actAIReviewExecute(Sender: TObject);
     procedure actInsertCurrentTimeExecute(Sender: TObject);
     procedure actLoadTranscriptionExecute(Sender: TObject);
     procedure actSaveTranscriptionExecute(Sender: TObject);
@@ -1316,6 +1356,7 @@ type
     procedure actCompareExecute(Sender: TObject);
     procedure actStatisticsExecute(Sender: TObject);
     procedure actInsertShotChangeExecute(Sender: TObject);
+    procedure actInsertShotChangeUpdate(Sender: TObject);
     procedure actDeleteShotChangeExecute(Sender: TObject);
     procedure actJumpToNextShotChangeExecute(Sender: TObject);
     procedure actJumpToPrevShotChangeExecute(Sender: TObject);
@@ -1326,6 +1367,7 @@ type
     procedure actDetectSilentZonesExecute(Sender: TObject);
     procedure actDetectDialogSegmentsExecute(Sender: TObject);
     procedure actShowThumbnailsExecute(Sender: TObject);
+    procedure actShowSpectrogramExecute(Sender: TObject);
     procedure actRegenerateThumbnailsExecute(Sender: TObject);
     procedure actTBXExecute(Sender: TObject);
     procedure actTBXListExecute(Sender: TObject);
@@ -1333,6 +1375,8 @@ type
     procedure actTBXCloseExecute(Sender: TObject);
     procedure actTBXEditExecute(Sender: TObject);
     procedure actExportMarkedSubtitlesExecute(Sender: TObject);
+    procedure actExportForcedSubtitlesExecute(Sender: TObject);
+    procedure actForcedEntryExecute(Sender: TObject);
     procedure actExportTextOnlyExecute(Sender: TObject);
     procedure actImportSubtitlesExecute(Sender: TObject);
     procedure actMediaSubSizeDecExecute(Sender: TObject);
@@ -1368,6 +1412,7 @@ type
     procedure actExportCustomImageFormatExecute(Sender: TObject);
     procedure actExportSUPExecute(Sender: TObject);
     procedure actImportSUPExecute(Sender: TObject);
+    procedure actVideoOCRExecute(Sender: TObject);
     procedure actImportFromVideoExecute(Sender: TObject);
     procedure actImportPlainTextExecute(Sender: TObject);
     procedure actActorExecute(Sender: TObject);
@@ -1391,6 +1436,7 @@ type
     procedure actMergeWithPreviousExecute(Sender: TObject);
     procedure actClearTextExecute(Sender: TObject);
     procedure actGenerateVideoExecute(Sender: TObject);
+    procedure actEmbedSubtitlesExecute(Sender: TObject);
     procedure actGenerateBlankVideoExecute(Sender: TObject);
     procedure actUnicodeCtrlLRMExecute(Sender: TObject);
     procedure actUnicodeCtrlRLMExecute(Sender: TObject);
@@ -1413,6 +1459,9 @@ type
     procedure actAudioFilterDialoguEnhanceExecute(Sender: TObject);
     procedure actAudioFilterSpeechNormalizerExecute(Sender: TObject);
     procedure actAudioFilterSurroundExecute(Sender: TObject);
+    procedure actAudioChannelExecute(Sender: TObject);
+    procedure actSafeAreaExecute(Sender: TObject);
+    procedure MPVResize(Sender: TObject);
     procedure actSetGUILayout0Execute(Sender: TObject);
     procedure actSetGUILayout1Execute(Sender: TObject);
     procedure actSetGUILayout2Execute(Sender: TObject);
@@ -1570,6 +1619,7 @@ begin
   // Link subtitles to Waveform
   // without video too: the timeline can be used with the length of the entries
   WAVE.EmptyText := lngasWaveformText;
+  WAVE.SpectrogramMissingText := lngasSpectrogramMissing;
   WAVE.Subtitles := Subtitles;
   // multiple selection in the timeline (it shows the entries selected in the list)
   WAVE.OnSubtitleItemToggle := @WAVESubtitleItemToggle;
@@ -1639,6 +1689,13 @@ begin
   mmoTranslation.Tag := TAG_CONTROL_TRANSLATION;
   // MPV
   PrepareMPV;
+  MPV.OnResize := @MPVResize;
+  case MPVOptions.SafeArea of
+    saEBU     : actSafeAreaEBU.Checked := True;
+    saClassic : actSafeAreaClassic.Checked := True;
+  else
+    actSafeAreaNone.Checked := True;
+  end;
   // WAVE
   WAVE.DefaultThumbnail.LoadFromLazarusResource('video_countdown');
   WAVE.OnSceneChangeListChange := @WAVESceneChangeListChange;
@@ -2554,6 +2611,7 @@ begin
       actMediaSplitEntryAtCursorPosition.Enabled := actMediaDeleteEntry.Enabled;
     end;
   actDeleteShotChangeUpdate(NIL);
+  actInsertShotChangeUpdate(NIL);
 end;
 
 // -----------------------------------------------------------------------------
@@ -2561,7 +2619,9 @@ end;
 procedure TfrmMain.DoVideoPopup(Sender: TObject);
 begin
   mnuVideoPopupAR.Assign(mnuVideoAspectRatio);
+  mnuVideoPopupSA.Assign(mnuVideoSafeArea);
   mnuVideoPopupAS.Assign(mnuVideoAudioStream);
+  mnuVideoPopupAC.Assign(mnuVideoAudioChannel);
   mnuVideoPopupAF.Assign(mnuVideoAudioFilters);
   mnuVideoPopupVF.Assign(mnuVideoVideoFilters);
 end;

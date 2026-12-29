@@ -1819,6 +1819,9 @@ object frmMain: TfrmMain
         object MenuItem290: TMenuItem
           Action = actImportSUP
         end
+        object mnuFileImportVideoOCR: TMenuItem
+          Action = actVideoOCR
+        end
         object mnuFileImportFromVideo: TMenuItem
           Action = actImportFromVideo
         end
@@ -1830,6 +1833,9 @@ object frmMain: TfrmMain
         end
         object MenuItem147: TMenuItem
           Action = actExportMarkedSubtitles
+        end
+        object mnuFileExportForced: TMenuItem
+          Action = actExportForcedSubtitles
         end
         object MenuItem127: TMenuItem
           Action = actSaveTranscription
@@ -1854,6 +1860,9 @@ object frmMain: TfrmMain
         end
         object MenuItem181: TMenuItem
           Action = actGenerateVideo
+        end
+        object mnuEmbedSubtitles: TMenuItem
+          Action = actEmbedSubtitles
         end
       end
       object Separator30: TMenuItem
@@ -1959,6 +1968,9 @@ object frmMain: TfrmMain
         end
         object MenuItem69: TMenuItem
           Action = actShiftTimes
+        end
+        object mnuAudioSyncTimings: TMenuItem
+          Action = actAudioSync
         end
         object MenuItem48: TMenuItem
           Action = actTimeExpander
@@ -2142,6 +2154,9 @@ object frmMain: TfrmMain
         object MenuItem61: TMenuItem
           Action = actUnMarkEntry
         end
+        object mnuEditForced: TMenuItem
+          Action = actForcedEntry
+        end
       end
       object mnuEditFormat: TMenuItem
         Caption = 'Format'
@@ -2244,6 +2259,9 @@ object frmMain: TfrmMain
       end
       object MenuItem116: TMenuItem
         Action = actSpellCheck
+      end
+      object mnuToolsAIReview: TMenuItem
+        Action = actAIReview
       end
       object MenuItem112: TMenuItem
         Action = actQualityCheck
@@ -2354,6 +2372,14 @@ object frmMain: TfrmMain
       end
       object MenuItem139: TMenuItem
         Action = actViewShotChange
+        AutoCheck = True
+      end
+      object mnuViewShowThumbnails: TMenuItem
+        Action = actShowThumbnails
+        AutoCheck = True
+      end
+      object mnuViewShowSpectrogram: TMenuItem
+        Action = actShowSpectrogram
         AutoCheck = True
       end
       object Separator42: TMenuItem
@@ -2627,8 +2653,50 @@ object frmMain: TfrmMain
           Action = actPanAndScan
         end
       end
+      object mnuVideoSafeArea: TMenuItem
+        Caption = 'Safe area'
+        object mnuVideoSafeAreaNone: TMenuItem
+          Action = actSafeAreaNone
+          AutoCheck = True
+          GroupIndex = 6
+          RadioItem = True
+        end
+        object mnuVideoSafeAreaEBU: TMenuItem
+          Action = actSafeAreaEBU
+          AutoCheck = True
+          GroupIndex = 6
+          RadioItem = True
+        end
+        object mnuVideoSafeAreaClassic: TMenuItem
+          Action = actSafeAreaClassic
+          AutoCheck = True
+          GroupIndex = 6
+          RadioItem = True
+        end
+      end
       object mnuVideoAudioStream: TMenuItem
         Caption = 'Audio stream'
+      end
+      object mnuVideoAudioChannel: TMenuItem
+        Caption = 'Audio channel'
+        object mnuVideoAudioChannelBoth: TMenuItem
+          Action = actAudioChannelBoth
+          AutoCheck = True
+          GroupIndex = 5
+          RadioItem = True
+        end
+        object mnuVideoAudioChannelLeft: TMenuItem
+          Action = actAudioChannelLeft
+          AutoCheck = True
+          GroupIndex = 5
+          RadioItem = True
+        end
+        object mnuVideoAudioChannelRight: TMenuItem
+          Action = actAudioChannelRight
+          AutoCheck = True
+          GroupIndex = 5
+          RadioItem = True
+        end
       end
       object mnuVideoAudioFilters: TMenuItem
         Caption = 'Audio filters'
@@ -2705,6 +2773,9 @@ object frmMain: TfrmMain
       object MenuItem8: TMenuItem
         Action = actShotChanges
       end
+      object mnuVideoOCR: TMenuItem
+        Action = actVideoOCR
+      end
       object mnuVideoDolbyVision: TMenuItem
         Action = actDolbyVision
       end
@@ -2713,6 +2784,9 @@ object frmMain: TfrmMain
       end
       object MenuItem70: TMenuItem
         Action = actAudioToText
+      end
+      object mnuAudioSyncVideo: TMenuItem
+        Action = actAudioSync
       end
       object MenuItem161: TMenuItem
         Action = actDetectDialogSegments
@@ -3762,6 +3836,14 @@ object frmMain: TfrmMain
       OnExecute = actUnMarkEntryExecute
       OnUpdate = actEntriesCaptionUpdate
     end
+    object actForcedEntry: TAction
+      Tag = 1
+      Category = 'Entries'
+      Caption = 'Forced subtitle'
+      Hint = 'Shown also with the subtitles turned off: signs, or dialogue in another language'
+      OnExecute = actForcedEntryExecute
+      OnUpdate = actForcedEntryUpdate
+    end
     object actJumpToNextMarked: TAction
       Tag = 1
       Category = 'Entries'
@@ -3857,6 +3939,13 @@ object frmMain: TfrmMain
       Category = 'Tools'
       Caption = 'Spell check...'
       OnExecute = actSpellCheckExecute
+      OnUpdate = actEntryStateUpdate
+    end
+    object actAIReview: TAction
+      Tag = 1
+      Category = 'Tools'
+      Caption = 'Review with AI...'
+      OnExecute = actAIReviewExecute
       OnUpdate = actEntryStateUpdate
     end
     object actFontColorDlg: TAction
@@ -4014,6 +4103,12 @@ object frmMain: TfrmMain
       Category = 'Timings'
       Caption = 'Shift times...'
       OnExecute = actShiftTimesExecute
+    end
+    object actAudioSync: TAction
+      Tag = 4
+      Category = 'Timings'
+      Caption = 'Sync with audio...'
+      OnExecute = actAudioSyncExecute
     end
     object actShiftTimeMore: TAction
       Tag = 1
@@ -4423,6 +4518,13 @@ object frmMain: TfrmMain
       OnExecute = actExportMarkedSubtitlesExecute
       OnUpdate = actExportMarkedSubtitlesUpdate
     end
+    object actExportForcedSubtitles: TAction
+      Tag = 1
+      Category = 'File'
+      Caption = 'Forced subtitles only...'
+      OnExecute = actExportForcedSubtitlesExecute
+      OnUpdate = actExportForcedSubtitlesUpdate
+    end
     object actExportTextOnly: TAction
       Tag = 1
       Category = 'File'
@@ -4508,7 +4610,7 @@ object frmMain: TfrmMain
     object actExportSUP: TAction
       Tag = 1
       Category = 'File'
-      Caption = 'Blu-ray SUP...'
+      Caption = 'Blu-ray SUP / BDN / VobSub...'
       OnExecute = actExportSUPExecute
       OnUpdate = actEntryStateUpdate
     end
@@ -4560,6 +4662,12 @@ object frmMain: TfrmMain
       Category = 'Video'
       Caption = 'Video with hardcoded subtitles...'
       OnExecute = actGenerateVideoExecute
+    end
+    object actEmbedSubtitles: TAction
+      Category = 'Video'
+      Caption = 'Video with subtitle tracks...'
+      Hint = 'Adds the subtitles to a copy of the video as tracks that can be turned on and off, without re-encoding it (MKV, MP4, MOV)'
+      OnExecute = actEmbedSubtitlesExecute
     end
     object actUnicodeCtrlLRM: TAction
       Tag = 1
@@ -4681,6 +4789,31 @@ object frmMain: TfrmMain
       Caption = 'Speech normalizer'
       OnExecute = actAudioFilterSpeechNormalizerExecute
     end
+    object actAudioChannelBoth: TAction
+      Tag = 4
+      Category = 'Audio filters'
+      AutoCheck = True
+      Caption = 'Both channels'
+      Checked = True
+      GroupIndex = 5
+      OnExecute = actAudioChannelExecute
+    end
+    object actAudioChannelLeft: TAction
+      Tag = 4
+      Category = 'Audio filters'
+      AutoCheck = True
+      Caption = 'Left channel only'
+      GroupIndex = 5
+      OnExecute = actAudioChannelExecute
+    end
+    object actAudioChannelRight: TAction
+      Tag = 4
+      Category = 'Audio filters'
+      AutoCheck = True
+      Caption = 'Right channel only'
+      GroupIndex = 5
+      OnExecute = actAudioChannelExecute
+    end
     object actPushWordUp: TAction
       Tag = 1
       Category = 'Text'
@@ -4783,6 +4916,7 @@ object frmMain: TfrmMain
       Caption = 'Insert shot change'
       ImageIndex = 97
       OnExecute = actInsertShotChangeExecute
+      OnUpdate = actInsertShotChangeUpdate
     end
     object actDeleteShotChange: TAction
       Tag = 8
@@ -5055,6 +5189,33 @@ object frmMain: TfrmMain
       Caption = 'Vintage'
       OnExecute = actVideoFilterVintageExecute
     end
+    object actSafeAreaNone: TAction
+      Tag = 4
+      Category = 'Video'
+      AutoCheck = True
+      Caption = 'None'
+      Checked = True
+      GroupIndex = 6
+      OnExecute = actSafeAreaExecute
+    end
+    object actSafeAreaEBU: TAction
+      Tag = 4
+      Category = 'Video'
+      AutoCheck = True
+      Caption = 'EBU R 95 (action 93%, title 90%)'
+      GroupIndex = 6
+      Hint = 'Action safe area in yellow, title safe area in white'
+      OnExecute = actSafeAreaExecute
+    end
+    object actSafeAreaClassic: TAction
+      Tag = 4
+      Category = 'Video'
+      AutoCheck = True
+      Caption = 'Classic (action 90%, title 80%)'
+      GroupIndex = 6
+      Hint = 'Action safe area in yellow, title safe area in white'
+      OnExecute = actSafeAreaExecute
+    end
     object actPanAndScan: TAction
       Tag = 4
       Category = 'Video'
@@ -5072,6 +5233,12 @@ object frmMain: TfrmMain
       AutoCheck = True
       Caption = 'Show thumbnails'
       OnExecute = actShowThumbnailsExecute
+    end
+    object actShowSpectrogram: TAction
+      Category = 'Waveform'
+      AutoCheck = True
+      Caption = 'Show spectrogram'
+      OnExecute = actShowSpectrogramExecute
     end
     object actRegenerateThumbnails: TAction
       Tag = 4
@@ -5281,6 +5448,13 @@ object frmMain: TfrmMain
       Category = 'File'
       Caption = 'Blu-ray SUP / DVD...'
       OnExecute = actImportSUPExecute
+    end
+    object actVideoOCR: TAction
+      Tag = 4
+      Category = 'Video'
+      Caption = 'Hardcoded subtitles (OCR)...'
+      Hint = 'Read with OCR the subtitles that are part of the image of the video'
+      OnExecute = actVideoOCRExecute
     end
     object actImportFromVideo: TAction
       Category = 'File'
@@ -5681,6 +5855,9 @@ object frmMain: TfrmMain
     object MenuItem95: TMenuItem
       Action = actUnMarkEntry
     end
+    object mnuVSTForced: TMenuItem
+      Action = actForcedEntry
+    end
     object Separator50: TMenuItem
       Caption = '-'
     end
@@ -5788,8 +5965,14 @@ object frmMain: TfrmMain
     object mnuVideoPopupAR: TMenuItem
       Caption = 'mnuVideoPopupAR'
     end
+    object mnuVideoPopupSA: TMenuItem
+      Caption = 'mnuVideoPopupSA'
+    end
     object mnuVideoPopupAS: TMenuItem
       Caption = 'mnuVideoPopupAS'
+    end
+    object mnuVideoPopupAC: TMenuItem
+      Caption = 'mnuVideoPopupAC'
     end
     object mnuVideoPopupAF: TMenuItem
       Caption = 'mnuVideoPopupAF'
@@ -5865,6 +6048,14 @@ object frmMain: TfrmMain
     end
     object MenuItem138: TMenuItem
       Action = actDeleteShotChange
+    end
+    object mnuWAVEShowThumbnails: TMenuItem
+      Action = actShowThumbnails
+      AutoCheck = True
+    end
+    object mnuWAVEShowSpectrogram: TMenuItem
+      Action = actShowSpectrogram
+      AutoCheck = True
     end
     object mnuWAVERegenerateThumbnails: TMenuItem
       Action = actRegenerateThumbnails
