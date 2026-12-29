@@ -99,6 +99,8 @@ type
     procedure CleanTranscriptionFile(const ASrtFile: String; const AJoinFragments: Boolean);
     procedure CleanTranscribedEntries(const AFrom: Integer);
     procedure ApplySpeakers(const ASpeakers: TSpeakerTimes);
+    procedure EditCustomEngine;
+    procedure TranscribeWithCustomEngine(const AWave: String; const AIsPlaying: Boolean);
   private
     FGenerateCaption: String; // the one of the form (translated): new entries
   public
@@ -349,7 +351,9 @@ procedure TfrmAudioToText.btnEngineClick(Sender: TObject);
 begin
   // Additional engine params
   with Tools do
-    if WhisperEngine = TWhisperEngine.WhisperCPP then
+    if WhisperEngine = TWhisperEngine.CustomEngine then
+      EditCustomEngine
+    else if WhisperEngine = TWhisperEngine.WhisperCPP then
       WhisperCPP_Additional := InputDialog('Whisper.CPP', lngAdditionalParams, WhisperCPP_Additional)
     else
       FasterWhisper_Additional := InputDialog('Faster-Whisper', lngAdditionalParams, FasterWhisper_Additional);
@@ -533,6 +537,22 @@ end;
 
 // -----------------------------------------------------------------------------
 
+// the custom engine: its output is kept (the end of it) to show it if it
+// fails, and it's cancelled with the button
+var
+  CustomEngineOutput: String = '';
+
+procedure CustomEngineCB(Output: String; var ATerminate: Boolean);
+begin
+  ATerminate := CancelProcess;
+  if Output.IsEmpty then Exit;
+  CustomEngineOutput := CustomEngineOutput + Output;
+  if Length(CustomEngineOutput) > 4000 then
+    CustomEngineOutput := Copy(CustomEngineOutput, Length(CustomEngineOutput)-2999, 3000);
+end;
+
+// -----------------------------------------------------------------------------
+
 procedure ThreadProcessCBTime(const ATime: Double);
 begin
   if Tools.WhisperEngine <> WhisperCPP then
@@ -562,11 +582,15 @@ begin
     ShowErrorMessageDialog(lngFeatureNotAvailableFromURL)
   else if not FileExists(GetExtractAppFile) then
     ShowErrorMessageDialog(Format(lngExtractAppError, [FFMPEG_EXE]))
+  else if (Tools.WhisperEngine = TWhisperEngine.CustomEngine) and (Trim(Tools.CustomEngine) = '') then
+    // the custom engine without its command yet
+    EditCustomEngine
   else if not FileExists(GetAudioToTextAppFile) then
     ShowErrorMessageDialog(Format(lngExtractAppError, [ExtractFileName(GetAudioToTextAppFile(True))]))
-  else if cboModel.Items.Count = 0 then
+  else if (cboModel.Items.Count = 0) and (Tools.WhisperEngine <> TWhisperEngine.CustomEngine) then
     btnModel.SetFocus
-  else if (Tools.FFmpeg_ParamsForAudioExtract <> '') and ((Tools.WhisperCPP_Params <> '') or (Tools.FasterWhisper_Params <> '')) and (cboModel.ItemIndex >= 0) then
+  else if (Tools.FFmpeg_ParamsForAudioExtract <> '') and ((Tools.WhisperEngine = TWhisperEngine.CustomEngine) or
+    (((Tools.WhisperCPP_Params <> '') or (Tools.FasterWhisper_Params <> '')) and (cboModel.ItemIndex >= 0))) then
   begin
     CancelProcess     := False;
     lblStatus.Caption := lngExtracting;
@@ -621,6 +645,14 @@ begin
 
         if FileExists(s) then // wave extracted
         begin
+          // the custom engine (#476): its command writes the srt, nothing else
+          // of whisper is used (the finally restores the window)
+          if Tools.WhisperEngine = TWhisperEngine.CustomEngine then
+          begin
+            TranscribeWithCustomEngine(s, isPlaying);
+            Exit;
+          end;
+
           // do transcribe, main -m models/ggml-base.en.bin -l en -osrt -of outputfile.srt -f samples/jfk.wav
           ss := GetAudioToTextParams;
           cn := CultureInfo[cboLanguage.ItemIndex].CultureName;
@@ -892,7 +924,9 @@ end;
 
 procedure TfrmAudioToText.RefreshModelsList;
 begin
-  if Tools.WhisperEngine = TWhisperEngine.WhisperCPP then
+  if Tools.WhisperEngine = TWhisperEngine.CustomEngine then
+    cboModel.Clear // the command has its own model
+  else if Tools.WhisperEngine = TWhisperEngine.WhisperCPP then
     FillComboWithModels(cboModel)
   else
     FillComboWithFasterModels(cboModel);
@@ -1007,6 +1041,37 @@ begin
     spnMaxLineLength.Enabled := chkMaxLineLength.Enabled;
     chkMaxLineCount.Enabled  := chkMaxLineLength.Enabled;
     spnMaxLineCount.Enabled  := chkMaxLineLength.Enabled;
+  end;
+
+  // the custom engine (#476) only gives the srt it writes: no words with their
+  // times (sync, smart segmentation), no entries while transcribing and none
+  // of the options of whisper. Changing the option calls this again
+  if Tools.WhisperEngine = TWhisperEngine.CustomEngine then
+  begin
+    if rbnSyncText.Checked or rbnSmartSegment.Checked then
+      rbnNewEntries.Checked := True;
+    if rbnAddSubtitlesWhileTranscribing.Checked then
+      rbnLoadSubtitlesAfterTranscript.Checked := True;
+    rbnSyncText.Enabled      := False;
+    rbnSmartSegment.Enabled  := False;
+    rbnAddSubtitlesWhileTranscribing.Enabled := False;
+    chkTranslate.Enabled     := False;
+    chkMultilingual.Enabled  := False;
+    chkSpeakers.Enabled      := False;
+    spnSpeakers.Enabled      := False;
+    chkMaxLineLength.Enabled := False;
+    spnMaxLineLength.Enabled := False;
+    chkMaxLineCount.Enabled  := False;
+    spnMaxLineCount.Enabled  := False;
+    cboModel.Enabled         := False;
+    btnModel.Enabled         := False;
+  end
+  else if btnGenerate.Enabled then // not while transcribing
+  begin
+    rbnSyncText.Enabled     := Subtitles.Count > 0;
+    rbnSmartSegment.Enabled := True;
+    cboModel.Enabled        := True;
+    btnModel.Enabled        := True;
   end;
 end;
 
@@ -1286,6 +1351,109 @@ begin
   end;
   UndoInstance.IncrementUndoGroup;
   UpdateValues(True);
+end;
+
+// -----------------------------------------------------------------------------
+
+// the command line of the custom engine (#476), e.g.
+// "C:\FunASR\python.exe" "C:\FunASR\generate_subtitle.py" %input -o %output
+procedure TfrmAudioToText.EditCustomEngine;
+begin
+  Tools.CustomEngine := Trim(StringsReplace(InputDialog(lngCustomEngine,
+    Format(lngCustomEngineCommand, ['%input', '%output', '%lang']), Tools.CustomEngine),
+    [#13#10, #10, #13], [' ', ' ', ' '], [rfReplaceAll]));
+end;
+
+// -----------------------------------------------------------------------------
+
+// The custom engine (#476): any command that reads the wave (%input) and
+// writes an srt (%output), such as a FunASR or SenseVoice script. The srt is
+// cleaned and loaded as the one of the other engines. AWave is deleted
+procedure TfrmAudioToText.TranscribeWithCustomEngine(const AWave: String; const AIsPlaying: Boolean);
+const
+  pyEnvironment = 'PYTHONUTF8=1;PYTHONIOENCODING=utf-8;PYTHONLEGACYWINDOWSSTDIO=utf-8';
+
+var
+  AParts, AParams: TStringArray;
+  AApp, AOutput, ASrtFile, ALang, s: String;
+  R: TUWThreadProcessResult;
+  i: Integer;
+  sl: TStringList;
+begin
+  ALang := CultureInfo[Max(cboLanguage.ItemIndex, 0)].CultureName; // 'auto' to detect
+  // a new file for each job, next to the wave (a temporary name): an srt of
+  // before is never loaded as if it were the result
+  AOutput := ChangeFileExt(AWave, '.srt');
+  if FileExists(AOutput) then DeleteFile(AOutput);
+  ASrtFile := ConcatPaths([WhisperTranscriptionsFolder, ChangeFileExt(ExtractFileName(frmMain.MPV.Core.FileName), '_' + ALang)]) + '.srt';
+
+  AApp   := GetAudioToTextAppFile;
+  AParts := SplitCommandLine(Tools.CustomEngine);
+  AParams := NIL;
+  SetLength(AParams, Max(Length(AParts)-1, 0));
+  for i := 1 to High(AParts) do
+    AParams[i-1] := StringsReplace(AParts[i], ['%input', '%output', '%lang'], [AWave, AOutput, ALang], [rfReplaceAll]);
+
+  lblStatus.Caption := lngTranscribing;
+  Application.ProcessMessages;
+
+  CustomEngineOutput := '';
+  R := ExecuteThreadProcessEx(AApp, AParams, pyEnvironment.Split(';'), @CustomEngineCB, @ThreadProcessCBTime);
+  DeleteFile(AWave);
+
+  if R.Cancelled or CancelProcess then
+  begin
+    if FileExists(AOutput) then DeleteFile(AOutput);
+    if AIsPlaying then frmMain.MPV.Core.Resume;
+    Exit;
+  end;
+
+  if not R.Started or (R.ExitCode <> 0) then
+  begin
+    if FileExists(AOutput) then DeleteFile(AOutput);
+    if AIsPlaying then frmMain.MPV.Core.Resume;
+    // what the command said, to see why it failed (its last lines)
+    sl := TStringList.Create;
+    try
+      sl.Text := Trim(CustomEngineOutput);
+      while sl.Count > 10 do sl.Delete(0);
+      s := Trim(sl.Text);
+    finally
+      sl.Free;
+    end;
+    if s = '' then s := R.Error;
+    if s <> '' then s := LineEnding + LineEnding + s;
+    ShowErrorMessageDialog(Format(lngErrorExecuting, [ExtractFileName(AApp)]) + s, '', True, False);
+    Exit;
+  end;
+
+  // it ended well without an srt (or an empty one): a clip without speech
+  if not FileExists(AOutput) or (FileSize(AOutput) = 0) then
+  begin
+    if FileExists(AOutput) then DeleteFile(AOutput);
+    if AIsPlaying then frmMain.MPV.Core.Resume;
+    ShowMessageDialog(lngCustomEngineNoOutput);
+    Exit;
+  end;
+
+  // in the folder of the transcriptions, as the other engines (the wave is
+  // in the temporary folder, maybe in another disk: copied, not renamed)
+  ForceDirectories(WhisperTranscriptionsFolder);
+  if FileExists(ASrtFile) then DeleteFile(ASrtFile);
+  if not RenameFile(AOutput, ASrtFile) then
+  begin
+    if CopyFile(AOutput, ASrtFile) then
+      DeleteFile(AOutput)
+    else
+      ASrtFile := AOutput; // loaded from there
+  end;
+
+  prbProgress.Position := 100;
+  // the entries as the command made them (FunASR gives whole sentences): only
+  // cleaned, not joined
+  CleanTranscriptionFile(ASrtFile, False);
+  ShowMessageDialog(lngFileSavedSuccessfully, '', lngOpenContainingFolder, @OpenFolderClick);
+  LoadSubtitle(ASrtFile, sfSubRip, NIL, -1, True);
 end;
 
 // -----------------------------------------------------------------------------
