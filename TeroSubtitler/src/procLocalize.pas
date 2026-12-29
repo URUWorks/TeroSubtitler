@@ -134,9 +134,12 @@ resourcestring
   lngRoundTimesOnLoad = 'The file is in milliseconds, and some timings are not on a frame at %1:s FPS (entries: %0:d). Round them to the nearest frame? It can be undone.';
   lngFPSMismatchTitle = 'The frame rates of the subtitle and the video don''t match';
   lngFPSMismatch = 'The subtitle(s) are at %0:s FPS, and the video is %1:s FPS, so the timings will drift. Convert the timings to %1:s FPS? It can be undone.';
+  lngFPSMismatchNoTimes = 'The subtitle is at %0:s FPS, and the video is %1:s FPS. It has no timings yet: use %1:s FPS for it?';
+  lngFPSMismatchUse = 'Use %s';
   lngFPSMismatchConvert = 'Convert';
   lngFPSMismatchIgnore = 'Ignore';
   lngDontShowAgain = 'Don''t show this again';
+  lngElapsedTime = 'Elapsed: %s'; // the time a process has been running (not a time of the video)
   lngVideoSubtitlesTitle = 'The video has subtitle tracks';
   lngVideoSubtitlesFound = 'The video has subtitle tracks that can be opened in Tero (%d). Open one in the stream extractor?';
   lngVideoSubtitlesOpen = 'Show tracks';
