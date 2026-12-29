@@ -42,7 +42,97 @@ msgstr "附加选项"
 msgid "Additional params:"
 msgstr "附加参数："
 
-#. Where: formMain_Actions.inc (TfrmMain.actAddNoteExecute) - Main window
+#. Where: formAudioSync.pas (TfrmAudioSync.ShowResult) - window "Sync with audio"
+#. What: message or text set by the code, group "CommonStrings"
+#. Placeholders: %s %d are replaced at runtime, keep them (their order can change if they are numbered)
+#: proclocalize.lngaudiosyncconfidence
+#, object-pascal-format
+msgid "Confidence: %s (%d%% of the time matches)"
+msgstr "可信度：%s（%d%% 的时间吻合）"
+
+#. Where: formAudioSync.pas (TfrmAudioSync.btnAnalyzeClick) - window "Sync with audio"
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngaudiosyncdetectingvoice
+msgid "Looking for the voice in the audio..."
+msgstr "正在音频中查找人声..."
+
+#. Where: formAudioSync.pas (TfrmAudioSync.btnAnalyzeClick) - window "Sync with audio"
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngaudiosyncfailed
+msgid "The audio of the media could not be read."
+msgstr "无法读取媒体的音频。"
+
+#. Where: formAudioSync.pas (TfrmAudioSync.ShowResult) - window "Sync with audio"
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngaudiosynchigh
+msgid "high"
+msgstr "高"
+
+#. Where: formAudioSync.pas (TfrmAudioSync.ShowResult) - window "Sync with audio"
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngaudiosyncinsync
+msgid "The entries are already in sync with the audio."
+msgstr "条目已经与音频同步。"
+
+#. Where: formAudioSync.pas (TfrmAudioSync.ShowResult) - window "Sync with audio"
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngaudiosynclow
+msgid "low"
+msgstr "低"
+
+#. Where: formAudioSync.pas (TfrmAudioSync.ShowResult) - window "Sync with audio"
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngaudiosynclowwarning
+msgid "The entries and the voice match little, the result may be wrong: check it in the video after applying it (it can be undone)."
+msgstr "条目与人声吻合度很低，结果可能有误：应用后请在视频中检查（可以撤销）。"
+
+#. Where: formAudioSync.pas (TfrmAudioSync.btnAnalyzeClick) - window "Sync with audio"
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngaudiosyncmatching
+msgid "Comparing the entries with the voice..."
+msgstr "正在将条目与人声比较..."
+
+#. Where: formAudioSync.pas (TfrmAudioSync.ShowResult) - window "Sync with audio"
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngaudiosyncmedium
+msgid "medium"
+msgstr "中"
+
+#. Where: formAudioSync.pas (TfrmAudioSync.btnAnalyzeClick) - window "Sync with audio"
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngaudiosyncnoentries
+msgid "There are no entries with times to compare with the audio."
+msgstr "没有带时间的条目可与音频比较。"
+
+#. Where: formAudioSync.pas (TfrmAudioSync.ShowResult) - window "Sync with audio"
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngaudiosyncnovoice
+msgid "No voice was found in the audio."
+msgstr "音频中没有找到人声。"
+
+#. Where: formAudioSync.pas (TfrmAudioSync.ShowResult) - window "Sync with audio"
+#. What: message or text set by the code, group "CommonStrings"
+#. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
+#: proclocalize.lngaudiosyncoffset
+#, object-pascal-format
+msgid "Offset: %s s"
+msgstr "偏移：%s 秒"
+
+#. Where: formAudioSync.pas (TfrmAudioSync.ShowResult) - window "Sync with audio"
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngaudiosyncsamespeed
+msgid "Speed: the same as the media"
+msgstr "速度：与媒体相同"
+
+#. Where: formAudioSync.pas (TfrmAudioSync.ShowResult) - window "Sync with audio"
+#. What: message or text set by the code, group "CommonStrings"
+#. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
+#: proclocalize.lngaudiosyncspeed
+#, object-pascal-format
+msgid "Speed: the subtitle is for %s fps and the media is %s fps"
+msgstr "速度：字幕为 %s fps，媒体为 %s fps"
+
+#. Where: formMain_Actions.inc (TfrmMain.actAddNoteExecute) - Main window; formMain_VST.inc (TfrmMain.VSTGetHint) - Main window
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngnotes
 msgctxt "proclocalize.lngnotes"
@@ -55,7 +145,7 @@ msgstr "注释"
 msgid "Delete note"
 msgstr "删除注释"
 
-#. Where: formBatchConvert.pas (TfrmBatchConvert.btnAddClick) - window "Batch convert"; formCompare.pas (TfrmCompare.btnFile1Click) - window "Compare"; formCustomFileDlg.pas (TfrmCustomFileDlg.btnOpenFileClick) - window "Custom File Dlg"; +18 more
+#. Where: formBatchConvert.pas (TfrmBatchConvert.btnAddClick) - window "Batch convert"; formCompare.pas (TfrmCompare.btnFile1Click) - window "Compare"; formCustomFileDlg.pas (TfrmCustomFileDlg.btnOpenFileClick) - window "Custom File Dlg"; +19 more
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngallsupportedfiles
 msgid "All supported files"
@@ -194,7 +284,7 @@ msgstr "重复字符"
 msgid "Repeated entry"
 msgstr "重复条目"
 
-#. Where: formFixSubtitles.pas (TfrmFixSubtitles.FormCreate) - window "Fix subtitles"; formQualityCheck.pas (TfrmQualityCheck.FormCreate) - window "Quality check"; formSpellCheck.pas (TfrmSpellCheck.FormCreate) - window "Spell check"; +4 more
+#. Where: formAIReview.pas (TfrmAIReview.FormCreate) - window "Review with AI"; formFixSubtitles.pas (TfrmFixSubtitles.FormCreate) - window "Fix subtitles"; formQualityCheck.pas (TfrmQualityCheck.FormCreate) - window "Quality check"; +5 more
 #. What: message or text set by the code, group "AppStrings"
 #: proclocalize.lngastext
 msgctxt "proclocalize.lngastext"
@@ -229,7 +319,7 @@ msgstr "持续时间过长"
 msgid "Duration too short"
 msgstr "持续时间过短"
 
-#. Where: formFixSubtitles.pas (TfrmFixSubtitles.FormCreate) - window "Fix subtitles"; formQualityCheck.pas (TfrmQualityCheck.FormCreate) - window "Quality check"; formSpellCheck.pas (TfrmSpellCheck.FormCreate) - window "Spell check"; +4 more
+#. Where: formAIReview.pas (TfrmAIReview.FormCreate) - window "Review with AI"; formFixSubtitles.pas (TfrmFixSubtitles.FormCreate) - window "Fix subtitles"; formQualityCheck.pas (TfrmQualityCheck.FormCreate) - window "Quality check"; +5 more
 #. What: message or text set by the code, group "AppStrings"
 #: proclocalize.lngastranslation
 msgctxt "proclocalize.lngastranslation"
@@ -277,6 +367,13 @@ msgstr "%s (%s FPS/SMPTE)"
 #: proclocalize.lngaswaveformtext
 msgid "Click here to use timeline"
 msgstr "点这里使用时间轴"
+
+#. Where: formMain.pas (TfrmMain.FormCreate) - Main window; procLocalize.pas (SetGUILanguage)
+#. What: message or text set by the code, group "AppStrings"
+#. Description: Shown in the timeline when the spectrogram is on but the audio was loaded from a waveform made by an older version, which has no spectrogram.
+#: proclocalize.lngasspectrogrammissing
+msgid "No spectrogram for this audio: extract the audio again to see it"
+msgstr "此音频没有频谱图：请重新提取音频以查看"
 
 #. Where: procMPV.pas (MPVAutoCrop)
 #. What: message or text set by the code, group "CommonStrings"
@@ -333,14 +430,14 @@ msgctxt "proclocalize.lngbtnadd"
 msgid "Add"
 msgstr "添加"
 
-#. Where: formAudioToText.pas (TfrmAudioToText.SetControlsEnabled) - window "Audio to text"; formGenerateBlankVideo.pas (TfrmGenerateBlankVideo.SetControlsEnabled) - window "Generate blank video"; formGenerateVideo.pas (TfrmGenerateVideo.SetControlsEnabled) - window "Generate video"; +8 more
+#. Where: formAIReview.pas (TfrmAIReview.EnableControls) - window "Review with AI"; formAudioSync.pas (TfrmAudioSync.SetBusy) - window "Sync with audio"; formAudioToText.pas (TfrmAudioToText.SetControlsEnabled) - window "Audio to text"; +12 more
 #. What: message or text set by the code, group "CommonControls"
 #: proclocalize.lngbtncancel
 msgctxt "proclocalize.lngbtncancel"
 msgid "Cancel"
 msgstr "取消"
 
-#. Where: formAudioToText.pas (TfrmAudioToText.SetControlsEnabled) - window "Audio to text"; formConventions.pas (TfrmConventions.FormCreate) - window "Conventions"; formGenerateBlankVideo.pas (TfrmGenerateBlankVideo.SetControlsEnabled) - window "Generate blank video"; +8 more
+#. Where: formAIReview.pas (TfrmAIReview.EnableControls) - window "Review with AI"; formAudioSync.pas (TfrmAudioSync.SetBusy) - window "Sync with audio"; formAudioToText.pas (TfrmAudioToText.SetControlsEnabled) - window "Audio to text"; +12 more
 #. What: message or text set by the code, group "CommonControls"
 #: proclocalize.lngbtnclose
 msgctxt "proclocalize.lngbtnclose"
@@ -393,7 +490,7 @@ msgstr "时间"
 msgid "Continue?"
 msgstr "要继续吗？"
 
-#. Where: formAudioToText.pas (TfrmAudioToText.FormCreate) - window "Audio to text"; formCustomFileDlg.pas (TfrmCustomFileDlg.Execute) - window "Custom File Dlg"; formTranslate.pas (TfrmTranslate.FormCreate) - window "Translate"
+#. Where: formAIReview.pas (TfrmAIReview.FormCreate) - window "Review with AI"; formAudioToText.pas (TfrmAudioToText.FormCreate) - window "Audio to text"; formCustomFileDlg.pas (TfrmCustomFileDlg.Execute) - window "Custom File Dlg"; +1 more
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngdetect
 msgid "Auto-detect"
@@ -619,7 +716,7 @@ msgctxt "proclocalize.lngentrystartedat"
 msgid "Entry started at %s"
 msgstr "条目开始于 %s"
 
-#. Where: formAudioToText.pas (TfrmAudioToText.btnGenerateClick) - window "Audio to text"; formShotChanges.pas (TfrmShotChanges.btnDetectClick) - window "Shot changes"; formShotChanges.pas (TfrmShotChanges.DetectNative) - window "Shot changes"; +2 more
+#. Where: formAudioToText.pas (TfrmAudioToText.btnGenerateClick) - window "Audio to text"; formAudioToText.pas (TfrmAudioToText.TranscribeWithCustomEngine) - window "Audio to text"; formEmbedSubtitles.pas (TfrmEmbedSubtitles.btnCreateClick) - window "Video with subtitle tracks"; +4 more
 #. What: message or text set by the code, group "CommonStrings"
 #. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
 #: proclocalize.lngerrorexecuting
@@ -627,7 +724,7 @@ msgstr "条目开始于 %s"
 msgid "Error executing “%s”."
 msgstr "执行“%s”出错。"
 
-#. Where: formAudioToText.pas (TfrmAudioToText.btnGenerateClick) - window "Audio to text"; formGenerateBlankVideo.pas (TfrmGenerateBlankVideo.btnGenerateClick) - window "Generate blank video"; formGenerateVideo.pas (TfrmGenerateVideo.btnGenerateClick) - window "Generate video"; +6 more
+#. Where: formAudioSync.pas (TfrmAudioSync.btnAnalyzeClick) - window "Sync with audio"; formAudioToText.pas (TfrmAudioToText.btnGenerateClick) - window "Audio to text"; formEmbedSubtitles.pas (TfrmEmbedSubtitles.ScanVideo) - window "Video with subtitle tracks"; +10 more
 #. What: message or text set by the code, group "CommonStrings"
 #. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
 #: proclocalize.lngextractapperror
@@ -635,7 +732,7 @@ msgstr "执行“%s”出错。"
 msgid "Unable to find “%s”. Check in settings if it is configured correctly."
 msgstr "无法找到“%s”。请在设置中检查配置是否正确。"
 
-#. Where: formAudioToText.pas (TfrmAudioToText.SeparateVoice) - window "Audio to text"; formAudioToText.pas (TfrmAudioToText.btnGenerateClick) - window "Audio to text"; formVideoDubbing.pas (TfrmVideoDubbing.GenerateAudioFile) - window "Video dubbing"; +1 more
+#. Where: formAudioSync.pas (TfrmAudioSync.btnAnalyzeClick) - window "Sync with audio"; formAudioToText.pas (TfrmAudioToText.SeparateVoice) - window "Audio to text"; formAudioToText.pas (TfrmAudioToText.btnGenerateClick) - window "Audio to text"; +2 more
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngextracting
 msgid "Extracting..."
@@ -653,7 +750,7 @@ msgstr "不存在。"
 msgid "No content downloaded, missing file or no Internet connection."
 msgstr "未下载内容、文件丢失或无网络连接。"
 
-#. Where: formAudioToText.pas (TfrmAudioToText.btnGenerateClick) - window "Audio to text"; formShotChanges.pas (TfrmShotChanges.btnDetectClick) - window "Shot changes"
+#. Where: formAudioSync.pas (TfrmAudioSync.btnAnalyzeClick) - window "Sync with audio"; formAudioToText.pas (TfrmAudioToText.btnGenerateClick) - window "Audio to text"; formShotChanges.pas (TfrmShotChanges.btnDetectClick) - window "Shot changes"
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngfeaturenotavailablefromurl
 msgid "Function not available for online media."
@@ -671,7 +768,7 @@ msgstr "文件未保存。"
 msgid "File cannot be found."
 msgstr "找不到文件。"
 
-#. Where: formAudioToText.pas (TfrmAudioToText.btnGenerateClick) - window "Audio to text"; formExportSUP.pas (TfrmExportSUP.btnSaveClick) - window "Blu-ray SUP"; formGenerateBlankVideo.pas (TfrmGenerateBlankVideo.btnGenerateClick) - window "Generate blank video"; +1 more
+#. Where: formAudioToText.pas (TfrmAudioToText.btnGenerateClick) - window "Audio to text"; formAudioToText.pas (TfrmAudioToText.TranscribeWithCustomEngine) - window "Audio to text"; formEmbedSubtitles.pas (TfrmEmbedSubtitles.btnCreateClick) - window "Video with subtitle tracks"; +3 more
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngfilesavedsuccessfully
 msgid "File saved successfully."
@@ -771,6 +868,7 @@ msgstr "添加间距"
 #. Where: formFixSubtitles.pas (TfrmFixSubtitles.FormCreate) - window "Fix subtitles"
 #. What: message or text set by the code, group "FixSubtitlesStrings"
 #: proclocalize.lngfsafter
+msgctxt "proclocalize.lngfsafter"
 msgid "After"
 msgstr "之后"
 
@@ -962,7 +1060,7 @@ msgstr "移除不必要的点"
 msgid "Remove unnecessary spaces"
 msgstr "移除不必要的空格"
 
-#. Where: formFixSubtitles.pas (TfrmFixSubtitles.FormCreate) - window "Fix subtitles"
+#. Where: formAIReview.pas (TfrmAIReview.FormCreate) - window "Review with AI"; formFixSubtitles.pas (TfrmFixSubtitles.FormCreate) - window "Fix subtitles"
 #. What: message or text set by the code, group "FixSubtitlesStrings"
 #: proclocalize.lngfsindex
 msgctxt "proclocalize.lngfsindex"
@@ -1190,6 +1288,20 @@ msgctxt "proclocalize.lngnoentriesmarked"
 msgid "There are no marked entries."
 msgstr "没有标记的条目。"
 
+#. Where: procFiles.pas (ExportMarkedSubtitleWithDialog)
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngnoentriesforced
+msgid "There are no forced entries."
+msgstr "没有强制条目。"
+
+#. Where: formMain_VST.inc (TfrmMain.VSTGetHint) - Main window
+#. What: message or text set by the code, group "CommonStrings"
+#. Description: Shown in the tooltip of an entry of the list marked as forced subtitle (shown also with the subtitles turned off).
+#: proclocalize.lngforcedentry
+msgctxt "proclocalize.lngforcedentry"
+msgid "Forced subtitle"
+msgstr "强制字幕"
+
 #. Where: formMain_Actions.inc (TfrmMain.actEntriesCaptionUpdate) - Main window
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngdeleteentry
@@ -1290,13 +1402,13 @@ msgstr "未找到。"
 msgid "Old time"
 msgstr "旧时间"
 
-#. Where: formAudioToText.pas (TfrmAudioToText.btnGenerateClick) - window "Audio to text"; formExportSUP.pas (TfrmExportSUP.btnSaveClick) - window "Blu-ray SUP"; formGenerateBlankVideo.pas (TfrmGenerateBlankVideo.btnGenerateClick) - window "Generate blank video"; +5 more
+#. Where: formAudioToText.pas (TfrmAudioToText.btnGenerateClick) - window "Audio to text"; formAudioToText.pas (TfrmAudioToText.TranscribeWithCustomEngine) - window "Audio to text"; formEmbedSubtitles.pas (TfrmEmbedSubtitles.btnCreateClick) - window "Video with subtitle tracks"; +7 more
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngopencontainingfolder
 msgid "Open containing folder"
 msgstr "打开包含的文件夹"
 
-#. Where: formBatchConvert.pas (TfrmBatchConvert.btnAddClick) - window "Batch convert"; formCompare.pas (TfrmCompare.btnFile1Click) - window "Compare"; formCustomFileDlg.pas (TfrmCustomFileDlg.Execute) - window "Custom File Dlg"; +16 more
+#. Where: formBatchConvert.pas (TfrmBatchConvert.btnAddClick) - window "Batch convert"; formCompare.pas (TfrmCompare.btnFile1Click) - window "Compare"; formCustomFileDlg.pas (TfrmCustomFileDlg.Execute) - window "Custom File Dlg"; +17 more
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngopenfile
 msgid "Open file"
@@ -1510,7 +1622,7 @@ msgstr "关于 %s"
 msgid "Round the timings to frames?"
 msgstr "要粗略调整到最近的帧吗？"
 
-#. Where: formCustomFileDlg.pas (TfrmCustomFileDlg.Execute) - window "Custom File Dlg"; formCustomFileDlg.pas (TfrmCustomFileDlg.btnOpenFileClick) - window "Custom File Dlg"; formCustomImageFormat.pas (TfrmCustomImageFormat.btnSaveClick) - window "Custom image format"; +11 more
+#. Where: formCustomFileDlg.pas (TfrmCustomFileDlg.Execute) - window "Custom File Dlg"; formCustomFileDlg.pas (TfrmCustomFileDlg.btnOpenFileClick) - window "Custom File Dlg"; formCustomImageFormat.pas (TfrmCustomImageFormat.btnSaveClick) - window "Custom image format"; +12 more
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngsavefile
 msgid "Save file"
@@ -1734,13 +1846,13 @@ msgstr "时间线"
 msgid "XML"
 msgstr ""
 
-#. Where: formStreamExtractor.pas (TfrmStreamExtractor.ScanFile) - window "Stream extractor"
+#. Where: formEmbedSubtitles.pas (TfrmEmbedSubtitles.ScanVideo) - window "Video with subtitle tracks"; formStreamExtractor.pas (TfrmStreamExtractor.ScanFile) - window "Stream extractor"
 #. What: message or text set by the code, group "StreamExtractor"
 #: proclocalize.lngseanalyzingfile
 msgid "Analyzing file..."
 msgstr "分析文件..."
 
-#. Where: formStreamExtractor.pas (TfrmStreamExtractor.FormCreate) - window "Stream extractor"
+#. Where: formEmbedSubtitles.pas (TfrmEmbedSubtitles.FormCreate) - window "Video with subtitle tracks"; formStreamExtractor.pas (TfrmStreamExtractor.FormCreate) - window "Stream extractor"
 #. What: message or text set by the code, group "StreamExtractor"
 #: proclocalize.lngsecodec
 msgctxt "proclocalize.lngsecodec"
@@ -1765,7 +1877,7 @@ msgstr ""
 msgid "Type"
 msgstr "类型"
 
-#. Where: formStreamExtractor.pas (TfrmStreamExtractor.FormCreate) - window "Stream extractor"
+#. Where: formEmbedSubtitles.pas (TfrmEmbedSubtitles.FormCreate) - window "Video with subtitle tracks"; formStreamExtractor.pas (TfrmStreamExtractor.FormCreate) - window "Stream extractor"
 #. What: message or text set by the code, group "StreamExtractor"
 #: proclocalize.lngselanguage
 msgctxt "proclocalize.lngselanguage"
@@ -2311,6 +2423,29 @@ msgstr "导出格式？"
 msgid "No words were recognized in the audio, the texts could not be synchronized."
 msgstr "音频中没有识别出任何文本，文本无法同步。"
 
+#. Where: formAudioToText.pas (TfrmAudioToText.EditCustomEngine) - window "Audio to text"; procWorkspace.pas (FillComboWithWhisperEngines)
+#. What: message or text set by the code, group "CommonStrings"
+#. Description: Name of the third transcription engine in the Audio to text window: a command chosen by the user (e.g. a script for FunASR or SenseVoice) that reads the audio and writes an SRT file.
+#: proclocalize.lngcustomengine
+msgid "Custom command"
+msgstr "自定义命令"
+
+#. Where: formAudioToText.pas (TfrmAudioToText.EditCustomEngine) - window "Audio to text"
+#. What: message or text set by the code, group "CommonStrings"
+#. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
+#. Description: Prompt of the box where the command line of the custom engine is written. The three %s are replaced by %input, %output and %lang, keep them in this order.
+#: proclocalize.lngcustomenginecommand
+#, object-pascal-format
+msgid "Command (%s: WAV, %s: SRT, %s: language):"
+msgstr "命令（%s：WAV，%s：SRT，%s：语言）："
+
+#. Where: formAudioToText.pas (TfrmAudioToText.TranscribeWithCustomEngine) - window "Audio to text"
+#. What: message or text set by the code, group "CommonStrings"
+#. Description: Shown when the custom transcription command ended without errors but wrote no subtitle file, which usually means the audio has no speech.
+#: proclocalize.lngcustomenginenooutput
+msgid "The command finished without writing a subtitle file. Maybe no speech was detected in the audio."
+msgstr "命令已结束，但没有写入字幕文件。可能音频中未检测到语音。"
+
 #. Where: formAudioToText.pas (TfrmAudioToText.CheckEngineOptions) - window "Audio to text"
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngatprocess
@@ -2341,7 +2476,7 @@ msgid ""
 "languages match the selected ones."
 msgstr "没有从翻译存储器中加载任何条目。检查一下它的语言是否与所选语言匹配。"
 
-#. Where: formAudioToText.pas (TfrmAudioToText.btnGenerateClick) - window "Audio to text"
+#. Where: formAudioToText.pas (TfrmAudioToText.btnGenerateClick) - window "Audio to text"; formAudioToText.pas (TfrmAudioToText.TranscribeWithCustomEngine) - window "Audio to text"
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngtranscribing
 msgid "Transcribing..."
@@ -2478,6 +2613,87 @@ msgstr "视频生成失败。"
 msgid "This video has no audio track, there is no waveform to extract."
 msgstr "这个视频没有音轨，没有波形可供提取。"
 
+#. Where: formVideoOCR.pas (TfrmVideoOCR.FormCreate) - window "Hardcoded subtitles (OCR)"
+#. What: message or text set by the code, group "VideoOCRStrings"
+#: proclocalize.lngvideoocrbottomhalf
+msgid "Bottom half of the frame"
+msgstr "画面下半部分"
+
+#. Where: formVideoOCR.pas (TfrmVideoOCR.FormCreate) - window "Hardcoded subtitles (OCR)"
+#. What: message or text set by the code, group "VideoOCRStrings"
+#: proclocalize.lngvideoocrbottomquarter
+msgid "Bottom quarter of the frame"
+msgstr "画面下方四分之一"
+
+#. Where: formVideoOCR.pas (TfrmVideoOCR.FormCreate) - window "Hardcoded subtitles (OCR)"
+#. What: message or text set by the code, group "VideoOCRStrings"
+#: proclocalize.lngvideoocrbottomthird
+msgid "Bottom third of the frame"
+msgstr "画面下方三分之一"
+
+#. Where: formVideoOCR.pas (TfrmVideoOCR.FormCreate) - window "Hardcoded subtitles (OCR)"
+#. What: message or text set by the code, group "VideoOCRStrings"
+#: proclocalize.lngvideoocrevery2frames
+msgid "Every 2 frames"
+msgstr "每 2 帧"
+
+#. Where: formVideoOCR.pas (TfrmVideoOCR.FormCreate) - window "Hardcoded subtitles (OCR)"
+#. What: message or text set by the code, group "VideoOCRStrings"
+#: proclocalize.lngvideoocrevery4frames
+msgid "Every 4 frames (faster)"
+msgstr "每 4 帧（更快）"
+
+#. Where: formVideoOCR.pas (TfrmVideoOCR.FormCreate) - window "Hardcoded subtitles (OCR)"
+#. What: message or text set by the code, group "VideoOCRStrings"
+#: proclocalize.lngvideoocreveryframe
+msgid "Every frame (exact times)"
+msgstr "每一帧（精确时间）"
+
+#. Where: formVideoOCR.pas (TfrmVideoOCR.UpdatePreview) - window "Hardcoded subtitles (OCR)"
+#. What: message or text set by the code, group "VideoOCRStrings"
+#: proclocalize.lngvideoocrnotextfound
+msgid "No text found in this frame. Choose a frame with a subtitle, or lower the brightness if the subtitle is not white."
+msgstr "在此帧中未找到文字。请选择带有字幕的帧；如果字幕不是白色，请降低亮度。"
+
+#. Where: formVideoOCR.pas (TfrmVideoOCR.btnScanClick) - window "Hardcoded subtitles (OCR)"
+#. What: message or text set by the code, group "VideoOCRStrings"
+#: proclocalize.lngvideoocrnothingfound
+msgid "No hardcoded subtitles were found. Check the search area and the brightness in the preview, on a frame with a subtitle."
+msgstr "未找到硬字幕。请在预览中选择带有字幕的帧，检查搜索区域和亮度。"
+
+#. Where: formVideoOCR.pas (TfrmVideoOCR.btnScanClick) - window "Hardcoded subtitles (OCR)"
+#. What: message or text set by the code, group "VideoOCRStrings"
+#. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
+#: proclocalize.lngvideoocrreaderror
+#, object-pascal-format
+msgid "The video could not be read (%s)."
+msgstr "无法读取视频（%s）。"
+
+#. Where: formVideoOCR.pas (TfrmVideoOCR.UpdatePreview) - window "Hardcoded subtitles (OCR)"
+#. What: message or text set by the code, group "VideoOCRStrings"
+#: proclocalize.lngvideoocrtextfound
+msgid "Text found in this frame (in green)."
+msgstr "在此帧中找到了文字（绿色）。"
+
+#. Where: formImportSUP.pas (TfrmImportSUP.FormCreate) - window "Import Blu-ray SUP / DVD"
+#. What: message or text set by the code, group "VideoOCRStrings"
+#: proclocalize.lngvideoocrtitle
+msgctxt "proclocalize.lngvideoocrtitle"
+msgid "Hardcoded subtitles (OCR)"
+msgstr "硬字幕 (OCR)"
+
+#. Where: formVideoOCR.pas (TfrmVideoOCR.FormCreate) - window "Hardcoded subtitles (OCR)"
+#. What: message or text set by the code, group "VideoOCRStrings"
+#: proclocalize.lngvideoocrtopthird
+msgid "Top third of the frame"
+msgstr "画面上方三分之一"
+
+#. Where: formVideoOCR.pas (TfrmVideoOCR.FormCreate) - window "Hardcoded subtitles (OCR)"
+#. What: message or text set by the code, group "VideoOCRStrings"
+#: proclocalize.lngvideoocrwholeframe
+msgid "Whole frame"
+msgstr "整个画面"
+
 #. Where: procMPV.pas (MPVShowVideoInformation)
 #. What: message or text set by the code, group "VideoInfoStrings"
 #. Placeholders: %s %d are replaced at runtime, keep them (their order can change if they are numbered)
@@ -2588,7 +2804,7 @@ msgstr "语言"
 msgid "Write denied. Please check folder permissions."
 msgstr "写入被拒绝，请确保有写入文件夹的权限。"
 
-#. Where: formCustomImageFormat.pas (TfrmCustomImageFormat.btnSaveClick) - window "Custom image format"; formExportSUP.pas (TfrmExportSUP.FormCreate) - window "Blu-ray SUP"
+#. Where: formCustomImageFormat.pas (TfrmCustomImageFormat.btnSaveClick) - window "Custom image format"; formExportSUP.pas (TfrmExportSUP.FormCreate) - window "Blu-ray SUP / BDN / VobSub"
 #. What: message or text set by the code, group "CommonStrings"
 #. Placeholders: %d are replaced at runtime, keep them (their order can change if they are numbered)
 #: proclocalize.lngwritestatus
@@ -2713,6 +2929,68 @@ msgstr "高级"
 msgid "Simple"
 msgstr "简单"
 
+#. Where: window "Sync with audio"
+#. What: button
+#: tfrmaudiosync.btnanalyze.caption
+msgid "Analyze"
+msgstr "分析"
+
+#. Where: window "Sync with audio"
+#. What: button
+#: tfrmaudiosync.btnapply.caption
+msgctxt "tfrmaudiosync.btnapply.caption"
+msgid "Apply"
+msgstr "应用"
+
+#. Where: window "Sync with audio"
+#. What: button
+#: tfrmaudiosync.btnclose.caption
+msgctxt "tfrmaudiosync.btnclose.caption"
+msgid "Close"
+msgstr "关闭"
+
+#. Where: title of the window "Sync with audio" (formAudioSync.lfm)
+#: tfrmaudiosync.caption
+msgid "Sync with audio"
+msgstr "与音频同步"
+
+#. Where: window "Sync with audio"
+#. What: checkbox
+#: tfrmaudiosync.chkfps.caption
+msgid "Detect a different frame rate (23.976, 24, 25 fps)"
+msgstr "检测不同的帧率（23.976、24、25 fps）"
+
+#. Where: window "Sync with audio"
+#. What: checkbox
+#: tfrmaudiosync.chkvoicefilter.caption
+msgid "Voice filter (better with loud music, slower)"
+msgstr "人声滤镜（音乐较响时更好，较慢）"
+
+#. Where: window "Sync with audio"
+#. What: label
+#: tfrmaudiosync.lblinfo.caption
+msgid "Moves all the entries to match the voice of the media, without transcribing it. It also finds a subtitle made for another frame rate."
+msgstr "移动所有条目以与媒体中的人声吻合，无需转写。也能发现为其他帧率制作的字幕。"
+
+#. Where: window "Sync with audio"
+#. What: label
+#: tfrmaudiosync.lblmaxoffset.caption
+msgid "Maximum offset:"
+msgstr "最大偏移："
+
+#. Where: window "Sync with audio"
+#. What: label
+#: tfrmaudiosync.lblseconds.caption
+msgid "seconds"
+msgstr "秒"
+
+#. Where: window "Sync with audio"
+#. What: label
+#: tfrmaudiosync.lbltrack.caption
+msgctxt "tfrmaudiosync.lbltrack.caption"
+msgid "Track:"
+msgstr "轨道："
+
 #. Where: window "Audio to text"
 #. What: button
 #: tfrmaudiototext.btnclose.caption
@@ -2807,6 +3085,7 @@ msgstr "模型"
 #. Where: window "Audio to text"
 #. What: label
 #: tfrmaudiototext.lbltrack.caption
+msgctxt "tfrmaudiototext.lbltrack.caption"
 msgid "Track"
 msgstr "轨道"
 
@@ -3804,61 +4083,61 @@ msgctxt "tfrmdurationlimits.rbnonlyselectedsubtitles.caption"
 msgid "Selected entries"
 msgstr "仅限选择的条目"
 
-#. Where: window "Blu-ray SUP"
+#. Where: window "Blu-ray SUP / BDN / VobSub"
 #. What: button
 #: tfrmexportsup.btnclose.caption
 msgctxt "tfrmexportsup.btnclose.caption"
 msgid "Close"
 msgstr "关闭"
 
-#. Where: window "Blu-ray SUP"
+#. Where: window "Blu-ray SUP / BDN / VobSub"
 #. What: button
 #: tfrmexportsup.btnres.caption
 msgctxt "tfrmexportsup.btnres.caption"
 msgid "..."
 msgstr ""
 
-#. Where: window "Blu-ray SUP"
+#. Where: window "Blu-ray SUP / BDN / VobSub"
 #. What: button
 #: tfrmexportsup.btnsave.caption
 msgctxt "tfrmexportsup.btnsave.caption"
 msgid "Save..."
 msgstr "保存..."
 
-#. Where: title of the window "Blu-ray SUP" (formExportSUP.lfm)
+#. Where: title of the window "Blu-ray SUP / BDN / VobSub" (formExportSUP.lfm)
 #: tfrmexportsup.caption
-msgid "Blu-ray SUP"
-msgstr "蓝光字幕"
+msgid "Blu-ray SUP / BDN / VobSub"
+msgstr "蓝光字幕 / BDN / VobSub"
 
-#. Where: window "Blu-ray SUP"
+#. Where: window "Blu-ray SUP / BDN / VobSub"
 #. What: label
 #: tfrmexportsup.lblfont.caption
 msgctxt "tfrmexportsup.lblfont.caption"
 msgid "Font"
 msgstr "字体"
 
-#. Where: window "Blu-ray SUP"
+#. Where: window "Blu-ray SUP / BDN / VobSub"
 #. What: label
 #: tfrmexportsup.lblfontsize.caption
 msgctxt "tfrmexportsup.lblfontsize.caption"
 msgid "Size"
 msgstr "大小"
 
-#. Where: window "Blu-ray SUP"
+#. Where: window "Blu-ray SUP / BDN / VobSub"
 #. What: label
 #: tfrmexportsup.lblsafearea.caption
 msgctxt "tfrmexportsup.lblsafearea.caption"
 msgid "Safe area pixels (left, top, right, bottom)"
 msgstr "安全区域像素（左、上、右、下）"
 
-#. Where: window "Blu-ray SUP"
+#. Where: window "Blu-ray SUP / BDN / VobSub"
 #. What: label
 #: tfrmexportsup.lblvideores.caption
 msgctxt "tfrmexportsup.lblvideores.caption"
 msgid "Video resolution"
 msgstr "视频分辨率"
 
-#. Where: window "Blu-ray SUP"
+#. Where: window "Blu-ray SUP / BDN / VobSub"
 #. What: label
 #: tfrmexportsup.lblx.caption
 msgctxt "tfrmexportsup.lblx.caption"
@@ -4047,6 +4326,7 @@ msgstr "开头连字符的间距"
 
 #. Where: window "Fix subtitles", menu "Popup Menu Select" > Deselect all
 #: tfrmfixsubtitles.mnudeselectall.caption
+msgctxt "tfrmfixsubtitles.mnudeselectall.caption"
 msgid "Deselect all"
 msgstr "全不选"
 
@@ -4812,6 +5092,7 @@ msgstr "导入蓝光字幕"
 #. Where: window "Import Blu-ray SUP / DVD"
 #. What: label
 #: tfrmimportsup.lbllanguage.caption
+msgctxt "tfrmimportsup.lbllanguage.caption"
 msgid "Language:"
 msgstr "语言："
 
@@ -4906,11 +5187,35 @@ msgstr "对话增强"
 msgid "Speech normalizer"
 msgstr "语音规范化"
 
+#. Where: Main window, menu Media > Audio channel > Both channels
+#. What: command (category Audio filters)
+#: tfrmmain.actaudiochannelboth.caption
+msgid "Both channels"
+msgstr "双声道"
+
+#. Where: Main window, menu Media > Audio channel > Left channel only
+#. What: command (category Audio filters)
+#: tfrmmain.actaudiochannelleft.caption
+msgid "Left channel only"
+msgstr "仅左声道"
+
+#. Where: Main window, menu Media > Audio channel > Right channel only
+#. What: command (category Audio filters)
+#: tfrmmain.actaudiochannelright.caption
+msgid "Right channel only"
+msgstr "仅右声道"
+
 #. Where: Main window, menu Media > Audio filters > Surround
 #. What: command (category Audio filters)
 #: tfrmmain.actaudiofiltersurround.caption
 msgid "Surround"
 msgstr "环绕"
+
+#. Where: Main window, menu Edit > Timings > Sync with audio...; menu Media > Sync with audio...
+#. What: command (category Timings)
+#: tfrmmain.actaudiosync.caption
+msgid "Sync with audio..."
+msgstr "与音频同步..."
 
 #. Where: Main window, menu Media > Audio to text...
 #. What: command (category Video)
@@ -5130,12 +5435,20 @@ msgstr "自定义文本格式..."
 msgid "Marked subtitles..."
 msgstr "标记字幕..."
 
-#. Where: Main window, menu File > Export > Blu-ray SUP...
+#. Where: Main window, menu File > Export > Forced subtitles only...
 #. What: command (category File)
+#. Description: Saves only the entries marked as forced subtitles, in the format chosen, for a delivery that asks for the forced subtitles in a file of their own.
+#: tfrmmain.actexportforcedsubtitles.caption
+msgid "Forced subtitles only..."
+msgstr "仅强制字幕..."
+
+#. Where: Main window, menu File > Export > Blu-ray SUP / BDN / VobSub...
+#. What: command (category File)
+#. Description: Exports the subtitles as images, for Blu-ray (SUP, or BDN XML with one PNG per entry) or DVD (VobSub .idx and .sub). Blu-ray, BDN and VobSub are format names.
 #: tfrmmain.actexportsup.caption
 msgctxt "tfrmmain.actexportsup.caption"
-msgid "Blu-ray SUP..."
-msgstr "蓝光字幕..."
+msgid "Blu-ray SUP / BDN / VobSub..."
+msgstr "蓝光字幕 / BDN / VobSub..."
 
 #. Where: Main window, menu File > Export > Text only...
 #. What: command (category File)
@@ -5793,6 +6106,39 @@ msgstr "下个字幕"
 msgid "Pan-and-scan"
 msgstr "平移与扫描"
 
+#. Where: Main window, menu Media > Safe area > None
+#. What: command (category Video)
+#: tfrmmain.actsafeareanone.caption
+msgctxt "tfrmmain.actsafeareanone.caption"
+msgid "None"
+msgstr "无"
+
+#. Where: Main window, menu Media > Safe area > EBU R 95 (action 93%, title 90%)
+#. What: command (category Video)
+#: tfrmmain.actsafeareaebu.caption
+msgid "EBU R 95 (action 93%, title 90%)"
+msgstr "EBU R 95（动作 93%，字幕 90%）"
+
+#. Where: Main window, menu Media > Safe area > EBU R 95 (action 93%, title 90%)
+#. What: tooltip of the command "EBU R 95 (action 93%, title 90%)" (category Video)
+#: tfrmmain.actsafeareaebu.hint
+msgctxt "tfrmmain.actsafeareaebu.hint"
+msgid "Action safe area in yellow, title safe area in white"
+msgstr "黄色为动作安全区，白色为字幕安全区"
+
+#. Where: Main window, menu Media > Safe area > Classic (action 90%, title 80%)
+#. What: command (category Video)
+#: tfrmmain.actsafeareaclassic.caption
+msgid "Classic (action 90%, title 80%)"
+msgstr "经典（动作 90%，字幕 80%）"
+
+#. Where: Main window, menu Media > Safe area > Classic (action 90%, title 80%)
+#. What: tooltip of the command "Classic (action 90%, title 80%)" (category Video)
+#: tfrmmain.actsafeareaclassic.hint
+msgctxt "tfrmmain.actsafeareaclassic.hint"
+msgid "Action safe area in yellow, title safe area in white"
+msgstr "黄色为动作安全区，白色为字幕安全区"
+
 #. Where: Main window, toolbar "Main General"; menu Edit > Paste; context menu of the subtitle list; context menu of the text and translation boxes; +2 more
 #. What: command (category Edit, default shortcut Ctrl+V)
 #: tfrmmain.actpaste.caption
@@ -6239,11 +6585,18 @@ msgctxt "tfrmmain.actshoweditortoolbarwords.caption"
 msgid "Words"
 msgstr "字"
 
-#. Where: Main window (formMain.lfm)
+#. Where: Main window, menu View > Show thumbnails; context menu of the waveform/timeline
 #. What: command (category Waveform)
 #: tfrmmain.actshowthumbnails.caption
 msgid "Show thumbnails"
 msgstr "显示缩略图"
+
+#. Where: Main window, menu View > Show spectrogram; context menu of the waveform/timeline
+#. What: command (category Waveform)
+#. Description: Shows the spectrogram of the audio (its frequencies over time, the loud ones brighter) under the waveform of the timeline. The waveform stays on top, translucent.
+#: tfrmmain.actshowspectrogram.caption
+msgid "Show spectrogram"
+msgstr "显示频谱图"
 
 #. Where: Main window, menu View > Toolbars > Main > Encoding; context menu of the main toolbar (show/hide buttons)
 #. What: command (category View)
@@ -6676,6 +7029,20 @@ msgstr "ZWJ (零宽连接符)"
 msgid "Unmark entry"
 msgstr "取消标记条目"
 
+#. Where: Main window, menu Edit > Entries > Forced subtitle; context menu of the subtitle list
+#. What: command (category Entries)
+#. Description: Marks the selected entries as forced subtitles, or takes the mark away: the ones a player shows also with the subtitles turned off (signs, dialogue in another language). They are marked with an orange bar in the list.
+#: tfrmmain.actforcedentry.caption
+msgctxt "tfrmmain.actforcedentry.caption"
+msgid "Forced subtitle"
+msgstr "强制字幕"
+
+#. Where: Main window, menu Edit > Entries > Forced subtitle; context menu of the subtitle list
+#. What: tooltip of the command "Forced subtitle" (category Entries)
+#: tfrmmain.actforcedentry.hint
+msgid "Shown also with the subtitles turned off: signs, or dialogue in another language"
+msgstr "关闭字幕时也会显示：标牌，或其他语言的对白"
+
 #. Where: Main window, toolbar "Editor Entry"
 #. What: command (category Tools, default shortcut Ctrl+Enter)
 #. Description: Adds the current text and its translation to the translation memory, then goes to the next entry.
@@ -6749,6 +7116,7 @@ msgstr "循环长宽比"
 #. Where: Main window, menu Media > Aspect ratio > Default
 #. What: command (category Video)
 #: tfrmmain.actvardefault.caption
+msgctxt "tfrmmain.actvardefault.caption"
 msgid "Default"
 msgstr "默认"
 
@@ -6818,6 +7186,19 @@ msgstr "复古"
 #: tfrmmain.actvideoinformation.caption
 msgid "Information..."
 msgstr "信息..."
+
+#. Where: Main window, menu File > Import > Hardcoded subtitles (OCR)...; menu Media > Hardcoded subtitles (OCR)...
+#. What: command (category Video)
+#. Description: Finds the subtitles that are part of the image of the open video (burned in, not a separate track) and reads them with OCR (Tesseract), like the subtitles of a Blu-ray or a DVD.
+#: tfrmmain.actvideoocr.caption
+msgid "Hardcoded subtitles (OCR)..."
+msgstr "硬字幕 (OCR)..."
+
+#. Where: Main window, menu File > Import > Hardcoded subtitles (OCR)...; menu Media > Hardcoded subtitles (OCR)...
+#. What: tooltip of the command "Hardcoded subtitles (OCR)..." (category Video)
+#: tfrmmain.actvideoocr.hint
+msgid "Read with OCR the subtitles that are part of the image of the video"
+msgstr "使用 OCR 识别视频画面中的字幕"
 
 #. Where: Main window, menu Media > Video offset...
 #. What: command (category Video)
@@ -7073,6 +7454,18 @@ msgstr "音频滤镜"
 #: tfrmmain.mnuvideoaudiostream.caption
 msgid "Audio stream"
 msgstr "音频流"
+
+#. Where: Main window, menu Media > Audio channel (opens a submenu)
+#. Description: Which channel of a stereo audio track is heard while playing: both, or only one of them in both speakers (e.g. a different language on each side).
+#: tfrmmain.mnuvideoaudiochannel.caption
+msgid "Audio channel"
+msgstr "音频声道"
+
+#. Where: Main window, menu Media > Safe area (opens a submenu)
+#. Description: Draws the action safe and title safe areas over the video (in yellow and white), to check that the text and the important picture stay inside them. Off, EBU R 95 (93% and 90%) or the classic ones (90% and 80%).
+#: tfrmmain.mnuvideosafearea.caption
+msgid "Safe area"
+msgstr "安全区域"
 
 #. Where: Main window, menu Media > Playback (opens a submenu)
 #: tfrmmain.mnuvideoplayback.caption
@@ -8906,6 +9299,57 @@ msgstr "语音："
 msgid "Volume %:"
 msgstr "音量 %："
 
+#. Where: window "Hardcoded subtitles (OCR)"
+#. What: button
+#: tfrmvideoocr.btnclose.caption
+msgctxt "tfrmvideoocr.btnclose.caption"
+msgid "Close"
+msgstr "关闭"
+
+#. Where: window "Hardcoded subtitles (OCR)"
+#. What: button
+#: tfrmvideoocr.btnscan.caption
+msgid "Search"
+msgstr "搜索"
+
+#. Where: title of the window "Hardcoded subtitles (OCR)" (formVideoOCR.lfm)
+#: tfrmvideoocr.caption
+msgctxt "tfrmvideoocr.caption"
+msgid "Hardcoded subtitles (OCR)"
+msgstr "硬字幕 (OCR)"
+
+#. Where: window "Hardcoded subtitles (OCR)"
+#. What: label
+#: tfrmvideoocr.lblarea.caption
+msgid "Search area:"
+msgstr "搜索区域："
+
+#. Where: window "Hardcoded subtitles (OCR)"
+#. What: label
+#. Description: How light (0 to 255) a pixel must be to be taken as part of the text. Lower it for yellow or grey subtitles.
+#: tfrmvideoocr.lblbrightness.caption
+msgid "Text brightness:"
+msgstr "文字亮度："
+
+#. Where: window "Hardcoded subtitles (OCR)"
+#. What: label
+#: tfrmvideoocr.lblhint.caption
+msgid "Light text with a dark outline or shadow is searched, the text found is shown in green. The subtitles are then read in the OCR window."
+msgstr "将搜索带有深色轮廓或阴影的浅色文字，找到的文字以绿色显示。之后在 OCR 窗口中识别字幕。"
+
+#. Where: window "Hardcoded subtitles (OCR)"
+#. What: label
+#: tfrmvideoocr.lblposition.caption
+msgid "Frame:"
+msgstr "帧："
+
+#. Where: window "Hardcoded subtitles (OCR)"
+#. What: label
+#. Description: How many frames of the video are looked at: every frame gives exact times, fewer frames are faster.
+#: tfrmvideoocr.lblstep.caption
+msgid "Analyze:"
+msgstr "分析："
+
 #. Where: window "Video offset"
 #. What: button
 #: tfrmvideooffset.btnapply.caption
@@ -9925,11 +10369,24 @@ msgstr "间距"
 msgid "The server could not translate: %s"
 msgstr "服务器无法翻译：%s"
 
-#. Where: formTranslate.pas (TfrmTranslate.btnTranslateClick) - window "Translate"
+#. Where: formAIReview.pas (TfrmAIReview.btnReviewClick) - window "Review with AI"; formTranslate.pas (TfrmTranslate.btnTranslateClick) - window "Translate"
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngaitranslationnomodel
 msgid "Write the model to use."
 msgstr "请填写要使用的模型。"
+
+#. Where: formTranslate.pas (TfrmTranslate.cboEngineSelect) - window "Translate"
+#. What: message or text set by the code, group "CommonStrings"
+#. Description: Label of the API key in the Translate window when the engine is DeepL. ":fx" is the end of the free keys of DeepL: keep it as it is.
+#: proclocalize.lngdeeplapikey
+msgid "DeepL API key (the free ones end with \":fx\"):"
+msgstr "DeepL API 密钥（免费密钥以 \":fx\" 结尾）："
+
+#. Where: formTranslate.pas (TfrmTranslate.btnTranslateClick) - window "Translate"
+#. What: message or text set by the code, group "CommonStrings"
+#: proclocalize.lngdeeplnokey
+msgid "Write your DeepL API key. You can get one, also free, at deepl.com."
+msgstr "请填写您的 DeepL API 密钥。您可以在 deepl.com 获取，也有免费的。"
 
 #. Where: procAudioExtract.pas (FillComboWithChannelChoices)
 #. What: message or text set by the code, group "CommonStrings"
@@ -9974,13 +10431,13 @@ msgstr "未找到 Demucs。请使用 \"pip install demucs\" 安装（需要 Pyth
 msgid "Separating the voice from the music (Demucs)..."
 msgstr "正在从音乐中分离人声（Demucs）..."
 
-#. Where: formTranslate.pas (TfrmTranslate.FormCreate) - window "Translate"
+#. Where: formAIReview.pas (TfrmAIReview.FormCreate) - window "Review with AI"; formTranslate.pas (TfrmTranslate.FormCreate) - window "Translate"
 #. What: message or text set by the code, group "CommonStrings"
 #: proclocalize.lngtranslateengineollama
 msgid "Ollama (local)"
 msgstr "Ollama（本地）"
 
-#. Where: formTranslate.pas (TfrmTranslate.FormCreate) - window "Translate"
+#. Where: formAIReview.pas (TfrmAIReview.FormCreate) - window "Review with AI"; formTranslate.pas (TfrmTranslate.FormCreate) - window "Translate"
 #. What: message or text set by the code, group "CommonStrings"
 #. Description: Another translation server that speaks the same API as OpenAI (LM Studio, llama.cpp, OpenRouter...).
 #: proclocalize.lngtranslateengineother
@@ -10030,12 +10487,14 @@ msgstr ""
 #. Where: window "Translate"
 #. What: label
 #: tfrmtranslate.lblapikey.caption
+msgctxt "tfrmtranslate.lblapikey.caption"
 msgid "API key (not needed for a local server):"
 msgstr "API 密钥（本地服务器不需要）："
 
 #. Where: window "Translate"
 #. What: label
 #: tfrmtranslate.lblengine.caption
+msgctxt "tfrmtranslate.lblengine.caption"
 msgid "Engine:"
 msgstr "引擎："
 
@@ -10043,6 +10502,7 @@ msgstr "引擎："
 #. What: label
 #. Description: The name of the language model that translates, e.g. gpt-4o-mini or llama3.1.
 #: tfrmtranslate.lblmodel.caption
+msgctxt "tfrmtranslate.lblmodel.caption"
 msgid "Model:"
 msgstr "模型："
 
@@ -10050,6 +10510,7 @@ msgstr "模型："
 #. What: label
 #. Description: The address of the translation server's API, e.g. https://api.openai.com/v1 or http://localhost:11434/v1 for Ollama.
 #: tfrmtranslate.lblserver.caption
+msgctxt "tfrmtranslate.lblserver.caption"
 msgid "Server:"
 msgstr "服务器："
 
@@ -10155,3 +10616,403 @@ msgstr ""
 #: tfrmstyles.rbnalign9.caption
 msgid "9"
 msgstr ""
+
+#. Where: title of the window "Review with AI" (formAIReview.lfm)
+#. Description: Window where a language model fixes the spelling, the grammar and the punctuation of the entries, change by change.
+#: tfrmaireview.caption
+msgid "Review with AI"
+msgstr "AI 校对"
+
+#. Where: window "Review with AI", page "Top"
+#. What: label
+#: tfrmaireview.lblengine.caption
+msgctxt "tfrmaireview.lblengine.caption"
+msgid "Engine:"
+msgstr "引擎："
+
+#. Where: window "Review with AI", page "Top"
+#. What: label
+#: tfrmaireview.lblserver.caption
+msgctxt "tfrmaireview.lblserver.caption"
+msgid "Server:"
+msgstr "服务器："
+
+#. Where: window "Review with AI", page "Top"
+#. What: label
+#: tfrmaireview.lblmodel.caption
+msgctxt "tfrmaireview.lblmodel.caption"
+msgid "Model:"
+msgstr "模型："
+
+#. Where: window "Review with AI", page "Top"
+#. What: label
+#: tfrmaireview.lblapikey.caption
+msgctxt "tfrmaireview.lblapikey.caption"
+msgid "API key (not needed for a local server):"
+msgstr "API 密钥（本地服务器不需要）："
+
+#. Where: window "Review with AI", page "Top"
+#. What: label
+#. Description: The language the subtitles are written in, so the model reviews them with its rules. Auto-detect lets the model decide.
+#: tfrmaireview.lbllanguage.caption
+msgctxt "tfrmaireview.lbllanguage.caption"
+msgid "Language:"
+msgstr "语言："
+
+#. Where: window "Review with AI", page "Top"
+#. What: label
+#. Description: Which text of the entries is reviewed: the text or the translation.
+#: tfrmaireview.lblinput.caption
+msgid "Review:"
+msgstr "校对："
+
+#. Where: window "Review with AI", page "Top"
+#. What: label
+#: tfrmaireview.lblscope.caption
+msgctxt "tfrmaireview.lblscope.caption"
+msgid "Scope:"
+msgstr "范围："
+
+#. Where: window "Review with AI", page "Top"
+#. What: option button
+#: tfrmaireview.rbnallthesubtitles.caption
+msgctxt "tfrmaireview.rbnallthesubtitles.caption"
+msgid "All entries"
+msgstr "所有条目"
+
+#. Where: window "Review with AI", page "Top"
+#. What: option button
+#: tfrmaireview.rbnfromtheselectedsubtitle.caption
+msgctxt "tfrmaireview.rbnfromtheselectedsubtitle.caption"
+msgid "From selected entry"
+msgstr "从选择的条目开始"
+
+#. Where: window "Review with AI", page "Top"
+#. What: option button
+#: tfrmaireview.rbnonlyselectedsubtitles.caption
+msgctxt "tfrmaireview.rbnonlyselectedsubtitles.caption"
+msgid "Selected entries"
+msgstr "仅限选择的条目"
+
+#. Where: window "Review with AI", page "Top"
+#. What: button
+#. Description: Sends the entries to the language model to review them. Nothing changes until Apply is pressed.
+#: tfrmaireview.btnreview.caption
+msgid "Review"
+msgstr "校对"
+
+#. Where: window "Review with AI", page "Detail"
+#. What: label
+#: tfrmaireview.lblbefore.caption
+msgid "Before:"
+msgstr "修改前："
+
+#. Where: window "Review with AI", page "Detail"
+#. What: label
+#. Description: The text corrected by the model, that will be applied. It can be changed by hand.
+#: tfrmaireview.lblafter.caption
+msgid "After (it can be edited):"
+msgstr "修改后（可编辑）："
+
+#. Where: window "Review with AI", page "Bottom"
+#. What: button
+#: tfrmaireview.btnapply.caption
+msgctxt "tfrmaireview.btnapply.caption"
+msgid "Apply"
+msgstr "应用"
+
+#. Where: window "Review with AI", page "Bottom"
+#. What: button
+#: tfrmaireview.btnclose.caption
+msgctxt "tfrmaireview.btnclose.caption"
+msgid "Close"
+msgstr "关闭"
+
+#. Where: window "Review with AI", menu "Popup Menu Select" > Select all
+#: tfrmaireview.mnuselectall.caption
+msgctxt "tfrmaireview.mnuselectall.caption"
+msgid "Select all"
+msgstr "全选"
+
+#. Where: window "Review with AI", menu "Popup Menu Select" > Deselect all
+#: tfrmaireview.mnudeselectall.caption
+msgctxt "tfrmaireview.mnudeselectall.caption"
+msgid "Deselect all"
+msgstr "全不选"
+
+#. Where: window "Review with AI", menu "Popup Menu Select" > Invert selection
+#: tfrmaireview.mnuinvertselection.caption
+msgctxt "tfrmaireview.mnuinvertselection.caption"
+msgid "Invert selection"
+msgstr "反选"
+
+#. Where: Main window, menu Tools > Review with AI...
+#. What: command (category Tools)
+#. Description: Opens a window where a language model (OpenAI, Ollama or another compatible server) fixes the spelling, the grammar and the punctuation of the entries. Each change is shown before and after, and can be accepted, unchecked or edited before applying it.
+#: tfrmmain.actaireview.caption
+msgid "Review with AI..."
+msgstr "AI 校对..."
+
+#. Where: formAIReview.pas (TfrmAIReview.FormCreate) - window "Review with AI"
+#. What: message or text set by the code, group "CommonStrings"
+#. Description: Column with the text of the entry as it is now.
+#: proclocalize.lngairbefore
+msgid "Before"
+msgstr "修改前"
+
+#. Where: formAIReview.pas (TfrmAIReview.FormCreate) - window "Review with AI"
+#. What: message or text set by the code, group "CommonStrings"
+#. Description: Column with the text corrected by the language model.
+#: proclocalize.lngairafter
+msgctxt "proclocalize.lngairafter"
+msgid "After"
+msgstr "之后"
+
+#. Where: formAIReview.pas (TfrmAIReview.UpdateSummary) - window "Review with AI"
+#. What: message or text set by the code, group "CommonStrings"
+#. Placeholders: %d are replaced at runtime, keep them (their order can change if they are numbered)
+#. Description: Shown under the list of changes: the entries the model reviewed, the changes it suggested and how many are checked to apply.
+#: proclocalize.lngairsummary
+#, object-pascal-format
+msgid "Entries reviewed: %d. Changes suggested: %d (%d to apply)."
+msgstr "已校对条目：%d。建议修改：%d（待应用 %d）。"
+
+#. Where: formAIReview.pas (TfrmAIReview.Review) - window "Review with AI"
+#. What: message or text set by the code, group "CommonStrings"
+#. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
+#: proclocalize.lngairerror
+#, object-pascal-format
+msgid "The server could not review the entries: %s"
+msgstr "服务器无法校对条目：%s"
+
+#. Where: formAIReview.pas (TfrmAIReview.Review) - window "Review with AI"
+#. What: message or text set by the code, group "CommonStrings"
+#. Placeholders: %d are replaced at runtime, keep them (their order can change if they are numbered)
+#: proclocalize.lngairnotreviewed
+#, object-pascal-format
+msgid "Entries not reviewed because the server did not answer: %d."
+msgstr "因服务器未响应而未校对的条目：%d。"
+
+#. Where: formAIReview.pas (TfrmAIReview.Review) - window "Review with AI"
+#. What: message or text set by the code, group "CommonStrings"
+#. Description: Shown when the language model reviewed the entries and suggested no change.
+#: proclocalize.lngairnoerrors
+msgid "The model found no errors in the entries reviewed."
+msgstr "模型在已校对的条目中没有发现错误。"
+
+#. Where: formEmbedSubtitles.pas (TfrmEmbedSubtitles.FormCreate) - window "Video with subtitle tracks"
+#. What: message or text set by the code, group "EmbedSubtitles"
+#: proclocalize.lngestrack
+msgctxt "proclocalize.lngestrack"
+msgid "Track"
+msgstr "轨道"
+
+#. Where: formEmbedSubtitles.pas (TfrmEmbedSubtitles.FormCreate) - window "Video with subtitle tracks"
+#. What: message or text set by the code, group "EmbedSubtitles"
+#: proclocalize.lngestitle
+msgctxt "proclocalize.lngestitle"
+msgid "Title"
+msgstr "标题"
+
+#. Where: formEmbedSubtitles.pas (TfrmEmbedSubtitles.FormCreate) - window "Video with subtitle tracks"
+#. What: message or text set by the code, group "EmbedSubtitles"
+#. Description: Column header: whether the track is the default subtitle track of the video.
+#: proclocalize.lngesdefault
+msgctxt "proclocalize.lngesdefault"
+msgid "Default"
+msgstr "默认"
+
+#. Where: formEmbedSubtitles.pas (TfrmEmbedSubtitles.FormCreate) - window "Video with subtitle tracks"
+#. What: message or text set by the code, group "EmbedSubtitles"
+#. Description: Column header: whether the track is a forced subtitle track (shown even with subtitles off).
+#: proclocalize.lngesforced
+msgctxt "proclocalize.lngesforced"
+msgid "Forced"
+msgstr "强制"
+
+#. Where: formEmbedSubtitles.pas (TfrmEmbedSubtitles.VSTGetText) - window "Video with subtitle tracks"
+#. What: message or text set by the code, group "EmbedSubtitles"
+#. Placeholders: %d are replaced at runtime, keep them (their order can change if they are numbered)
+#. Description: A subtitle track that the video already has; %d is the number of the stream in the file.
+#: proclocalize.lngesvideotrack
+#, object-pascal-format
+msgid "Existing track #%d"
+msgstr "现有轨道 #%d"
+
+#. Where: formEmbedSubtitles.pas (TfrmEmbedSubtitles.VSTGetText) - window "Video with subtitle tracks"
+#. What: message or text set by the code, group "EmbedSubtitles"
+#: proclocalize.lngesterosubtitle
+msgid "Subtitle open in Tero"
+msgstr "Tero 中打开的字幕"
+
+#. Where: formEmbedSubtitles.pas (TfrmEmbedSubtitles.VSTGetText) - window "Video with subtitle tracks"
+#. What: message or text set by the code, group "EmbedSubtitles"
+#: proclocalize.lngesterotranslation
+msgid "Translation open in Tero"
+msgstr "Tero 中打开的译文"
+
+#. Where: formEmbedSubtitles.pas (TfrmEmbedSubtitles.VSTChecked) - window "Video with subtitle tracks"; formEmbedSubtitles.pas (TfrmEmbedSubtitles.btnCreateClick) - window "Video with subtitle tracks"
+#. What: message or text set by the code, group "EmbedSubtitles"
+#: proclocalize.lngesimagenotinmp4
+msgid "MP4 and MOV can only hold text subtitles. Image tracks (Blu-ray, DVD, DVB) need Matroska."
+msgstr "MP4 和 MOV 只能包含文本字幕。图像轨道（蓝光、DVD、DVB）需要 Matroska。"
+
+#. Where: formEmbedSubtitles.pas (TfrmEmbedSubtitles.UncheckImageTracks) - window "Video with subtitle tracks"
+#. What: message or text set by the code, group "EmbedSubtitles"
+#: proclocalize.lngesimagetracksunchecked
+msgid "The image tracks were unchecked: MP4 and MOV can only hold text subtitles."
+msgstr "已取消勾选图像轨道：MP4 和 MOV 只能包含文本字幕。"
+
+#. Where: formEmbedSubtitles.pas (TfrmEmbedSubtitles.AddFileTrack) - window "Video with subtitle tracks"
+#. What: message or text set by the code, group "EmbedSubtitles"
+#. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
+#: proclocalize.lngesvobsubfiles
+#, object-pascal-format
+msgid "The .sub file of %s was not found: VobSub needs the .idx and the .sub."
+msgstr "未找到 %s 的 .sub 文件：VobSub 需要 .idx 和 .sub 两个文件。"
+
+#. Where: formEmbedSubtitles.pas (TfrmEmbedSubtitles.AddFileTrack) - window "Video with subtitle tracks"; formEmbedSubtitles.pas (TfrmEmbedSubtitles.PrepareTrackFiles) - window "Video with subtitle tracks"
+#. What: message or text set by the code, group "EmbedSubtitles"
+#. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
+#: proclocalize.lngescantreadfile
+#, object-pascal-format
+msgid "The subtitle file %s could not be read."
+msgstr "无法读取字幕文件 %s。"
+
+#. Where: formEmbedSubtitles.pas (TfrmEmbedSubtitles.btnCreateClick) - window "Video with subtitle tracks"
+#. What: message or text set by the code, group "EmbedSubtitles"
+#: proclocalize.lngessamefile
+msgid "Choose another name: the new video can't replace the one it is made from."
+msgstr "请换一个名称：新视频不能替换生成它的原视频。"
+
+#. Where: formEmbedSubtitles.pas (TfrmEmbedSubtitles.PrepareTrackFiles) - window "Video with subtitle tracks"; formEmbedSubtitles.pas (TfrmEmbedSubtitles.btnCreateClick) - window "Video with subtitle tracks"
+#. What: message or text set by the code, group "EmbedSubtitles"
+#: proclocalize.lngesfailed
+msgid "The subtitles could not be added to the video."
+msgstr "无法将字幕添加到视频。"
+
+#. Where: Main window, menu File > Export > Video with subtitle tracks...
+#. What: command (category Video)
+#. Description: Saves a copy of the video with the subtitles inside as tracks (soft subtitles) that the viewer can turn on and off. The video and the audio are not re-encoded.
+#: tfrmmain.actembedsubtitles.caption
+msgid "Video with subtitle tracks..."
+msgstr "带字幕轨道的视频..."
+
+#. Where: Main window, menu File > Export > Video with subtitle tracks...
+#. What: tooltip of the command "Video with subtitle tracks..." (category Video)
+#: tfrmmain.actembedsubtitles.hint
+msgid "Adds the subtitles to a copy of the video as tracks that can be turned on and off, without re-encoding it (MKV, MP4, MOV)"
+msgstr "将字幕作为可开关的轨道添加到视频副本中，不重新编码（MKV、MP4、MOV）"
+
+#. Where: title of the window "Video with subtitle tracks" (formEmbedSubtitles.lfm)
+#. Description: Window that adds subtitles to a copy of the video as tracks, without re-encoding it.
+#: tfrmembedsubtitles.caption
+msgid "Video with subtitle tracks"
+msgstr "带字幕轨道的视频"
+
+#. Where: window "Video with subtitle tracks"
+#. What: label
+#: tfrmembedsubtitles.lblvideo.caption
+msgctxt "tfrmembedsubtitles.lblvideo.caption"
+msgid "Video"
+msgstr "视频"
+
+#. Where: window "Video with subtitle tracks"
+#. What: button
+#: tfrmembedsubtitles.btnvideo.caption
+msgctxt "tfrmembedsubtitles.btnvideo.caption"
+msgid "..."
+msgstr "..."
+
+#. Where: window "Video with subtitle tracks"
+#. What: tooltip of the button "Add file..."
+#: tfrmembedsubtitles.btnadd.hint
+msgid "Adds a subtitle file as a new track: any format Tero opens, or Blu-ray (.sup) and VobSub (.idx + .sub) images"
+msgstr "将字幕文件添加为新轨道：Tero 能打开的任何格式，或蓝光（.sup）和 VobSub（.idx + .sub）图像"
+
+#. Where: window "Video with subtitle tracks"
+#. What: button
+#: tfrmembedsubtitles.btnadd.caption
+msgid "Add file..."
+msgstr "添加文件..."
+
+#. Where: window "Video with subtitle tracks"
+#. What: button
+#: tfrmembedsubtitles.btnremove.caption
+msgctxt "tfrmembedsubtitles.btnremove.caption"
+msgid "Remove"
+msgstr "移除"
+
+#. Where: window "Video with subtitle tracks"
+#. What: label
+#: tfrmembedsubtitles.lbllanguage.caption
+msgctxt "tfrmembedsubtitles.lbllanguage.caption"
+msgid "Language"
+msgstr "语言"
+
+#. Where: window "Video with subtitle tracks"
+#. What: label
+#: tfrmembedsubtitles.lbltitle.caption
+msgctxt "tfrmembedsubtitles.lbltitle.caption"
+msgid "Title"
+msgstr "标题"
+
+#. Where: window "Video with subtitle tracks"
+#. What: tooltip of a text box
+#: tfrmembedsubtitles.edttitle.hint
+msgid "The name of the track that players show, for example \"Signs\" or \"SDH\""
+msgstr "播放器显示的轨道名称，例如“标牌”或“SDH”"
+
+#. Where: window "Video with subtitle tracks"
+#. What: tooltip of the checkbox "Default track"
+#: tfrmembedsubtitles.chkdefault.hint
+msgid "Players turn this track on when the video is opened. Only one track can be the default one"
+msgstr "打开视频时播放器会启用此轨道。只能有一个默认轨道"
+
+#. Where: window "Video with subtitle tracks"
+#. What: checkbox
+#. Description: Marks the subtitle track as the default one: players turn it on when the video is opened.
+#: tfrmembedsubtitles.chkdefault.caption
+msgid "Default track"
+msgstr "默认轨道"
+
+#. Where: window "Video with subtitle tracks"
+#. What: tooltip of the checkbox "Forced"
+#: tfrmembedsubtitles.chkforced.hint
+msgid "For signs and dialogue in another language: players show it even when subtitles are off"
+msgstr "用于标牌和其他语言的对白：即使关闭字幕，播放器也会显示"
+
+#. Where: window "Video with subtitle tracks"
+#. What: checkbox
+#. Description: Marks the subtitle track as forced: players show it even when subtitles are turned off (signs, dialogue in another language).
+#: tfrmembedsubtitles.chkforced.caption
+msgctxt "tfrmembedsubtitles.chkforced.caption"
+msgid "Forced"
+msgstr "强制"
+
+#. Where: window "Video with subtitle tracks"
+#. What: label
+#. Description: Label of the list with the container of the new video: Matroska, MP4 or MOV.
+#: tfrmembedsubtitles.lblformat.caption
+msgid "Save as"
+msgstr "保存为"
+
+#. Where: window "Video with subtitle tracks"
+#. What: tooltip of a drop-down list
+#: tfrmembedsubtitles.cboformat.hint
+msgid "The video and the audio are copied as they are, without re-encoding. Matroska keeps the ASS styles and the image subtitles; MP4 and MOV only keep the text"
+msgstr "视频和音频按原样复制，不重新编码。Matroska 保留 ASS 样式和图像字幕；MP4 和 MOV 只保留文本"
+
+#. Where: window "Video with subtitle tracks"
+#. What: button
+#: tfrmembedsubtitles.btncreate.caption
+msgctxt "tfrmembedsubtitles.btncreate.caption"
+msgid "Save..."
+msgstr "保存..."
+
+#. Where: window "Video with subtitle tracks"
+#. What: button
+#: tfrmembedsubtitles.btnclose.caption
+msgctxt "tfrmembedsubtitles.btnclose.caption"
+msgid "Close"
+msgstr "关闭"
