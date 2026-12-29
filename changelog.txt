@@ -1,4 +1,5 @@
 1.0.2.4 (??.12.2026)
+- fixed: [macOS] Right-clicking (or Cmd+clicking) the title of any window showed the path of the app, and choosing it did nothing; now only the main window has it (the path of the open project or subtitle)
 - fixed: Frame steps in MPEG videos (.dat of a VCD, .mpg, .vob, .ts, .m2ts, .m2v) only changed the picture every 12 or 13 frames
 - fixed: An audio file was stepped frame by frame (and shown) at 23.976 FPS whatever the FPS of the project
 - fixed: Shot changes exported as XML could not be imported in Final Cut Pro 7 ("Required element duration not found"): each clip now has its name, duration, in and out, and the video file
