@@ -406,6 +406,7 @@ begin
   try
     ACombo.Items.Add('Whisper.CPP');
     ACombo.Items.Add('Faster-Whisper');
+    ACombo.Items.Add(lngCustomEngine); // TWhisperEngine.CustomEngine
   finally
     ACombo.ItemIndex := AIndex;
     ACombo.Items.EndUpdate;
@@ -830,6 +831,9 @@ begin
     actAudioFilterDialoguEnhance.Enabled := MediaAudioEnabled;
     actAudioFilterSpeechNormalizer.Enabled := MediaAudioEnabled;
     actAudioFilterSurround.Enabled := MediaAudioEnabled;
+    actAudioChannelBoth.Enabled := MediaAudioEnabled;
+    actAudioChannelLeft.Enabled := MediaAudioEnabled;
+    actAudioChannelRight.Enabled := MediaAudioEnabled;
     // not for media opened from a URL: it needs a local file (#517)
     actAudioToText.Enabled := MediaAudioEnabled and not MPV.Core.FileName.ToLower.StartsWith('http');
     actWaveExtract.Enabled := MediaAudioEnabled;
@@ -1243,6 +1247,10 @@ begin
       FPS := Workspace.FPS.OutputFPS.FPS;
       SMPTE := (Subtitles.TimeBase = stbSMPTE);
       TimecodeMode := Workspace.FPS.OutputFPS.Mode;
+      // the minimum pause in frames depends on the FPS: without this the
+      // timeline kept the one of the previous FPS (or its default, 30 ms, on
+      // the first start) and dragged entries went inside the pause
+      MinimumBlank := GetDefPause;
     end;
   end;
 end;
