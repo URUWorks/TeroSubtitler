@@ -191,7 +191,6 @@ object frmAudioToText: TfrmAudioToText
     Width = 69
     Alignment = taRightJustify
     Anchors = [akTop, akRight, akBottom]
-    AutoSize = False
     BorderSpacing.Right = 6
     Font.Style = [fsBold]
     ParentColor = False

@@ -138,7 +138,6 @@ object frmWaveExtractor: TfrmWaveExtractor
     Width = 63
     Alignment = taRightJustify
     Anchors = [akTop, akRight]
-    AutoSize = False
     BorderSpacing.Right = 5
     Font.Style = [fsBold]
     ParentColor = False

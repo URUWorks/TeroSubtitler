@@ -545,7 +545,7 @@ end;
 
 procedure ProcessCB(const TimeElapsed: Double; var Cancel: Boolean);
 begin
-  frmVideoDubbing.lblTimeElapsed.Caption := TimeToString(Trunc(TimeElapsed)*1000, 'mm:ss');
+  frmVideoDubbing.lblTimeElapsed.Caption := Format(lngElapsedTime, [TimeToString(Trunc(TimeElapsed)*1000, 'mm:ss')]);
   Cancel := CancelJobs;
 end;
 

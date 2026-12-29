@@ -89,7 +89,7 @@ var
 
 procedure ProcessCB(const TimeElapsed: Double; var Cancel: Boolean);
 begin
-  frmAudioSync.lblTimeElapsed.Caption := TimeToString(Trunc(TimeElapsed)*1000, 'mm:ss');
+  frmAudioSync.lblTimeElapsed.Caption := Format(lngElapsedTime, [TimeToString(Trunc(TimeElapsed)*1000, 'mm:ss')]);
   Cancel := CancelSync;
 end;
 

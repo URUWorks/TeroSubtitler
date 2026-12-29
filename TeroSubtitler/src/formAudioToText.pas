@@ -407,7 +407,7 @@ end;
 
 procedure ProcessCB(const TimeElapsed: Double; var Cancel: Boolean);
 begin
-  frmAudioToText.lblTimeElapsed.Caption := TimeToString(Trunc(TimeElapsed)*1000, 'mm:ss');
+  frmAudioToText.lblTimeElapsed.Caption := Format(lngElapsedTime, [TimeToString(Trunc(TimeElapsed)*1000, 'mm:ss')]);
   Cancel := CancelProcess;
 end;
 
@@ -556,7 +556,7 @@ end;
 procedure ThreadProcessCBTime(const ATime: Double);
 begin
   if Tools.WhisperEngine <> WhisperCPP then
-    frmAudioToText.lblTimeElapsed.Caption := TimeToString(Trunc(ATime)*1000, 'mm:ss');
+    frmAudioToText.lblTimeElapsed.Caption := Format(lngElapsedTime, [TimeToString(Trunc(ATime)*1000, 'mm:ss')]);
 end;
 
 // -----------------------------------------------------------------------------

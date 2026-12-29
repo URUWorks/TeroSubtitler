@@ -134,7 +134,7 @@ end;
 
 procedure ProcessCB(const TimeElapsed: Double; var Cancel: Boolean);
 begin
-  frmWaveExtractor.lblTimeElapsed.Caption := TimeToString(Trunc(TimeElapsed)*1000, 'mm:ss');
+  frmWaveExtractor.lblTimeElapsed.Caption := Format(lngElapsedTime, [TimeToString(Trunc(TimeElapsed)*1000, 'mm:ss')]);
   Cancel := CancelExtraction;
 end;
 
