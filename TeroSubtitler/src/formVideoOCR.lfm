@@ -1,0 +1,198 @@
+object frmVideoOCR: TfrmVideoOCR
+  Left = 250
+  Height = 440
+  Top = 120
+  Width = 640
+  BorderIcons = []
+  BorderStyle = bsSingle
+  Caption = 'Hardcoded subtitles (OCR)'
+  ClientHeight = 440
+  ClientWidth = 640
+  DesignTimePPI = 96
+  Position = poMainFormCenter
+  LCLVersion = '3.0.0.3'
+  OnClose = FormClose
+  OnCloseQuery = FormCloseQuery
+  OnCreate = FormCreate
+  OnShow = FormShow
+  object pnlPreview: TPanel
+    Left = 10
+    Height = 150
+    Top = 10
+    Width = 620
+    Anchors = [akTop, akLeft, akRight]
+    BevelOuter = bvNone
+    Color = clBlack
+    ParentBackground = False
+    ParentColor = False
+    TabOrder = 0
+    object imgPreview: TImage
+      Left = 0
+      Height = 150
+      Top = 0
+      Width = 620
+      Align = alClient
+      Center = True
+      Proportional = True
+      Stretch = True
+    end
+  end
+  object lblPosition: TLabel
+    AnchorSideTop.Control = trbPosition
+    AnchorSideTop.Side = asrCenter
+    Left = 10
+    Height = 15
+    Top = 176
+    Width = 39
+    Caption = 'Frame:'
+  end
+  object trbPosition: TTrackBar
+    Left = 180
+    Height = 30
+    Top = 168
+    Width = 340
+    Frequency = 0
+    Max = 1000
+    Position = 0
+    TickStyle = tsNone
+    OnChange = trbPositionChange
+    Anchors = [akTop, akLeft, akRight]
+    TabOrder = 1
+  end
+  object lblTime: TLabel
+    AnchorSideTop.Control = trbPosition
+    AnchorSideTop.Side = asrCenter
+    Left = 530
+    Height = 15
+    Top = 176
+    Width = 100
+    Alignment = taRightJustify
+    Anchors = [akTop, akRight]
+    AutoSize = False
+  end
+  object lblStatus: TLabel
+    Left = 10
+    Height = 32
+    Top = 202
+    Width = 620
+    Anchors = [akTop, akLeft, akRight]
+    AutoSize = False
+    WordWrap = True
+  end
+  object lblArea: TLabel
+    AnchorSideTop.Control = cboArea
+    AnchorSideTop.Side = asrCenter
+    Left = 10
+    Height = 15
+    Top = 246
+    Width = 69
+    Caption = 'Search area:'
+  end
+  object cboArea: TComboBox
+    Left = 180
+    Height = 23
+    Top = 242
+    Width = 260
+    ItemHeight = 15
+    Style = csDropDownList
+    TabOrder = 2
+    OnChange = SettingsChange
+  end
+  object lblBrightness: TLabel
+    AnchorSideTop.Control = spnBrightness
+    AnchorSideTop.Side = asrCenter
+    Left = 10
+    Height = 15
+    Top = 280
+    Width = 91
+    Caption = 'Text brightness:'
+  end
+  object spnBrightness: TSpinEdit
+    Left = 180
+    Height = 23
+    Top = 276
+    Width = 90
+    MaxValue = 250
+    MinValue = 100
+    TabOrder = 3
+    Value = 190
+    OnChange = SettingsChange
+  end
+  object lblStep: TLabel
+    AnchorSideTop.Control = cboStep
+    AnchorSideTop.Side = asrCenter
+    Left = 10
+    Height = 15
+    Top = 314
+    Width = 45
+    Caption = 'Analyze:'
+  end
+  object cboStep: TComboBox
+    Left = 180
+    Height = 23
+    Top = 310
+    Width = 260
+    ItemHeight = 15
+    Style = csDropDownList
+    TabOrder = 4
+  end
+  object lblHint: TLabel
+    Left = 10
+    Height = 34
+    Top = 344
+    Width = 620
+    Anchors = [akTop, akLeft, akRight]
+    AutoSize = False
+    Caption = 'Light text with a dark outline or shadow is searched, the text found is shown in green. The subtitles are then read in the OCR window.'
+    WordWrap = True
+  end
+  object prbProgress: TProgressBar
+    AnchorSideTop.Control = btnClose
+    AnchorSideTop.Side = asrCenter
+    Left = 10
+    Height = 20
+    Top = 404
+    Width = 380
+    Anchors = [akTop, akLeft, akRight]
+    TabOrder = 7
+    Visible = False
+  end
+  object btnScan: TButton
+    AnchorSideTop.Control = btnClose
+    AnchorSideRight.Control = btnClose
+    Left = 400
+    Height = 32
+    Top = 398
+    Width = 110
+    Anchors = [akTop, akRight]
+    BorderSpacing.Right = 10
+    Caption = 'Search'
+    Default = True
+    TabOrder = 5
+    OnClick = btnScanClick
+  end
+  object btnClose: TButton
+    AnchorSideRight.Control = Owner
+    AnchorSideRight.Side = asrBottom
+    AnchorSideBottom.Control = Owner
+    AnchorSideBottom.Side = asrBottom
+    Left = 520
+    Height = 32
+    Top = 398
+    Width = 110
+    Anchors = [akRight, akBottom]
+    BorderSpacing.Right = 10
+    BorderSpacing.Bottom = 10
+    Cancel = True
+    Caption = 'Close'
+    TabOrder = 6
+    OnClick = btnCloseClick
+  end
+  object tmrPreview: TTimer
+    Enabled = False
+    Interval = 250
+    OnTimer = tmrPreviewTimer
+    Left = 580
+    Top = 20
+  end
+end
