@@ -574,6 +574,15 @@ msgctxt "proclocalize.lngdontshowagain"
 msgid "Don't show this again"
 msgstr ""
 
+#. Where: formAudioSync.pas (ProcessCB) - window "Sync with audio"; formAudioToText.pas (ProcessCB) - window "Audio to text"; formAudioToText.pas (ThreadProcessCBTime) - window "Audio to text"; +5 more
+#. What: message or text set by the code, group "CommonStrings"
+#. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
+#. Description: The time a process (shot change detection, transcription, audio extraction...) has been running, as mm:ss. Not a time of the video.
+#: proclocalize.lngelapsedtime
+#, object-pascal-format
+msgid "Elapsed: %s"
+msgstr "Изминали: %s"
+
 #. Where: formDolbyVision.pas (TfrmDolbyVision.ApplyChanges) - window "Dolby Vision metadata"
 #. What: message or text set by the code, group "Dolby Vision metadata"
 #. Placeholders: %d are replaced at runtime, keep them (their order can change if they are numbered)
@@ -957,6 +966,24 @@ msgstr ""
 #, object-pascal-format
 msgid "The subtitle(s) are at %0:s FPS, and the video is %1:s FPS, so the timings will drift. Convert the timings to %1:s FPS? It can be undone."
 msgstr ""
+
+#. Where: procFiles.pas (CheckFPSMismatchOnLoad)
+#. What: message or text set by the code, group "CommonStrings"
+#. Placeholders: %0:s %1:s are replaced at runtime, keep them (their order can change if they are numbered)
+#. Description: Asked when a video is loaded with a new subtitle that has nothing written yet, and the FPS chosen for the subtitle is not the video's: only the FPS of the subtitle changes. %0:s is the FPS of the subtitle, %1:s the one of the video.
+#: proclocalize.lngfpsmismatchnotimes
+#, object-pascal-format
+msgid "The subtitle is at %0:s FPS, and the video is %1:s FPS. It has no timings yet: use %1:s FPS for it?"
+msgstr "Субтитрите са на %0:s FPS, а видеото е на %1:s FPS. Все още няма тайминги: да се използва ли %1:s FPS?"
+
+#. Where: procFiles.pas (CheckFPSMismatchOnLoad)
+#. What: message or text set by the code, group "CommonStrings"
+#. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
+#. Description: Button of the FPS question for a new subtitle with nothing written yet: uses the FPS of the video (%s) for the subtitle. Keep it short, the button is narrow.
+#: proclocalize.lngfpsmismatchuse
+#, object-pascal-format
+msgid "Use %s"
+msgstr "Да, %s"
 
 #. Where: procFiles.pas (CheckFPSMismatchOnLoad)
 #. What: message or text set by the code, group "CommonStrings"
@@ -7550,6 +7577,24 @@ msgstr "1,85:1"
 #: tfrmmain.actvar2351.caption
 msgid "2.35:1"
 msgstr "2,35:1"
+
+#. Where: Main window, menu Media > Aspect ratio > 1.66:1
+#. What: command (category Video)
+#: tfrmmain.actvar1661.caption
+msgid "1.66:1"
+msgstr "1.66:1"
+
+#. Where: Main window, menu Media > Aspect ratio > 1.75:1
+#. What: command (category Video)
+#: tfrmmain.actvar1751.caption
+msgid "1.75:1"
+msgstr "1.75:1"
+
+#. Where: Main window, menu Media > Aspect ratio > 2.39:1
+#. What: command (category Video)
+#: tfrmmain.actvar2391.caption
+msgid "2.39:1"
+msgstr "2.39:1"
 
 #. Where: Main window, menu Media > Aspect ratio > 4:3
 #. What: command (category Video)
