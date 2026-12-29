@@ -52,12 +52,14 @@ procedure ShowTranslationMemory;
 procedure ShowTranslationMemorySettings;
 procedure ShowTranslationMemoryList;
 procedure ShowSpellCheck;
+procedure ShowAIReview;
 procedure ShowGoToTime;
 procedure ShowActors;
 procedure ShowStyles;
 procedure ShowShotChanges;
 procedure ShowAudioToText(const ASyncTexts: Boolean = False);
 procedure ShowAudioToTextModels;
+procedure ShowAudioSync;
 procedure ShowBatchConvert;
 procedure ShowQualityCheck;
 procedure ShowCompare;
@@ -68,9 +70,13 @@ procedure ShowExportSUP;
 procedure ShowImportSUP(const AFileName: String = ''; const ALanguage: String = ''; const ADeleteOnClose: Boolean = False);
 procedure ShowImportPlainText(const AFileName: String);
 procedure ShowImportSUPLanguages;
+// Media > Hardcoded subtitles (OCR): the subtitles found are opened in the
+// OCR window (Import SUP)
+procedure ShowVideoOCR;
 procedure ShowGenerateVideo;
 procedure ShowGenerateBlankVideo;
 procedure ShowStreamExtractor(const AFileName: String = '');
+procedure ShowEmbedSubtitles;
 procedure ShowTTS;
 procedure ShowVideoDubbing;
 procedure ShowVideoOffset;
@@ -98,14 +104,14 @@ uses
   formMain, formAdjustSubtitle, formMultipleReplace, formModifySelection,
   formTranslate, formWaveExtractor, formSettings, formRestoreBackup,
   formFixSubtitles, formTranslationMemory, formTranslationMemorySettings,
-  formSpellCheck, formGoToTime, formShotChanges, formBatchConvert,
+  formSpellCheck, formAIReview, formGoToTime, formShotChanges, formBatchConvert,
   formQualityCheck, formCompare, formTranslationMemoryList, formTBXList,
   formTBX, formTBXSettings, formTBXEdit, formWizard, formShiftTimes,
-  formAudioToText, formAudioToTextModel, procTypes, procConfig, procWorkspace,
+  formAudioToText, formAudioToTextModel, formAudioSync, procTypes, procConfig, procWorkspace,
   formFormatProperties, formCustomTextFormat, formCustomImageFormat,
   formActors, formStyles, formExportSUP, formGenerateVideo, formCharacterMap, procMPV,
-  formRoundTime, formStatistics, formGenerateBlankVideo, formStreamExtractor,
-  formPauses, formTTS, formVideoDubbing, formVideoOffset, formDolbyVision, formImportSUP, formImportPlainText,
+  formRoundTime, formStatistics, formGenerateBlankVideo, formStreamExtractor, formEmbedSubtitles,
+  formPauses, formTTS, formVideoDubbing, formVideoOffset, formDolbyVision, formImportSUP, formVideoOCR, formImportPlainText,
   formImportSUPLanguages, LCLTranslator, procLocalize, procDialogs, SysUtils, Dialogs, procFiles,
   UWSubtitleAPI, procVST, procImportFromVideo;
 
@@ -653,6 +659,19 @@ end;
 
 // -----------------------------------------------------------------------------
 
+procedure ShowAIReview;
+begin
+  if frmAIReview = NIL then
+  begin
+    frmAIReview := TfrmAIReview.Create(Application);
+    ShowForm(frmAIReview);
+  end
+  else
+    frmAIReview.BringToFront;
+end;
+
+// -----------------------------------------------------------------------------
+
 procedure ShowGoToTime;
 begin
   if frmGoToTime = NIL then
@@ -717,6 +736,19 @@ begin
   end
   else
     frmAudioToText.BringToFront;
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure ShowAudioSync;
+begin
+  if frmAudioSync = NIL then
+  begin
+    frmAudioSync := TfrmAudioSync.Create(Application);
+    ShowForm(frmAudioSync);
+  end
+  else
+    frmAudioSync.BringToFront;
 end;
 
 // -----------------------------------------------------------------------------
@@ -842,6 +874,27 @@ end;
 
 // -----------------------------------------------------------------------------
 
+procedure ShowVideoOCR;
+begin
+  if frmVideoOCR = NIL then
+  begin
+    frmVideoOCR := TfrmVideoOCR.Create(Application);
+    ShowForm(frmVideoOCR);
+    // modal: closed now, with what it found
+    if Length(VideoOCRFound) > 0 then
+    begin
+      ImportSUPVideoItems := VideoOCRFound;
+      ImportSUPVideoGeometry := VideoOCRFoundGeometry;
+      VideoOCRFound := NIL;
+      ShowImportSUP;
+    end;
+  end
+  else
+    frmVideoOCR.BringToFront;
+end;
+
+// -----------------------------------------------------------------------------
+
 procedure ShowImportPlainText(const AFileName: String);
 begin
   if frmImportPlainText = NIL then
@@ -913,6 +966,19 @@ begin
   end
   else
     frmStreamExtractor.BringToFront;
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure ShowEmbedSubtitles;
+begin
+  if frmEmbedSubtitles = NIL then
+  begin
+    frmEmbedSubtitles := TfrmEmbedSubtitles.Create(Application);
+    ShowForm(frmEmbedSubtitles);
+  end
+  else
+    frmEmbedSubtitles.BringToFront;
 end;
 
 // -----------------------------------------------------------------------------
