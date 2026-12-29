@@ -56,7 +56,7 @@ var
 implementation
 
 uses
-  procTypes, procWorkspace, Math;
+  procTypes, procWorkspace, procTextEditMenu, Math;
 
 {$R *.lfm}
 
@@ -71,6 +71,10 @@ begin
   lblMessage.Caption := '';
   FURL := '';
   FShown := False;
+  {$IFDEF DARWIN}
+  // the right-click menu of the text (Notes... too): Cocoa shows none
+  AttachTextEditMenu(mmoInput);
+  {$ENDIF}
 end;
 
 // -----------------------------------------------------------------------------
@@ -123,6 +127,10 @@ end;
 procedure TfrmCustomInputDlg.mmoInputKeyDown(Sender: TObject; var Key: Word;
   Shift: TShiftState);
 begin
+  // [macOS] Cmd+X, C, V, A, Z and Shift+Cmd+Z: the main menu is disabled
+  // while this dialog is shown (tester list of 26/12)
+  if TextEditKey(mmoInput, Key, Shift) then Exit;
+
   if (Key = VK_RETURN) and (Shift = []) then
   begin
     Key := 0;
