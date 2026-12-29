@@ -62,6 +62,7 @@ type
     procedure ResItemClick(Sender: TObject);
     procedure SetControlsEnabled(const AValue: Boolean);
     procedure WriteSUPFile(const AFileName: String);
+    procedure WriteImageFiles(const AFileName: String; const AVobSub: Boolean);
     procedure OpenFolderClick(Sender: TObject);
   public
 
@@ -76,7 +77,13 @@ implementation
 
 uses
   procWorkspace, procTypes, UWSystem.Encoding, procCustomFormat, procDialogs,
-  BlurayPGSParser, LCLIntf, procFiles;
+  BlurayPGSParser, BlurayPGSParser.Types, BGRABitmapTypes, LCLIntf, procFiles,
+  procImageSubtitles, UWSubtitleAPI.Utils, BGRABitmap;
+
+const
+  // the save dialog: Blu-ray SUP, BDN XML (and PNG) or VobSub (.idx and .sub)
+  TBDNExt    = '.xml';
+  TVobSubExt = '.idx';
 
 {$R *.lfm}
 
@@ -151,25 +158,43 @@ end;
 procedure TfrmExportSUP.btnSaveClick(Sender: TObject);
 var
   SD : TSaveDialog;
+  Ext : String;
 begin
   SD := TSaveDialog.Create(NIL);
   try
     SD.Title  := lngSaveFile;
-    SD.Filter := Format('%s (*%s)|*%s', ['Blu-Ray', TBluRayExt, TBluRayExt]);
-    SD.FilterIndex := 0;
+    SD.Filter := Format('%s (*%s)|*%s|%s (*%s)|*%s|%s (*%s)|*%s', [
+      'Blu-ray SUP', TBluRayExt, TBluRayExt,
+      'BDN XML + PNG', TBDNExt, TBDNExt,
+      'VobSub (idx/sub)', TVobSubExt, TVobSubExt]);
+    SD.FilterIndex := 1;
     SD.FileName := SaveDialogFileName(ChangeFileExt(ExtractFileName(SubtitleInfo.Text.FileName), TBluRayExt), TBluRayExt);
     SD.Options := [ofOverwritePrompt, ofEnableSizing];
     if SD.Execute then
     begin
+      case SD.FilterIndex of
+        2 : Ext := TBDNExt;
+        3 : Ext := TVobSubExt;
+      else
+        Ext := TBluRayExt;
+      end;
+      // the extension of the chosen type (the name proposed is .sup); also
       // macOS: the dialog doesn't always add the extension (#3)
-      SD.FileName := EnsureSaveFileExt(SD.FileName, TBluRayExt);
+      if (SD.FilterIndex in [2, 3]) and SameText(ExtractFileExt(SD.FileName), TBluRayExt) then
+        SD.FileName := ChangeFileExt(SD.FileName, Ext);
+      SD.FileName := EnsureSaveFileExt(SD.FileName, Ext);
       if SD.FileName.IsEmpty then Exit;
       SetControlsEnabled(False);
       SaveFolder := ExtractFileDir(SD.FileName);
       lblStatus.Show;
       ttbPreview.Hide;
 
-      WriteSUPFile(SD.FileName);
+      case SD.FilterIndex of
+        2 : WriteImageFiles(SD.FileName, False);
+        3 : WriteImageFiles(SD.FileName, True);
+      else
+        WriteSUPFile(SD.FileName);
+      end;
 
       SetControlsEnabled(True);
       ShowMessageDialog(lngFileSavedSuccessfully, '', lngOpenContainingFolder, @OpenFolderClick);
@@ -245,7 +270,9 @@ begin
           buf.Bitmap, spnWidth.Value, spnHeight.Value,
           Rect(spnLeft.Value, spnTop.Value, spnRight.Value, spnBottom.Value),
           HAlignToAlignment(Subtitles[i].Align),
-          VAlignToAlignment(Subtitles[i].VAlign));
+          VAlignToAlignment(Subtitles[i].VAlign),
+          frf23976, 256, daFloydSteinberg,
+          Subtitles[i].Forced); // shown also with the subtitles off
         Inc(n, 2);
 
         lblStatus.Caption := Format(StatusString, [i, Subtitles.Count]);
@@ -256,6 +283,54 @@ begin
     end;
   finally
     fs.Free;
+  end;
+end;
+
+// -----------------------------------------------------------------------------
+
+// BDN XML (the XML and one PNG for each entry) or VobSub (.idx and .sub), with
+// the same image, margins and alignment as the SUP
+procedure TfrmExportSUP.WriteImageFiles(const AFileName: String; const AVobSub: Boolean);
+var
+  i, X, Y : Integer;
+  buf : TUWBGRAText;
+  Margins : TRect;
+  BDN : TBDNWriter;
+  Vob : TVobSubWriter;
+begin
+  BDN := NIL;
+  Vob := NIL;
+  if AVobSub then
+    Vob := TVobSubWriter.Create(AFileName, spnWidth.Value, spnHeight.Value, TimedTextLanguage(Subtitles))
+  else
+    BDN := TBDNWriter.Create(AFileName, spnWidth.Value, spnHeight.Value, Workspace.FPS.OutputFPS.FPS, TimedTextLanguage(Subtitles));
+  try
+    Margins := Rect(spnLeft.Value, spnTop.Value, spnRight.Value, spnBottom.Value);
+    buf := TUWBGRAText.Create('', 0, 0, ttbPreview.Font, True);
+    try
+      for i := 0 to Subtitles.Count-1 do
+      begin
+        if Trim(Subtitles[i].Text) <> '' then
+        begin
+          buf.DrawBuffer(Subtitles[i].Text);
+          ImagePosition(buf.Bitmap.Width, buf.Bitmap.Height, spnWidth.Value, spnHeight.Value,
+            Margins, HAlignToAlignment(Subtitles[i].Align), VAlignToAlignment(Subtitles[i].VAlign), X, Y);
+          if AVobSub then
+            Vob.Add(buf.Bitmap, X, Y, Subtitles[i].InitialTime, Subtitles[i].FinalTime)
+          else
+            BDN.Add(buf.Bitmap, X, Y, Subtitles[i].InitialTime, Subtitles[i].FinalTime);
+        end;
+
+        lblStatus.Caption := Format(StatusString, [i, Subtitles.Count]);
+        Application.ProcessMessages;
+      end;
+    finally
+      buf.Free;
+    end;
+    if AVobSub then Vob.Finish else BDN.Finish;
+  finally
+    Vob.Free;
+    BDN.Free;
   end;
 end;
 

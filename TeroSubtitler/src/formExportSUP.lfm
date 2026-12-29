@@ -5,7 +5,7 @@ object frmExportSUP: TfrmExportSUP
   Width = 651
   BorderIcons = []
   BorderStyle = bsSingle
-  Caption = 'Blu-ray SUP'
+  Caption = 'Blu-ray SUP / BDN / VobSub'
   ClientHeight = 378
   ClientWidth = 651
   OnClose = FormClose
