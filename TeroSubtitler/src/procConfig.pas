@@ -147,6 +147,7 @@ function GetDictionaryNameFromCaption(const AText: String): String;
 function GetExtractAppFile(const FFmpeg: Boolean = True): String;
 function GetAudioToTextAppFile(const AOriginalName: Boolean = False): String;
 function GetAudioToTextParams: String;
+function SplitCommandLine(const ACommand: String): TStringArray;
 {$IFDEF UNIX}
 function GetInstallFolder(const AFileName: String): String;
 {$ENDIF}
@@ -272,6 +273,7 @@ begin
     AITranslateURL               := '';
     AITranslateModel             := '';
     AITranslateKey               := '';
+    DeepLKey                     := '';
     PySceneDetect_Params         := SCENEDETECT_SCParams;
     WhisperCPP_Params            := WHISPER_Params;
   end;
@@ -304,6 +306,7 @@ begin
     PreviewFrameOnDrag     := True;
     AutoExtractWaveform    := False;
     ShotChangePreview      := True;
+    SafeArea               := saNone;
     SeekTime               := 5000;
     FrameStep              := 1;
     Volume.Percent         := 75;
@@ -422,6 +425,8 @@ begin
     actViewShotChangeExecute(NIL);
     actCenterWaveform.Checked      := True;
     actCenterWaveformExecute(NIL);
+    actShowSpectrogram.Checked     := False;
+    actShowSpectrogramExecute(NIL);
     actShowToolBarFile.Checked        := True;
     actShowToolBarGeneral.Checked     := True;
     actShowToolBarEntry.Checked       := True;
@@ -524,6 +529,10 @@ begin
 
     with frmMain do
     begin
+      // the minimum pause of the convention in the timeline too (it stayed
+      // with its default, 30 ms, until the settings were saved)
+      WAVE.MinimumBlank := GetDefPause;
+
       CoolbarMain.BeginUpdate;
       CoolBarMain.AutosizeBands;
       UpdateCoolBar(CoolbarMain, ToolBarMainFile, actShowToolBarFile.Checked);
@@ -676,8 +685,19 @@ begin
         if DefFormat = sfInvalid then
         begin
           // settings of older versions, before D-Cinema Interop and SMPTE
-          i := GetValue('DefFormat', Integer(sfSubRip));
-          if i >= Integer(sfDCinemaInterop) then Inc(i, 2);
+          // (without the key, SubRip: before, its index of today was shifted
+          // too and gave another format)
+          i := GetValue('DefFormat', -1);
+          if i < 0 then i := 39; // SubRip in the list of then
+          if i >= 14 then Inc(i, 2);
+          // and before MacCaption MCC (32, MacSUB then) and Scenarist SCC (37, SoftNI)
+          if i >= 37 then Inc(i, 2)
+          else if i >= 32 then Inc(i);
+          // and before EBU-TT-D (after EBU, 22), IMSC 1.1 (after I-Author,
+          // 25), PAC and SAMI (after Netflix, 37)
+          if i > 37 then Inc(i, 4)
+          else if i > 25 then Inc(i, 2)
+          else if i > 22 then Inc(i);
           if (i > Integer(sfInvalid)) and (i <= Integer(High(TUWSubtitleFormats))) then
             DefFormat := TUWSubtitleFormats(i)
           else
@@ -753,6 +773,7 @@ begin
         PreviewFrameOnDrag := GetValue('PreviewFrameOnDrag', PreviewFrameOnDrag);
         AutoExtractWaveform := GetValue('AutoExtractWaveform', AutoExtractWaveform);
         ShotChangePreview := GetValue('ShotChangePreview', ShotChangePreview);
+        SafeArea := EnsureRange(GetValue('SafeArea', SafeArea), saNone, saClassic);
         SubtitleToShow := TSubtitleMode(GetValue('SubtitleToShow', Integer(SubtitleToShow)));
         actMediaAutoScroll.Checked := GetValue('UpdateListOnPreview', actMediaAutoScroll.Checked);
         actMediaChangePlayRate.Checked := GetValue('MediaChangePlayRate', actMediaChangePlayRate.Checked);
@@ -817,6 +838,8 @@ begin
         frmMain.actViewShotChangeExecute(NIL);
         frmMain.actCenterWaveform.Checked := GetValue('CenterWaveform', False);
         frmMain.actCenterWaveformExecute(NIL);
+        frmMain.actShowSpectrogram.Checked := GetValue('ShowSpectrogram', False);
+        frmMain.actShowSpectrogramExecute(NIL);
         CloseKey;
       end;
 
@@ -839,6 +862,7 @@ begin
         AITranslateURL               := GetValue('AITranslateURL', AITranslateURL);
         AITranslateModel             := GetValue('AITranslateModel', AITranslateModel);
         AITranslateKey               := GetValue('AITranslateKey', AITranslateKey);
+        DeepLKey                     := GetValue('DeepLKey', DeepLKey);
         // the path is saved even when empty: an empty one (saved before
         // installing PySceneDetect) or one that no longer exists would hide
         // the detected one forever
@@ -857,7 +881,11 @@ begin
         FasterWhisper        := GetValue('FasterWhisper', FasterWhisper);
         FasterWhisper_Params := GetValue('FasterWhisper_Params', FasterWhisper_Params);
         FasterWhisper_Additional := GetValue('FasterWhisper_Additional', FasterWhisper_Additional);
-        WhisperEngine := TWhisperEngine(GetValue('WhisperEngine', 0));
+        CustomEngine := GetValue('CustomEngine', CustomEngine);
+        // a value out of range (a newer version's engine) is the first one
+        i := GetValue('WhisperEngine', 0);
+        if (i < Ord(Low(TWhisperEngine))) or (i > Ord(High(TWhisperEngine))) then i := 0;
+        WhisperEngine := TWhisperEngine(i);
         YTDLP := GetValue('YTDLP', YTDLP);
         YTDLP_Cookies := GetValue('YTDLP_Cookies', YTDLP_Cookies);
         Tesseract := GetValue('Tesseract', Tesseract);
@@ -1296,6 +1324,7 @@ begin
         SetValue('PreviewFrameOnDrag', PreviewFrameOnDrag);
         SetValue('AutoExtractWaveform', AutoExtractWaveform);
         SetValue('ShotChangePreview', ShotChangePreview);
+        SetValue('SafeArea', SafeArea);
         SetValue('SubtitleToShow', Integer(SubtitleToShow));
         SetValue('UpdateListOnPreview', actMediaAutoScroll.Checked);
         SetValue('MediaChangePlayRate', actMediaChangePlayRate.Checked);
@@ -1335,6 +1364,7 @@ begin
         SetValue('LoopCount', LoopCount);
         SetValue('ViewShotChanges', frmMain.actViewShotChange.Checked);
         SetValue('CenterWaveform', frmMain.actCenterWaveform.Checked);
+        SetValue('ShowSpectrogram', frmMain.actShowSpectrogram.Checked);
         SetValue('DrawGAP', frmMain.WAVE.DrawGAP);
         SetValue('SubtitlesPercent', frmMain.WAVE.SubtitlesPercent);
         SetValue('CustomWaveColor', Integer(ColorThemeInstance.CustomWaveColor));
@@ -1357,6 +1387,7 @@ begin
         SetValue('AITranslateURL', AITranslateURL);
         SetValue('AITranslateModel', AITranslateModel);
         SetValue('AITranslateKey', AITranslateKey);
+        SetValue('DeepLKey', DeepLKey);
         SetValue('PySceneDetect', PySceneDetect);
         SetValue('PySceneDetect_Params', PySceneDetect_Params);
         SetValue('WhisperCPP', WhisperCPP);
@@ -1365,6 +1396,7 @@ begin
         SetValue('FasterWhisper', FasterWhisper);
         SetValue('FasterWhisper_Params', FasterWhisper_Params);
         SetValue('FasterWhisper_Additional', FasterWhisper_Additional);
+        SetValue('CustomEngine', CustomEngine);
         SetValue('WhisperEngine', Integer(WhisperEngine));
         SetValue('YTDLP', YTDLP);
         SetValue('YTDLP_Cookies', YTDLP_Cookies);
@@ -3309,8 +3341,26 @@ end;
 // -----------------------------------------------------------------------------
 
 function GetAudioToTextAppFile(const AOriginalName: Boolean = False): String;
+var
+  AParts: TStringArray;
 begin
-  if Tools.WhisperEngine = TWhisperEngine.WhisperCPP then
+  if Tools.WhisperEngine = TWhisperEngine.CustomEngine then
+  begin
+    // the first part of the command line; only a name ("python3"): it's
+    // searched in the PATH
+    Result := '';
+    AParts := SplitCommandLine(Tools.CustomEngine);
+    if Length(AParts) > 0 then
+    begin
+      Result := AParts[0];
+      if AOriginalName then
+        Result := ExtractFileName(Result)
+      else if not FileExists(Result) and (ExtractFilePath(Result) = '') and
+        (FindDefaultExecutablePath(Result) <> '') then
+        Result := FindDefaultExecutablePath(Result);
+    end;
+  end
+  else if Tools.WhisperEngine = TWhisperEngine.WhisperCPP then
   begin
     if AOriginalName then
       Result := WHISPER_EXE
@@ -3330,10 +3380,56 @@ end;
 
 function GetAudioToTextParams: String;
 begin
-  if Tools.WhisperEngine = TWhisperEngine.WhisperCPP then
+  if Tools.WhisperEngine = TWhisperEngine.CustomEngine then
+    Result := Tools.CustomEngine
+  else if Tools.WhisperEngine = TWhisperEngine.WhisperCPP then
     Result := Tools.WhisperCPP_Params
   else
     Result := Tools.FasterWhisper_Params;
+end;
+
+// -----------------------------------------------------------------------------
+
+// the parts of a command line, separated by spaces; a part in double quotes
+// can have spaces ("C:\My scripts\to srt.py"), the quotes are removed
+function SplitCommandLine(const ACommand: String): TStringArray;
+var
+  i: Integer;
+  InQuotes, HasPart: Boolean;
+  s: String;
+  AResult: TStringArray;
+
+  procedure AddPart;
+  begin
+    if HasPart then
+    begin
+      SetLength(AResult, Length(AResult)+1);
+      AResult[High(AResult)] := s;
+    end;
+    s := '';
+    HasPart := False;
+  end;
+
+begin
+  AResult := NIL;
+  s := '';
+  InQuotes := False;
+  HasPart  := False;
+  for i := 1 to Length(ACommand) do
+    if ACommand[i] = '"' then
+    begin
+      InQuotes := not InQuotes;
+      HasPart  := True; // "" is an empty part
+    end
+    else if (ACommand[i] in [' ', #9]) and not InQuotes then
+      AddPart
+    else
+    begin
+      s := s + ACommand[i];
+      HasPart := True;
+    end;
+  AddPart;
+  Result := AResult;
 end;
 
 // -----------------------------------------------------------------------------
