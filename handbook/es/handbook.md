@@ -190,9 +190,10 @@ Tero lee y escribe más de 45 formatos, entre ellos:
 
 | Familia | Formatos |
 |---|---|
-| Texto habitual | SubRip (.srt), WebVTT, MicroDVD, SubViewer, MPlayer, JACOSub, karaoke LRC |
+| Texto habitual | SubRip (.srt), WebVTT, MicroDVD, SubViewer, MPlayer, JACOSub, karaoke LRC, SAMI (.smi) |
 | Con estilos | Advanced SubStation Alpha (.ass), Advanced Subtitles |
-| XML / emisión | Timed Text (TTML / DFXP), Netflix Timed Text, iTunes Timed Text (.itt), DCinema Interop y SMPTE, EBU STL, Cavena 890, Cheetah CAP, Avid Caption, Spruce STL |
+| XML / emisión | Timed Text (TTML / DFXP), EBU-TT-D, IMSC 1.1 Text, Netflix Timed Text, iTunes Timed Text (.itt), DCinema Interop y SMPTE, EBU STL, PAC (Screen Electronics), Cavena 890, Cheetah CAP, Avid Caption, Spruce STL |
+| Subtítulos ocultos (closed captions) | Scenarist SCC (CEA-608), MacCaption MCC (CEA-608 y CEA-708) |
 | DVD y autoría | Adobe Encore, DVD Studio Pro, DVD Subtitle, Sonic Scenarist, Inscriber CG, SoftNI |
 | Datos | Hoja de cálculo (.xlsx, .ods), CSV, TSV, el formato propio de Tero Subtitler |
 | Masterización | XML de metadatos de Dolby Vision (solo los tiempos de los planos, ver [capítulo 12](#more-tools)) |
@@ -218,8 +219,9 @@ El formato y la codificación para los archivos nuevos se fijan en Ajustes › G
 - **Subtítulos marcados...** guarda solo las entradas que marcaste (Editar › Entradas › Marcar entrada).
 - **Transcripción...** guarda el texto escrito en el Modo de transcripción.
 - **Formato de texto personalizado...** y **Formato de imagen personalizado...** usan un script de plantilla para producir cualquier disposición de texto o un conjunto de imágenes con un archivo índice. Las plantillas listas para usar (por ejemplo DoStudio y Sonic Scenarist HDMV) están en la carpeta `CustomFormat`.
-- **Blu-ray SUP...** genera los subtítulos como un flujo de imágenes SUP con la resolución y la fuente que elijas.
+- **Blu-ray SUP / BDN / VobSub...** genera los subtítulos como imágenes con la resolución y la fuente que elijas. En el cuadro de guardar eliges el tipo: un flujo SUP de Blu-ray, BDN XML (un XML con un PNG por entrada, para las herramientas de autoría de Blu-ray) o VobSub (`.idx` y `.sub`, para DVD y MKV).
 - **Vídeo con subtítulos incrustados...** graba los subtítulos en un vídeo nuevo con FFmpeg. Eliges la fuente, el tamaño, el color, la caja, la resolución y los códecs de vídeo y audio, y puedes recortar, encuadrar, rotar o desentrelazar.
+- **Vídeo con pistas de subtítulos...** agrega los subtítulos a una copia del vídeo como pistas que se pueden activar y desactivar, sin recodificar el vídeo ni el audio. Mira [cómo agregar pistas de subtítulos a un vídeo](#add-subtitle-tracks-to-video).
 
 ## Comparar, Estadísticas y Conversión por lotes {#compare-statistics-and-batch-convert}
 
@@ -306,6 +308,7 @@ Puedes ajustar las entradas una a una en el editor o en la línea de tiempo, o c
 | Herramienta | Qué hace |
 |---|---|
 | Ajustar subtítulos... (<kbd>Alt+L</kbd>) | Vuelve a sincronizar un archivo entero a partir de dos puntos. Indica a Tero el tiempo correcto de la primera y la última línea hablada (Simple), o de varias entradas (Avanzado), y estira y desplaza todo lo que hay entre medio. Úsalo cuando un subtítulo se va desfasando. |
+| Sincronizar con el audio... | Averigua solo cuánto van adelantadas o atrasadas todas las entradas comparándolas con la voz del vídeo (no se transcribe nada), y también un subtítulo hecho para otra velocidad de fotogramas (25, 24 o 23,976 fps). Muestra el desfase, la velocidad y qué tan seguro está antes de aplicarlo. También está en el menú **Medio**. |
 | Desplazar tiempos... (<kbd>Ctrl+Shift+D</kbd>) | Mueve las entradas antes (−) o después (+) según un desfase. Absoluto desplaza exactamente esa cantidad; Relativo toma como referencia la posición actual del vídeo. |
 | Establecer retraso... (<kbd>Ctrl+D</kbd>) | Añade o quita un retraso fijo. |
 | Duración automática... (<kbd>Ctrl+Shift+R</kbd>) | Calcula cada duración a partir de su texto: milisegundos por carácter, por palabra y por línea. Elige si aplicarla siempre, solo si es más larga o solo si es más corta que la duración actual. |
@@ -361,6 +364,7 @@ Los botones bajo el vídeo permiten además cambiar la **velocidad de reproducci
 
 - **Relación de aspecto**: Predeterminada, 4:3, 16:9, 1.85:1, 2.35:1, **Recorte automático** (quita las barras negras detectadas en el fotograma actual) y **Barrido panorámico**.
 - **Pista de audio**: elige la pista de audio cuando el vídeo tiene varias.
+- **Canal de audio**: Ambos canales, Solo el canal izquierdo o Solo el canal derecho. Con uno de los lados, se oye por los dos altavoces: útil cuando una pista estéreo tiene un idioma distinto (o los diálogos y la música) en cada lado. También está en el menú del vídeo.
 - **Filtros de audio**: realce de diálogos, normalizador de voz y envolvente, útiles para oír diálogos bajos.
 - **Filtros de vídeo**: desenfoque, desentrelazado, realce de bordes, relieve, volteo horizontal/vertical, negativo, enfoque y vintage.
 - **Guardar captura de vídeo** guarda el fotograma actual como PNG.
@@ -424,6 +428,8 @@ Abre **Medio › Cambios de plano...** con un vídeo cargado.
 ## Trabajar con los cambios de plano {#working-with-shot-changes}
 
 Muestra u oculta las líneas con **Ver › Cambios de plano**. Desde el menú del clic derecho de la línea de tiempo o su barra de herramientas puedes **Insertar cambio de plano** en el cursor, **Borrar cambio(s) de plano** y **Saltar al cambio de plano anterior / siguiente**. **Mostrar miniaturas** añade una pequeña imagen de cada plano en la línea de tiempo, y **Regenerar miniaturas** las vuelve a dibujar.
+
+**Mostrar espectrograma** (en **Ver** y en el menú del clic derecho de la línea de tiempo) dibuja el espectrograma del audio debajo de la forma de onda: el tiempo de izquierda a derecha, las frecuencias graves abajo y las agudas (hasta 11 kHz) arriba, más brillantes cuanto más fuertes. Ayuda a ver dónde empieza y termina la voz sobre música o ruido. La forma de onda queda encima, translúcida. El espectrograma se hace al extraer el audio y se guarda con la forma de onda (también en los proyectos); una forma de onda extraída con una versión anterior no lo tiene: vuelve a extraer el audio para verlo.
 
 Mientras arrastras entradas en la línea de tiempo, sus bordes se ajustan a los cambios de plano cercanos (mantén Ctrl para evitarlo). Para corregir muchas entradas de una vez, ejecuta **Herramientas › Corregir subtítulos...** con las opciones **Ajustar tiempos a cambios de plano**, **Ajustar entrada a cambio de plano**, **Ajustar salida a cambio de plano**, **Ajustar entrada lejos del cambio de plano** y **Encadenamiento de entradas**. Cuánto cuenta como "cerca" y cuántos fotogramas dejar respecto a un corte se fija en el perfil de convenciones (Ajustes › Convenciones): *ajuste / umbral de cambio de plano*, *entradas después del cambio de plano*, *salidas antes del cambio de plano* y *encadenamiento*.
 
@@ -554,6 +560,12 @@ Las comprobaciones incluyen: espacios y puntos innecesarios, etiquetas no válid
 
 Elige el idioma en la casilla **Diccionario**, o haz clic en el idioma de la barra de estado. Tero incluye diccionarios Hunspell para inglés (EE. UU. y Reino Unido), español, portugués (Brasil y Portugal), italiano, búlgaro, coreano, ruso y otros; para añadir otro idioma, copia sus archivos Hunspell `.aff` y `.dic` en la carpeta `Dictionaries`. Pulsa **<kbd>F4</kbd>** (Referencia web) para buscar la palabra bajo el cursor en el sitio web configurado en Ajustes › General.
 
+## Revisar con IA {#review-with-ai}
+
+**Herramientas › Revisar con IA...** le pide a un modelo de lenguaje que corrija la ortografía, la gramática y la puntuación de las entradas. Usa los mismos motores que la [traducción automática](#auto-translate) (OpenAI, Ollama u otro servidor compatible con OpenAI), con el mismo servidor, modelo y clave. Elige el **Idioma** de los subtítulos (o Detección automática), qué **Revisar** (el texto o, en modo traductor, la traducción) y el alcance, y haz clic en **Revisar**. Las entradas van en grupos de 20, así el modelo ve el contexto del diálogo, y se le pide que corrija solo errores: que no reescriba, no acorte ni cambie el estilo, y que mantenga las etiquetas y los saltos de línea.
+
+Nada cambia hasta que haces clic en **Aplicar**. Cada cambio sugerido aparece con el texto **Antes** y **Después**, con las palabras que cambian marcadas en color. Desmarca los que no quieras (con el botón derecho los marcas o desmarcas todos) y elige una fila para ver los dos textos completos debajo de la lista: el texto de después se puede editar, y lo que escribas es lo que se aplica. Todos los cambios aplicados se deshacen juntos con Deshacer.
+
 # Más herramientas {#more-tools}
 
 Los menús **Herramientas** y **Medio** también reúnen herramientas para trabajo por lotes, archivos de medios, voz y metadatos de Dolby Vision.
@@ -581,6 +593,7 @@ Las dos herramientas usan el servicio de voz de ElevenLabs. Introduce primero tu
 
 - **Medio › Generar vídeo en blanco...** crea un vídeo provisional de cualquier resolución, FPS y duración, con un color sólido, una imagen, barras de color SMPTE, un código de tiempo incrustado y un tono de prueba de 1 kHz. Es útil cuando tienes que sincronizar subtítulos sin la imagen definitiva.
 - **Archivo › Exportar › Vídeo con subtítulos incrustados...** graba los subtítulos en la imagen ([capítulo 4](#files-and-formats)).
+- **Archivo › Exportar › Vídeo con pistas de subtítulos...** mete los subtítulos dentro de un MKV, MP4 o MOV como pistas, sin recodificar ([guía](#add-subtitle-tracks-to-video)).
 
 ## Metadatos de Dolby Vision {#dolby-vision-metadata}
 
@@ -736,8 +749,8 @@ La mayoría de los problemas vienen de un programa auxiliar que falta o de una v
 | No aparece PySceneDetect | Instálalo y configura su ruta en Ajustes › Herramientas (o reinicia Tero para que lo encuentre solo). |
 | Audio a texto no hace nada o va muy lento | Comprueba la ruta del motor y que haya un modelo descargado. Prueba un modelo más pequeño o cuantizado, o Faster-Whisper con una tarjeta NVIDIA. |
 | Las letras con tilde o no latinas se ven mal | La codificación se adivinó mal. Activa **Solicitar codificación antes de cargar un archivo** y vuelve a abrirlo, o elige la codificación correcta en Guardar como. Guarda en UTF-8 cuando el formato lo permita. |
-| Los subtítulos se desfasan cada vez más | La velocidad de fotogramas es incorrecta. Pon los FPS de entrada/salida correctos en la barra de herramientas, o usa **Editar › Tiempos › Ajustar subtítulos...**. |
-| Los subtítulos van adelantados o atrasados lo mismo en todo el archivo | Usa **Desplazar tiempos...** o **Establecer retraso...**, o **Desplazamiento de vídeo...** si el vídeo tiene metraje extra al principio. |
+| Los subtítulos se desfasan cada vez más | La velocidad de fotogramas es incorrecta. Prueba **Editar › Tiempos › Sincronizar con el audio...**, pon los FPS de entrada/salida correctos en la barra de herramientas, o usa **Editar › Tiempos › Ajustar subtítulos...**. |
+| Los subtítulos van adelantados o atrasados lo mismo en todo el archivo | Usa **Sincronizar con el audio...** para averiguar el desfase, **Desplazar tiempos...** o **Establecer retraso...**, o **Desplazamiento de vídeo...** si el vídeo tiene metraje extra al principio. |
 | "No se pudo ejecutar Tesseract" al importar un SUP | Comprueba la ruta de Tesseract en Ajustes › Herramientas y vuelve a descargar el idioma del OCR. |
 | Tero se cerró antes de que guardara | Usa **Archivo › Restaurar copia de seguridad...**. |
 | Tero muestra "Access violation" o se cierra de golpe | Tero guarda los detalles en `TeroSubtitler-crash.log`, en tu carpeta temporal (`%TEMP%` en Windows, `/tmp` en Linux) o en `~/Library/Logs` en macOS. Adjunta ese archivo cuando informes del problema en [GitHub Issues](https://github.com/URUWorks/TeroSubtitler/issues). |
@@ -910,7 +923,7 @@ El OCR puede confundir letras parecidas (l e I, 0 y O) o marcar una línea como 
 ## Guarda el resultado {#save-the-result}
 
 - Para entregar un subtítulo de texto, usa **Archivo › Guardar subtítulo como...** y elige el formato, por ejemplo SubRip.
-- Para crear un subtítulo de Blu-ray nuevo, elige **Archivo › Exportar › Blu-ray SUP...**, elige la **Fuente**, el **Tamaño**, los **Margenes** y la **Resolución de video**, y haz clic en **Guardar...**. La vista previa muestra cómo se verá el texto.
+- Para crear un subtítulo de Blu-ray nuevo, elige **Archivo › Exportar › Blu-ray SUP / BDN / VobSub...**, elige la **Fuente**, el **Tamaño**, los **Margenes** y la **Resolución de video**, y haz clic en **Guardar...**. La vista previa muestra cómo se verá el texto.
 
 ![Exportar Blu-ray SUP: fuente, tamaño, márgenes y resolución, con vista previa.](../images/g_exportsup.png)
 
@@ -990,6 +1003,25 @@ Los subtítulos incrustados se dibujan dentro de la imagen, así se ven en cualq
 - FFmpeg tiene que estar configurado en Ajustes › Herramientas.
 - La codificación puede tardar bastante en vídeos largos o de alta resolución.
 - Para ver antes cómo queda, usa **Medio › Vista previa web...**, que reproduce el vídeo con tus subtítulos en el navegador.
+
+# Cómo agregar pistas de subtítulos a un vídeo {#add-subtitle-tracks-to-video}
+
+Las pistas de subtítulos viajan dentro del archivo de vídeo, y quien lo mira las activa y desactiva en el reproductor. Tero copia el vídeo y el audio tal cual, así que tarda segundos y la imagen no se toca.
+
+## Pasos {#steps}
+
+1. Abre el subtítulo y el vídeo.
+2. Elige **Archivo › Exportar › Vídeo con pistas de subtítulos...**. La lista muestra las pistas de subtítulos que ya tiene el vídeo y el subtítulo abierto en Tero (y la traducción, en el modo de traducción).
+3. Para sumar otros archivos, haz clic en **Agregar archivo...**. Se puede agregar cualquier formato que abra Tero, y también imágenes de Blu-ray (`.sup`) y VobSub (`.idx` + `.sub`). Un nombre como `pelicula.spa.forced.srt` completa el idioma y la marca de forzada.
+4. Selecciona cada pista y elige su **Idioma**, su **Título** (por ejemplo *SDH* o *Carteles*) y si es la **Pista predeterminada** o **Forzada**. Desmarca las pistas que no quieras en el vídeo nuevo.
+5. En **Guardar como**, elige Matroska (`.mkv`), MP4 o MOV, haz clic en **Guardar...** y elige el nombre del vídeo nuevo.
+
+## Consejos {#tips}
+
+- Matroska conserva los estilos ASS, las fuentes adjuntas al vídeo y los subtítulos de imagen. MP4 y MOV solo admiten texto (`mov_text`): se pierden los estilos y las pistas de imagen se desmarcan.
+- Una pista forzada se muestra aunque los subtítulos estén desactivados. Úsala para carteles y para diálogos en otro idioma.
+- El desplazamiento de vídeo (**Medio › Desplazamiento de vídeo...**) se aplica al subtítulo abierto en Tero, para que sus tiempos coincidan con el vídeo.
+- FFmpeg debe estar configurado en Ajustes › Herramientas.
 
 # Cómo revisar subtítulos según las pautas de Netflix {#check-netflix-guidelines}
 

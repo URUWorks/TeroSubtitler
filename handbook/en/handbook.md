@@ -190,9 +190,10 @@ Tero reads and writes more than 45 formats, among them:
 
 | Family | Formats |
 |---|---|
-| Common text | SubRip (.srt), WebVTT, MicroDVD, SubViewer, MPlayer, JACOSub, LRC karaoke |
+| Common text | SubRip (.srt), WebVTT, MicroDVD, SubViewer, MPlayer, JACOSub, LRC karaoke, SAMI (.smi) |
 | Styled | Advanced SubStation Alpha (.ass), Advanced Subtitles |
-| XML / broadcast | Timed Text (TTML / DFXP), Netflix Timed Text, iTunes Timed Text (.itt), DCinema Interop and SMPTE, EBU STL, Cavena 890, Cheetah CAP, Avid Caption, Spruce STL |
+| XML / broadcast | Timed Text (TTML / DFXP), EBU-TT-D, IMSC 1.1 Text, Netflix Timed Text, iTunes Timed Text (.itt), DCinema Interop and SMPTE, EBU STL, PAC (Screen Electronics), Cavena 890, Cheetah CAP, Avid Caption, Spruce STL |
+| Closed captions | Scenarist SCC (CEA-608), MacCaption MCC (CEA-608 and CEA-708) |
 | DVD and authoring | Adobe Encore, DVD Studio Pro, DVD Subtitle, Sonic Scenarist, Inscriber CG, SoftNI |
 | Data | Spreadsheet (.xlsx, .ods), CSV, TSV, Tero Subtitler's own format |
 | Mastering | Dolby Vision metadata XML (shot timing only, see [chapter 12](#more-tools)) |
@@ -218,8 +219,9 @@ The format and encoding used for new files are set in Settings › General. **Ed
 - **Marked subtitles...** saves only the entries you marked (Edit › Entries › Mark entry).
 - **Transcription...** saves the text written in Transcription mode.
 - **Custom text format...** and **Custom image format...** use a template script to produce any text layout or a set of images with an index file. Ready-made templates (for example DoStudio and Sonic Scenarist HDMV) live in the `CustomFormat` folder.
-- **Blu-ray SUP...** renders the subtitles as a SUP image stream at the resolution and font you choose.
+- **Blu-ray SUP / BDN / VobSub...** renders the subtitles as images at the resolution and font you choose. In the save dialog, pick the type: a Blu-ray SUP stream, BDN XML (an XML with one PNG per entry, for Blu-ray authoring tools) or VobSub (`.idx` and `.sub`, for DVD and MKV).
 - **Video with hardcoded subtitles...** burns the subtitles into a new video with FFmpeg. You choose the font, size, colour, box, resolution, video and audio codecs, and can cut, crop, rotate or deinterlace.
+- **Video with subtitle tracks...** adds the subtitles to a copy of the video as tracks that can be turned on and off (soft subtitles), without re-encoding the video or the audio. See [how to add subtitle tracks to a video](#add-subtitle-tracks-to-video).
 
 ## Compare, Statistics and Batch convert {#compare-statistics-and-batch-convert}
 
@@ -276,7 +278,7 @@ For ASS files, the **Style/Actor** column and the actor box let you assign a sty
 - **Mark entry** / **Unmark entry** flags entries you want to come back to. Jump between marked entries with <kbd>Ctrl+F12</kbd> / <kbd>Ctrl+Shift+F12</kbd>.
 - **Jump to next/previous without text** and **Jump to next/previous note** move through empty entries and entries with notes.
 
-To add a note to an entry, right-click it in the list and choose **Notes...**. The same window edits the note, and **Delete note** removes it (or leave the text empty). Entries with a note show a small red mark in the list. Notes are saved with the file, or in a small hidden file for formats that cannot store them.
+To add a note to an entry, right-click it in the list and choose **Notes...**. The same window edits the note, and **Delete note** removes it (or leave the text empty). Entries with a note show a small red mark in the list, and hovering the entry shows the note under a line, apart from its validation errors. Notes are saved with the file, or in a small hidden file for formats that cannot store them.
 
 ## Find and replace {#find-and-replace}
 
@@ -306,6 +308,7 @@ You can time entries one by one in the editor or on the timeline, or fix a whole
 | Tool | What it does |
 |---|---|
 | Adjust subtitle... (<kbd>Alt+L</kbd>) | Re-syncs a whole file from two points. Tell Tero the correct time of the first and last spoken lines (Simple), or of several entries (Advanced), and it stretches and shifts everything in between. Use it when a subtitle drifts. |
+| Sync with audio... | Finds by itself how early or late all the entries are, by comparing them with the voice of the video (nothing is transcribed), and also a subtitle made for another frame rate (25, 24 or 23.976 fps). It shows the offset, the speed and how sure it is before you apply it. Also in the **Media** menu. |
 | Shift times... (<kbd>Ctrl+Shift+D</kbd>) | Moves entries earlier (−) or later (+) by an offset. Absolute shifts by exactly that amount; Relative takes the current video position as the reference. |
 | Set delay... (<kbd>Ctrl+D</kbd>) | Adds or removes a fixed delay. |
 | Automatic duration... (<kbd>Ctrl+Shift+R</kbd>) | Sets each duration from its text: milliseconds per character, per word and per line. Choose whether to apply it always, only when longer or only when shorter than the current duration. |
@@ -361,6 +364,7 @@ The buttons under the video also let you change the **playback speed** and turn 
 
 - **Aspect ratio**: Default, 4:3, 16:9, 1.85:1, 2.35:1, **Auto-crop** (removes black bars detected in the current frame) and **Pan-and-scan**.
 - **Audio stream**: choose the audio track when the video has several.
+- **Audio channel**: Both channels, Left channel only or Right channel only. With one of the sides, it is heard in both speakers: useful when a stereo track has a different language (or the dialogue and the music) on each side. It is also in the menu of the video.
 - **Audio filters**: Dialogue enhance, Speech normalizer and Surround, useful to hear quiet dialogue.
 - **Video filters**: Blur, Deinterlace, Edge enhance, Emboss, Horizontal/Vertical flip, Negative, Sharpen and Vintage.
 - **Save screenshot** saves the current frame as a PNG.
@@ -423,7 +427,9 @@ Open **Media › Shot changes...** with a video loaded.
 
 ## Working with shot changes {#working-with-shot-changes}
 
-Turn the lines on or off with **View › Shot changes**. From the timeline's right-click menu or toolbar you can **Insert shot change** at the cursor, **Delete shot change**, and **Jump to previous / next shot change**. **Undo** and **Redo** also work with them. Hover the mouse over the line of a shot change to see its first frame in a small window (it can be turned off in **Settings › Media player**). **Show thumbnails** adds a small picture of each shot on the timeline, and **Regenerate thumbnails** redraws them.
+Turn the lines on or off with **View › Shot changes**. From the timeline's right-click menu or toolbar you can **Insert shot change** at the cursor (not available where there is already one in that frame), **Delete shot change**, and **Jump to previous / next shot change**. **Undo** and **Redo** also work with them. Hover the mouse over the line of a shot change to see its first frame in a small window (it can be turned off in **Settings › Media player**). **Show thumbnails** (in **View** and in the timeline's right-click menu) adds a small picture of each shot on the timeline, and **Regenerate thumbnails** redraws them. While the preview over the line is on, the thumbnails are hidden when a project is opened or the preview is turned on; they can still be shown with **Show thumbnails**.
+
+**Show spectrogram** (in **View** and in the timeline's right-click menu) draws the spectrogram of the audio under the waveform: time from left to right, low frequencies at the bottom and high ones (up to 11 kHz) at the top, the louder the brighter. It makes it easier to see where speech starts and ends over music or noise. The waveform stays on top, translucent. The spectrogram is made when the audio is extracted and saved with the waveform (also in projects); a waveform extracted with an older version has none: extract the audio again to see it.
 
 While you drag entries on the timeline, their edges snap to nearby shot changes (hold Ctrl to avoid it). To fix many entries at once, run **Tools › Fix subtitles...** with the options **Snap times to shot changes**, **Snap In Cue to shot change**, **Snap Out Cue to shot change**, **Snap In Cue away from shot change** and **Chaining entries**. How close counts as "near" and how many frames to keep from a cut are set in the convention profile (Settings › Conventions): *Shot change snap / threshold*, *Snap in cues after SC*, *Snap out cues before SC* and *Chaining*.
 
@@ -564,6 +570,12 @@ Checks include: unnecessary spaces and dots, invalid tags, durations too short o
 
 Select the language in the **Dictionary** box, or click the language in the status bar. Tero ships with Hunspell dictionaries for English (US, UK), Spanish, Portuguese (Brazil and Portugal), Italian, Bulgarian, Korean, Russian and others; to add another language, copy its Hunspell `.aff` and `.dic` files into the `Dictionaries` folder. Press **<kbd>F4</kbd>** (Web reference) to look up the word under the cursor on the website set in Settings › General.
 
+## Review with AI {#review-with-ai}
+
+**Tools › Review with AI...** asks a language model to fix the spelling, the grammar and the punctuation of the entries. It uses the same engines as [Auto translate](#auto-translate) (OpenAI, Ollama or another OpenAI compatible server), with the same server, model and key. Choose the **Language** of the subtitles (or Auto-detect), what to **Review** (the text or, in translator mode, the translation) and the scope, and click **Review**. The entries go in groups of 20, so the model sees the context of the dialogue, and it is asked to fix only errors: not to rephrase, shorten or change the style, and to keep the tags and line breaks.
+
+Nothing changes until you click **Apply**. Each suggested change is listed with the text **Before** and **After**, the words that change marked in color. Untick the ones you don't want (right-click to tick or untick them all), and select a row to see both texts in full below the list: the text after can be edited, and what you write is what is applied. All the changes applied are undone at once with Undo.
+
 # More tools {#more-tools}
 
 The **Tools** and **Media** menus also hold tools for batch work, media files, voice and Dolby Vision metadata.
@@ -591,6 +603,7 @@ Both tools use the ElevenLabs voice service. Enter your **ElevenLabs API key** i
 
 - **Media › Generate blank video...** makes a placeholder video of any resolution, FPS and duration, with a solid colour, an image, SMPTE colour bars, a burned-in timecode and a 1 kHz test tone. Useful when you have to time subtitles without the final picture.
 - **File › Export › Video with hardcoded subtitles...** burns the subtitles into the picture ([chapter 4](#files-and-formats)).
+- **File › Export › Video with subtitle tracks...** puts the subtitles inside an MKV, MP4 or MOV as tracks, without re-encoding ([guide](#add-subtitle-tracks-to-video)).
 
 ## Dolby Vision metadata {#dolby-vision-metadata}
 
@@ -746,8 +759,8 @@ Most problems come from a missing helper program or a wrong frame rate or encodi
 | PySceneDetect is not offered | Install it, then set its path in Settings › Tools (or restart Tero so it is found automatically). |
 | Audio to text does nothing or is very slow | Check the engine path and that a model is downloaded. Try a smaller or quantized model, or Faster-Whisper with an NVIDIA card. |
 | Accented or non-Latin letters look wrong | The encoding was guessed wrongly. Turn on **Prompt for Encoding before loading a file** and reopen, or choose the right encoding in Save as. Save as UTF-8 when the format allows it. |
-| Subtitles drift further out of sync over time | The frame rate is wrong. Set the correct input/output FPS on the toolbar, or use **Edit › Timings › Adjust subtitle...**. |
-| Subtitles are early or late by the same amount everywhere | Use **Shift times...** or **Set delay...**, or **Video offset...** if the video has extra footage at the start. |
+| Subtitles drift further out of sync over time | The frame rate is wrong. Try **Edit › Timings › Sync with audio...**, set the correct input/output FPS on the toolbar, or use **Edit › Timings › Adjust subtitle...**. |
+| Subtitles are early or late by the same amount everywhere | Use **Sync with audio...** to find the offset, **Shift times...** or **Set delay...**, or **Video offset...** if the video has extra footage at the start. |
 | "Tesseract could not be run" during SUP import | Check the Tesseract path in Settings › Tools and download the OCR language again. |
 | Tero closed before I saved | Use **File › Restore backup...**. |
 | Tero shows "Access violation" or closes unexpectedly | Tero writes the details to `TeroSubtitler-crash.log`, in your temporary folder (`%TEMP%` on Windows, `/tmp` on Linux) or in `~/Library/Logs` on macOS. Attach that file when you report the problem on [GitHub Issues](https://github.com/URUWorks/TeroSubtitler/issues). |
@@ -920,7 +933,7 @@ OCR can confuse similar letters (l and I, 0 and O) or mark a line as italic when
 ## Save the result {#save-the-result}
 
 - To deliver a text subtitle, use **File › Save subtitle as...** and choose the format, for example SubRip.
-- To make a new Blu-ray subtitle, choose **File › Export › Blu-ray SUP...**, pick the **Font**, **Size**, **Safe area** and **Video resolution**, and click **Save...**. The preview shows how the text will look.
+- To make a new Blu-ray subtitle, choose **File › Export › Blu-ray SUP / BDN / VobSub...**, pick the **Font**, **Size**, **Safe area** and **Video resolution**, and click **Save...**. The preview shows how the text will look.
 
 ![Export Blu-ray SUP: font, size, safe area and resolution, with a preview.](../images/g_exportsup.png)
 
@@ -1000,6 +1013,25 @@ Burned-in (hardcoded) subtitles are drawn into the picture, so they show on any 
 - FFmpeg must be set in Settings › Tools.
 - Encoding can take a long time for long or high-resolution videos.
 - To check the look first, use **Media › Web Preview...**, which plays the video with your subtitles in your browser.
+
+# How to add subtitle tracks to a video {#add-subtitle-tracks-to-video}
+
+Subtitle tracks (soft subtitles) travel inside the video file, and the viewer turns them on and off in the player. Tero copies the video and the audio as they are, so it takes seconds and the picture is not touched.
+
+## Steps {#steps}
+
+1. Open the subtitle and the video.
+2. Choose **File › Export › Video with subtitle tracks...**. The list shows the subtitle tracks the video already has, and the subtitle open in Tero (and the translation, in translation mode).
+3. To add other files, click **Add file...**. Any format Tero opens can be added, and also Blu-ray (`.sup`) and VobSub (`.idx` + `.sub`) images. A name like `movie.spa.forced.srt` fills in the language and the forced flag.
+4. Select each track and set its **Language**, its **Title** (for example *SDH* or *Signs*), and whether it is the **Default track** or **Forced**. Uncheck the tracks you don't want in the new video.
+5. In **Save as**, choose Matroska (`.mkv`), MP4 or MOV, click **Save...** and choose the name of the new video.
+
+## Tips {#tips}
+
+- Matroska keeps the ASS styles, the fonts attached to the video and the image subtitles. MP4 and MOV only hold text (`mov_text`): styles are lost and image tracks are unchecked.
+- A forced track is shown even when the viewer turns subtitles off. Use it for signs and for dialogue in another language.
+- The video offset (**Media › Video offset...**) is applied to the subtitle open in Tero, so its times match the video.
+- FFmpeg must be set in Settings › Tools.
 
 # How to check subtitles against Netflix guidelines {#check-netflix-guidelines}
 

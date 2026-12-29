@@ -190,9 +190,10 @@ Tero 可以读写 45 种以上的格式，其中包括：
 
 | 类别 | 格式 |
 |---|---|
-| 常用文本 | SubRip (.srt)、WebVTT、MicroDVD、SubViewer、MPlayer、JACOSub、LRC 卡拉OK |
+| 常用文本 | SubRip (.srt)、WebVTT、MicroDVD、SubViewer、MPlayer、JACOSub、LRC 卡拉OK、SAMI (.smi) |
 | 带样式 | Advanced SubStation Alpha (.ass)、Advanced Subtitles |
-| XML / 广播 | Timed Text (TTML / DFXP)、Netflix Timed Text、iTunes Timed Text (.itt)、DCinema Interop 和 SMPTE、EBU STL、Cavena 890、Cheetah CAP、Avid Caption、Spruce STL |
+| XML / 广播 | Timed Text (TTML / DFXP)、EBU-TT-D、IMSC 1.1 Text、Netflix Timed Text、iTunes Timed Text (.itt)、DCinema Interop 和 SMPTE、EBU STL、PAC (Screen Electronics)、Cavena 890、Cheetah CAP、Avid Caption、Spruce STL |
+| 隐藏式字幕 | Scenarist SCC (CEA-608)、MacCaption MCC (CEA-608 和 CEA-708) |
 | DVD 与制作 | Adobe Encore、DVD Studio Pro、DVD Subtitle、Sonic Scenarist、Inscriber CG、SoftNI |
 | 数据 | 电子表格 (.xlsx, .ods)、CSV、TSV、Tero Subtitler 自有格式 |
 | 母版 | Dolby Vision 元数据 XML（仅镜头时间，见 [第12章](#more-tools)） |
@@ -220,6 +221,7 @@ Tero 可以读写 45 种以上的格式，其中包括：
 - **自定义文本格式...** 和 **自定义图片格式...** 使用模板脚本生成任意文本版式，或生成一组带索引文件的图片。现成的模板（例如 DoStudio 和 Sonic Scenarist HDMV）位于 `CustomFormat` 文件夹中。
 - **蓝光 SUP...** 按您选择的分辨率和字体将字幕渲染为 SUP 图像流。
 - **带有硬编码字幕的视频...** 用 FFmpeg 将字幕烧录进新视频。您可以选择字体、大小、颜色、背景框、分辨率、视频和音频编解码器，还可以裁剪、旋转或去隔行。
+- **带字幕轨道的视频...** 将字幕作为可开关的轨道（软字幕）添加到视频副本中，不重新编码视频和音频。参见[如何为视频添加字幕轨道](#add-subtitle-tracks-to-video)。
 
 ## 比较、统计和批量转换 {#compare-statistics-and-batch-convert}
 
@@ -554,6 +556,12 @@ Tero 会按照**转换配置文件**检查您的字幕：这是一组关于阅�
 
 在**字典**框中选择语言，或点击状态栏中的语言。Tero 自带 Hunspell 词典，支持英语（美国、英国）、西班牙语、葡萄牙语（巴西和葡萄牙）、意大利语、保加利亚语、韩语、俄语等；要添加其他语言，请把它的 Hunspell `.aff` 和 `.dic` 文件复制到 `Dictionaries` 文件夹中。按 **<kbd>F4</kbd>**（网络词典）可在 设置 › 常规 中设置的网站上查询光标处的单词。
 
+## Review with AI {#review-with-ai}
+
+**工具 › Review with AI...** 让语言模型修正条目中的拼写、语法和标点。它使用与[自动翻译](#auto-translate)相同的引擎（OpenAI、Ollama 或其他兼容 OpenAI 的服务器），以及相同的服务器、模型和密钥。选择字幕的**语言**（或自动检测）、要检查的内容（文本，或在翻译模式下检查译文）和范围，然后点击 **Review**。条目以每组 20 条发送，因此模型能看到对话的上下文；它只被要求修正错误：不改写、不缩短、不改变风格，并保留标签和换行。
+
+点击**应用**之前不会做任何更改。每处建议的修改都会列出修改**前**和修改**后**的文本，变化的词语以颜色标出。取消勾选不需要的修改（右键可全部勾选或全部取消），选中一行可在列表下方查看两段完整文本：修改后的文本可以编辑，应用的就是您写下的内容。应用的所有修改可用撤销一次全部撤回。
+
 # 更多工具 {#more-tools}
 
 **工具** 和 **媒体** 菜单还包含用于批量处理、媒体文件、语音和 Dolby Vision 元数据的工具。
@@ -581,6 +589,7 @@ Tero 会按照**转换配置文件**检查您的字幕：这是一组关于阅�
 
 - **媒体 › 生成空白视频...** 制作任意分辨率、帧率和时长的占位视频，可以是纯色、图片、SMPTE 彩条、烧录的时间码和 1 kHz 测试音。当您需要在没有最终画面的情况下为字幕定时时很有用。
 - **文件 › 导出 › 带有硬编码字幕的视频...** 把字幕烧录进画面（[第4章](#files-and-formats)）。
+- **文件 › 导出 › 带字幕轨道的视频...** 把字幕作为轨道放进 MKV、MP4 或 MOV，不重新编码（[指南](#add-subtitle-tracks-to-video)）。
 
 ## Dolby Vision 元数据 {#dolby-vision-metadata}
 
@@ -990,6 +999,25 @@ OCR 可能会混淆相似的字母（l 和 I、0 和 O），或把并非斜体�
 - 必须在 设置 › 工具 中设置 FFmpeg。
 - 对于较长或高分辨率的视频，编码可能需要很长时间。
 - 想先看看效果，请使用 **媒体 › 网页预览...**，它会在浏览器中播放带您字幕的视频。
+
+# 如何为视频添加字幕轨道 {#add-subtitle-tracks-to-video}
+
+字幕轨道（软字幕）保存在视频文件内部，观看者可以在播放器中打开或关闭。Tero 按原样复制视频和音频，因此只需几秒钟，画面也不会被改动。
+
+## 步骤 {#steps}
+
+1. 打开字幕和视频。
+2. 选择 **文件 › 导出 › 带字幕轨道的视频...**。列表中会显示视频已有的字幕轨道，以及在 Tero 中打开的字幕（在翻译模式下还有译文）。
+3. 要添加其他文件，请点击 **添加文件...**。可以添加 Tero 能打开的任何格式，也可以添加蓝光（`.sup`）和 VobSub（`.idx` + `.sub`）图像。像 `movie.spa.forced.srt` 这样的文件名会自动填写语言和强制标记。
+4. 选中每条轨道，设置其 **语言**、**标题**（例如 *SDH* 或 *标牌*），以及它是否为 **默认轨道** 或 **强制**。取消勾选不想放进新视频的轨道。
+5. 在 **保存为** 中选择 Matroska（`.mkv`）、MP4 或 MOV，点击 **保存...** 并为新视频命名。
+
+## 提示 {#tips}
+
+- Matroska 会保留 ASS 样式、视频附带的字体和图像字幕。MP4 和 MOV 只能容纳文本（`mov_text`）：样式会丢失，图像轨道会被取消勾选。
+- 即使观看者关闭了字幕，强制轨道也会显示。适用于标牌和其他语言的对白。
+- **媒体 › 视频偏移...** 会应用到在 Tero 中打开的字幕上，使其时间与视频一致。
+- 必须在 设置 › 工具 中设置 FFmpeg。
 
 # 如何按 Netflix 规范检查字幕 {#check-netflix-guidelines}
 
