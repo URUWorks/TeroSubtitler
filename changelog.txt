@@ -1,4 +1,9 @@
 1.0.2.4 (??.12.2026)
+- fixed: OCR of DVD and Blu-ray subtitles: a "t" at the start of a line could be read as a music note, a note joined to its stem by a gap of one pixel was not recognized, and a note at the end of a line ("♪ text ♪") was read as a letter
+- fixed: Applying the detected shot changes with the thumbnails shown could still hang (macOS): the detection thread was waited for twice
+- fixed: Insert shot change was enabled (and added a second one) where there was already a shot change in that frame
+- fixed: [macOS] No right-click menu and no Cut, Copy, Paste, Select all, Undo and Redo shortcuts in Notes... (and the other input boxes)
+- fixed: Dragging entries in the timeline didn't keep the minimum pause of the convention in frames (it used 30 ms until the settings were saved, or the pause of the previous FPS)
 - fixed: [SubtitleAPI] Saving an ASS file as SubRip left the tags in the text when a block had more than one ({\b1\i1}) or SubRip doesn't have them ({\pos(10,20)}, {\fad(200,200)}); WebVTT lost the ones of a block with more than one
 - fixed: [SubtitleAPI] SubRip (and other formats with HTML tags): the color of a <font> tag was lost, or mixed with the text, when it was a name (red), was not the first attribute or the only one, or had single or no quotes
 - fixed: [SubtitleAPI] DVD Subtitle System, FAB Subtitler and MAC DVD Studio Pro files were detected as Adobe Encore DVD
@@ -293,6 +298,8 @@
 - changed: Audio to text: the button says Process when synchronizing or segmenting the current entries
 - changed: Notes... (was Add note...) also edits and deletes the note of an entry (Delete note)
 - changed: Inserting an entry (list or timeline) moves the focus to the text box; Esc goes back
+- changed: Improved OCR of DVD and Blu-ray subtitles: italics are detected word by word, music notes (♪) are recognized, common misreadings are fixed ("|" and "1" read for "I", dialogue dashes) and Tesseract uses the LSTM engine only, which reads more accurately
+- changed: DVD and Blu-ray subtitles shown at the top of the screen are imported aligned to the top
 - improved: Shot change thumbnails are generated several at a time (2 to 4 ffmpeg, half the cores)
 - improved: The waveform is extracted the same way in every platform; the voice filter (until now in Windows only, and always on) is an option of the Waveform extractor, off by default
 - improved: Import Blu-ray SUP now also imports DVD subtitles: VobSub (.idx + .sub) and unencrypted DVDs (.ifo / .vob), with OCR
@@ -345,6 +352,9 @@
 - improved: Autobreak is greyed out when no line is longer than the CPL or it can't break it (one long word)
 - improved: Divide entry/entries in the context menu of the list
 - improved: Remove leading hyphens is greyed out when no selected entry starts with a hyphen
+- improved: The entry selected in the list is selected in the timeline too (with only one selected)
+- improved: The hint of an entry shows its note under a line and with a title, apart from the validation errors
+- improved: Show thumbnails in the View menu and the menu of the timeline; they are hidden when the shot change preview over its line is on
 - added: Choose the audio channel (all mixed, left, right or center) for the waveform and for Audio to text, e.g. the dialogue of a 5.1 #408
 - added: Translate with a language model: OpenAI, Ollama (local) or any server with the OpenAI API, in groups of entries for context, keeping tags, line breaks and the characters per line #328
 - added: Audio to text can separate the voice from the music first with Demucs (installed apart, "pip install demucs")
@@ -411,6 +421,21 @@
 - added: "Media not found" in the status bar can be clicked to locate the media
 - added: Distribute entries evenly in the right-click menu of the list and of the timeline
 - added: The frame of a shot change is shown when the mouse is over its line in the timeline (Settings > Media player, on by default)
+- added: Audio to text: a third engine, "Custom command", runs any command that reads the audio (WAV) and writes an SRT file, such as a script for FunASR or SenseVoice (#476); the command line is set with the button next to the engine (%input, %output and %lang are replaced), the entries are loaded as the command wrote them, and a command that ends without writing the file is reported as no speech detected
+- added: Show spectrogram (in View and in the menu of the timeline): the frequencies of the audio over time under the waveform, which stays on top translucent; it is made when the audio is extracted, saved next to the waveform and in projects
+- added: Media > Hardcoded subtitles (OCR) (also in File > Import): finds the subtitles that are part of the image of the open video, with their times to the frame, and reads them with Tesseract in the OCR window, with italics and music notes; the area of the frame and the brightness of the text are checked first in a preview
+- added: [SubtitleAPI] EBU-TT-D and IMSC 1.1 Text, the TTML profiles of broadcast and streaming: read with their styles (by reference or inline), regions and alignment, and saved with italics, bold, underline, strikeout, color, position (top, middle, bottom) and alignment
+- added: [SubtitleAPI] SAMI (.smi): read (the first language of the file) and saved with the tags, line breaks and alignment
+- added: [SubtitleAPI] PAC (Screen Electronics): read and saved with italics, position and alignment, in the Latin code page (the letters of other scripts are saved in UTF-8)
+- added: Export as BDN XML (one PNG per entry, for Blu-ray authoring) and VobSub (.idx and .sub, for DVD and MKV), from File > Export > Blu-ray SUP / BDN / VobSub...
+- added: File > Export > Video with subtitle tracks: puts the subtitles in a copy of the video as tracks that can be turned on and off (MKV, MP4, MOV), without re-encoding it; with the language, title, default and forced flags of each track. The subtitle and the translation open in Tero, other subtitle files (any format, Blu-ray SUP and VobSub in MKV) and the tracks the video already has can be kept, removed or added
+- added: Auto translate with DeepL: only its API key is needed (the free keys, ending in ":fx", go to its free server); tags, italics and line breaks are kept, and the entries around are sent as context
+- added: Forced subtitles: Edit > Forced subtitle (also in the menu of the list) marks the entries that are shown also with the subtitles off (signs, dialogue in another language), with an orange bar in the list; File > Export > Forced subtitles only... saves them apart; they are kept in Tero files and projects, Blu-ray SUP export writes them as forced, and Blu-ray SUP and VobSub import reads the mark
+- added: Media > Safe area (also in the menu of the video): the action safe and title safe areas over the video, EBU R 95 (93% and 90%) or the classic ones (90% and 80%)
+- added: [SubtitleAPI] Closed captions: Scenarist SCC (CEA-608) and MacCaption MCC (CEA-608 and CEA-708). They open pop-on, roll-up and paint-on captions with italics, underline, accents and position (top or bottom), and save pop-on captions (MCC with both 608 and 708), at most 32 characters per row
+- added: Sync with audio (Edit > Timings and Media): finds how early or late all the entries are, and a subtitle made for another frame rate (25, 24, 23.976 fps), by comparing them with the voice of the media, without transcribing it (like ffsubsync)
+- added: Tools > Review with AI: a language model (OpenAI, Ollama or another compatible server, the same as Auto translate) fixes the spelling, the grammar and the punctuation; each change is shown before and after, with the words that change marked, and can be unchecked or edited before applying it (one undo for all)
+- added: Media > Audio channel (also in the menu of the video): listen to only the left or the right channel of a stereo track, in both speakers (e.g. a different language on each side)
 
 1.0.2.3 (18.09.2026)
 - fixed: Corrupted undo/redo stack when changing input/output FPS
