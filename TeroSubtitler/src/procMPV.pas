@@ -49,6 +49,17 @@ procedure MPVSetFilters;
 procedure MPVSetVideoAspectRatio(const AValue: TMPVPlayerVideoAspectRatio);
 procedure MPVCycleVideoAspectRatio;
 procedure MPVSetPanAndScan(const AValue: Boolean);
+// Video > Safe area: the frames of the action safe and title safe areas
+// over the video, from Workspace/MPVOptions.SafeArea (saNone...)
+procedure MPVUpdateSafeArea(const AForce: Boolean = False);
+// the same, a moment later: after a resize the size of the video in the
+// window is not known yet
+procedure MPVQueueSafeAreaUpdate;
+// the areas, in percent of the width and height of the picture
+procedure GetSafeAreaPercents(const AKind: Integer; out AAction, ATitle: Double);
+// the ass-events of osd-overlay for a video of AVideoRect inside an OSD
+// (also for tests)
+function BuildSafeAreaASS(const AVideoRect: TRect; const AAction, ATitle: Double): String;
 procedure MPVAutoCrop(const AValue: Boolean);
 procedure MPVShowVideoInformation;
 function MPVHasAudioTrack: Boolean;
@@ -69,7 +80,7 @@ implementation
 
 uses procConfig, UWSystem.Encoding, UWSystem.SysUtils, MPVPlayer.Filters,
   procSubtitle, formCustomMessageDlg, procLocalize, procDialogs, procWorkspace,
-  Process, Forms, Controls, LCLIntf;
+  Process, Forms, Controls, LCLIntf, ExtCtrls, Math, Types;
 
 var
   // "Play selection": its end (video time) until its last pass ends
@@ -663,6 +674,15 @@ begin
     if actAudioFilterSpeechNormalizer.Checked then Include(AAudioFilters, afSpeechNormalizer);
 
     MPV.Core.SetAudioFilters(AAudioFilters);
+
+    // Media > Audio channel: the left or the right channel in both speakers
+    // (by position, so it also works with tracks without a channel layout)
+    if actAudioChannelLeft.Checked then
+      MPV.Core.SetAudioFilterEntry('channel', 'lavfi=[pan=stereo|c0=c0|c1=c0]')
+    else if actAudioChannelRight.Checked then
+      MPV.Core.SetAudioFilterEntry('channel', 'lavfi=[pan=stereo|c0=c1|c1=c1]')
+    else
+      MPV.Core.SetAudioFilterEntry('channel', '');
   end;
 end;
 
@@ -898,5 +918,157 @@ begin
 end;
 
 // -----------------------------------------------------------------------------
+
+// -----------------------------------------------------------------------------
+
+{ Safe area }
+
+// -----------------------------------------------------------------------------
+
+type
+  TSafeAreaTimer = class
+    Timer: TTimer;
+    procedure DoTimer(Sender: TObject);
+  end;
+
+var
+  SafeAreaTimer : TSafeAreaTimer = NIL;
+  SafeAreaLast  : String = ''; // the overlay sent, '' = none
+
+const
+  SafeAreaOverlayID = '2'; // 1 is the text of the subtitles (ShowOverlayText)
+
+// -----------------------------------------------------------------------------
+
+procedure GetSafeAreaPercents(const AKind: Integer; out AAction, ATitle: Double);
+begin
+  case AKind of
+    saClassic: // the traditional ones of 4:3 television
+      begin
+        AAction := 90;
+        ATitle  := 80;
+      end;
+  else // saEBU: EBU R 95, for 16:9 (also in SMPTE ST 2046-1)
+    AAction := 93;
+    ATitle  := 90;
+  end;
+end;
+
+// -----------------------------------------------------------------------------
+
+function BuildSafeAreaASS(const AVideoRect: TRect; const AAction, ATitle: Double): String;
+var
+  t: Integer;
+
+  // a frame of thickness t, as four bars: drawings of ass with \p1
+  function Frame(const APercent: Double; const AColor: String): String;
+  var
+    mx, my, x1, y1, x2, y2: Integer;
+
+    function Bar(const a, b, c, d: Integer): String;
+    begin
+      Result := Format('m %d %d l %d %d %d %d %d %d ', [a, b, c, b, c, d, a, d]);
+    end;
+
+  begin
+    mx := Round(AVideoRect.Width * (100 - APercent) / 200);
+    my := Round(AVideoRect.Height * (100 - APercent) / 200);
+    x1 := AVideoRect.Left + mx;
+    y1 := AVideoRect.Top + my;
+    x2 := AVideoRect.Right - mx;
+    y2 := AVideoRect.Bottom - my;
+    Result := '{\an7\pos(0,0)\bord0\shad0\1c&H' + AColor + '&\1a&H50&\p1}' +
+      Bar(x1, y1, x2, y1+t) + Bar(x1, y2-t, x2, y2) +
+      Bar(x1, y1+t, x1+t, y2-t) + Bar(x2-t, y1+t, x2, y2-t) + '{\p0}';
+  end;
+
+begin
+  Result := '';
+  if (AVideoRect.Width < 16) or (AVideoRect.Height < 16) then Exit;
+  // 1 px in a small window, 2 in a big one
+  t := Max(1, Round(AVideoRect.Height / 540));
+  // one event per line: the action safe area in yellow, the title safe in white
+  Result := Frame(AAction, '00FFFF') + #10 + Frame(ATitle, 'FFFFFF');
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure MPVUpdateSafeArea(const AForce: Boolean = False);
+var
+  w, h, ml, mt, mr, mb: Int64;
+  AAction, ATitle: Double;
+  s: String;
+begin
+  with frmMain do
+  begin
+    if not MPV.Core.Initialized then
+    begin
+      SafeAreaLast := '';
+      Exit;
+    end;
+    s := '';
+    if (MPVOptions.SafeArea <> saNone) and MPV.Core.IsMediaLoaded and MPV.Core.HasVideoTrack then
+    begin
+      // the size of the window and the margins around the picture
+      // (letterbox, pillarbox), in the pixels of the OSD
+      w  := MPV.Core.mpv_get_property_int64('osd-dimensions/w');
+      h  := MPV.Core.mpv_get_property_int64('osd-dimensions/h');
+      ml := MPV.Core.mpv_get_property_int64('osd-dimensions/ml');
+      mt := MPV.Core.mpv_get_property_int64('osd-dimensions/mt');
+      mr := MPV.Core.mpv_get_property_int64('osd-dimensions/mr');
+      mb := MPV.Core.mpv_get_property_int64('osd-dimensions/mb');
+      if (w > 0) and (h > 0) then
+      begin
+        GetSafeAreaPercents(MPVOptions.SafeArea, AAction, ATitle);
+        s := BuildSafeAreaASS(Rect(ml, mt, w - mr, h - mb), AAction, ATitle);
+        if s <> '' then
+          s := Format('%d,%d', [w, h]) + #0 + s;
+      end;
+    end;
+    if (s = SafeAreaLast) and not AForce then Exit;
+    SafeAreaLast := s;
+    if s = '' then
+      MPV.Core.mpv_command_(['osd-overlay', SafeAreaOverlayID, 'none', ''])
+    else
+      // under the text of the subtitles (z -1), in the pixels of the OSD
+      MPV.Core.mpv_command_(['osd-overlay', SafeAreaOverlayID, 'ass-events',
+        Copy(s, Pos(#0, s)+1, MaxInt), IntToStr(w), IntToStr(h), '-1']);
+  end;
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure TSafeAreaTimer.DoTimer(Sender: TObject);
+begin
+  Timer.Enabled := False;
+  if not Application.Terminated then MPVUpdateSafeArea;
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure MPVQueueSafeAreaUpdate;
+begin
+  if (MPVOptions.SafeArea = saNone) and (SafeAreaLast = '') then Exit;
+  if SafeAreaTimer = NIL then
+  begin
+    SafeAreaTimer := TSafeAreaTimer.Create;
+    SafeAreaTimer.Timer := TTimer.Create(NIL);
+    SafeAreaTimer.Timer.Enabled := False;
+    SafeAreaTimer.Timer.Interval := 150;
+    SafeAreaTimer.Timer.OnTimer := @SafeAreaTimer.DoTimer;
+  end;
+  // again from the last call: a drag of the splitter is many resizes
+  SafeAreaTimer.Timer.Enabled := False;
+  SafeAreaTimer.Timer.Enabled := True;
+end;
+
+// -----------------------------------------------------------------------------
+
+finalization
+  if SafeAreaTimer <> NIL then
+  begin
+    SafeAreaTimer.Timer.Free;
+    SafeAreaTimer.Free;
+  end;
 
 end.
