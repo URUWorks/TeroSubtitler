@@ -1842,7 +1842,28 @@ end;
 
 // -----------------------------------------------------------------------------
 
+// The .peak (and .spectrogram) of a .wav that is not one of ours (the media
+// itself, a wav opened by the user): in the waveforms folder, as the ones of
+// the audio extracted from a video, not next to the user's file. With the
+// extension in the name (movie.wav.peak), so it's not the one of the audio
+// extracted from movie.mkv. One made next to it by an older version is still
+// used. Empty: next to the wave file (a .peak, a wav of the waveforms folder)
+function WaveformPeakFileName(const AWaveFile: String): String;
+var
+  dir: String;
+begin
+  Result := '';
+  if not SameText(ExtractFileExt(AWaveFile), '.wav') or
+    FileExists(ChangeFileExt(AWaveFile, '.peak')) then Exit;
+  dir := ExcludeTrailingPathDelimiter(WaveformsFolder);
+  if SameFileName(ExcludeTrailingPathDelimiter(ExtractFileDir(ExpandFileName(AWaveFile))), dir) then Exit;
+  if not ForceDirectories(dir) then Exit;
+  Result := ConcatPaths([dir, ExtractFileName(AWaveFile) + '.peak']);
+end;
+
 function LoadAudio(const FileName: String): Boolean;
+var
+  s: String;
 begin
   Result := False;
   with frmMain do
@@ -1850,11 +1871,10 @@ begin
     if FileName = '' then
       Exit
     else if FileExists(FileName) then
-      WAVE.LoadWaveFromFile(FileName)
-    else
-    begin // wave/peak file not found
-      WAVE.LoadWaveFromFile(GetMediaFileNameIfExists(FileName, TWaveformAudioExts));
-    end;
+      s := FileName
+    else // wave/peak file not found
+      s := GetMediaFileNameIfExists(FileName, TWaveformAudioExts);
+    WAVE.LoadWaveFromFile(s, WaveformPeakFileName(s));
 
     if WAVE.IsPeakDataLoaded then
     begin
