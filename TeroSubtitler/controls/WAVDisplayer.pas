@@ -398,7 +398,9 @@ type
     // the spectrogram of the loaded audio exists (a .peak made by an older
     // version, or from a wav that was deleted, has none)
     function IsSpectrogramLoaded: Boolean;
-    function LoadWaveFromFile(const FileName: String): Boolean;
+    // APeakFileName: where the .peak (and its .spectrogram) of a wave file is
+    // read and saved; empty, next to the wave file
+    function LoadWaveFromFile(const FileName: String; const APeakFileName: String = ''): Boolean;
     procedure GenerateDummyPeakTab(const LengthMS: Cardinal);
     procedure Close;
     function IsOnlySelection: Boolean;
@@ -2562,7 +2564,7 @@ end;
 
 //------------------------------------------------------------------------------
 
-function TUWWaveformDisplayer.LoadWaveFromFile(const FileName: String): Boolean;
+function TUWWaveformDisplayer.LoadWaveFromFile(const FileName: String; const APeakFileName: String = ''): Boolean;
 var
   PeakFileName    : String;
   SpecFileName    : String;
@@ -2613,8 +2615,11 @@ begin
   CreatePeakFile  := True;
 
   // Search for a "peak" file with the same name
-  PeakFileName := ChangeFileExt(FileName, '.peak');
-  SpecFileName := ChangeFileExt(FileName, '.spectrogram');
+  if APeakFileName <> '' then
+    PeakFileName := APeakFileName
+  else
+    PeakFileName := ChangeFileExt(FileName, '.peak');
+  SpecFileName := ChangeFileExt(PeakFileName, '.spectrogram');
   if FileExists(PeakFileName) then
   begin
     // Load peak file. Validate signature, version and size: a damaged file
