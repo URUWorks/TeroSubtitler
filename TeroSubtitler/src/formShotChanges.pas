@@ -155,6 +155,19 @@ end;
 
 // -----------------------------------------------------------------------------
 
+// the frames of the shot changes are the ones of the video, not of the
+// subtitle: the frames and SMPTE times of the list, of the files imported and
+// exported (.shotchanges, csv, edl, xml) and of the offset use the frame rate
+// of the video (a 23.976 video in a 25 fps project gave frame 50 for 48 and
+// later more and more), the one of the project without media
+function ShotFPS: Double;
+begin
+  if Assigned(frmMain.MPV) and Assigned(frmMain.MPV.Core) and frmMain.MPV.Core.IsMediaLoaded then
+    Result := frmMain.MPV.Core.GetVideoFPS
+  else
+    Result := GetFPS;
+end;
+
 // the list shows the times as SMPTE in frame mode, as ms otherwise (the
 // format of each line is detected by its shape, so both are read back)
 function ListTimeCode: Integer;
@@ -168,7 +181,7 @@ end;
 function MsToListTime(const AMs: Integer): String;
 begin
   if Workspace.WorkMode = wmFrames then
-    Result := MSToHHMMSSFFTime(AMs, GetFPS)
+    Result := MSToHHMMSSFFTime(AMs, ShotFPS)
   else
     Result := IntToStr(AMs);
 end;
@@ -186,7 +199,7 @@ end;
 function ImportedTimeToStr(const AMs: Integer; const ASMPTE: Boolean): String;
 begin
   if ASMPTE then
-    Result := MSToHHMMSSFFTime(AMs, GetFPS)
+    Result := MSToHHMMSSFFTime(AMs, ShotFPS)
   else
     Result := MsToListTime(AMs);
 end;
@@ -350,7 +363,7 @@ begin
   n := Length(s.Split([':', ';']));
   if n = 4 then
   begin
-    AMs := SMPTEStringToMS(s, GetFPS);
+    AMs := SMPTEStringToMS(s, ShotFPS);
     ASMPTE := True;
     Result := True;
   end
@@ -366,7 +379,7 @@ begin
     else if (Pos('sec', AHeader) > 0) or (AHeader.EndsWith('(s)')) then
       Result := SecondsToMs(s, AMs)
     else
-      AMs := FramesToTime(StrToIntDef(s, 0), GetFPS);
+      AMs := FramesToTime(StrToIntDef(s, 0), ShotFPS);
     Result := True;
   end
   else
@@ -532,9 +545,9 @@ begin
   Base := 0;
   if AnySMPTE then
     for j := 23 downto 1 do
-      if SMPTEStringToMS(Format('%.2d:00:00:00', [j]), GetFPS) <= Times[0] then
+      if SMPTEStringToMS(Format('%.2d:00:00:00', [j]), ShotFPS) <= Times[0] then
       begin
-        Base := SMPTEStringToMS(Format('%.2d:00:00:00', [j]), GetFPS);
+        Base := SMPTEStringToMS(Format('%.2d:00:00:00', [j]), ShotFPS);
         Break;
       end;
 
@@ -587,7 +600,7 @@ begin
     cboTimeCodeImport.ItemIndex := 2;
     cboTimeCodeExport.ItemIndex := 4;
     SetDetectApp(daNative);
-    tedOffset.FPS      := GetFPS;
+    tedOffset.FPS      := ShotFPS;
     tedOffset.TimeMode := GetTimeEditMode;
   finally
   end;
@@ -905,7 +918,7 @@ begin
     begin
       if FileName.ToLower.EndsWith('.edl') or FileName.ToLower.EndsWith('.xml') then
       begin
-        edl := TEDL.Create('', '', GetFPS, FormatSettings, TFCM(Integer(Workspace.FPS.InputFPS.Mode)));
+        edl := TEDL.Create('', '', ShotFPS, FormatSettings, TFCM(Integer(Workspace.FPS.InputFPS.Mode)));
         try
           if edl.GetXMLTrackList(FileName, ATracks) and (ATracks.Count > 1) then
             edl.ID := formCustomSelectDlg.ExecuteDialog(lngMultipleTracksDetected, lngSelectTrackToUse, ATracks);
@@ -1000,9 +1013,9 @@ begin
 
               Base := 0;
               for h := 23 downto 1 do
-                if SMPTEStringToMS(Format('%.2d:00:00:00', [h]), GetFPS, edl.Header.FCM = fcmDROPFRAME) <= c then
+                if SMPTEStringToMS(Format('%.2d:00:00:00', [h]), ShotFPS, edl.Header.FCM = fcmDROPFRAME) <= c then
                 begin
-                  Base := SMPTEStringToMS(Format('%.2d:00:00:00', [h]), GetFPS, edl.Header.FCM = fcmDROPFRAME);
+                  Base := SMPTEStringToMS(Format('%.2d:00:00:00', [h]), ShotFPS, edl.Header.FCM = fcmDROPFRAME);
                   Break;
                 end;
 
@@ -1109,7 +1122,7 @@ begin
 
           if (c = 0) and (x > 0) then
           begin
-            if FramesToTime(x, GetFPS) <= frmMain.MPV.Core.GetMediaLenInMs + 2000 then
+            if FramesToTime(x, ShotFPS) <= frmMain.MPV.Core.GetMediaLenInMs + 2000 then
               cboTimeCodeImport.ItemIndex := tcFrames
             else
               cboTimeCodeImport.ItemIndex := tcMilliseconds;
@@ -1151,7 +1164,7 @@ begin
 
         if FileName.ToLower.EndsWith('.edl') or FileName.ToLower.EndsWith('.xml') then
         begin
-          edl := TEDL.Create('', frmMain.MPV.Core.FileName, GetFPS, FormatSettings);
+          edl := TEDL.Create('', frmMain.MPV.Core.FileName, ShotFPS, FormatSettings);
           try
             // the XML of Final Cut Pro needs the duration of the video
             if frmMain.MPV.Core.IsMediaLoaded then
@@ -1186,13 +1199,13 @@ begin
               if not LineToMs(mmoTimes.Lines[i], x) then Continue;
 
               if IsTimeCodeOut(tcFrames) then
-                s := TimeToFrames(x, GetFPS).ToString
+                s := TimeToFrames(x, ShotFPS).ToString
               else if IsTimeCodeOut(tcSeconds) then
                 s := MsToSeconds(x)
               else if IsTimeCodeOut(tcMilliseconds) then
                 s := x.ToString
               else if IsTimeCodeOut(tcHHMMSSFF) then
-                s := MSToHHMMSSFFTime(x, GetFPS) // SMPTE (counting frames)
+                s := MSToHHMMSSFFTime(x, ShotFPS) // SMPTE (counting frames)
               else
                 s := TimeToString(x, 'hh:mm:ss.zzz');
 
@@ -1557,11 +1570,11 @@ begin
   AMs := 0;
   Result := True;
   case DetectTimeCode(s) of
-    tcFrames       : AMs := FramesToTime(StrToIntDef(s, 0), GetFPS);
+    tcFrames       : AMs := FramesToTime(StrToIntDef(s, 0), ShotFPS);
     tcMilliseconds : AMs := StrToIntDef(s, 0);
     tcSeconds      : Result := SecondsToMs(s, AMs);
     tcHHMMSSZZZ    : AMs := StringToTime(s);
-    tcHHMMSSFF     : AMs := SMPTEStringToMS(s, GetFPS); // SMPTE (counting frames)
+    tcHHMMSSFF     : AMs := SMPTEStringToMS(s, ShotFPS); // SMPTE (counting frames)
   else
     Result := False;
   end;
@@ -1582,7 +1595,7 @@ var
 
   function Cols(const AMs: Integer): String;
   begin
-    Result := MSToHHMMSSFFTime(AMs, GetFPS) + ',' + MsToSeconds(AMs) + ',' + IntToStr(TimeToFrames(AMs, GetFPS));
+    Result := MSToHHMMSSFFTime(AMs, ShotFPS) + ',' + MsToSeconds(AMs) + ',' + IntToStr(TimeToFrames(AMs, ShotFPS));
   end;
 
 begin
