@@ -807,6 +807,7 @@ procedure UpdateMediaAudioControls;
 var
   HasAudio, MediaAudioEnabled, HasPicture, MediaVideoEnabled: Boolean;
   i: Integer;
+  n: String;
 begin
   with frmMain do
   begin
@@ -831,10 +832,14 @@ begin
     mnuVideoAspectRatio.Enabled := MediaVideoEnabled;
     mnuVideoSafeArea.Enabled := MediaVideoEnabled;
     mnuVideoVideoFilters.Enabled := MediaVideoEnabled;
+    // the name in a String first: TComponentName isn't one in every FPC
+    // (FPC main for Windows on ARM: "Illegal qualifier" with Name.StartsWith)
     for i := 0 to ActionList.ActionCount-1 do
-      with TAction(ActionList[i]) do
-        if Name.StartsWith('actVAR') or Name.StartsWith('actVideoFilter') or Name.StartsWith('actSafeArea') then
-          Enabled := MediaVideoEnabled;
+    begin
+      n := ActionList[i].Name;
+      if (Pos('actVAR', n) = 1) or (Pos('actVideoFilter', n) = 1) or (Pos('actSafeArea', n) = 1) then
+        TAction(ActionList[i]).Enabled := MediaVideoEnabled;
+    end;
     actPanAndScan.Enabled := MediaVideoEnabled;
     actScreenshotToFile.Enabled := MediaVideoEnabled;
     actVideoDubbing.Enabled := MediaVideoEnabled;
