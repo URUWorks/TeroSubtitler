@@ -2254,6 +2254,14 @@ begin
     // without this they stay with the previous one
     SetTimeFPStoTimeEditCtrls;
   end;
+
+  // the SMPTE mode of the new rate, as in cboFPSSelect. Before, it was only
+  // set by the output fps: a new project at 25 after starting at 23.976 kept
+  // SMPTE ("23.976 FPS/SMPTE" under the video, and the timings saved as
+  // SMPTE) and one at 23.976 after 25 didn't have it, until the file was
+  // saved and opened again (tester list of 31/12)
+  if (Workspace.WorkMode = wmFrames) then
+    SetSMPTEMode(not IsInteger(GetFPS));
 end;
 
 // -----------------------------------------------------------------------------
