@@ -305,6 +305,7 @@ resourcestring
   lngVideoOCRBottomHalf = 'Bottom half of the frame';
   lngVideoOCRTopThird = 'Top third of the frame';
   lngVideoOCRWholeFrame = 'Whole frame';
+  lngVideoOCRCustomArea = 'Custom';
   lngVideoOCREveryFrame = 'Every frame (exact times)';
   lngVideoOCREvery2Frames = 'Every 2 frames';
   lngVideoOCREvery4Frames = 'Every 4 frames (faster)';
