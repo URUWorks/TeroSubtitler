@@ -334,6 +334,7 @@ var
   AParamArray : TStringArray;
   s : String;
   r : Boolean;
+  Done, Failed : Integer;
 begin
   if (edtFile.Text = '') or (edtFolder.Text = '') or
     not FileExists(edtFile.Text) or (not DirectoryExists(edtFolder.Text) and not CreateDir(edtFolder.Text)) then
@@ -347,11 +348,14 @@ begin
   if (FList.Count > 0) then
   begin
     SetControlsEnabled(False);
+    Done   := 0;
+    Failed := 0;
+    CancelProcess := False;
     try
-      r := False;
       for i := 0 to FList.Count-1 do
-        if FList[i]^.Checked then
+        if FList[i]^.Checked and not CancelProcess then
         begin
+          r := False;
           s := Format('%s_%d_%s.%s', [ChangeFileExt(ExtractFileName(edtFile.Text), ''), FList[i]^.Id, FList[i]^.Kind, FList[i]^.Output]);
           s := ConcatPaths([edtFolder.Text, s]);
 
@@ -370,6 +374,7 @@ begin
               Break;
             end;
             r := r and PrepareVobSubIdx(s);
+            if r then Inc(Done) else Inc(Failed);
             Continue;
           end;
 
@@ -383,10 +388,18 @@ begin
               ['%input', '%output', '%trackid'],
               [edtFile.Text, s, IntToStr(FList[i]^.Id)], []);
 
-          r := ExecuteAppEx(Tools.FFmpeg, AParamArray, NIL, @ThreadProcessCB);
+          r := ExecuteAppEx(Tools.FFmpeg, AParamArray, NIL, @ThreadProcessCB) and
+            FileExists(s) and (FileSize(s) > 0);
+          if r then Inc(Done) else Inc(Failed);
         end;
 
-      if r then
+      // every track checked is written to the output folder; before, only the
+      // result of the last one was looked at
+      if CancelProcess then
+        // nothing to say
+      else if Failed > 0 then
+        ShowErrorMessageDialog(Format(lngErrorExecuting, [ExtractFileName(Tools.FFmpeg)]))
+      else if Done > 0 then
         ShowMessageDialog(lngOperationCompleted, '', lngOpenContainingFolder, @OpenFolderClick);
 
     finally
@@ -399,8 +412,19 @@ end;
 // -----------------------------------------------------------------------------
 
 procedure TfrmStreamExtractor.AllowToExtract;
+
+  function HasChecked: Boolean;
+  var
+    i: Integer;
+  begin
+    Result := False;
+    for i := 0 to FList.Count-1 do
+      if FList[i]^.Checked then Exit(True);
+  end;
+
 begin
-  btnExtract.Enabled := FileExists(edtFile.Text) and DirectoryExists(edtFolder.Text) and (FList.Count > 0);
+  // the tracks checked are the ones extracted: none, nothing to do
+  btnExtract.Enabled := FileExists(edtFile.Text) and DirectoryExists(edtFolder.Text) and HasChecked;
   btnOpen.Enabled := FileExists(edtFile.Text) and (GetStreamToOpen >= 0);
 end;
 
