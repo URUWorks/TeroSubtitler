@@ -716,7 +716,7 @@ msgctxt "proclocalize.lngentrystartedat"
 msgid "Entry started at %s"
 msgstr "条目开始于 %s"
 
-#. Where: formAudioToText.pas (TfrmAudioToText.btnGenerateClick) - window "Audio to text"; formAudioToText.pas (TfrmAudioToText.TranscribeWithCustomEngine) - window "Audio to text"; formEmbedSubtitles.pas (TfrmEmbedSubtitles.btnCreateClick) - window "Video with subtitle tracks"; +4 more
+#. Where: formAudioToText.pas (TfrmAudioToText.btnGenerateClick) - window "Audio to text"; formAudioToText.pas (TfrmAudioToText.TranscribeWithCustomEngine) - window "Audio to text"; formEmbedSubtitles.pas (TfrmEmbedSubtitles.btnCreateClick) - window "Video with subtitle tracks"; +5 more
 #. What: message or text set by the code, group "CommonStrings"
 #. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
 #: proclocalize.lngerrorexecuting
@@ -2693,6 +2693,13 @@ msgstr "画面上方三分之一"
 #: proclocalize.lngvideoocrwholeframe
 msgid "Whole frame"
 msgstr "整个画面"
+
+#. Where: formVideoOCR.pas (TfrmVideoOCR.FormCreate) - window "Hardcoded subtitles (OCR)"
+#. What: message or text set by the code, group "VideoOCRStrings"
+#: proclocalize.lngvideoocrcustomarea
+msgctxt "proclocalize.lngvideoocrcustomarea"
+msgid "Custom"
+msgstr "自定义"
 
 #. Where: procMPV.pas (MPVShowVideoInformation)
 #. What: message or text set by the code, group "VideoInfoStrings"
@@ -9341,6 +9348,41 @@ msgstr "硬字幕 (OCR)"
 #: tfrmvideoocr.lblarea.caption
 msgid "Search area:"
 msgstr "搜索区域："
+
+#. Where: window "Hardcoded subtitles (OCR)"
+#. What: label
+#: tfrmvideoocr.lblcustomarea.caption
+msgctxt "tfrmvideoocr.lblcustomarea.caption"
+msgid "Area (%):"
+msgstr "区域 (%)："
+
+#. Where: window "Hardcoded subtitles (OCR)"
+#. What: label
+#: tfrmvideoocr.lblareatop.caption
+msgctxt "tfrmvideoocr.lblareatop.caption"
+msgid "Top"
+msgstr "上"
+
+#. Where: window "Hardcoded subtitles (OCR)"
+#. What: label
+#: tfrmvideoocr.lblareabottom.caption
+msgctxt "tfrmvideoocr.lblareabottom.caption"
+msgid "Bottom"
+msgstr "下"
+
+#. Where: window "Hardcoded subtitles (OCR)"
+#. What: label
+#: tfrmvideoocr.lblarealeft.caption
+msgctxt "tfrmvideoocr.lblarealeft.caption"
+msgid "Left"
+msgstr "左"
+
+#. Where: window "Hardcoded subtitles (OCR)"
+#. What: label
+#: tfrmvideoocr.lblarearight.caption
+msgctxt "tfrmvideoocr.lblarearight.caption"
+msgid "Right"
+msgstr "右"
 
 #. Where: window "Hardcoded subtitles (OCR)"
 #. What: label

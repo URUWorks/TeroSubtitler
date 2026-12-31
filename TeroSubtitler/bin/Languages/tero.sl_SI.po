@@ -852,7 +852,7 @@ msgctxt "proclocalize.lngentrystartedat"
 msgid "Entry started at %s"
 msgstr "Program je bil zagnan ob %s"
 
-#. Where: formAudioToText.pas (TfrmAudioToText.btnGenerateClick) - window "Audio to text"; formAudioToText.pas (TfrmAudioToText.TranscribeWithCustomEngine) - window "Audio to text"; formEmbedSubtitles.pas (TfrmEmbedSubtitles.btnCreateClick) - window "Video with subtitle tracks"; +4 more
+#. Where: formAudioToText.pas (TfrmAudioToText.btnGenerateClick) - window "Audio to text"; formAudioToText.pas (TfrmAudioToText.TranscribeWithCustomEngine) - window "Audio to text"; formEmbedSubtitles.pas (TfrmEmbedSubtitles.btnCreateClick) - window "Video with subtitle tracks"; +5 more
 #. What: message or text set by the code, group "CommonStrings"
 #. Placeholders: %s are replaced at runtime, keep them (their order can change if they are numbered)
 #: proclocalize.lngerrorexecuting
@@ -3004,6 +3004,13 @@ msgstr "Zgornja tretjina slike"
 #: proclocalize.lngvideoocrwholeframe
 msgid "Whole frame"
 msgstr "Celotna slika"
+
+#. Where: formVideoOCR.pas (TfrmVideoOCR.FormCreate) - window "Hardcoded subtitles (OCR)"
+#. What: message or text set by the code, group "VideoOCRStrings"
+#: proclocalize.lngvideoocrcustomarea
+msgctxt "proclocalize.lngvideoocrcustomarea"
+msgid "Custom"
+msgstr "Po meri"
 
 #. Where: procMPV.pas (MPVShowVideoInformation)
 #. What: message or text set by the code, group "VideoInfoStrings"
@@ -10515,6 +10522,41 @@ msgstr "Vžgani podnapisi (OCR)"
 #: tfrmvideoocr.lblarea.caption
 msgid "Search area:"
 msgstr "Območje iskanja:"
+
+#. Where: window "Hardcoded subtitles (OCR)"
+#. What: label
+#: tfrmvideoocr.lblcustomarea.caption
+msgctxt "tfrmvideoocr.lblcustomarea.caption"
+msgid "Area (%):"
+msgstr "Območje (%):"
+
+#. Where: window "Hardcoded subtitles (OCR)"
+#. What: label
+#: tfrmvideoocr.lblareatop.caption
+msgctxt "tfrmvideoocr.lblareatop.caption"
+msgid "Top"
+msgstr "Zgoraj"
+
+#. Where: window "Hardcoded subtitles (OCR)"
+#. What: label
+#: tfrmvideoocr.lblareabottom.caption
+msgctxt "tfrmvideoocr.lblareabottom.caption"
+msgid "Bottom"
+msgstr "Spodaj"
+
+#. Where: window "Hardcoded subtitles (OCR)"
+#. What: label
+#: tfrmvideoocr.lblarealeft.caption
+msgctxt "tfrmvideoocr.lblarealeft.caption"
+msgid "Left"
+msgstr "Levo"
+
+#. Where: window "Hardcoded subtitles (OCR)"
+#. What: label
+#: tfrmvideoocr.lblarearight.caption
+msgctxt "tfrmvideoocr.lblarearight.caption"
+msgid "Right"
+msgstr "Desno"
 
 #. Where: window "Hardcoded subtitles (OCR)"
 #. What: label
