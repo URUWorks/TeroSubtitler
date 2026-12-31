@@ -36,7 +36,7 @@ object frmAIReview: TfrmAIReview
       Left = 10
       Height = 28
       Top = 36
-      Width = 230
+      Width = 220
       ItemHeight = 20
       ReadOnly = True
       Style = csDropDownList
@@ -55,7 +55,7 @@ object frmAIReview: TfrmAIReview
       Left = 250
       Height = 28
       Top = 36
-      Width = 290
+      Width = 280
       TabOrder = 1
     end
     object lblModel: TLabel
@@ -70,7 +70,7 @@ object frmAIReview: TfrmAIReview
       Left = 550
       Height = 28
       Top = 36
-      Width = 200
+      Width = 190
       TabOrder = 2
     end
     object lblAPIKey: TLabel
@@ -103,7 +103,7 @@ object frmAIReview: TfrmAIReview
       Left = 10
       Height = 28
       Top = 102
-      Width = 230
+      Width = 220
       DropDownCount = 20
       ItemHeight = 20
       ReadOnly = True
@@ -122,7 +122,7 @@ object frmAIReview: TfrmAIReview
       Left = 250
       Height = 28
       Top = 102
-      Width = 290
+      Width = 280
       ItemHeight = 20
       ReadOnly = True
       Style = csDropDownList
