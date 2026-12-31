@@ -1,13 +1,13 @@
 object frmImportSUP: TfrmImportSUP
   Left = 256
-  Height = 425
+  Height = 495
   Top = 127
   Width = 496
   BorderIcons = []
   Caption = 'Import Blu-ray SUP / DVD'
-  ClientHeight = 425
+  ClientHeight = 495
   ClientWidth = 496
-  Constraints.MinHeight = 400
+  Constraints.MinHeight = 470
   Constraints.MinWidth = 400
   OnClose = FormClose
   OnCreate = FormCreate
@@ -21,7 +21,7 @@ object frmImportSUP: TfrmImportSUP
     AnchorSideBottom.Side = asrBottom
     Left = 301
     Height = 26
-    Top = 391
+    Top = 461
     Width = 91
     Anchors = [akRight, akBottom]
     BorderSpacing.Right = 5
@@ -37,7 +37,7 @@ object frmImportSUP: TfrmImportSUP
     AnchorSideBottom.Side = asrBottom
     Left = 397
     Height = 26
-    Top = 391
+    Top = 461
     Width = 91
     Anchors = [akRight, akBottom]
     BorderSpacing.Right = 8
@@ -50,7 +50,7 @@ object frmImportSUP: TfrmImportSUP
   object VST: TLazVirtualStringTree
     AnchorSideTop.Control = pnlSUP
     AnchorSideTop.Side = asrBottom
-    AnchorSideBottom.Control = btnClose
+    AnchorSideBottom.Control = mmoText
     Left = 8
     Height = 203
     Top = 183
@@ -74,6 +74,23 @@ object frmImportSUP: TfrmImportSUP
     OnGetText = VSTGetText
     OnHeaderDrawQueryElements = VSTHeaderDrawQueryElements
     OnResize = VSTResize
+  end
+  object mmoText: TMemo
+    AnchorSideLeft.Control = VST
+    AnchorSideRight.Control = VST
+    AnchorSideRight.Side = asrBottom
+    AnchorSideBottom.Control = btnClose
+    Left = 8
+    Height = 65
+    Top = 391
+    Width = 480
+    Anchors = [akLeft, akRight, akBottom]
+    BorderSpacing.Bottom = 5
+    Enabled = False
+    ScrollBars = ssAutoVertical
+    TabOrder = 7
+    WantReturns = True
+    OnChange = mmoTextChange
   end
   object pnlSUP: TPanel
     AnchorSideTop.Control = cboLanguage
@@ -152,7 +169,7 @@ object frmImportSUP: TfrmImportSUP
     AnchorSideBottom.Side = asrBottom
     Left = 205
     Height = 26
-    Top = 391
+    Top = 461
     Width = 91
     Anchors = [akRight, akBottom]
     BorderSpacing.Right = 5
@@ -166,7 +183,7 @@ object frmImportSUP: TfrmImportSUP
     AnchorSideRight.Control = btnOCR
     Left = 8
     Height = 8
-    Top = 400
+    Top = 470
     Width = 192
     Anchors = [akTop, akLeft, akRight]
     BorderSpacing.Right = 5
