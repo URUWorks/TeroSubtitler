@@ -39,6 +39,7 @@ type
     cboLanguage: TComboBox;
     imgSUP: TImage;
     lblLanguage: TLabel;
+    mmoText: TMemo;
     pnlSUP: TPanel;
     prbProgress: TProgressBar;
     VST: TLazVirtualStringTree;
@@ -46,6 +47,7 @@ type
     procedure btnImportClick(Sender: TObject);
     procedure btnLanguageClick(Sender: TObject);
     procedure btnOCRClick(Sender: TObject);
+    procedure mmoTextChange(Sender: TObject);
     procedure FormClose(Sender: TObject; var CloseAction: TCloseAction);
     procedure FormCreate(Sender: TObject);
     procedure FormShow(Sender: TObject);
@@ -70,10 +72,14 @@ type
     FVideoItems: TVideoOCRItems;    // subtitles burned into the video (Media > Hardcoded subtitles)
     FVideoGeometry: TVideoOCRGeometry;
     FVideoSets: TDisplaySetList;    // their times and places, owned here
+    FMemoIndex: Integer;      // the entry shown in mmoText, -1 none
+    FOCRRunning: Boolean;
     procedure OpenVideoItems;
     function GetBitmap(const AIndex: Integer): TBGRABitmap;
     procedure OpenVobSub(const AFileName: String);
     procedure CheckButtons;
+    procedure UpdateMemo;
+    procedure NormalizeOCRApostrophes;
     procedure SetControlsEnabled(const AValue: Boolean);
   public
     CurrentJob: Integer;
@@ -132,6 +138,8 @@ begin
   FSets := FList.DisplaySets;
   FVideoSets := NIL;
   FVideoItems := NIL;
+  FMemoIndex := -1;
+  FOCRRunning := False;
   FillComboWithAvailableLanguages(TessDataFolder, cboLanguage);
 
   FTempFile := '';
@@ -369,7 +377,7 @@ begin
     ds^.InCue  := FVideoItems[i].InCue + Workspace.VideoOffset;
     ds^.OutCue := FVideoItems[i].OutCue + Workspace.VideoOffset;
     // in the scaled frame, to know if it's at the top (see btnImportClick)
-    ds^.X := FVideoItems[i].Left;
+    ds^.X := FVideoGeometry.Left + FVideoItems[i].Left;
     ds^.Y := FVideoGeometry.Top + FVideoItems[i].Top;
     ds^.Width  := FVideoItems[i].Width;
     ds^.Height := FVideoItems[i].Height;
@@ -671,6 +679,102 @@ end;
 
 // -----------------------------------------------------------------------------
 
+// The scale of the reading: the lines of a DVD subtitle are about 20 px high
+// (the fill, without the outline), too small for tesseract, which split
+// words in letters ("I'm | a | co | p | !"), read "Ow!" as "ow!" and doin'
+// as doin" (tester list of 31/12, Rapid Fire). They are read larger: the
+// highest line (a band of rows with ink) to about 44 px
+function OCRReadScale(const AInk: TInkMask): Double;
+var
+  x, y, h, w, band, maxBand: Integer;
+  any: Boolean;
+begin
+  Result := 1;
+  h := Length(AInk);
+  if h = 0 then Exit;
+  w := Length(AInk[0]);
+  band := 0;
+  maxBand := 0;
+  for y := 0 to h do
+  begin
+    any := False;
+    if y < h then
+      for x := 0 to w-1 do
+        if AInk[y][x] then
+        begin
+          any := True;
+          Break;
+        end;
+    if any then
+      Inc(band)
+    else
+    begin
+      if band > maxBand then maxBand := band;
+      band := 0;
+    end;
+  end;
+  if (maxBand < 6) or (maxBand >= 32) then Exit;
+  Result := Min(3, Round(44 / maxBand * 4) / 4);
+  if Result < 1.25 then Result := 1;
+end;
+
+// -----------------------------------------------------------------------------
+
+// The lines of text: the bands of rows with ink, without the small ones (an
+// accent or a dot a row away from its letters). A single line is read with
+// --psm 7: with --psm 6 tesseract gave "I'm a cop!" as five lines, a word or
+// two letters in each (tester list of 31/12, Rapid Fire 353)
+function OCRLineCount(const AInk: TInkMask): Integer;
+var
+  x, y, h, w, band, maxBand, n: Integer;
+  bands: array of Integer;
+  any: Boolean;
+begin
+  Result := 0;
+  h := Length(AInk);
+  if h = 0 then Exit;
+  w := Length(AInk[0]);
+  bands := NIL;
+  band := 0;
+  maxBand := 0;
+  for y := 0 to h do
+  begin
+    any := False;
+    if y < h then
+      for x := 0 to w-1 do
+        if AInk[y][x] then
+        begin
+          any := True;
+          Break;
+        end;
+    if any then
+      Inc(band)
+    else if band > 0 then
+    begin
+      SetLength(bands, Length(bands)+1);
+      bands[High(bands)] := band;
+      if band > maxBand then maxBand := band;
+      band := 0;
+    end;
+  end;
+  n := 0;
+  for x := 0 to High(bands) do
+    if bands[x] * 10 >= maxBand * 4 then Inc(n);
+  Result := n;
+end;
+
+// -----------------------------------------------------------------------------
+
+function SaveInkForOCRAt(const AInk: TInkMask; const AScale: Double; const AFileName: String): Boolean;
+begin
+  if AScale > 1 then
+    Result := SaveInkForOCRScaled(AInk, AScale, AFileName)
+  else
+    Result := SaveInkForOCR(AInk, AFileName);
+end;
+
+// -----------------------------------------------------------------------------
+
 // Tesseract 4/5 doesn't report italics. The strokes are straightened shearing
 // the rows: the sum of squares of the column projection grows when vertical
 // strokes pile up in fewer columns. Italic text gets better leaning it one
@@ -783,7 +887,7 @@ end;
 // tesseract can read the rest of the line again; ANoteLines says which lines
 // had one, ANoteEnds which ones had one at the end too ("♪ text ♪", or
 // before a ")")
-function FindMusicNotes(var AInk: TInkMask; const AWords: TOCRWords; out ANoteLines, ANoteEnds: TBooleanDynArray): Boolean;
+function FindMusicNotes(var AInk: TInkMask; const AWords: TOCRWords; out ANoteLines, ANoteEnds, ANoteInParen: TBooleanDynArray): Boolean;
 var
   lab: array of array of Integer;
   w, h, i, j, k, x, y, ex, ey, line, first, comp, lineH: Integer;
@@ -850,6 +954,21 @@ var
         Inc(x);
   end;
 
+  // the first run of ink of the component in a row (from the left)
+  procedure FirstRun(const AY, ALabel: Integer; out AStart, ALength: Integer);
+  var
+    x: Integer;
+  begin
+    AStart := -1; ALength := 0;
+    x := cx1;
+    while (x <= cx2) and (lab[AY][x] <> ALabel) do Inc(x);
+    if x > cx2 then Exit;
+    AStart := x;
+    while (x <= cx2) and ((lab[AY][x] = ALabel) or
+      ((x < cx2) and (lab[AY][x+1] = ALabel))) do Inc(x);
+    ALength := x - AStart;
+  end;
+
   function IsNote(const ALabel, ALineH: Integer): Boolean;
   var
     cw, ch, y, n, s, l, head, headLeft, stem, stemX, topRight, x: Integer;
@@ -874,13 +993,16 @@ var
     // (a small head with a long flag, as in DejaVu Sans, is about 0.4)
     if head < 0.35 * cw then Exit;
 
-    // the stem: thin, one run in each middle row
+    // the stem: thin, one run in each middle row. The flag can come down to
+    // them on its right (DejaVu Sans: "♪" wasn't found, tester list of
+    // 31/12): then the stem is the first run
     stems := NIL;
     starts := NIL;
     for y := cy1 + Trunc(ch * 0.42) to cy1 + Trunc(ch * 0.66) - 1 do
     begin
       Runs(y, ALabel, n, s, l);
-      if n <> 1 then Exit;
+      if (n < 1) or (n > 2) then Exit;
+      if n = 2 then FirstRun(y, ALabel, s, l);
       SetLength(stems, Length(stems)+1);
       SetLength(starts, Length(starts)+1);
       stems[High(stems)] := l;
@@ -913,11 +1035,16 @@ begin
   Result := False;
   ANoteLines := NIL;
   ANoteEnds := NIL;
+  ANoteInParen := NIL;
   h := Length(AInk);
   if (h = 0) or (Length(AWords) = 0) then Exit;
   w := Length(AInk[0]);
   SetLength(ANoteLines, AWords[High(AWords)].Line + 1);
   SetLength(ANoteEnds, Length(ANoteLines));
+  // the ♪ of the start was the second glyph, after a "(": "(♪ text". The
+  // first one is before it: "♪ (text" (a song title, tester list of 31/12:
+  // ♪ ("Can't Find My Way" by Hardline) was read "(♪ "Can't...")
+  SetLength(ANoteInParen, Length(ANoteLines));
   SetLength(lab, h, w);
   comp := 0;
 
@@ -963,6 +1090,7 @@ begin
                 for ex := cx1 to cx2 do
                   if lab[ey][ex] = comp then AInk[ey][ex] := False;
               ANoteLines[Line] := True;
+              ANoteInParen[Line] := k = 2;
               Result := True;
               k := 2;
             end
@@ -1090,7 +1218,7 @@ end;
 // closing one is a "9" (the tail goes down to the left) and an opening one a
 // "6" (it goes up to the right). If the marks found aren't as many as the
 // quotes of the text, or one isn't clear, the text stays as it is
-procedure FixOCRQuotes(var AWord: TOCRWord; const AInk: TInkMask);
+procedure FixOCRQuotes(var AWord: TOCRWord; const AInk: TInkMask; const ASlant: Double = 0);
 type
   TQuoteComp = record
     X1, Y1, X2, Y2: Integer;
@@ -1098,7 +1226,7 @@ type
   end;
 var
   u, res: UnicodeString;
-  i, k, need, x, y, bx1, by1, bx2, by2, bh, sp, dx, dy, px, py, cnt: Integer;
+  i, k, need, x, y, bx1, by1, bx2, by2, bh, sp, dx, dy, px, py, cnt, wide: Integer;
   seen: array of array of Boolean;
   stack, pts: array of TPoint;
   comps: array of TQuoteComp;
@@ -1141,6 +1269,11 @@ var
         cen[j] := cen[j-1]
       else
         cen[j] := (c.X1 + c.X2) / 2;
+    // italic: the slant out, a straight one slanted is a bar again (it was
+    // taken as a "9": "feelin'" of a song in italic, tester list of 31/12)
+    if ASlant <> 0 then
+      for j := 0 to rows-1 do
+        cen[j] := cen[j] - ASlant * (rows - 1 - j);
     mx := cen[0]; mn := cen[0]; imx := 0; imn := 0;
     for j := 1 to rows-1 do
     begin
@@ -1185,6 +1318,7 @@ begin
   stack := NIL;
   pts := NIL;
   comps := NIL;
+  wide := 0;
   // column by column: the marks come from left to right
   for x := bx1 to bx2 do
     for y := by1 to by2 do
@@ -1226,9 +1360,26 @@ begin
           c.Kind := Classify;
           SetLength(comps, Length(comps)+1);
           comps[High(comps)] := c;
-        end;
+        end
+        // a mark at the top clearly wider than tall: the two of a bold "
+        // joined, for example (not the dot of an i, about square)
+        else if (c.Y2 - c.Y1 + 1 >= 3) and (c.X2 - c.X1 + 1 >= 1.3 * (c.Y2 - c.Y1 + 1)) and
+          (c.Y2 - c.Y1 + 1 <= 0.6 * bh) and
+          (c.Y2 < by1 + 0.55 * bh) then
+          Inc(wide);
       end;
-  if Length(comps) <> need then Exit;
+  if Length(comps) <> need then
+  begin
+    // a " where the image has only one mark is a ' ("How you doin"?", tester
+    // list of 31/12): with as many marks as quotes if each " is one
+    k := 0;
+    for i := 1 to Length(u) do
+      if IsDouble(u[i]) then Inc(k);
+    if (k = 0) or (wide > 0) or (Length(comps) <> need - k) then Exit;
+    for i := 1 to Length(u) do
+      if IsDouble(u[i]) then u[i] := '''';
+    need := need - k;
+  end;
 
   res := '';
   k := 0;
@@ -1368,28 +1519,189 @@ end;
 
 // -----------------------------------------------------------------------------
 
+// A capital read as a small letter: o, c, s, v, w, x and z are the same shape
+// in both cases, and tesseract read "Ow!" as "ow!" (tester list of 31/12,
+// Rapid Fire). The first glyph of the word (the first run of columns with
+// ink) is a capital if it's clearly taller than the next one, a small letter
+function FixOCRCase(var AWord: TOCRWord; const AInk: TInkMask): Boolean;
+const
+  AMBIGUOUS = ['c', 'o', 's', 'v', 'w', 'x', 'z'];
+  SMALL     = ['a', 'c', 'e', 'm', 'n', 'o', 'r', 's', 'u', 'v', 'w', 'x', 'z'];
+var
+  x, y, x1, x2, y1, y2, h, w, run, top, bottom: Integer;
+  heights: array[0..1] of Integer;
+  col: Boolean;
+begin
+  Result := False;
+  with AWord do
+  begin
+    if (Length(Text) < 2) or not (Text[1] in AMBIGUOUS) or not (Text[2] in SMALL) then Exit;
+    h := Length(AInk);
+    if h = 0 then Exit;
+    w := Length(AInk[0]);
+    x1 := Max(0, Left);
+    x2 := Min(w-1, Left + Width - 1);
+    y1 := Max(0, Top);
+    y2 := Min(h-1, Top + Height - 1);
+    if (x2 <= x1) or (y2 <= y1) then Exit;
+
+    run := 0;
+    top := MaxInt;
+    bottom := -1;
+    for x := x1 to x2 + 1 do
+    begin
+      col := False;
+      if x <= x2 then
+        for y := y1 to y2 do
+          if AInk[y][x] then
+          begin
+            col := True;
+            if y < top then top := y;
+            if y > bottom then bottom := y;
+          end;
+      if not col and (bottom >= 0) then
+      begin
+        heights[run] := bottom - top + 1;
+        Inc(run);
+        if run > 1 then Break;
+        top := MaxInt;
+        bottom := -1;
+      end;
+    end;
+    if run < 2 then Exit;
+
+    if heights[0] * 10 >= heights[1] * 12 then
+    begin
+      Text[1] := UpCase(Text[1]);
+      Result := True;
+    end;
+  end;
+end;
+
+// -----------------------------------------------------------------------------
+
 // The text of the words, with italics where they are: a word is italic or not
 // by its own score when it's clear, otherwise like the words next to it in
 // its line. A line almost all italic is italic, and the whole entry too
-function BuildOCRText(var AWords: TOCRWords; const AInk: TInkMask; const ANoteLines, ANoteEnds: TBooleanDynArray): String;
+// A mark alone (only dashes, dots, commas...) outside the band of the other
+// words of its line isn't text of that line: the accent of "LÍDER" in the
+// second line was read as a "—" that started the first one ("— CUENTA LA
+// LUCHA", The Big Boss, tester list of 31/12). The dashes of a dialogue are
+// in the middle of the line, inside the band
+procedure DropStrayMarks(var AWords: TOCRWords);
+
+  function OnlyMarks(const AText: String): Boolean;
+  var
+    u: UnicodeString;
+    i: Integer;
+  begin
+    u := UTF8Decode(AText);
+    Result := u <> '';
+    for i := 1 to Length(u) do
+      if not ((u[i] = '-') or (u[i] = #$2013) or (u[i] = #$2014) or (u[i] = '_') or
+        (u[i] = '.') or (u[i] = ',') or (u[i] = '''') or (u[i] = '`') or
+        (u[i] = #$2018) or (u[i] = #$2019) or (u[i] = '~') or (u[i] = '=')) then
+        Exit(False);
+  end;
+
+var
+  i, j, n, first, last, line, top, bottom, mid: Integer;
+  keep: array of Boolean;
+begin
+  if Length(AWords) < 2 then Exit;
+  keep := NIL;
+  SetLength(keep, Length(AWords));
+  for i := 0 to High(keep) do keep[i] := True;
+
+  i := 0;
+  while i <= High(AWords) do
+  begin
+    first := i;
+    line := AWords[i].Line;
+    while (i <= High(AWords)) and (AWords[i].Line = line) do Inc(i);
+    last := i - 1;
+    // the band of the words with letters of the line
+    top := MaxInt;
+    bottom := -1;
+    for j := first to last do
+      if not OnlyMarks(AWords[j].Text) then
+      begin
+        top := Min(top, AWords[j].Top);
+        bottom := Max(bottom, AWords[j].Top + AWords[j].Height);
+      end;
+    if bottom < 0 then Continue;
+    for j := first to last do
+      if OnlyMarks(AWords[j].Text) then
+      begin
+        mid := AWords[j].Top + AWords[j].Height div 2;
+        if (mid < top) or (mid > bottom) then keep[j] := False;
+      end;
+  end;
+
+  n := 0;
+  for i := 0 to High(AWords) do
+    if keep[i] then
+    begin
+      AWords[n] := AWords[i];
+      Inc(n);
+    end;
+  SetLength(AWords, n);
+end;
+
+// -----------------------------------------------------------------------------
+
+function BuildOCRText(var AWords: TOCRWords; const AInk: TInkMask; const ANoteLines, ANoteEnds, ANoteInParen: TBooleanDynArray): String;
 var
   i, j, k, a, b, first, last, line, letters, n, it: Integer;
   sc: Double;
   ws: TStringArray;
   italic: array of Integer;
+  scores: array of Double;
   cur, all: Boolean;
-  s, lineText: String;
+  s, lineText, note: String;
+  anyNote: Boolean;
+  itHi, upLo, itMid, it2Hi, up2Lo: Double;
 begin
   Result := '';
+  DropStrayMarks(AWords);
   if Length(AWords) = 0 then Exit;
 
+  // the limits of the italic score. Small text (a DVD, lines of about 20
+  // px) leans less in pixels: upright up to 0.98, italic from 1.05 (in the
+  // 1156 entries of Rapid Fire), with the limits for larger text "♪ Yeah",
+  // "Whenever I can't see" or "La Cosa" were left upright (tester list of
+  // 31/12)
+  if OCRReadScale(AInk) > 1 then
+  begin
+    itHi := 1.045; upLo := 1.00; itMid := 1.02;
+    it2Hi := 1.06; up2Lo := 0.98; // two letters: upright up to 1.00, italic from 1.02
+  end
+  else
+  begin
+    itHi := 1.08; upLo := 1.02; itMid := 1.05;
+    it2Hi := 1.20; up2Lo := 0.95;
+  end;
+
+  scores := NIL;
+  SetLength(scores, Length(AWords));
   for i := 0 to High(AWords) do
-    FixOCRQuotes(AWords[i], AInk);
+    with AWords[i] do
+      scores[i] := ItalicScore(AInk, Left, Top, Width, Height);
+
+  // the slant of an italic word (about 12 degrees) for its quotes
+  for i := 0 to High(AWords) do
+  begin
+    if scores[i] >= itHi then
+      FixOCRQuotes(AWords[i], AInk, 0.21)
+    else
+      FixOCRQuotes(AWords[i], AInk);
+    FixOCRCase(AWords[i], AInk);
+  end;
 
   for i := 0 to High(AWords) do
     with AWords[i] do
     begin
-      sc := ItalicScore(AInk, Left, Top, Width, Height);
+      sc := scores[i];
       letters := 0;
       for j := 1 to Length(Text) do
         if Text[j] in ['A'..'Z', 'a'..'z', '0'..'9'] then Inc(letters);
@@ -1400,12 +1712,12 @@ begin
         Italic := -1
       else if letters = 2 then
       begin
-        if sc >= 1.20 then Italic := 1 else if sc <= 0.95 then Italic := 0 else Italic := -1;
+        if sc >= it2Hi then Italic := 1 else if sc <= up2Lo then Italic := 0 else Italic := -1;
       end
       else
       begin
         // upright text is up to 1.00, italic from 1.05 (bold italic) to 2
-        if sc >= 1.08 then Italic := 1 else if sc <= 1.02 then Italic := 0 else Italic := -1;
+        if sc >= itHi then Italic := 1 else if sc <= upLo then Italic := 0 else Italic := -1;
       end;
     end;
 
@@ -1424,15 +1736,44 @@ begin
     begin
       italic[j] := AWords[j].Italic;
       if italic[j] >= 0 then Continue;
+      // not across a parenthesis that closes before it or opens after it:
+      // "{\i1}(whispers){\i0} Go, go!" made "Go, go!" italic too (tester
+      // list of 31/12)
       a := -1;
       for k := j-1 downto first do
+      begin
+        if AWords[k].Text.EndsWith(')') or AWords[k].Text.EndsWith(']') then
+        begin
+          if AWords[k].Italic >= 0 then a := -2;
+          Break;
+        end;
         if AWords[k].Italic >= 0 then begin a := AWords[k].Italic; Break; end;
+        if AWords[k].Text.StartsWith('(') or AWords[k].Text.StartsWith('[') then Break;
+      end;
       b := -1;
       for k := j+1 to last do
+      begin
+        if AWords[k].Text.StartsWith('(') or AWords[k].Text.StartsWith('[') then
+        begin
+          if AWords[k].Italic >= 0 then b := -2;
+          Break;
+        end;
         if AWords[k].Italic >= 0 then begin b := AWords[k].Italic; Break; end;
-      if a < 0 then italic[j] := Max(0, b)
+        if AWords[k].Text.EndsWith(')') or AWords[k].Text.EndsWith(']') then Break;
+      end;
+      if (a = -2) or (b = -2) then
+      begin
+        // outside the parenthesis: the other side, or upright
+        if a >= 0 then italic[j] := a
+        else if b >= 0 then italic[j] := b
+        else italic[j] := 0;
+      end
+      else if a < 0 then italic[j] := Max(0, b)
       else if b < 0 then italic[j] := a
       else if a = b then italic[j] := a
+      // between an upright word and an italic one, its own score, halfway
+      // between the two limits ("of La Cosa {\i1}Nostra" was "La Cosa" upright)
+      else if scores[j] >= itMid then italic[j] := 1
       else italic[j] := 0;
     end;
 
@@ -1445,6 +1786,13 @@ begin
     for j := first to last do
       if italic[j] = 0 then all := False;
   end;
+
+  // the ♪ go outside the italic tags (♪ {\i1}text{\i0} ♪): a song all in
+  // italic was "{\i1}♪ text ♪{\i0}" (tester list of 31/12)
+  anyNote := False;
+  for j := 0 to High(ANoteLines) do
+    if ANoteLines[j] or ANoteEnds[j] then anyNote := True;
+  if anyNote then all := False;
 
   // the text, the fixes are done word by word of each line
   cur := False;
@@ -1465,15 +1813,16 @@ begin
     for j := first to last do
     begin
       s := ws[j - first];
+      note := '';
       if (j = first) and ANoteLines[line] then
       begin
         // the ♪ was erased before reading: "(" alone is the one of "(♪"
-        if s = '(' then
+        if ANoteInParen[line] and (s = '(') then
           s := '(' + MUSIC_NOTE
-        else if s.StartsWith('(') then
+        else if ANoteInParen[line] and s.StartsWith('(') then
           s := '(' + MUSIC_NOTE + ' ' + Copy(s, 2, MaxInt)
         else
-          s := MUSIC_NOTE + ' ' + s;
+          note := MUSIC_NOTE + ' ';
       end;
       if not all then
       begin
@@ -1492,20 +1841,45 @@ begin
         end;
       end;
       if j > first then lineText := lineText + ' ';
-      lineText := lineText + s;
+      // the ♪ before the tag of the first word
+      lineText := lineText + note + s;
     end;
-    // the ♪ erased at the end, before a ")" if there's one
+    // the ♪ erased at the end, before a ")" if there's one, and outside the
+    // italic (it's opened again in the next line if it goes on)
     if ANoteEnds[line] then
     begin
       if lineText.EndsWith(')') then
         Insert(' ' + MUSIC_NOTE, lineText, Length(lineText))
       else
+      begin
+        if cur then
+        begin
+          lineText := lineText + '{\i0}';
+          cur := False;
+        end;
         lineText := lineText + ' ' + MUSIC_NOTE;
+      end;
     end;
 
     if Result <> '' then Result := Result + LineEnding;
     Result := Result + lineText;
   end;
+
+  // an odd " at the end of a word in -in ("How you doin"?"): the apostrophe
+  // of the dropped g, tesseract reads it as " in small text (tester list of
+  // 31/12, Rapid Fire)
+  n := 0;
+  for j := 1 to Length(Result) do
+    if Result[j] = '"' then Inc(n);
+  if Odd(n) then
+    for j := 4 to Length(Result) do
+      if (Result[j] = '"') and (Result[j-1] = 'n') and (Result[j-2] = 'i') and
+        (Result[j-3] in ['A'..'Z', 'a'..'z']) and
+        ((j = Length(Result)) or (Result[j+1] in [' ', '?', '!', '.', ',', ';', ':', ')', '{', #10, #13])) then
+      begin
+        Result[j] := '''';
+        Break;
+      end;
 
   if all then
     Result := '{\i1}' + Result + '{\i0}'
@@ -1522,8 +1896,10 @@ var
   bmp: TBGRABitmap;
   ink: TInkMask;
   words, words2: TOCRWords;
-  notes, noteEnds: TBooleanDynArray;
+  notes, noteEnds, noteInParen: TBooleanDynArray;
   useOEM: Boolean;
+  psm: String; // 6, or 7 with a single line (see OCRLineCount)
+  sc: Double;  // the scale of the reading (see OCRReadScale)
 
   // 0 ok, 1 it didn't run, 2 it doesn't work here, 3 the language
   function RunTesseract(const AFileName: String): Integer;
@@ -1539,7 +1915,7 @@ var
     // (/usr/local/share/tessdata, /opt/homebrew/share/tessdata...) and
     // doesn't see the languages downloaded by Tero
     // --psm 6: a single block of text. With the automatic page layout
-    // short entries ("OK.", "Go!") often came back empty
+    // short entries ("OK.", "Go!") often came back empty. 7 for one line
     // --oem 1: only the LSTM engine. The traineddata of tessdata has the old
     // one too, and both together gave "I'lll", "Soam |" or "-Who"
     // tessedit_create_tsv: the words with their boxes, for italics and ♪
@@ -1547,7 +1923,7 @@ var
     params[High(params)-5] := '--tessdata-dir';
     params[High(params)-4] := TessDataFolder;
     params[High(params)-3] := '--psm';
-    params[High(params)-2] := '6';
+    params[High(params)-2] := psm;
     params[High(params)-1] := '-c';
     params[High(params)]   := 'tessedit_create_tsv=1';
     if useOEM then
@@ -1579,6 +1955,7 @@ var
 
 begin
   useOEM := True;
+  psm := '6';
   CancelProcess := False;
   if not FileExists(Tools.Tesseract) then
   begin
@@ -1636,31 +2013,35 @@ begin
         end;
 
         try
-          if not SaveInkForOCR(ink, s) then Continue;
+          // one line read as a line. Read larger (sc > 1), the small text
+          // of a DVD gave "=" for many dashes: it's read as it is
+          sc := 1;
+          if OCRLineCount(ink) = 1 then psm := '7' else psm := '6';
+          if not SaveInkForOCRAt(ink, sc, s) then Continue;
           r := RunTesseract(s);
           if r = 0 then
           begin
-            if ParseTesseractTSV(TessOutput, words) then
+            if ParseTesseractTSV(TessOutput, words, sc) then
             begin
               // with ♪ erased, read again: tesseract joins it to the next letter
-              if FindMusicNotes(ink, words, notes, noteEnds) and SaveInkForOCR(ink, s) then
+              if FindMusicNotes(ink, words, notes, noteEnds, noteInParen) and SaveInkForOCRAt(ink, sc, s) then
               begin
                 r := RunTesseract(s);
-                if (r = 0) and ParseTesseractTSV(TessOutput, words2) and (Length(words2) > 0) and
+                if (r = 0) and ParseTesseractTSV(TessOutput, words2, sc) and (Length(words2) > 0) and
                   (words2[High(words2)].Line = words[High(words)].Line) then
                   words := words2;
               end;
               // the spaces of a larger reading (see FixOCRSpaces); if it
               // fails the first reading is used as it is
-              if (r = 0) and SaveInkForOCRScaled(ink, OCR_SPACES_SCALE, s) then
+              if (r = 0) and SaveInkForOCRScaled(ink, sc * OCR_SPACES_SCALE, s) then
               begin
                 saved := TessOutput;
-                if (RunTesseract(s) = 0) and ParseTesseractTSV(TessOutput, words2, OCR_SPACES_SCALE) then
+                if (RunTesseract(s) = 0) and ParseTesseractTSV(TessOutput, words2, sc * OCR_SPACES_SCALE) then
                   FixOCRSpaces(words, words2);
                 TessOutput := saved;
               end;
               if r = 0 then
-                txt := BuildOCRText(words, ink, notes, noteEnds);
+                txt := BuildOCRText(words, ink, notes, noteEnds, noteInParen);
             end
             else
             begin
@@ -1696,6 +2077,12 @@ begin
         FSets[c]^.Text := s;
         VSTSelectNode(VST, c, True);
       end;
+
+      // the apostrophes as in the rest of the subtitle: tesseract gives some
+      // curly ones (’) in a subtitle with straight ones ("feelin’" in Rapid
+      // Fire, which has none, tester list of 31/12). At this size both look
+      // the same, the ones of the most entries are used
+      NormalizeOCRApostrophes;
     finally
       SetControlsEnabled(True);
     end;
@@ -1782,6 +2169,7 @@ var
 begin
   if VST.FocusedNode = NIL then Exit;
 
+  UpdateMemo;
   bmp := GetBitmap(VSTFocusedNode(VST));
   if bmp = NIL then
     Exit;
@@ -1822,6 +2210,72 @@ end;
 
 // -----------------------------------------------------------------------------
 
+procedure TfrmImportSUP.NormalizeOCRApostrophes;
+const
+  CURLY_R = #$E2#$80#$99; // ’
+  CURLY_L = #$E2#$80#$98; // ‘
+var
+  i, straight, curly: Integer;
+  t: String;
+begin
+  straight := 0;
+  curly := 0;
+  for i := 0 to FSets.Count-1 do
+  begin
+    t := FSets[i]^.Text;
+    Inc(straight, Length(t) - Length(StringReplace(t, '''', '', [rfReplaceAll])));
+    Inc(curly, (Length(t) - Length(StringReplace(t, CURLY_R, '', [rfReplaceAll]))) div 3);
+    Inc(curly, (Length(t) - Length(StringReplace(t, CURLY_L, '', [rfReplaceAll]))) div 3);
+  end;
+  if (curly = 0) or (straight < curly * 4) then Exit;
+
+  for i := 0 to FSets.Count-1 do
+    FSets[i]^.Text := StringReplace(StringReplace(FSets[i]^.Text, CURLY_R, '''', [rfReplaceAll]),
+      CURLY_L, '''', [rfReplaceAll]);
+  VST.Invalidate;
+  UpdateMemo;
+end;
+
+// -----------------------------------------------------------------------------
+
+// The text read of the entry selected can be corrected here, looking at its
+// image, before importing (tester list of 31/12). Not while the OCR runs, it
+// writes the texts
+
+procedure TfrmImportSUP.UpdateMemo;
+var
+  i: Integer;
+begin
+  i := -1;
+  if Assigned(VST.FocusedNode) and Assigned(FSets) and (Integer(VST.FocusedNode^.Index) < FSets.Count) then
+    i := VST.FocusedNode^.Index;
+
+  FMemoIndex := -1; // mmoTextChange doesn't write while it's filled
+  if i >= 0 then
+    mmoText.Text := StringReplace(FSets[i]^.Text, sLineBreak, LineEnding, [rfReplaceAll])
+  else
+    mmoText.Clear;
+  mmoText.Enabled := (i >= 0) and not FOCRRunning;
+  FMemoIndex := i;
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure TfrmImportSUP.mmoTextChange(Sender: TObject);
+var
+  s: String;
+begin
+  if (FMemoIndex < 0) or FOCRRunning or not Assigned(FSets) or (FMemoIndex >= FSets.Count) then Exit;
+  s := StringReplace(mmoText.Text, LineEnding, sLineBreak, [rfReplaceAll]);
+  // the last line break of the memo isn't a line
+  while s.EndsWith(sLineBreak) do
+    SetLength(s, Length(s) - Length(sLineBreak));
+  FSets[FMemoIndex]^.Text := s;
+  VST.Invalidate;
+end;
+
+// -----------------------------------------------------------------------------
+
 procedure TfrmImportSUP.CheckButtons;
 begin
   btnImport.Enabled := VST.RootNodeCount > 0;
@@ -1843,6 +2297,8 @@ begin
   cboLanguage.Enabled := AValue;
   btnLanguage.Enabled := AValue;
   prbProgress.Visible := not AValue;
+  FOCRRunning := not AValue;
+  UpdateMemo;
 
   if AValue then
   begin
