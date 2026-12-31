@@ -46,6 +46,8 @@ uses
 type
   TMacWindowPath = class
     procedure FormVisibleChanged(Sender: TObject; AForm: TCustomForm);
+    procedure ActiveFormChanged(Sender: TObject; AForm: TCustomForm);
+    procedure ClearAsync(Data: PtrInt);
   end;
 
 var
@@ -53,17 +55,55 @@ var
 
 // -----------------------------------------------------------------------------
 
-procedure TMacWindowPath.FormVisibleChanged(Sender: TObject; AForm: TCustomForm);
+procedure ClearPath(const AForm: TCustomForm);
 var
   win: NSWindow;
 begin
-  if (AForm = NIL) or not AForm.Visible or not AForm.HandleAllocated or
-    (AForm = Application.MainForm) then Exit;
+  if (AForm = NIL) or (AForm = Application.MainForm) or
+    not AForm.HandleAllocated then Exit;
   try
     win := NSView(AForm.Handle).window;
-    if Assigned(win) then win.setRepresentedURL(NIL);
+    if Assigned(win) and Assigned(win.representedURL) then
+      win.setRepresentedURL(NIL);
   except
   end;
+end;
+
+// -----------------------------------------------------------------------------
+
+// Visible changes before LCL creates the window of a form shown for the first
+// time (its handle didn't exist yet, so the path stayed: tester list of
+// 31/12), and LCL Cocoa sets the path again when the border style or icons
+// change. So it's cleared again once the window is there, and every time a
+// window becomes the active one.
+
+procedure TMacWindowPath.FormVisibleChanged(Sender: TObject; AForm: TCustomForm);
+begin
+  if (AForm = NIL) or not AForm.Visible or (AForm = Application.MainForm) then Exit;
+  ClearPath(AForm);
+  Application.QueueAsyncCall(@ClearAsync, PtrInt(AForm));
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure TMacWindowPath.ActiveFormChanged(Sender: TObject; AForm: TCustomForm);
+begin
+  ClearPath(AForm);
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure TMacWindowPath.ClearAsync(Data: PtrInt);
+var
+  i: Integer;
+begin
+  // the form may have been closed and freed meanwhile
+  for i := 0 to Screen.CustomFormCount-1 do
+    if PtrInt(Screen.CustomForms[i]) = Data then
+    begin
+      ClearPath(Screen.CustomForms[i]);
+      Break;
+    end;
 end;
 
 // -----------------------------------------------------------------------------
@@ -73,6 +113,7 @@ begin
   if Fix <> NIL then Exit;
   Fix := TMacWindowPath.Create;
   Screen.AddHandlerFormVisibleChanged(@Fix.FormVisibleChanged);
+  Screen.AddHandlerActiveFormChanged(@Fix.ActiveFormChanged);
 end;
 
 // -----------------------------------------------------------------------------
@@ -81,7 +122,11 @@ finalization
   if Fix <> NIL then
   begin
     if Screen <> NIL then
+    begin
       Screen.RemoveHandlerFormVisibleChanged(@Fix.FormVisibleChanged);
+      Screen.RemoveHandlerActiveFormChanged(@Fix.ActiveFormChanged);
+    end;
+    if Application <> NIL then Application.RemoveAsyncCalls(Fix);
     Fix.Free;
   end;
 
