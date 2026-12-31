@@ -1,4 +1,15 @@
 1.0.2.4 (??.12.2026)
+- fixed: Frame steps of an audio file with a cover (mp3, m4a...) were of a whole second (mpv gives the cover 1 FPS); now at the FPS of the project
+- fixed: Play and the other video actions were disabled after importing (OCR of a track, plain text) with the video already open
+- fixed: Stream extractor: Extract only looked at the last track (a track that failed said nothing) and was enabled with no track ticked
+- fixed: [macOS] The note icon of the entries in the timeline was a "?" (the glyph is not in the fonts of macOS); now it's drawn
+- fixed: The SMPTE mode did not follow the FPS chosen for a new project or in the input FPS of the toolbar ("23.976 FPS/SMPTE" under the video at 25, and none at 23.976), until the file was saved and opened again
+- fixed: OCR (SUP / DVD / hardcoded): musical notes were put inside the italics; now outside, also before a "(" (♪ {\i1}(...){\i0})
+- fixed: OCR: italics of a word in doubt went over a parenthesis (Cop killer. {\i1}(whispers){\i0} Go, go!), and lyrics in italics were sometimes left upright
+- fixed: OCR: a straight apostrophe read as " (How you doin"?), and a straight ' in italics turned into ’
+- fixed: OCR: an accent of the line below (LÍDER) was read as a dash at the start of the line above (— CUENTALA LUCHA)
+- fixed: OCR of small text (DVD): one line was read as several ("I'm | a | co | p | !"), the italics of short words and of songs ("♪ Yeah", "La Cosa Nostra") were left upright, and "Ow!" was "ow!"
+- fixed: OCR: curly apostrophes (’) among the straight ones of the subtitle ("feelin’" in a subtitle without any): the ones of the most entries are used
 - fixed: [macOS] Right-clicking (or Cmd+clicking) the title of any window showed the path of the app, and choosing it did nothing; now only the main window has it (the path of the open project or subtitle)
 - fixed: Frame steps in MPEG videos (.dat of a VCD, .mpg, .vob, .ts, .m2ts, .m2v) only changed the picture every 12 or 13 frames
 - fixed: An audio file was stepped frame by frame (and shown) at 23.976 FPS whatever the FPS of the project
@@ -361,6 +372,9 @@
 - improved: The entry selected in the list is selected in the timeline too (with only one selected)
 - improved: The hint of an entry shows its note under a line and with a title, apart from the validation errors
 - improved: Show thumbnails in the View menu and the menu of the timeline; they are hidden when the shot change preview over its line is on
+- improved: Import Blu-ray SUP / DVD (OCR): the text of the entry selected can be corrected below the list, looking at its image, before importing
+- improved: Hardcoded subtitles (OCR): a custom search area (top, bottom, left and right, in % of the frame); dim text (gray, as in SD transfers) is now found with a lower Text brightness (from 70)
+- improved: [macOS] The installer keeps the spell checking dictionaries installed before chosen (it chose only the one of the system language again)
 - added: Choose the audio channel (all mixed, left, right or center) for the waveform and for Audio to text, e.g. the dialogue of a 5.1 #408
 - added: Translate with a language model: OpenAI, Ollama (local) or any server with the OpenAI API, in groups of entries for context, keeping tags, line breaks and the characters per line #328
 - added: Audio to text can separate the voice from the music first with Demucs (installed apart, "pip install demucs")
