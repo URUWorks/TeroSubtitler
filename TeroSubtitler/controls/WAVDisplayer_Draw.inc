@@ -601,10 +601,9 @@ procedure TUWWaveformDisplayer.DrawSubtitleItem(const ABitmap: {$IFDEF USEBGRABI
       Font.Style := [fsBold];
       {$IFDEF USEBGRABITMAP}Font.BGRAColor{$ELSE}Font.Color{$ENDIF} := CustomColors.Text;
       FTS.Layout := ALayout;
-      if N <> '' then
-        DoTextRect(ABitmap, R, R.Left, R.Top, S + sLineBreak + sLineBreak + '🗭', FTS)
-      else
-        DoTextRect(ABitmap, R, R.Left, R.Top, S, FTS);
+      // the note icon is drawn apart (DrawNoteIcon): the glyph used before
+      // (U+1F5ED) is not in the fonts of macOS and showed a "?" box
+      DoTextRect(ABitmap, R, R.Left, R.Top, S, FTS);
     end;
   end;
 
@@ -637,6 +636,49 @@ var
     Edges[EdgeCount].W     := AW;
     Edges[EdgeCount].Start := AStart;
     Inc(EdgeCount);
+  end;
+
+  // a speech bubble below the text of an entry with notes, on the second line
+  // after the last line of the text (where the glyph was), drawn with shapes
+  // to look the same on every system
+  procedure DrawNoteIcon(const R: TRect; const ALines: Integer);
+  var
+    W, H, X, Y, T : Integer;
+    {$IFDEF USEBGRABITMAP}
+    P : array[0..2] of TPointF;
+    {$ELSE}
+    P : array[0..2] of TPoint;
+    {$ENDIF}
+  begin
+    H := Max(6, LineH * 2 div 3);
+    W := H * 4 div 3;
+    T := Max(2, H div 4); // tail
+    Y := R.Top + (ALines + 1) * LineH + (LineH - H - T) div 2;
+    if Y + H + T > R.Bottom then Exit;
+    case FTS.Alignment of
+      taCenter       : X := R.Left + (R.Width - W) div 2;
+      taRightJustify : X := R.Right - W;
+    else
+      X := R.Left;
+    end;
+    if (X < R.Left) or (X + W > R.Right) then Exit;
+
+    {$IFDEF USEBGRABITMAP}
+    ABitmap.FillRoundRectAntialias(X, Y, X + W, Y + H, H / 3, H / 3, CustomColors.Text);
+    P[0] := PointF(X + W / 4, Y + H - 1);
+    P[1] := PointF(X + W / 4 + T * 1.5, Y + H - 1);
+    P[2] := PointF(X + W / 4, Y + H + T);
+    ABitmap.FillPolyAntialias(P, CustomColors.Text);
+    {$ELSE}
+    ABitmap.Canvas.Brush.Style := bsSolid;
+    ABitmap.Canvas.Brush.Color := CustomColors.Text;
+    ABitmap.Canvas.Pen.Color   := CustomColors.Text;
+    ABitmap.Canvas.RoundRect(X, Y, X + W, Y + H, H * 2 div 3, H * 2 div 3);
+    P[0] := Point(X + W div 4, Y + H - 1);
+    P[1] := Point(X + W div 4 + T * 3 div 2, Y + H - 1);
+    P[2] := Point(X + W div 4, Y + H + T);
+    ABitmap.Canvas.Polygon(P);
+    {$ENDIF}
   end;
 
 begin
@@ -769,7 +811,6 @@ begin
 
             s := RemoveTSTags(FSubtitles.ItemPointer[i]^.Text);
             _TextOut(CustomDrawRect, s, FSubtitles.ItemPointer[i]^.Notes, tlTop);
-            FTS.Alignment := taLeftJustify;
 
             // lines used by the text (and the note icon, two more), the
             // "#index  duration" line is drawn at the bottom only if it fits
@@ -777,7 +818,12 @@ begin
             TextLines := 1;
             for c := 1 to Length(s) do
               if s[c] = #10 then Inc(TextLines);
-            if FSubtitles.ItemPointer[i]^.Notes <> '' then Inc(TextLines, 2);
+            if FSubtitles.ItemPointer[i]^.Notes <> '' then
+            begin
+              DrawNoteIcon(CustomDrawRect, TextLines);
+              Inc(TextLines, 2);
+            end;
+            FTS.Alignment := taLeftJustify;
 
             if (CustomDrawRect.Height > (FTimeLineHeight*2)) and ((TextLines+1) * LineH <= CustomDrawRect.Height) then
             begin
