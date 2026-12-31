@@ -1,12 +1,12 @@
 object frmVideoOCR: TfrmVideoOCR
   Left = 250
-  Height = 440
+  Height = 474
   Top = 120
   Width = 640
   BorderIcons = []
   BorderStyle = bsSingle
   Caption = 'Hardcoded subtitles (OCR)'
-  ClientHeight = 440
+  ClientHeight = 474
   ClientWidth = 640
   DesignTimePPI = 96
   Position = poMainFormCenter
@@ -96,24 +96,117 @@ object frmVideoOCR: TfrmVideoOCR
     ItemHeight = 15
     Style = csDropDownList
     TabOrder = 2
-    OnChange = SettingsChange
+    OnChange = AreaChange
+  end
+  object lblCustomArea: TLabel
+    AnchorSideTop.Control = spnAreaTop
+    AnchorSideTop.Side = asrCenter
+    Left = 10
+    Height = 15
+    Top = 280
+    Width = 60
+    Caption = 'Area (%):'
+  end
+  object lblAreaTop: TLabel
+    AnchorSideTop.Control = spnAreaTop
+    AnchorSideTop.Side = asrCenter
+    Left = 180
+    Height = 15
+    Top = 280
+    Width = 44
+    Alignment = taRightJustify
+    AutoSize = False
+    Caption = 'Top'
+  end
+  object spnAreaTop: TSpinEdit
+    Left = 226
+    Height = 23
+    Top = 276
+    Width = 58
+    MaxValue = 100
+    TabOrder = 8
+    Value = 67
+    OnChange = CustomAreaChange
+  end
+  object lblAreaBottom: TLabel
+    AnchorSideTop.Control = spnAreaBottom
+    AnchorSideTop.Side = asrCenter
+    Left = 290
+    Height = 15
+    Top = 280
+    Width = 44
+    Alignment = taRightJustify
+    AutoSize = False
+    Caption = 'Bottom'
+  end
+  object spnAreaBottom: TSpinEdit
+    Left = 336
+    Height = 23
+    Top = 276
+    Width = 58
+    MaxValue = 100
+    TabOrder = 9
+    Value = 100
+    OnChange = CustomAreaChange
+  end
+  object lblAreaLeft: TLabel
+    AnchorSideTop.Control = spnAreaLeft
+    AnchorSideTop.Side = asrCenter
+    Left = 400
+    Height = 15
+    Top = 280
+    Width = 44
+    Alignment = taRightJustify
+    AutoSize = False
+    Caption = 'Left'
+  end
+  object spnAreaLeft: TSpinEdit
+    Left = 446
+    Height = 23
+    Top = 276
+    Width = 58
+    MaxValue = 100
+    TabOrder = 10
+    Value = 0
+    OnChange = CustomAreaChange
+  end
+  object lblAreaRight: TLabel
+    AnchorSideTop.Control = spnAreaRight
+    AnchorSideTop.Side = asrCenter
+    Left = 510
+    Height = 15
+    Top = 280
+    Width = 44
+    Alignment = taRightJustify
+    AutoSize = False
+    Caption = 'Right'
+  end
+  object spnAreaRight: TSpinEdit
+    Left = 556
+    Height = 23
+    Top = 276
+    Width = 58
+    MaxValue = 100
+    TabOrder = 11
+    Value = 100
+    OnChange = CustomAreaChange
   end
   object lblBrightness: TLabel
     AnchorSideTop.Control = spnBrightness
     AnchorSideTop.Side = asrCenter
     Left = 10
     Height = 15
-    Top = 280
+    Top = 314
     Width = 91
     Caption = 'Text brightness:'
   end
   object spnBrightness: TSpinEdit
     Left = 180
     Height = 23
-    Top = 276
+    Top = 310
     Width = 90
     MaxValue = 250
-    MinValue = 100
+    MinValue = 70
     TabOrder = 3
     Value = 190
     OnChange = SettingsChange
@@ -123,14 +216,14 @@ object frmVideoOCR: TfrmVideoOCR
     AnchorSideTop.Side = asrCenter
     Left = 10
     Height = 15
-    Top = 314
+    Top = 348
     Width = 45
     Caption = 'Analyze:'
   end
   object cboStep: TComboBox
     Left = 180
     Height = 23
-    Top = 310
+    Top = 344
     Width = 260
     ItemHeight = 15
     Style = csDropDownList
@@ -139,7 +232,7 @@ object frmVideoOCR: TfrmVideoOCR
   object lblHint: TLabel
     Left = 10
     Height = 34
-    Top = 344
+    Top = 378
     Width = 620
     Anchors = [akTop, akLeft, akRight]
     AutoSize = False
@@ -151,7 +244,7 @@ object frmVideoOCR: TfrmVideoOCR
     AnchorSideTop.Side = asrCenter
     Left = 10
     Height = 20
-    Top = 404
+    Top = 438
     Width = 380
     Anchors = [akTop, akLeft, akRight]
     TabOrder = 7
@@ -162,7 +255,7 @@ object frmVideoOCR: TfrmVideoOCR
     AnchorSideRight.Control = btnClose
     Left = 400
     Height = 32
-    Top = 398
+    Top = 432
     Width = 110
     Anchors = [akTop, akRight]
     BorderSpacing.Right = 10
@@ -178,7 +271,7 @@ object frmVideoOCR: TfrmVideoOCR
     AnchorSideBottom.Side = asrBottom
     Left = 520
     Height = 32
-    Top = 398
+    Top = 432
     Width = 110
     Anchors = [akRight, akBottom]
     BorderSpacing.Right = 10

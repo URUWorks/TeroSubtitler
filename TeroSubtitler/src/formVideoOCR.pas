@@ -39,6 +39,15 @@ type
     cboStep: TComboBox;
     imgPreview: TImage;
     lblArea: TLabel;
+    lblCustomArea: TLabel;
+    lblAreaTop: TLabel;
+    lblAreaBottom: TLabel;
+    lblAreaLeft: TLabel;
+    lblAreaRight: TLabel;
+    spnAreaTop: TSpinEdit;
+    spnAreaBottom: TSpinEdit;
+    spnAreaLeft: TSpinEdit;
+    spnAreaRight: TSpinEdit;
     lblBrightness: TLabel;
     lblHint: TLabel;
     lblPosition: TLabel;
@@ -57,6 +66,8 @@ type
     procedure FormCreate(Sender: TObject);
     procedure FormShow(Sender: TObject);
     procedure SettingsChange(Sender: TObject);
+    procedure AreaChange(Sender: TObject);
+    procedure CustomAreaChange(Sender: TObject);
     procedure tmrPreviewTimer(Sender: TObject);
     procedure trbPositionChange(Sender: TObject);
   private
@@ -68,9 +79,13 @@ type
     FFrame       : TBytes;  // the area of the frame shown, in gray
     FFrameTime   : Int64;   // its time, -1 none
     FFrameArea   : TVideoOCRArea;
+    FFrameRect   : TVideoOCRRect; // its custom area
+    FSettingArea : Boolean;       // the edits of the area are being filled
     FScanning    : Boolean;
     FCancel      : Boolean;
     FPreview     : TBGRABitmap; // shown, imgPreview uses its memory on Windows
+    procedure ShowAreaRect;
+    function GetCustomRect: TVideoOCRRect;
     function GetSettings: TVideoOCRSettings;
     procedure UpdatePreview(const AGrab: Boolean);
     procedure DoProgress(const APosition, AMax: Integer; var ACancel: Boolean);
@@ -99,6 +114,7 @@ uses
 var
   // the last settings, while Tero is open
   LastArea       : TVideoOCRArea = voaBottomThird;
+  LastCustom     : TVideoOCRRect = (Left: 0; Top: 67; Right: 100; Bottom: 100);
   LastBrightness : Integer = 190;
   LastStep       : Integer = 0; // index of cboStep
 
@@ -121,8 +137,12 @@ begin
   cboArea.Items.Add(lngVideoOCRBottomHalf);
   cboArea.Items.Add(lngVideoOCRTopThird);
   cboArea.Items.Add(lngVideoOCRWholeFrame);
+  cboArea.Items.Add(lngVideoOCRCustomArea);
   cboArea.Items.EndUpdate;
   cboArea.ItemIndex := Ord(LastArea);
+  // the area of the list in the edits (the custom one, the last used)
+  FSettingArea := False;
+  ShowAreaRect;
 
   cboStep.Items.BeginUpdate;
   cboStep.Items.Add(lngVideoOCREveryFrame);
@@ -177,6 +197,7 @@ end;
 procedure TfrmVideoOCR.FormClose(Sender: TObject; var CloseAction: TCloseAction);
 begin
   LastArea       := TVideoOCRArea(Max(0, cboArea.ItemIndex));
+  if LastArea = voaCustom then LastCustom := GetCustomRect;
   LastBrightness := spnBrightness.Value;
   LastStep       := Max(0, cboStep.ItemIndex);
   tmrPreview.Enabled := False;
@@ -191,6 +212,7 @@ end;
 function TfrmVideoOCR.GetSettings: TVideoOCRSettings;
 begin
   Result.Area       := TVideoOCRArea(EnsureRange(cboArea.ItemIndex, 0, Ord(High(TVideoOCRArea))));
+  Result.Custom     := GetCustomRect;
   Result.Brightness := spnBrightness.Value;
   Result.Step       := Steps[EnsureRange(cboStep.ItemIndex, 0, High(Steps))];
 end;
@@ -215,12 +237,75 @@ end;
 
 // -----------------------------------------------------------------------------
 
+// More customisable area (tester list of 31/12): the edges of the area, in %
+// of the frame. Choosing an area of the list shows its edges; changing an
+// edge makes it a custom area (Custom), remembered while Tero is open
+
+function TfrmVideoOCR.GetCustomRect: TVideoOCRRect;
+begin
+  Result.Top    := spnAreaTop.Value;
+  Result.Bottom := spnAreaBottom.Value;
+  Result.Left   := spnAreaLeft.Value;
+  Result.Right  := spnAreaRight.Value;
+  Result := VideoOCRValidRect(Result);
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure TfrmVideoOCR.ShowAreaRect;
+var
+  r: TVideoOCRRect;
+begin
+  r.Left := 0;
+  r.Right := 100;
+  r.Top := 0;
+  r.Bottom := 100;
+  case TVideoOCRArea(EnsureRange(cboArea.ItemIndex, 0, Ord(High(TVideoOCRArea)))) of
+    voaBottomQuarter : r.Top := 75;
+    voaBottomThird   : r.Top := 67;
+    voaBottomHalf    : r.Top := 50;
+    voaTopThird      : r.Bottom := 33;
+    voaCustom        : r := LastCustom;
+  end;
+  FSettingArea := True;
+  try
+    spnAreaTop.Value    := r.Top;
+    spnAreaBottom.Value := r.Bottom;
+    spnAreaLeft.Value   := r.Left;
+    spnAreaRight.Value  := r.Right;
+  finally
+    FSettingArea := False;
+  end;
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure TfrmVideoOCR.AreaChange(Sender: TObject);
+begin
+  ShowAreaRect;
+  SettingsChange(Sender);
+end;
+
+// -----------------------------------------------------------------------------
+
+procedure TfrmVideoOCR.CustomAreaChange(Sender: TObject);
+begin
+  if FSettingArea then Exit;
+  if cboArea.ItemIndex <> Ord(voaCustom) then
+    cboArea.ItemIndex := Ord(voaCustom);
+  LastCustom := GetCustomRect;
+  SettingsChange(Sender);
+end;
+
+// -----------------------------------------------------------------------------
+
 procedure TfrmVideoOCR.tmrPreviewTimer(Sender: TObject);
 begin
   tmrPreview.Enabled := False;
   if FScanning then Exit;
   // the frame is read again only when the time or the area changed
-  UpdatePreview((FFrameTime <> trbPosition.Position * 100) or (FFrameArea <> GetSettings.Area));
+  UpdatePreview((FFrameTime <> trbPosition.Position * 100) or (FFrameArea <> GetSettings.Area) or
+    ((FFrameArea = voaCustom) and not SameVideoOCRRect(FFrameRect, GetSettings.Custom)));
 end;
 
 // -----------------------------------------------------------------------------
@@ -236,13 +321,14 @@ var
   g: Byte;
 begin
   s := GetSettings;
-  geo := VideoOCRGeometry(FVideoWidth, FVideoHeight, s.Area);
+  geo := VideoOCRGeometry(FVideoWidth, FVideoHeight, s.Area, s.Custom);
 
   if AGrab then
   begin
     FFrame := NIL;
     FFrameTime := trbPosition.Position * 100;
     FFrameArea := s.Area;
+    FFrameRect := s.Custom;
     Screen.BeginWaitCursor;
     try
       if not VideoOCRGrabFrame(Tools.FFmpeg, FFileName, geo, s.Area, FFrameTime, FFrame) then
@@ -312,6 +398,10 @@ begin
   SetMainMenuBusy(AValue); // see procWorkspace
   btnScan.Enabled       := not AValue;
   cboArea.Enabled       := not AValue;
+  spnAreaTop.Enabled    := not AValue;
+  spnAreaBottom.Enabled := not AValue;
+  spnAreaLeft.Enabled   := not AValue;
+  spnAreaRight.Enabled  := not AValue;
   cboStep.Enabled       := not AValue;
   spnBrightness.Enabled := not AValue;
   trbPosition.Enabled   := not AValue;
@@ -379,7 +469,7 @@ begin
 
   // opened in the OCR window after this one (ShowVideoOCR)
   VideoOCRFound := items;
-  VideoOCRFoundGeometry := VideoOCRGeometry(FVideoWidth, FVideoHeight, s.Area);
+  VideoOCRFoundGeometry := VideoOCRGeometry(FVideoWidth, FVideoHeight, s.Area, s.Custom);
   Close;
 end;
 
