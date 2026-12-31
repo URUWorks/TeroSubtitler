@@ -931,7 +931,7 @@ jobs:
               --install-location /Applications "$pkgs/$v.pkg"
           done
 
-          dics_outline=""; dics_choices=""; dics_refs=""
+          dics_outline=""; dics_choices=""; dics_refs=""; dics_names=""
           for f in "$bin"/Dictionaries/*.dic; do
             name="$(basename "$f" .dic)"
             id="dic_$(echo "$name" | tr -c 'A-Za-z0-9_\n' '_')"
@@ -942,8 +942,9 @@ jobs:
             pkgbuild --root "$root" --identifier "com.uruworks.tero.$id" --version "$version" \
               --install-location "/Library/Application Support/Tero Subtitler/Dictionaries" "$pkgs/$id.pkg"
             dics_outline+="<line choice=\"$id\"/>"
-            dics_choices+="<choice id=\"$id\" title=\"$name\" start_selected=\"isLanguage('$name')\"><pkg-ref id=\"com.uruworks.tero.$id\"/></choice>"
+            dics_choices+="<choice id=\"$id\" title=\"$name\" start_selected=\"isChosen('$name')\"><pkg-ref id=\"com.uruworks.tero.$id\"/></choice>"
             dics_refs+="<pkg-ref id=\"com.uruworks.tero.$id\">$id.pkg</pkg-ref>"
+            dics_names+="'$name',"
           done
 
           cat > "$pkgs/distribution.xml" <<EOF
@@ -965,6 +966,17 @@ jobs:
                 var def = { bg: 'bg_BG', en: 'en_US', es: 'es_UY', it: 'it_IT', ko: 'ko_KR', pt: 'pt_BR', ru: 'ru_RU' };
                 return name == (def[l.split('_')[0]] || 'en_US');
               }
+              // the dictionaries installed before stay chosen (tester list of 31/12:
+              // a new nightly chose only the one of the system language again). The
+              // first time, or with none installed, the one of the system language
+              var dicsFolder = '/Library/Application Support/Tero Subtitler/Dictionaries/';
+              var dicsNames = [$dics_names];
+              function isInstalled(name) { return system.files.fileExistsAtPath(dicsFolder + name + '.dic'); }
+              function anyInstalled() {
+                for (var i = 0; i < dicsNames.length; i++) if (isInstalled(dicsNames[i])) return true;
+                return false;
+              }
+              function isChosen(name) { return anyInstalled() ? isInstalled(name) : isLanguage(name); }
             ]]></script>
             <choices-outline>
               <line choice="universal"/>
