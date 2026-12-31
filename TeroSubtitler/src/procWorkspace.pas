@@ -905,7 +905,11 @@ begin
          begin
            Enabled := False;
 
-           if AValue and MPVOptions.KeepVideoOpen then
+           // a media already loaded too (not only with Keep video open):
+           // importing with the OCR, plain text or an entry from the timeline
+           // enable the work area when the video is already playing, and its
+           // actions (Play...) were left disabled (tester list of 31/12)
+           if AValue and (MPVOptions.KeepVideoOpen or (MPV.Core.GetMediaLenInMs > 0)) then
            begin
              if ((Tag and TAG_ACTION_VIDEO) = TAG_ACTION_VIDEO) and MPV.Core.Initialized then
                Enabled := True;
