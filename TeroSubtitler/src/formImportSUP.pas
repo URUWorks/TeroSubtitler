@@ -454,6 +454,11 @@ begin
       if IsOnTop(i) then Item.VAlign := svaTop;
       InsertSubtitle(0, Item, i = 0, i = 0);
     end;
+    // the errors of the texts too (CPL, CPS...), as when a file is opened:
+    // InsertSubtitle only checks the times, and a line over the CPL had no
+    // red in the CPL column, but Fix subtitles found it (tester list of 31/12)
+    DoAutoCheckErrors;
+    UpdateValues(True);
 
     Close;
   end;
