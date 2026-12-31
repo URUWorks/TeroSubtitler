@@ -37,10 +37,17 @@ uses
 type
 
   // where the subtitles are searched
-  TVideoOCRArea = (voaBottomQuarter, voaBottomThird, voaBottomHalf, voaTopThird, voaWholeFrame);
+  TVideoOCRArea = (voaBottomQuarter, voaBottomThird, voaBottomHalf, voaTopThird, voaWholeFrame, voaCustom);
+
+  // voaCustom: the edges of the area, in % of the frame (from its top and
+  // from its left)
+  TVideoOCRRect = record
+    Left, Top, Right, Bottom: Integer;
+  end;
 
   TVideoOCRSettings = record
     Area       : TVideoOCRArea;
+    Custom     : TVideoOCRRect; // voaCustom
     Brightness : Integer; // the minimum luma of the text, 0..255
     Step       : Integer; // one of every Step frames is analyzed (1, 2, 4)
   end;
@@ -52,6 +59,8 @@ type
     Height,
     Top,                // of the area, in the scaled frame
     FrameHeight : Integer; // the scaled frame
+    Left,               // of the area, in the scaled frame (voaCustom)
+    FrameWidth  : Integer;
   end;
 
   // a subtitle found: its times and its text, one bit per pixel
@@ -96,7 +105,11 @@ const
   VIDEOOCR_CELL      = 8;    // the frames are compared in cells of 8x8 px
 
 // the area of the frame analyzed, at the analysis scale
-function VideoOCRGeometry(const AVideoWidth, AVideoHeight: Integer; const AArea: TVideoOCRArea): TVideoOCRGeometry;
+function VideoOCRGeometry(const AVideoWidth, AVideoHeight: Integer; const AArea: TVideoOCRArea): TVideoOCRGeometry; overload;
+function VideoOCRGeometry(const AVideoWidth, AVideoHeight: Integer; const AArea: TVideoOCRArea; const ACustom: TVideoOCRRect): TVideoOCRGeometry; overload;
+// the custom area kept inside the frame, at least 5% high and wide
+function VideoOCRValidRect(const ARect: TVideoOCRRect): TVideoOCRRect;
+function SameVideoOCRRect(const A, B: TVideoOCRRect): Boolean;
 
 // the rate given to the fps filter of ffmpeg: "24000/1001" for 23.976...
 function VideoOCRRateStr(const AFPS: Double; const AStep: Integer): String;
@@ -215,15 +228,58 @@ end;
 
 // -----------------------------------------------------------------------------
 
+function VideoOCRValidRect(const ARect: TVideoOCRRect): TVideoOCRRect;
+const
+  MIN_SIZE = 5;
+begin
+  Result.Left   := EnsureRange(ARect.Left, 0, 100 - MIN_SIZE);
+  Result.Top    := EnsureRange(ARect.Top, 0, 100 - MIN_SIZE);
+  Result.Right  := EnsureRange(ARect.Right, Result.Left + MIN_SIZE, 100);
+  Result.Bottom := EnsureRange(ARect.Bottom, Result.Top + MIN_SIZE, 100);
+end;
+
+// -----------------------------------------------------------------------------
+
+function SameVideoOCRRect(const A, B: TVideoOCRRect): Boolean;
+begin
+  Result := (A.Left = B.Left) and (A.Top = B.Top) and (A.Right = B.Right) and (A.Bottom = B.Bottom);
+end;
+
+// -----------------------------------------------------------------------------
+
 function VideoOCRGeometry(const AVideoWidth, AVideoHeight: Integer; const AArea: TVideoOCRArea): TVideoOCRGeometry;
 var
+  r: TVideoOCRRect;
+begin
+  r.Left := 0; r.Top := 0; r.Right := 100; r.Bottom := 100;
+  Result := VideoOCRGeometry(AVideoWidth, AVideoHeight, AArea, r);
+end;
+
+// -----------------------------------------------------------------------------
+
+function VideoOCRGeometry(const AVideoWidth, AVideoHeight: Integer; const AArea: TVideoOCRArea; const ACustom: TVideoOCRRect): TVideoOCRGeometry;
+var
   w, h: Integer;
+  r: TVideoOCRRect;
 begin
   w := Max(2, AVideoWidth);
   h := Max(2, AVideoHeight);
   // even sizes, some ffmpeg filters want them
   Result.Width       := Min(w, VIDEOOCR_MAX_WIDTH) and not 1;
   Result.FrameHeight := Max(2, Round(h * Result.Width / w)) and not 1;
+  Result.FrameWidth  := Result.Width;
+  Result.Left        := 0;
+
+  if AArea = voaCustom then
+  begin
+    // the scaled frame is cut (scale, then crop): exact, in even pixels
+    r := VideoOCRValidRect(ACustom);
+    Result.Left   := (Result.FrameWidth * r.Left div 100) and not 1;
+    Result.Top    := (Result.FrameHeight * r.Top div 100) and not 1;
+    Result.Width  := Max(2, Min(Result.FrameWidth * r.Right div 100, Result.FrameWidth) - Result.Left) and not 1;
+    Result.Height := Max(2, Min(Result.FrameHeight * r.Bottom div 100, Result.FrameHeight) - Result.Top) and not 1;
+    Exit;
+  end;
 
   case AArea of
     voaBottomQuarter : Result.Height := Result.FrameHeight div 4;
@@ -276,6 +332,10 @@ begin
     voaBottomThird   : crop := 'crop=iw:ih/3:0:ih-ih/3';
     voaBottomHalf    : crop := 'crop=iw:ih/2:0:ih-ih/2';
     voaTopThird      : crop := 'crop=iw:ih/3:0:0';
+    // the frame at the size of the scan, then the area (the scale after it
+    // has the same size, it does nothing)
+    voaCustom        : crop := Format('scale=%d:%d:flags=bilinear,crop=%d:%d:%d:%d',
+      [AGeometry.FrameWidth, AGeometry.FrameHeight, AGeometry.Width, AGeometry.Height, AGeometry.Left, AGeometry.Top]);
   else
     crop := 'null';
   end;
@@ -301,11 +361,15 @@ begin
   FW := AWidth;
   FH := AHeight;
   FBright := EnsureRange(ABrightness, 1, 255);
-  // the border: clearly darker than the text
-  FDark := EnsureRange(ABrightness - 100, 0, 110);
+  // the border: clearly darker than the text. With a dim text (a gray of
+  // 120 to 140, Fist of Legend, tester list of 31/12) the border was only the
+  // pure black (brightness 100 - 100): now at least 45% of the brightness
+  // (the same as before from 180 up)
+  FDark := EnsureRange(Max(ABrightness - 100, ABrightness * 45 div 100), 0, 110);
   // how far the border can be from the edge of a letter (the antialiasing
-  // and the blur of the compression between them)
-  FRadius := Max(2, Round(AWidth / 400));
+  // and the blur of the compression between them). 3 pixels at least: in a
+  // SD video the blur from the text to the border is 3 pixels wide
+  FRadius := Max(3, Round(AWidth / 400));
   FMaxH := Max(8, Round(AFrameHeight * 0.15));
   SetLength(FNear, FW * FH);
   SetLength(FRowCount, FW);
@@ -913,7 +977,7 @@ begin
   else if Abs(fps - 30000/1001) < 0.005 then frameMs := Max(1, ASettings.Step) * 1001 / 30
   else if Abs(fps - 60000/1001) < 0.005 then frameMs := Max(1, ASettings.Step) * 1001 / 60;
 
-  geo := VideoOCRGeometry(AVideoWidth, AVideoHeight, ASettings.Area);
+  geo := VideoOCRGeometry(AVideoWidth, AVideoHeight, ASettings.Area, ASettings.Custom);
   frameSize := geo.Width * geo.Height;
   SetLength(frame, frameSize);
   if ADurationMs > 0 then
