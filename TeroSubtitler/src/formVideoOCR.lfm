@@ -206,7 +206,7 @@ object frmVideoOCR: TfrmVideoOCR
     Top = 310
     Width = 90
     MaxValue = 250
-    MinValue = 70
+    MinValue = 40
     TabOrder = 3
     Value = 190
     OnChange = SettingsChange
