@@ -1,15 +1,23 @@
-1.0.2.4 (??.12.2026)
+1.0.2.4 (??.01.2027)
 - fixed: Frame steps of an audio file with a cover (mp3, m4a...) were of a whole second (mpv gives the cover 1 FPS); now at the FPS of the project
+- fixed: Shift times and Set delay with the selected entries put them over the next or previous entries; now they stop at the minimum pause of the convention, as in the timeline (Alt/Option: no limit)
+- fixed: [macOS] The path menu of the title (right-click or Cmd+click) still showed in the dialogs opened for the first time
 - fixed: Play and the other video actions were disabled after importing (OCR of a track, plain text) with the video already open
 - fixed: Stream extractor: Extract only looked at the last track (a track that failed said nothing) and was enabled with no track ticked
 - fixed: [macOS] The note icon of the entries in the timeline was a "?" (the glyph is not in the fonts of macOS); now it's drawn
+- fixed: OCR (SUP / DVD): the dash of a dialogue line is as in the image ("-Who" or "- Who", before it always got a space), a dash that tesseract missed is added ("-Yes."), and an italic line with its dash is "{\i1}- (phone rings){\i0}"
+- fixed: OCR (SUP / DVD): the dots at the start of a line were lost ("..when he died."), "1,2, 3." (a comma between digits is a thousands one only with three digits), a "(" read as "{", "youl!" for "you!"
+- fixed: Alt/Option + drag of several selected entries in the timeline went over the next or previous entry; now it gives way, as with one entry: it gets shorter down to one frame, keeping the minimum pause, and there the entries stop (one undo for all)
+- fixed: [macOS] The arrow keys (and Page Up/Down, Home, End) beeped in the lists of the windows (Import Blu-ray SUP / DVD after Start OCR, Fix subtitles, Review with AI...), as they did in the main window
+- fixed: No frame rate warning for a video opened right after starting Tero (with no subtitle, without the welcome window): the entries were then at the FPS of the toolbar; now it asks to use the FPS of the video, as File > New
 - fixed: The SMPTE mode did not follow the FPS chosen for a new project or in the input FPS of the toolbar ("23.976 FPS/SMPTE" under the video at 25, and none at 23.976), until the file was saved and opened again
 - fixed: OCR (SUP / DVD / hardcoded): musical notes were put inside the italics; now outside, also before a "(" (♪ {\i1}(...){\i0})
 - fixed: OCR: italics of a word in doubt went over a parenthesis (Cop killer. {\i1}(whispers){\i0} Go, go!), and lyrics in italics were sometimes left upright
 - fixed: OCR: a straight apostrophe read as " (How you doin"?), and a straight ' in italics turned into ’
 - fixed: OCR: an accent of the line below (LÍDER) was read as a dash at the start of the line above (— CUENTALA LUCHA)
-- fixed: OCR of small text (DVD): one line was read as several ("I'm | a | co | p | !"), the italics of short words and of songs ("♪ Yeah", "La Cosa Nostra") were left upright, and "Ow!" was "ow!"
+- fixed: OCR of small text (DVD): one line was read as several ("I'm | a | co | p | !"), the italics of short words and of songs ("♪ Yeah", "La Cosa Nostra") were left upright, and "Ow!" was "ow!"; a line, or a parenthesis of it, is italic as a whole when it leans ("{\i1}- I hope{\i0} we can say {\i1}I'm a friend.{\i0}", "{\i1}Goodbye, Mr.{\i0} Wong.")
 - fixed: OCR: curly apostrophes (’) among the straight ones of the subtitle ("feelin’" in a subtitle without any): the ones of the most entries are used
+- fixed: Import Blu-ray SUP / DVD (OCR): the entries imported were not checked for errors (only their times): a line over the CPL had no red in the CPL column, but Fix subtitles found it
 - fixed: [macOS] Right-clicking (or Cmd+clicking) the title of any window showed the path of the app, and choosing it did nothing; now only the main window has it (the path of the open project or subtitle)
 - fixed: Frame steps in MPEG videos (.dat of a VCD, .mpg, .vob, .ts, .m2ts, .m2v) only changed the picture every 12 or 13 frames
 - fixed: An audio file was stepped frame by frame (and shown) at 23.976 FPS whatever the FPS of the project
@@ -17,7 +25,6 @@
 - fixed: Opening another media could close Tero with a range check error (the encoding preview read the whole file); more video and audio extensions are recognized when a file is dropped (.mxf, .ts, .m2ts, .mts, .m2v, .m1a, .3gp, .dts, .thd...) and listed in Media > Open
 - fixed: OCR of DVD and Blu-ray subtitles: curly quotes and apostrophes (’ ‘ ” “) were read as straight ones; upright words with letters like N, U, J or F (and a lone "y") were taken as italic; words joined when the space between them is very narrow (condensed fonts: "SUSARTES", "YA SU") are now read apart
 - fixed: OCR of DVD and Blu-ray subtitles: a "t" at the start of a line could be read as a music note, a note joined to its stem by a gap of one pixel was not recognized, and a note at the end of a line ("♪ text ♪") was read as a letter
-- fixed: Applying the detected shot changes with the thumbnails shown could still hang (macOS): the detection thread was waited for twice
 - fixed: Insert shot change was enabled (and added a second one) where there was already a shot change in that frame
 - fixed: [macOS] No right-click menu and no Cut, Copy, Paste, Select all, Undo and Redo shortcuts in Notes... (and the other input boxes)
 - fixed: Dragging entries in the timeline didn't keep the minimum pause of the convention in frames (it used 30 ms until the settings were saved, or the pause of the previous FPS)
@@ -29,7 +36,7 @@
 - fixed: Import Blu-ray SUP: the image of each entry wasn't freed (memory leak)
 - fixed: [macOS] A question mark instead of the note mark in the list
 - fixed: An entry added from the timeline wasn't selected in the list: the text typed in the text box didn't go to it and was lost when clicking the entry (#549)
-- fixed: The app froze when applying many detected shot changes with the thumbnails shown (the whole timeline was redrawn for each thumbnail)
+- fixed: The app froze when applying many detected shot changes with the thumbnails shown (the whole timeline was redrawn for each thumbnail, and on macOS the detection thread was waited for twice)
 - fixed: Extend start/end to shot change were enabled when the previous/next entry was in the way (and did nothing)
 - fixed: Fix subtitles: durations too short were not listed when the next entry was in the way; now the end goes up to it and the start back, as the previous one lets it
 - fixed: The message of a failed download (Tesseract, FFmpeg, whisper, yt-dlp, languages...) said why only with the raw error and the whole link; now it says what happened, and the link can be copied
@@ -91,7 +98,6 @@
 - fixed: [macOS] Possible crash when leaving the transcription mode with the keyboard while typing in it: the editor was freed inside its own key event
 - fixed: [macOS] Crash when quitting from the Welcome window
 - fixed: The project (.tero1) didn't keep the Conventions nor the media opened from a URL #526
-- fixed: "Extract waveform automatically" didn't work with media opened from a URL
 - fixed: Thumbnails of the shot changes were not generated for media opened from a URL
 - fixed: [macOS] The file name of the save and export dialogs included the extension
 - fixed: Play selection didn't stop at the end with 2 or more repetitions #511
@@ -287,7 +293,6 @@
 - fixed: Audio to text didn't show an error when the transcription app failed without transcribing anything
 - fixed: Crash in Split at position with the list focused
 - fixed: Split at position could delete the entry (texts with accents), lost the translation and didn't keep the style, actor and ASS data
-- fixed: The frame rate warning didn't appear when the video's fps wasn't known yet when the subtitle was loaded (mpv reported 23.976)
 - changed: [Windows] Only one Tero Subtitler runs at a time by default
 - changed: Dragging the video seek bar updates the video while the mouse button is held down, not only when it is released
 - changed: Projects (.tero1) keep their state (position, audio track, crop...) when they are closed, not only when they are saved, and the window title shows the name of the project
@@ -306,7 +311,6 @@
 - changed: Settings have a version, so the settings of older versions can be converted when something changes
 - changed: The nightly release notes list the minimum system requirements; the build instructions in the README are up to date
 - changed: The buttons of the tools in Settings say Download when the tool isn't found, and Update when it is
-- changed: The frame rate warning is shown every time the subtitle is opened
 - changed: Auto backup only saves when there are new changes, and keeps the 20 most recent of each subtitle (older than 30 days are deleted)
 - changed: The Setup Wizard can be cancelled when opened from the Help menu
 - changed: Media menu: Playback, Volume, Subtitles, Aspect ratio and Video filters disabled without media
@@ -315,7 +319,7 @@
 - changed: Audio to text: the button says Process when synchronizing or segmenting the current entries
 - changed: Notes... (was Add note...) also edits and deletes the note of an entry (Delete note)
 - changed: Inserting an entry (list or timeline) moves the focus to the text box; Esc goes back
-- changed: Improved OCR of DVD and Blu-ray subtitles: italics are detected word by word, music notes (♪) are recognized, common misreadings are fixed ("|" and "1" read for "I", dialogue dashes) and Tesseract uses the LSTM engine only, which reads more accurately
+- changed: Improved OCR of DVD and Blu-ray subtitles: fewer empty entries, italics are detected word by word, music notes (♪) are recognized, common misreadings are fixed ("|" and "1" read for "I", dialogue dashes) and Tesseract uses the LSTM engine only, which reads more accurately
 - changed: DVD and Blu-ray subtitles shown at the top of the screen are imported aligned to the top
 - improved: Shot change thumbnails are generated several at a time (2 to 4 ffmpeg, half the cores)
 - improved: The waveform is extracted the same way in every platform; the voice filter (until now in Windows only, and always on) is an option of the Waveform extractor, off by default
@@ -341,7 +345,6 @@
 - improved: The translation memory stays open between subtitles and is reopened at startup
 - improved: The translation memory is saved automatically along with the auto backup
 - improved: Incomplete tags fix
-- improved: Import SUP: fewer empty entries, italics detected, "|" read as "I" fixed
 - improved: Dictionaries list is now sorted alphabetically
 - improved: Safe save (temporary file + rename), an interrupted save no longer truncates the original
 - improved: Network timeouts, no more freezes without internet
@@ -373,7 +376,7 @@
 - improved: The hint of an entry shows its note under a line and with a title, apart from the validation errors
 - improved: Show thumbnails in the View menu and the menu of the timeline; they are hidden when the shot change preview over its line is on
 - improved: Import Blu-ray SUP / DVD (OCR): the text of the entry selected can be corrected below the list, looking at its image, before importing
-- improved: Hardcoded subtitles (OCR): a custom search area (top, bottom, left and right, in % of the frame); dim text (gray, as in SD transfers) is now found with a lower Text brightness (from 70)
+- improved: Hardcoded subtitles (OCR) can be opened without media: the video is chosen first
 - improved: [macOS] The installer keeps the spell checking dictionaries installed before chosen (it chose only the one of the system language again)
 - added: Choose the audio channel (all mixed, left, right or center) for the waveform and for Audio to text, e.g. the dialogue of a 5.1 #408
 - added: Translate with a language model: OpenAI, Ollama (local) or any server with the OpenAI API, in groups of entries for context, keeping tags, line breaks and the characters per line #328
@@ -432,7 +435,7 @@
 - added: WebVTT: the voice colors of an opened file (::cue(v[voice=...])) are kept and saved again #146
 - added: Shot changes: import and export CSV. The import finds the start, end or duration column (PySceneDetect, an edit index of an editing app, markers...); the export writes the start, end and duration of each shot as timecode, seconds and frames
 - added: yt-dlp cookies: "System default browser" option
-- added: Warn once when the subtitle's own frame rate doesn't match the video's
+- added: Warn when the subtitle's own frame rate doesn't match the video's (each time the subtitle is opened)
 - added: [Windows] MSIX package for the Microsoft Store (settings in AppData only inside the package)
 - added: GitHub Actions: translator context (po_context.py) updated automatically
 - added: If a file of a project can't be found, Tero asks to locate it (video, subtitle, translation)
@@ -443,7 +446,7 @@
 - added: The frame of a shot change is shown when the mouse is over its line in the timeline (Settings > Media player, on by default)
 - added: Audio to text: a third engine, "Custom command", runs any command that reads the audio (WAV) and writes an SRT file, such as a script for FunASR or SenseVoice (#476); the command line is set with the button next to the engine (%input, %output and %lang are replaced), the entries are loaded as the command wrote them, and a command that ends without writing the file is reported as no speech detected
 - added: Show spectrogram (in View and in the menu of the timeline): the frequencies of the audio over time under the waveform, which stays on top translucent; it is made when the audio is extracted, saved next to the waveform and in projects
-- added: File > Import > Hardcoded subtitles (OCR): finds the subtitles that are part of the image of the open video, with their times to the frame, and reads them with Tesseract in the OCR window, with italics and music notes; the area of the frame and the brightness of the text are checked first in a preview
+- added: File > Import > Hardcoded subtitles (OCR): finds the subtitles that are part of the image of the open video, with their times to the frame, and reads them with Tesseract in the OCR window, with italics and music notes; the area of the frame and the brightness of the text are checked first in a preview; a custom search area (top, bottom, left and right, in % of the frame); dim text (gray, as in SD transfers) is now found with a lower Text brightness (from 40)
 - added: [SubtitleAPI] EBU-TT-D and IMSC 1.1 Text, the TTML profiles of broadcast and streaming: read with their styles (by reference or inline), regions and alignment, and saved with italics, bold, underline, strikeout, color, position (top, middle, bottom) and alignment
 - added: [SubtitleAPI] SAMI (.smi): read (the first language of the file) and saved with the tags, line breaks and alignment
 - added: [SubtitleAPI] PAC (Screen Electronics): read and saved with italics, position and alignment, in the Latin code page (the letters of other scripts are saved in UTF-8)
