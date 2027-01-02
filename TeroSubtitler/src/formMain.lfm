@@ -5474,7 +5474,6 @@ object frmMain: TfrmMain
       OnExecute = actImportSUPExecute
     end
     object actVideoOCR: TAction
-      Tag = 4
       Category = 'Video'
       Caption = 'Hardcoded subtitles (OCR)...'
       Hint = 'Read with OCR the subtitles that are part of the image of the video'
