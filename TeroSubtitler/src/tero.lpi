@@ -97,7 +97,7 @@
       <MajorVersionNr Value="1"/>
       <RevisionNr Value="2"/>
       <BuildNr Value="4"/>
-      <StringTable CompanyName="URUWorks" FileDescription="Tero Subtitler" LegalCopyright="2023-2026 URUWorks." ProductName="Tero Subtitler"/>
+      <StringTable CompanyName="URUWorks" FileDescription="Tero Subtitler" LegalCopyright="2023-2027 URUWorks." ProductName="Tero Subtitler"/>
     </VersionInfo>
     <BuildModes>
       <Item Name="Default" Default="True"/>
