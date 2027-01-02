@@ -23,7 +23,7 @@ interface
 
 uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, StdCtrls,
-  UWRadioButton, UWLayout, UWTimeEdit, LCLTranslator;
+  UWRadioButton, UWLayout, UWTimeEdit, LCLTranslator, procTypes;
 
 type
 
@@ -57,12 +57,16 @@ type
 var
   frmShiftTimes: TfrmShiftTimes;
 
+// ADelta up to the minimum pause with the entries that don't move (also for
+// Set delay)
+function LimitShiftDelta(const ADelta: Integer; const ASelection: TVSTDoLoopSelection): Integer;
+
 // -----------------------------------------------------------------------------
 
 implementation
 
 uses
-  procVST, procWorkspace, procSubtitle, procColorTheme, procTypes, formMain,
+  procVST, procWorkspace, procSubtitle, procColorTheme, formMain,
   UWSubtitles.Utils, UWSubtitleAPI, procMPV, LCLIntf, LCLType, Math,
   laz.VirtualTrees;
 
