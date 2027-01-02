@@ -454,6 +454,11 @@ begin
       if IsOnTop(i) then Item.VAlign := svaTop;
       InsertSubtitle(0, Item, i = 0, i = 0);
     end;
+    // the errors of the texts too (CPL, CPS...), as when a file is opened:
+    // InsertSubtitle only checks the times, and a line over the CPL had no
+    // red in the CPL column, but Fix subtitles found it (tester list of 31/12)
+    DoAutoCheckErrors;
+    UpdateValues(True);
 
     Close;
   end;
@@ -1148,11 +1153,19 @@ const
     'feel', 'like', 'thought', 'see', 'do', 'wasn''t', 'won''t', 'hate', 'really');
 var
   i, k: Integer;
-  s, nxt: String;
+  s, nxt, pre: String;
 begin
   for i := 0 to High(AWords) do
   begin
     s := AWords[i];
+    // the dash of a dialogue line without its space ("-1 love", see
+    // OCRDialogueDash): the fixes are for the word after it
+    pre := '';
+    if (Length(s) > 1) and (s[1] = '-') and (s[2] <> '-') then
+    begin
+      pre := '-';
+      Delete(s, 1, 1);
+    end;
     // tesseract often reads a lone capital I as "|", which never appears in subtitles
     if (s = '|') or ((Length(s) = 2) and (s[1] = '|') and (s[2] in [',', '.', '!', '?', ';', ':'])) or
       s.StartsWith('|''') or s.StartsWith('|’') then
@@ -1177,13 +1190,28 @@ begin
           Break;
         end;
     end;
-    AWords[i] := s;
+    // a brace is never in a subtitle (and it's a tag in ours): tesseract
+    // reads a "(" as "{" in small text ("♪ {\i1}{ "Can't Find My Way"...",
+    // tester list of 01/01)
+    s := StringReplace(StringReplace(s, '{', '(', [rfReplaceAll]), '}', ')', [rfReplaceAll]);
+    // "1,2, 3." -> "1, 2, 3.": a comma between digits is a thousands one only
+    // with three digits after it
+    k := 1;
+    while k < Length(s) - 1 do
+    begin
+      if (s[k] in ['0'..'9']) and (s[k+1] = ',') and (s[k+2] in ['0'..'9']) and
+        not ((k+4 <= Length(s)) and (s[k+3] in ['0'..'9']) and (s[k+4] in ['0'..'9']) and
+        ((k+5 > Length(s)) or not (s[k+5] in ['0'..'9']))) then
+        Insert(' ', s, k+2);
+      Inc(k);
+    end;
+    // "youl!": the "!" read as "l!" after a word that never ends in l
+    if s.EndsWith('l!') and MatchStr(LowerCase(Copy(s, 1, Length(s)-2)), ['you', 'me',
+      'him', 'her', 'it', 'us', 'them', 'now', 'no', 'yes', 'go', 'stop', 'up', 'out',
+      'here', 'there', 'this', 'that', 'what', 'oh', 'hey', 'so', 'do', 'wait']) then
+      s := Copy(s, 1, Length(s)-2) + '!';
+    AWords[i] := pre + s;
   end;
-
-  // the dash of a dialogue line without its space: "-Who" -> "- Who"
-  if (Length(AWords) > 0) and (Length(AWords[0]) > 1) and (AWords[0][1] = '-') and
-    (AWords[0][2] in ['A'..'Z', 'a'..'z', '(', '"', '''', '[', #$C2, #$C3, #$E2]) then
-    AWords[0] := '- ' + Copy(AWords[0], 2, MaxInt);
 end;
 
 // -----------------------------------------------------------------------------
@@ -1201,6 +1229,12 @@ begin
     begin
       w := sl[i].Split([' ']);
       FixOCRWords(w);
+      // the dash of a dialogue line without its space: "-Who" -> "- Who"
+      // (the text alone: with the words, BuildOCRText keeps it as in the
+      // image, see OCRDialogueDash)
+      if (Length(w) > 0) and (Length(w[0]) > 1) and (w[0][1] = '-') and
+        (w[0][2] in ['A'..'Z', 'a'..'z', '(', '"', '''', '[', #$C2, #$C3, #$E2]) then
+        w[0] := '- ' + Copy(w[0], 2, MaxInt);
       sl[i] := String.Join(' ', w);
     end;
     Result := TrimRight(sl.Text);
@@ -1588,6 +1622,155 @@ end;
 // second line was read as a "—" that started the first one ("— CUENTA LA
 // LUCHA", The Big Boss, tester list of 31/12). The dashes of a dialogue are
 // in the middle of the line, inside the band
+// The ink columns from AX1 to AX2 between the rows AY1 and AY2 split in runs
+// (glyphs or marks that don't touch): their columns and rows
+type
+  TInkRun = record
+    X1, X2, Y1, Y2: Integer;
+  end;
+  TInkRuns = array of TInkRun;
+
+function InkRuns(const AInk: TInkMask; AX1, AX2, AY1, AY2: Integer): TInkRuns;
+var
+  x, y, n: Integer;
+  has, inRun: Boolean;
+begin
+  Result := NIL;
+  if Length(AInk) = 0 then Exit;
+  AX1 := Max(0, AX1);
+  AX2 := Min(High(AInk[0]), AX2);
+  AY1 := Max(0, AY1);
+  AY2 := Min(High(AInk), AY2);
+  n := -1;
+  inRun := False;
+  for x := AX1 to AX2 do
+  begin
+    has := False;
+    for y := AY1 to AY2 do
+      if AInk[y][x] then
+      begin
+        if not has then
+        begin
+          if not inRun then
+          begin
+            Inc(n);
+            SetLength(Result, n+1);
+            Result[n].X1 := x;
+            Result[n].Y1 := y;
+            Result[n].Y2 := y;
+            inRun := True;
+          end;
+          has := True;
+        end;
+        Result[n].Y1 := Min(Result[n].Y1, y);
+        Result[n].Y2 := Max(Result[n].Y2, y);
+      end;
+    if has then
+      Result[n].X2 := x
+    else
+      inRun := False;
+  end;
+end;
+
+// -----------------------------------------------------------------------------
+
+// The dash of a dialogue line as it is in the image (tester list of 01/01,
+// The Protector): "-Who" when it touches the word (some releases), "- Who"
+// when there's a space, and the one tesseract missed ("-Benny Garucci. /
+// -Yes." was "Yes."): a short flat mark at the middle of the line, left of
+// its first word. ATop and ABottom: the band of the line
+function OCRDialogueDash(const AInk: TInkMask; const AWord: TOCRWord; const ATop, ABottom: Integer): String;
+var
+  runs: TInkRuns;
+  h, i, gap: Integer;
+
+  function IsDash(const R: TInkRun): Boolean;
+  var
+    mid: Integer;
+  begin
+    mid := (R.Y1 + R.Y2) div 2;
+    Result := (R.Y2 - R.Y1 + 1 <= Max(2, h div 4)) and (R.X2 - R.X1 + 1 >= Max(2, h div 4)) and
+      (R.X2 - R.X1 + 1 <= h + h div 4) and (mid >= ATop + h * 3 div 10) and (mid <= ATop + h * 8 div 10);
+  end;
+
+begin
+  Result := AWord.Text;
+  h := ABottom - ATop;
+  if h < 6 then Exit;
+  if Result.StartsWith('-') and (Length(Result) > 1) and
+    (Result[2] in ['A'..'Z', 'a'..'z', '(', '"', '''', '[', '.', #$C2, #$C3, #$E2]) then
+  begin
+    // the dash and the next glyph: a space between them or not
+    runs := InkRuns(AInk, AWord.Left, AWord.Left + AWord.Width - 1, ATop, ABottom);
+    if (Length(runs) >= 2) and IsDash(runs[0]) then
+    begin
+      gap := runs[1].X1 - runs[0].X2 - 1;
+      if gap * 10 > h * 3 then
+        Result := '- ' + Copy(Result, 2, MaxInt);
+    end;
+  end
+  else if not (Result.StartsWith('-') or Result.StartsWith(#$E2#$80#$93) or Result.StartsWith(#$E2#$80#$94)) then
+  begin
+    // a dash that tesseract didn't read, in the box of the word ("Yes." with
+    // the box from the dash)
+    runs := InkRuns(AInk, AWord.Left, AWord.Left + AWord.Width - 1, ATop, ABottom);
+    if (Length(runs) >= 2) and IsDash(runs[0]) then
+    begin
+      gap := runs[1].X1 - runs[0].X2 - 1;
+      if gap * 10 > h * 3 then
+        Result := '- ' + Result
+      else
+        Result := '-' + Result;
+      Exit;
+    end;
+    // or left of it
+    runs := InkRuns(AInk, AWord.Left - h * 2, AWord.Left - 1, ATop, ABottom);
+    i := High(runs);
+    if (i >= 0) and IsDash(runs[i]) and (AWord.Left - runs[i].X2 - 1 <= h) then
+    begin
+      // to the first glyph (the box of the word can start a little before it)
+      gap := runs[i].X2;
+      runs := InkRuns(AInk, AWord.Left, AWord.Left + AWord.Width - 1, ATop, ABottom);
+      if Length(runs) > 0 then
+        gap := runs[0].X1 - gap - 1
+      else
+        gap := AWord.Left - gap - 1;
+      if gap * 10 > h * 3 then
+        Result := '- ' + Result
+      else
+        Result := '-' + Result;
+    end;
+  end;
+end;
+
+// -----------------------------------------------------------------------------
+
+// The dots at the start of a line ("..when he died."), that tesseract drops
+// in small text (tester list of 01/01, Rapid Fire): small marks on the
+// baseline before the first letter
+function OCRLeadingDots(const AInk: TInkMask; const AWord: TOCRWord; const ATop, ABottom: Integer): String;
+var
+  runs: TInkRuns;
+  h, i, n: Integer;
+begin
+  Result := AWord.Text;
+  h := ABottom - ATop;
+  if (h < 6) or Result.StartsWith('.') or Result.StartsWith(#$E2#$80#$A6) then Exit;
+  runs := InkRuns(AInk, AWord.Left - h, AWord.Left + AWord.Width - 1, ATop, ABottom);
+  n := 0;
+  for i := 0 to High(runs) do
+    if (runs[i].Y1 >= ATop + h * 6 div 10) and (runs[i].X2 - runs[i].X1 + 1 <= Max(2, h * 3 div 10)) and
+      (runs[i].Y2 - runs[i].Y1 + 1 <= Max(2, h * 3 div 10)) then
+      Inc(n)
+    else
+      Break;
+  // one alone could be a speck, and "..." is read
+  if (n >= 2) and (n < Length(runs)) then
+    Result := StringOfChar('.', n) + Result;
+end;
+
+// -----------------------------------------------------------------------------
+
 procedure DropStrayMarks(var AWords: TOCRWords);
 
   function OnlyMarks(const AText: String): Boolean;
@@ -1721,6 +1904,42 @@ begin
       end;
     end;
 
+  // small text: the words of a run (a line, or a parenthesis of it) are
+  // italic when the run as a whole is. Its short words ("we", "can", "say",
+  // "a") lean too little alone: "{\i1}- I hope{\i0} we can say {\i1}I'm a
+  // friend.{\i0}", "{\i1}Goodbye, Mr.{\i0} Wong." (tester list of 01/01, The
+  // Protector: the runs are upright up to 0.98, italic from 1.03)
+  if OCRReadScale(AInk) > 1 then
+  begin
+    i := 0;
+    while i <= High(AWords) do
+    begin
+      first := i;
+      line := AWords[i].Line;
+      // the run: up to a parenthesis that opens, or the one that closes
+      while (i <= High(AWords)) and (AWords[i].Line = line) do
+      begin
+        if (i > first) and (AWords[i].Text.StartsWith('(') or AWords[i].Text.StartsWith('[')) then Break;
+        Inc(i);
+        if AWords[i-1].Text.EndsWith(')') or AWords[i-1].Text.EndsWith(']') then Break;
+      end;
+      last := i - 1;
+      if last > first then
+      begin
+        a := MaxInt; b := -1; k := MaxInt; n := -1;
+        for j := first to last do
+        begin
+          a := Min(a, AWords[j].Left);
+          b := Max(b, AWords[j].Left + AWords[j].Width);
+          k := Min(k, AWords[j].Top);
+          n := Max(n, AWords[j].Top + AWords[j].Height);
+        end;
+        if ItalicScore(AInk, a, k, b - a, n - k) >= 1.03 then
+          for j := first to last do AWords[j].Italic := 1;
+      end;
+    end;
+  end;
+
   SetLength(italic, Length(AWords));
   all := True;
   i := 0;
@@ -1777,11 +1996,19 @@ begin
       else italic[j] := 0;
     end;
 
-    n := last - first + 1;
+    // (a dialogue dash alone is not counted, its italic isn't known: "- (phone
+    // rings)" all in italic is "{\i1}- (phone rings){\i0}", tester list of
+    // 01/01, Rapid Fire)
+    n := 0;
     it := 0;
-    for j := first to last do Inc(it, italic[j]);
+    for j := first to last do
+      if not ((AWords[j].Italic < 0) and MatchStr(AWords[j].Text, ['-', #$E2#$80#$93, #$E2#$80#$94])) then
+      begin
+        Inc(n);
+        Inc(it, italic[j]);
+      end;
     // songs: a line with ♪ and half of it italic is all italic
-    if (it * 4 >= n * 3) or ((ANoteLines[line] or ANoteEnds[line]) and (it * 2 >= n)) then
+    if (n > 0) and ((it * 4 >= n * 3) or ((ANoteLines[line] or ANoteEnds[line]) and (it * 2 >= n))) then
       for j := first to last do italic[j] := 1;
     for j := first to last do
       if italic[j] = 0 then all := False;
@@ -1803,6 +2030,17 @@ begin
     line := AWords[i].Line;
     while (i <= High(AWords)) and (AWords[i].Line = line) do Inc(i);
     last := i - 1;
+
+    // the dash and the leading dots of the line as in the image
+    k := MaxInt;
+    n := -1;
+    for j := first to last do
+    begin
+      k := Min(k, AWords[j].Top);
+      n := Max(n, AWords[j].Top + AWords[j].Height);
+    end;
+    AWords[first].Text := OCRDialogueDash(AInk, AWords[first], k, n);
+    AWords[first].Text := OCRLeadingDots(AInk, AWords[first], k, n);
 
     ws := NIL;
     SetLength(ws, last - first + 1);
