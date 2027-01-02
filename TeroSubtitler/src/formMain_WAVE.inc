@@ -77,8 +77,12 @@ begin
       Item.InitialTime := Items[i].OldInitialTime;
       Item.FinalTime   := Items[i].OldFinalTime;
       UndoInstance.AddUndo(utSubtitleChange, Items[i].Index, Item, False);
-      Idxs[c] := Items[i].Index;
-      Inc(c);
+      // a neighbour that gave way (Alt/Option) is not selected
+      if not Items[i].Neighbour then
+      begin
+        Idxs[c] := Items[i].Index;
+        Inc(c);
+      end;
     end;
   SetLength(Idxs, c);
   UndoInstance.IncrementUndoGroup;
