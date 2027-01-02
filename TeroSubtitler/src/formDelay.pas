@@ -59,7 +59,12 @@ implementation
 // -----------------------------------------------------------------------------
 
 uses procTypes, procVST, procSubtitle, procWorkspace, UWSubtitleAPI,
-  UWSubtitles.Utils, UWSystem.SysUtils, formMain, LCLTranslator;
+  UWSubtitles.Utils, UWSystem.SysUtils, formMain, formShiftTimes, LCLIntf,
+  LCLType, LCLTranslator;
+
+var
+  // the delay applied: up to the minimum pause (see btnApplyClick)
+  DelayValue: Integer = 0;
 
 {$R *.lfm}
 
@@ -116,7 +121,7 @@ var
 begin
   with Item^, frmDelay do
   begin
-    d := iff(cboMode.ItemIndex = 0, tedTime.Value, -tedTime.Value);
+    d := DelayValue;
     SetSubtitleTimes(Index, SetDelay(InitialTime, d), SetDelay(FinalTime, d), False, False);
   end;
 end;
@@ -126,6 +131,7 @@ end;
 procedure TfrmDelay.btnApplyClick(Sender: TObject);
 var
   SelLoop: TVSTDoLoopSelection;
+  d: Integer;
 begin
   if tedTime.Value > 0 then
   begin
@@ -136,7 +142,19 @@ begin
     else
       SelLoop := dlSelected;
 
-    VSTDoLoop(frmMain.VST, @ApplyDelay, SelLoop, True, True);
+    // the entries that move stop at the minimum pause with the ones that
+    // don't (Alt/Option: without limit), as Shift times and the timeline
+    // (tester list of 31/12: with several entries selected they went over
+    // the next/previous one)
+    DelayValue := iff(cboMode.ItemIndex = 0, tedTime.Value, -tedTime.Value);
+    if not (ssAlt in GetKeyShiftState) then
+    begin
+      d := LimitShiftDelta(DelayValue, SelLoop);
+      if d <> DelayValue then Beep;
+      DelayValue := d;
+    end;
+    if DelayValue <> 0 then
+      VSTDoLoop(frmMain.VST, @ApplyDelay, SelLoop, True, True);
   end;
   Close;
 end;
