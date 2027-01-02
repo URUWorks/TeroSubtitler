@@ -902,7 +902,10 @@ var
   DontShow, NoWork: Boolean;
 begin
   if not FPSMismatchPending then Exit;
-  if (Subtitles.Count = 0) or not frmMain.MPV.Core.IsMediaLoaded then Exit; // waits for the video
+  if not frmMain.MPV.Core.IsMediaLoaded then Exit; // waits for the video
+  // no entries: only a video opened without a subtitle (the fps of the
+  // toolbar, see CheckFPSMismatchOnVideoLoad)
+  if (Subtitles.Count = 0) and (frmMain.VST.Enabled or LoadingProject) then Exit;
   if not AppOptions.WarnFPSMismatch or (FPSMismatchFileFPS <= 0) then
   begin
     FPSMismatchPending := False;
@@ -984,6 +987,21 @@ end;
 
 procedure CheckFPSMismatchOnVideoLoad;
 begin
+  // a video opened with no subtitle (right after starting Tero, without the
+  // welcome window): the entries added later are at the fps of the toolbar,
+  // so it's compared with the video's as the fps of a new subtitle (New
+  // asked it before the video). Before, only File > New warned (tester list
+  // of 31/12)
+  if not frmMain.VST.Enabled and (Subtitles.Count = 0) and not LoadingProject then
+  begin
+    FPSMismatchFileFPS      := Workspace.FPS.InputFPS.FPS;
+    FPSMismatchNominal      := False;
+    FPSMismatchInputFPS     := Workspace.FPS.InputFPS.FPS;
+    FPSMismatchCheckedVideo := '';
+    FPSMismatchPending      := True;
+    Exit;
+  end;
+
   // a subtitle without its own fps (SubRip, WebVTT...) or none open
   if (FPSMismatchFileFPS <= 0) or not frmMain.VST.Enabled or (Subtitles.Count = 0) then Exit;
   // the same video again (reloaded): already compared
