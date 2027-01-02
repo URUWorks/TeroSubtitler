@@ -73,6 +73,10 @@ procedure ShowImportSUPLanguages;
 // Media > Hardcoded subtitles (OCR): the subtitles found are opened in the
 // OCR window (Import SUP)
 procedure ShowVideoOCR;
+// the window of Hardcoded subtitles (OCR) asked without media: once the video
+// chosen is loaded and its size known (True: it's that video, the offer of its
+// subtitle tracks is not shown), see TfrmMain.DoCheckRoundTimesOnLoad
+function OpenPendingVideoOCR: Boolean;
 procedure ShowGenerateVideo;
 procedure ShowGenerateBlankVideo;
 procedure ShowStreamExtractor(const AFileName: String = '');
@@ -874,8 +878,23 @@ end;
 
 // -----------------------------------------------------------------------------
 
+var
+  // the video chosen in ShowVideoOCR without media, '' if none
+  VideoOCRPendingFile: String = '';
+
 procedure ShowVideoOCR;
 begin
+  // without media: the video is chosen first and the window opens once it's
+  // loaded (it reads the size, fps and duration from the player). Before, the
+  // action was disabled without media (tester list of 31/12)
+  if (frmVideoOCR = NIL) and not (frmMain.MPV.Core.GetMediaLenInMs > 0) then
+  begin
+    VideoOCRPendingFile := '';
+    if LoadVideoWithDialog then
+      VideoOCRPendingFile := MediaOpeningFile;
+    Exit;
+  end;
+
   if frmVideoOCR = NIL then
   begin
     frmVideoOCR := TfrmVideoOCR.Create(Application);
@@ -891,6 +910,25 @@ begin
   end
   else
     frmVideoOCR.BringToFront;
+end;
+
+// -----------------------------------------------------------------------------
+
+function OpenPendingVideoOCR: Boolean;
+begin
+  Result := (VideoOCRPendingFile <> '') and
+    SameFileName(VideoOCRPendingFile, frmMain.MPV.Core.FileName);
+  if not Result then
+  begin
+    // another media was opened meanwhile
+    if (VideoOCRPendingFile <> '') and (MediaOpeningFile = '') then
+      VideoOCRPendingFile := '';
+    Exit;
+  end;
+  // the size of the video is known on the video reconfig (called again)
+  if frmMain.MPV.Core.GetVideoWidth <= 0 then Exit;
+  VideoOCRPendingFile := '';
+  ShowVideoOCR;
 end;
 
 // -----------------------------------------------------------------------------
