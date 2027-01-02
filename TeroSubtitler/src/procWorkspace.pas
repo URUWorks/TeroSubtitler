@@ -140,7 +140,7 @@ uses
   UWSystem.SysUtils, UWSystem.StrUtils, UWSystem.Encoding,
   UWSubtitleAPI.Formats, MPVPlayer, MPVPlayer.Core, character, LazUTF8, formTranslationMemory,
   UWSubtitleAPI.Tags, UWTranslateAPI.Google, procTranscription,
-  formCustomQuestionDlg, formTBX, procVST_Loops, procMPV, procFiles
+  formCustomQuestionDlg, formTBX, procVST_Loops, procMPV, procFiles, procArrowKeys
   {$IFNDEF WINDOWS}, UWCheckBox, UWRadioButton, UWLayout{$ENDIF}
   {$IFDEF DARWIN}, CocoaAll{$ENDIF};
 
@@ -150,6 +150,10 @@ procedure CheckColorTheme(const AForm: TForm);
 begin
   with frmMain do
     ColorThemeInstance.Apply(AForm, ColorThemeInstance.ColorMode, ImageList_Dark, ImageList_Default);
+  // [macOS] the arrow keys in its lists without the beep (the main window
+  // has its own, TfrmMain.VSTWindowProc), see procArrowKeys
+  if AForm <> frmMain then
+    FixArrowKeysBeep(AForm);
 end;
 
 // -----------------------------------------------------------------------------
