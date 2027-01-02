@@ -64,6 +64,9 @@ begin
   CheckFPSMismatchOnLoad;
   // opened a file in ms in frames mode: round its timings? (procFiles)
   CheckRoundTimesOnLoad;
+  // Hardcoded subtitles (OCR) asked without media: its video is loaded now
+  // (procForms). Not the offer of its subtitle tracks then
+  if OpenPendingVideoOCR then Exit;
   // a video with subtitle tracks and no subtitle: open one? (procImportFromVideo)
   OfferVideoSubtitles;
 end;
