@@ -108,6 +108,9 @@ type
     Index          : Integer; // index after sorting the list
     OldInitialTime : Integer;
     OldFinalTime   : Integer;
+    // a not selected entry that gave way to the group (Alt/Option + drag):
+    // only in the undo, it's not selected afterwards
+    Neighbour      : Boolean;
   end;
   TMovedSubtitleItems = array of TMovedSubtitleItem;
   TSubtitleItemsMovedEvent = procedure(Sender: TObject; const Items: TMovedSubtitleItems) of object;
@@ -116,6 +119,17 @@ type
     Item        : PUWSubtitleItem;
     InitialTime : Integer;
     FinalTime   : Integer;
+  end;
+
+  // Alt/Option + drag of a group: a not selected entry next to a selected
+  // one gets shorter to give way to it (APrev: it's before it, its end moves)
+  TGroupNeighbour = record
+    Item   : PUWSubtitleItem;
+    SelIT  : Integer; // the times of the selected entry at the start
+    SelFT  : Integer;
+    OldIT  : Integer;
+    OldFT  : Integer;
+    IsPrev : Boolean;
   end;
   //TSubtitleItemDblClickEvent = procedure(Sender: TObject; const SubtitleItem: TUWSubtitleItem) of object;
 
@@ -187,6 +201,8 @@ type
     FMultiSel          : array of PtrUInt;
     FGroupDrag         : Boolean;
     FGroup             : array of TGroupDragItem;
+    FGroupNb           : array of TGroupNeighbour;
+    FGroupGiveWay      : Boolean;
     FGroupMinIT        : Integer;
     FGroupMaxFT        : Integer;
 
@@ -310,7 +326,7 @@ type
     procedure SetSelectedSubtitleItem(const Value: PUWSubtitleItem; const UpdateDisplay: Boolean; const UpdatePosition: Boolean);
     function IsMultiSelected(const Item: PUWSubtitleItem): Boolean;
     function SubtitleAtPos(const X, Y: Integer): PUWSubtitleItem;
-    procedure PrepareGroupDrag(const ALimits: Boolean);
+    procedure PrepareGroupDrag(const ALimits: Boolean; const AGiveWay: Boolean = False);
     procedure MoveGroup(const ADelta: Integer);
     function CheckSubtitleItemForDynamicSelection(constref Subtitle: TUWSubtitleItem; const CursorPosMS, SubtitleSelWindow, X, Y: Integer): Boolean;
     procedure SetLengthMS(const LenghtMS: Integer);
@@ -1423,15 +1439,36 @@ end;
 
 //------------------------------------------------------------------------------
 
-procedure TUWWaveformDisplayer.PrepareGroupDrag(const ALimits: Boolean);
+procedure TUWWaveformDisplayer.PrepareGroupDrag(const ALimits: Boolean; const AGiveWay: Boolean = False);
 var
-  i, c, First, Last : Integer;
-  P : PUWSubtitleItem;
+  i, c, First, Last, MinLen : Integer;
+  P, N : PUWSubtitleItem;
   HasSelected : Boolean;
   MinDelta, MaxDelta : Integer;
+
+  procedure AddNeighbour(const ANb, ASel: PUWSubtitleItem; const APrev: Boolean);
+  begin
+    SetLength(FGroupNb, Length(FGroupNb)+1);
+    with FGroupNb[High(FGroupNb)] do
+    begin
+      Item   := ANb;
+      SelIT  := ASel^.InitialTime;
+      SelFT  := ASel^.FinalTime;
+      OldIT  := ANb^.InitialTime;
+      OldFT  := ANb^.FinalTime;
+      IsPrev := APrev;
+    end;
+  end;
+
 begin
   // the selected entries that still exist, in the order of the list
   FGroup := NIL;
+  FGroupNb := NIL;
+  FGroupGiveWay := False;
+  // (the neighbour of one entry dragged with Alt/Option: not for a group)
+  FPrevSubIdx := -1;
+  FNextSubIdx := -1;
+  FNeighbourSub := NIL;
   SetLength(FGroup, Length(FMultiSel));
   c := 0;
   First := -1;
@@ -1496,6 +1533,52 @@ begin
       FMaxSelTime := MaxInt
     else
       FMaxSelTime := FSelectedSubtitle^.FinalTime + MaxDelta;
+  end
+  else if AGiveWay then
+  begin
+    // Alt/Option: as with one entry, the not selected entries next to the
+    // group give way, they get shorter (gap included) down to one frame (or
+    // one millisecond) and there the group stops. Before, the group went
+    // over them (tester list of 31/12). One that already overlapped is left
+    // as is
+    MinLen := 1;
+    if FFPSTimeMode and (FFPS > 0) then
+      MinLen := Max(1, FramesToTime(1, FFPS));
+    MinDelta := -FGroupMinIT;
+    MaxDelta := MaxInt;
+
+    for i := First to Last do
+    begin
+      P := FSubtitles.ItemPointer[i];
+      if not IsMultiSelected(P) then Continue;
+
+      if (i > 0) then
+      begin
+        N := FSubtitles.ItemPointer[i-1];
+        if not IsMultiSelected(N) and (N^.FinalTime <= P^.InitialTime) then
+        begin
+          MinDelta := Max(MinDelta, Min(0, GetCorrectTimePos(N^.InitialTime) + FGAP + MinLen - P^.InitialTime));
+          AddNeighbour(N, P, True);
+        end;
+      end;
+
+      if (i < FSubtitles.Count-1) then
+      begin
+        N := FSubtitles.ItemPointer[i+1];
+        if not IsMultiSelected(N) and (N^.InitialTime >= P^.FinalTime) then
+        begin
+          MaxDelta := Min(MaxDelta, Max(0, GetCorrectTimePos(N^.FinalTime) - FGAP - MinLen - P^.FinalTime));
+          AddNeighbour(N, P, False);
+        end;
+      end;
+    end;
+
+    FGroupGiveWay := True;
+    FMinSelTime := FSelectedSubtitle^.InitialTime + MinDelta;
+    if MaxDelta = MaxInt then
+      FMaxSelTime := MaxInt
+    else
+      FMaxSelTime := FSelectedSubtitle^.FinalTime + MaxDelta;
   end;
 end;
 
@@ -1511,6 +1594,15 @@ begin
       FGroup[i].Item^.InitialTime := FGroup[i].InitialTime + ADelta;
       FGroup[i].Item^.FinalTime   := FGroup[i].FinalTime + ADelta;
     end;
+
+  // Alt/Option: the neighbours give way, and get back their times (not
+  // more) when the group moves away
+  for i := 0 to High(FGroupNb) do
+    with FGroupNb[i] do
+      if IsPrev then
+        Item^.FinalTime := Min(OldFT, SelIT + ADelta - FGAP)
+      else
+        Item^.InitialTime := Max(OldIT, SelFT + ADelta + FGAP);
 end;
 
 //------------------------------------------------------------------------------
@@ -1941,7 +2033,8 @@ begin
     end;
 
     if FGroupDrag then
-      PrepareGroupDrag(FEnableMouseAntiOverlapping and not (ssAlt in Shift));
+      PrepareGroupDrag(FEnableMouseAntiOverlapping and not (ssAlt in Shift),
+        FEnableMouseAntiOverlapping and (ssAlt in Shift));
 
     Constrain(x1, 0, Width);
     Constrain(x2, 0, Width);
@@ -2102,6 +2195,20 @@ begin
               NewIT := NewFT-SubLen;
             end
             else if (FPrevSubIdx <> -1) and (NewIT < FMinSelTime) then
+            begin
+              NewIT := FMinSelTime;
+              NewFT := NewIT+SubLen;
+            end;
+          end
+          else if FGroupDrag and FGroupGiveWay then
+          begin
+            // Alt/Option with a group: up to where the neighbours can give way
+            if NewFT > FMaxSelTime then
+            begin
+              NewFT := FMaxSelTime;
+              NewIT := NewFT-SubLen;
+            end
+            else if NewIT < FMinSelTime then
             begin
               NewIT := FMinSelTime;
               NewFT := NewIT+SubLen;
@@ -2315,7 +2422,19 @@ begin
             Moved[i].Index          := FSubtitles.IndexOf(FGroup[i].Item);
             Moved[i].OldInitialTime := FGroup[i].InitialTime;
             Moved[i].OldFinalTime   := FGroup[i].FinalTime;
+            Moved[i].Neighbour      := False;
           end;
+          // the neighbours that gave way (Alt/Option), in the same undo
+          for i := 0 to High(FGroupNb) do
+            with FGroupNb[i] do
+              if (Item^.InitialTime <> OldIT) or (Item^.FinalTime <> OldFT) then
+              begin
+                SetLength(Moved, Length(Moved)+1);
+                Moved[High(Moved)].Index          := FSubtitles.IndexOf(Item);
+                Moved[High(Moved)].OldInitialTime := OldIT;
+                Moved[High(Moved)].OldFinalTime   := OldFT;
+                Moved[High(Moved)].Neighbour      := True;
+              end;
           FGroupDrag := False;
           FOnSubtitleItemsMoved(Self, Moved);
         end;
@@ -2329,6 +2448,8 @@ begin
     end;
     FGroupDrag := False;
     FGroup     := NIL;
+    FGroupNb   := NIL;
+    FGroupGiveWay := False;
 
     // The selected sub has changed, we need to keep Subtitle list sorted
     if FNeedToSortList then
@@ -2365,6 +2486,8 @@ begin
         Moved[1].Index          := FSubtitles.IndexOf(FNeighbourSub);
         Moved[1].OldInitialTime := FNeighbourOldIT;
         Moved[1].OldFinalTime   := FNeighbourOldFT;
+        Moved[0].Neighbour      := False;
+        Moved[1].Neighbour      := False;
         FOnSubtitleItemsEdgeChanged(Self, Moved);
       end
       else if Assigned(FOnItemChangedEvent) and Assigned(FSelectedSubtitle) then
